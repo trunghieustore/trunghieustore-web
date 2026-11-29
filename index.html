@@ -566,9 +566,12 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 .gs-box input{font-size:1.08rem;font-weight:600;padding:12px 4px}
 .gs-box input::placeholder{color:color-mix(in oklab,var(--ink) 55%,transparent);font-weight:500}
 @keyframes gsSpin{to{--gsa:360deg}}
+.gs-box:has(input:placeholder-shown) .gs-ic{animation:gsBlink 1.4s ease-in-out infinite}
+@keyframes gsBlink{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,122,26,.6)}50%{transform:scale(1.1);box-shadow:0 0 0 10px rgba(255,122,26,0);filter:brightness(1.15)}}
+.gs-ic{cursor:pointer}
 @keyframes gsGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,122,26,0))}50%{filter:drop-shadow(0 0 10px rgba(255,122,26,.45))}}
 @keyframes gsHop{0%,70%,100%{transform:none}80%{transform:translateY(-3px) rotate(-10deg)}90%{transform:translateY(0) rotate(6deg)}}
-@media (prefers-reduced-motion:reduce){.gs-box,.gs-h span{animation:none}}
+@media (prefers-reduced-motion:reduce){.gs-box,.gs-h span,.gs-box .gs-ic{animation:none!important}}
 .gs-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 2px}
 .gs-chips::-webkit-scrollbar{display:none}
 .gs-chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
@@ -1427,7 +1430,15 @@ $("q").addEventListener("input",renderModels);
 const GSV=[["epkinh",/\bep (kinh|cam ung)\b|\bep kinh\b/],["sac",/\b(chan|cong|cum) sac\b|\bsac\b/],["man",/\b(man( hinh)?|lcd|oled|soc man|liet cam ung)\b/],["pin",/\bpin\b/],["faceid",/\bface ?id\b|\b(face|fai|phay|fay|phai|faid)\b/],["cam",/\b(camera|cam)\b/],
  ["lung",/\b(kinh )?lung\b|\bvo\b/],["main",/\bmain\b|\bic\b|\bmat nguon\b|\bnguon\b/],["nuoc",/\b(vao )?nuoc\b/],["loa",/\b(loa|mic|rung)\b/],["epkinh",/\bkinh\b/]];
 const GSM=/\b(thu mua|thu cu|thu xac|ban may|thu may|dinh gia|thu|ban)\b/;
-const GCHIP=[["Thay màn hình","thay màn hình"],["Thay pin","thay pin"],["Ép kính","ép kính"],["Chân sạc","chân sạc"],["Camera","camera"],["Face ID","face id"],["Kính lưng","kính lưng"],["Sửa main","sửa main"],["Thu mua máy cũ","thu mua"]];
+const GCHIP=[["Thay màn hình","thay màn hình"],["Thay pin","thay pin"],["Ép kính","ép kính"],["Face ID","face id"],["Chân sạc","chân sạc"],["Camera","camera"],["Kính lưng","kính lưng"],["Sửa main","sửa main"],["Loa, mic","loa"],["Vào nước","vào nước"],["Thu mua máy cũ","thu mua"],["Thu xác máy hư","thu xác"]];
+const GSUG=["thay pin iPhone 13 Pro Max","ép kính 12 Pro Max","Face ID iPhone 11","màn hình Samsung A52","thu mua iPhone 14 Pro Max","camera iPhone 15 Pro","chân sạc Redmi Note 12","kính lưng iPhone 14","thay pin Samsung S23 Ultra","màn hình OPPO Reno8","thu mua Galaxy Z Flip5","sửa main iPhone X"];
+(()=>{const q=$("gq");if(!q)return;let i=0,c=0,del=false,tm=0;const base="Bạn cần tìm? ";const red=!matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const step=()=>{if(document.activeElement===q||q.value){tm=setTimeout(step,1200);return;}const w=GSUG[i];
+    if(red){q.placeholder=base+w;i=(i+1)%GSUG.length;tm=setTimeout(step,2600);return;}
+    if(!del){c++;q.placeholder=base+w.slice(0,c);if(c>=w.length){del=true;tm=setTimeout(step,1600);return;}tm=setTimeout(step,70);}
+    else{c=Math.max(0,c-3);q.placeholder=base+w.slice(0,c);if(!c){del=false;i=(i+1)%GSUG.length;tm=setTimeout(step,300);return;}tm=setTimeout(step,30);}};
+  q.addEventListener("focus",()=>{q.placeholder="Gõ tên máy, lỗi... VD: pin 13 Pro Max"});q.addEventListener("blur",()=>{if(!q.value){c=0;del=false}});
+  tm=setTimeout(step,1500);document.querySelector(".gs-ic").addEventListener("click",e=>{e.preventDefault();q.focus()});})();
 const gk=v=>v==null?"":v<1000?v+"k":v%100?v.toLocaleString("vi-VN")+"k":Math.floor(v/1000)+"tr"+(v%1000?v%1000/100:"");
 let gsL=[],gsI=-1;
 function gsSearch(raw){let t=" "+fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "))+" ";let s=null,mua=GSM.test(t)&&!/\bthay\b/.test(t);
