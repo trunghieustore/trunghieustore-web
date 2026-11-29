@@ -1411,7 +1411,7 @@ function gsSearch(raw){let t=" "+fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "))+
   if(term&&term.replace(/ /g,"").length>=2){for(const [bk,B] of Object.entries(BR)){if(bk==="khac")continue;
     for(const [ser,list] of Object.entries(B.series))list.forEach((m,mi)=>{if(out.length>=80||!qMatch(m.n,term)||(mua&&!BUY[m.n]))return;
       const sv=mua?"mua":(s&&services(bk,m).includes(s)?s:null);let p=null;
-      if(sv&&sv!=="mua"&&sv!=="faceid")p=minPrice(types(bk,m,sv));
+      if(sv&&sv!=="mua"&&sv!=="faceid")p=minPrice(types(bk,m,sv));else if(sv==="faceid"&&m.fid&&FID[m.fid])p=FID[m.fid][1][0];
       out.push({b:bk,ser,mi,n:m.n,s:sv,p});});}
     const ex=term.replace(/ /g,""),sc=n=>{const a=norm(n).replace(/ /g,"");return a.endsWith(ex)?0:1};
     out.sort((a,c)=>(s&&!mua?(!c.s-!a.s)*-1:0)||sc(a.n)-sc(c.n)||(a.b==="iphone"?0:1)-(c.b==="iphone"?0:1)||a.n.length-c.n.length);}
