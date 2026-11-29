@@ -1445,9 +1445,9 @@ const GSUG=["thay pin iPhone 13 Pro Max","ép kính 12 Pro Max","Face ID iPhone 
   tm=setTimeout(step,1500);document.querySelector(".gs-ic").addEventListener("click",e=>{e.preventDefault();q.focus()});})();
 (()=>{const box=$("gsChips");if(!box||!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;let hold=false;
   ["pointerenter","touchstart","focusin"].forEach(ev=>box.addEventListener(ev,()=>hold=true,{passive:true}));["pointerleave","touchend","focusout"].forEach(ev=>box.addEventListener(ev,()=>setTimeout(()=>hold=false,1500),{passive:true}));
-  const tick=()=>{const r=box.querySelector(".gs-rail");if(r&&!hold&&!document.hidden&&r.lastElementChild){const b=r.lastElementChild,w=b.getBoundingClientRect().width+8;
-      r.style.transition="none";r.prepend(b);r.style.transform=`translateX(${-w}px)`;void r.offsetWidth;
-      r.style.transition="transform .9s cubic-bezier(.34,1.8,.5,1)";r.style.transform="translateX(0)";}
+  const tick=()=>{const r=box.querySelector(".gs-rail");if(r&&!hold&&!document.hidden&&r.firstElementChild){const b=r.firstElementChild,w=b.getBoundingClientRect().width+8;
+      r.style.transition="transform .9s cubic-bezier(.34,1.8,.5,1)";r.style.transform=`translateX(${-w}px)`;
+      setTimeout(()=>{r.style.transition="none";r.append(b);r.style.transform="translateX(0)";void r.offsetWidth;},950);}
     setTimeout(tick,2600);};setTimeout(tick,2600);})();
 const gk=v=>v==null?"":v<1000?v+"k":v%100?v.toLocaleString("vi-VN")+"k":Math.floor(v/1000)+"tr"+(v%1000?v%1000/100:"");
 let gsL=[],gsI=-1;
