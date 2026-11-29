@@ -382,14 +382,14 @@ body.mua .free,body.mua #s1,body.mua #s2,body.mua #s3,body.mua #s4,body.mua #quy
 .tm-cond button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tm-cond button[aria-pressed="true"] small{color:inherit;opacity:.75}
 .tm-flags{margin-top:14px}
-.tm-flags .tf-z{display:flex;gap:8px;max-width:520px;margin:0 auto 14px;background:color-mix(in oklab,var(--accent) 8%,var(--surface));border:2px solid var(--accent);border-radius:18px;padding:6px;box-shadow:0 12px 28px -16px var(--accent)}
-.tm-flags .tf-z button{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:2px;border:2px solid transparent;background:var(--surface);border-radius:14px;padding:12px 6px;font:800 1rem/1.2 var(--f-body);color:var(--ink);cursor:pointer;transition:transform .3s var(--ease),background .3s}
-.tm-flags .tf-z button small{font:600 .7rem/1.25 var(--f-body);color:var(--muted)}
-.tm-flags .tf-z .zi{font-size:1.4rem;line-height:1}
-.tm-flags .tf-z button[data-z="0"][aria-pressed="true"]{background:#12a150;color:#fff;border-color:#0d7a3c;transform:scale(1.03)}
-.tm-flags .tf-z button[data-z="1"][aria-pressed="true"]{background:#f59e0b;color:#1a0b00;border-color:#c27c06;transform:scale(1.03)}
+.tm-flags .tf-z{display:flex;gap:8px;max-width:380px;margin:0 auto 10px;background:color-mix(in oklab,var(--accent) 6%,var(--surface));border:1.5px solid var(--accent);border-radius:14px;padding:4px;box-shadow:0 8px 18px -14px var(--accent)}
+.tm-flags .tf-z button{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:1px;border:1.5px solid transparent;background:var(--surface);border-radius:10px;padding:6px 4px;font:800 .85rem/1.2 var(--f-body);color:var(--ink);cursor:pointer;transition:transform .3s var(--ease),background .3s}
+.tm-flags .tf-z button small{font:600 .62rem/1.2 var(--f-body);color:var(--muted)}
+.tm-flags .tf-z .zi{font-size:1rem;line-height:1}
+.tm-flags .tf-z button[data-z="0"][aria-pressed="true"]{background:#12a150;color:#fff;border-color:#0d7a3c;transform:none}
+.tm-flags .tf-z button[data-z="1"][aria-pressed="true"]{background:#f59e0b;color:#1a0b00;border-color:#c27c06;transform:none}
 .tm-flags .tf-z button[aria-pressed="true"] small{color:inherit;opacity:.85}
-.tm-flags .tf-zh{text-align:center;font:900 1.08rem var(--f-body);margin:4px 0 8px}.tm-flags .tf-zh b{display:inline-block;margin-left:6px;font:800 .72rem var(--f-body);color:#fff;background:#12a150;border-radius:999px;padding:3px 9px;vertical-align:middle}.tm-flags .tf-zh.req b{background:#e5484d}
+.tm-flags .tf-zh{text-align:center;font:800 .92rem var(--f-body);margin:2px 0 6px}.tm-flags .tf-zh b{display:inline-block;margin-left:6px;font:800 .64rem var(--f-body);color:#fff;background:#12a150;border-radius:999px;padding:2px 7px;vertical-align:middle}.tm-flags .tf-zh.req b{background:#e5484d}
 .tm-flags .tf-z.need-z{border-color:#e5484d;animation:zNeed 1.8s ease-in-out infinite}
 @keyframes zNeed{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}50%{box-shadow:0 0 0 7px rgba(229,72,77,0)}}
 .tm-res .tm-goz{border:0;background:#16c8f0;color:#04202b;font:800 .9rem var(--f-body);border-radius:999px;padding:9px 16px;cursor:pointer}
