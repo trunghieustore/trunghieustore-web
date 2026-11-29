@@ -588,6 +588,12 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 @media (prefers-reduced-motion:reduce){.gs-chips{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
 .gs-chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
 .gs-chips button:hover{border-color:var(--accent);color:var(--accent)}
+.gs-ph{display:none}.gs.pin .gs-ph{display:block}
+.gs.pin .gs-box{position:fixed;top:var(--gst);left:var(--gsl);width:var(--gsw);z-index:24;margin:0;padding:3px 6px;transform:none;animation:none;background:linear-gradient(135deg,#1747c9,#2f6bff) padding-box,linear-gradient(90deg,#7aa6ff,#bcd3ff,#7aa6ff) border-box;box-shadow:0 10px 26px -10px rgba(30,90,255,.85)}
+.gs.pin .gs-box input{padding:7px 4px;color:#fff}.gs.pin .gs-box input::placeholder{color:rgba(255,255,255,.78)}
+.gs.pin .gs-ic{width:34px;height:34px;background:#fff;color:#1d55e6;box-shadow:none}
+.gs.pin .gs-x{width:30px;height:30px}
+.gs.pin .gs-res{position:fixed;top:calc(var(--gst) + var(--gsh) + 6px)!important;left:var(--gsl);right:auto;width:var(--gsw);z-index:24}
 .gs-res{position:absolute;left:0;right:0;top:58px;background:var(--surface);border:2px solid var(--accent);border-radius:18px;box-shadow:0 24px 50px -20px rgba(0,0,0,.45);max-height:min(62vh,460px);overflow-y:auto}
 .gs-res button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:12px 16px;cursor:pointer}
 .gs-res button:last-child{border-bottom:0}
@@ -1781,6 +1787,12 @@ tt:'<svg class="bi" width="20" height="20" viewBox="0 0 24 24" fill="currentColo
 map:'<svg class="bi" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5l5.5-2 7 2 5.5-2v15l-5.5 2-7-2-5.5 2z" fill="#e8f0fe"/><path d="M8.5 3.5v15" stroke="#c6d4ee" stroke-width="1"/><path d="M3 14.5l6-4 6 5 6-4" fill="none" stroke="#34a853" stroke-width="2.4" stroke-linecap="round"/><path d="M3 9l18 6" fill="none" stroke="#fbbc04" stroke-width="2" stroke-linecap="round"/><path d="M16 1.5a4.5 4.5 0 00-4.5 4.5c0 3.4 4.5 8 4.5 8s4.5-4.6 4.5-8A4.5 4.5 0 0016 1.5z" fill="#ea4335" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="6" r="1.7" fill="#fff"/></svg>'};
 const deco=root=>root.querySelectorAll('a.btn-call,a.btn-zalo,a.btn-fb,a.btn-tt,a.btn-map').forEach(a=>{if(a.dataset.deco)return;a.dataset.deco=1;const k=["call","zalo","fb","tt","map"].find(x=>a.classList.contains("btn-"+x));a.insertAdjacentHTML("afterbegin",I[k]);if(!a.closest(".bar"))a.insertAdjacentHTML("beforeend",'<span class="go" aria-hidden="true">›</span>');});
 document.querySelectorAll(".fab[data-i]").forEach(a=>a.insertAdjacentHTML("afterbegin",I[a.dataset.i]));deco(document);new MutationObserver(()=>deco(document)).observe(document.body,{childList:true,subtree:true});})();
+
+/* Thanh tìm kiếm dính dưới logo khi lướt xuống, nhỏ lại và đổi xanh */
+(()=>{const g=$("gs"),bx=g&&g.querySelector(".gs-box"),mhd=$("minihead");if(!bx)return;const sp=document.createElement("div");sp.className="gs-ph";bx.after(sp);let tk=0;
+const up=()=>{tk=0;const was=g.classList.contains("pin"),top=(mhd&&mhd.classList.contains("show")?mhd.getBoundingClientRect().bottom:0)+8,r=(was?sp:bx).getBoundingClientRect(),pin=r.top<top;
+if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",top+"px");g.style.setProperty("--gsl",r.left+"px");g.style.setProperty("--gsw",r.width+"px");g.classList.toggle("pin",pin);if(pin)g.style.setProperty("--gsh",bx.offsetHeight+"px");};
+const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();})();
 </script>
 
 </body>
