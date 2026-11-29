@@ -508,50 +508,50 @@ body.scrl .lit{translate:0 -6px;border-color:#16c8f0!important;box-shadow:0 6px 
 footer{padding-block:2.4rem 1rem;color:var(--muted);font-size:.85rem;text-align:center}
 footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8rem}
 /* ---------- BANNER ƯU ĐÃI CHẠY LIÊN TỤC ---------- */
-.ad{position:relative;margin:14px auto 18px;max-width:980px;border-radius:24px;overflow:hidden;box-shadow:0 24px 50px -24px rgba(0,0,0,.55);touch-action:pan-y}
-.ad-track{display:flex;transition:transform .8s var(--ease)}
-.ad-s{position:relative;flex:0 0 100%;min-height:clamp(220px,32vw,300px);display:flex;align-items:center;overflow:hidden;color:#fff;isolation:isolate;font-family:var(--f-body)}
-.ad-s::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.3) 48%,rgba(0,0,0,0) 70%);pointer-events:none}
-.ad-c1{background:radial-gradient(120% 140% at 85% 20%,#ff7a1a 0%,#c24700 40%,#1a0b00 80%)}
-.ad-c2{background:radial-gradient(120% 140% at 85% 20%,#b78bff 0%,#5b2fc4 42%,#0d0620 80%)}
-.ad-c3{background:radial-gradient(120% 140% at 85% 20%,#3ad07a 0%,#0f7a3e 42%,#04140a 80%)}
-.ad-c4{background:radial-gradient(120% 140% at 85% 20%,#4dd3ff 0%,#1675c4 42%,#04111e 80%)}
-.ad-c5{background:radial-gradient(120% 140% at 85% 20%,#ffb020 0%,#e05a00 42%,#140800 80%)}
-.ad-c6{background:radial-gradient(120% 140% at 85% 20%,#4d90ff 0%,#1b4fc4 42%,#050b1e 80%)}
-.ad-tx{position:relative;z-index:2;width:58%;padding:20px 0 34px clamp(16px,4vw,44px)}
-.ad-k{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.06em;opacity:.9}
-.ad-k img{height:16px;width:auto}
-.ad h3{margin:.35rem 0 .35rem;font-family:var(--f-body);font-size:clamp(1.2rem,4vw,2.2rem);line-height:1.15;font-weight:900;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.45)}
-.ad h3 em{font-style:normal;display:block;color:#ffe08a}
-.ad-c2 h3 em{color:#e3d2ff}.ad-c4 h3 em,.ad-c6 h3 em{color:#bfe6ff}.ad-c3 h3 em{color:#b9ffd2}
-.ad-part h3 em{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:.2rem;font-size:.82em;min-height:1.2em}
-.ad-part .am{color:#fff;font-weight:800;font-size:.8em}
-.ad-part .ap{background:#fff;color:#141210;border-radius:10px;padding:0 8px;font-size:.95em;box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
-.ad-part .ap.flip{animation:adFlip .45s var(--ease)}
-@keyframes adFlip{0%{transform:translateY(6px) scale(.9);opacity:.2}100%{transform:none;opacity:1}}
-.ad p{margin:0 0 .6rem;font-size:clamp(.8rem,2.2vw,1rem);line-height:1.4;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.5)}
-.ad-ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.8rem}
-.ad-ch span{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:700}
-.ad-go{border:0;border-radius:999px;background:#fff;color:#141210;font:inherit;font-weight:800;font-size:.88rem;padding:9px 16px;cursor:pointer;box-shadow:0 8px 18px -8px rgba(0,0,0,.6)}
-.ad-ph{position:absolute;z-index:0;right:2%;top:50%;height:112%;width:auto;max-width:40%;object-fit:contain;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6));transform:translate(30px,-50%) rotate(8deg);opacity:0;transition:transform 1.2s var(--ease),opacity 1s}
-.ad-s.on .ad-ph{transform:translate(0,-50%) rotate(4deg);opacity:1}
-.ad-pv{position:absolute;z-index:0;right:3%;top:50%;translate:0 -50%;width:38%;height:86%;display:grid;place-items:center}
-.ad-pv svg{width:auto;height:100%;max-width:100%;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55));animation:adPop .45s var(--ease)}
-.ad-pv img{height:92%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55));animation:adPop .45s var(--ease)}
-.ad-s[data-part="cam"] .ad-pv img{height:60%;max-width:78%}
-.ad-s[data-part="fid"] .ad-pv img{height:72%;max-width:92%}
-@keyframes adPop{0%{transform:translateX(18px) scale(.86) rotate(6deg);opacity:0}100%{transform:none;opacity:1}}
-.ad-tx>*{transform:translateY(14px);opacity:0;transition:transform .7s var(--ease),opacity .7s}
-.ad-s.on .ad-tx>*{transform:none;opacity:1}
-.ad-s.on .ad-tx>:nth-child(2){transition-delay:.1s}.ad-s.on .ad-tx>:nth-child(3){transition-delay:.18s}.ad-s.on .ad-tx>:nth-child(4){transition-delay:.24s}.ad-s.on .ad-tx>:nth-child(5){transition-delay:.3s}
-.ad-dots{position:absolute;left:0;right:0;bottom:10px;z-index:3;display:flex;justify-content:center;gap:6px}
-.ad-dots button{border:0;padding:0;width:20px;height:5px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden;cursor:pointer}
-.ad-dots button i{display:block;height:100%;width:0;background:#fff}
-.ad-dots button.on i{animation:adBar 5s linear forwards}
-.ad.pause .ad-dots button.on i{animation-play-state:paused}
-@keyframes adBar{to{width:100%}}
-@media (max-width:560px){.ad{border-radius:18px}.ad-s{min-height:236px}.ad-tx{width:60%;padding:16px 0 30px 16px}.ad-ph{max-width:40%;height:88%;right:-2%}.ad-pv{width:35%;height:80%;right:1%}
-  .ad h3{font-size:1.2rem}.ad p{font-size:.78rem}.ad-ch span{font-size:.66rem;padding:2px 8px}.ad-go{font-size:.8rem;padding:7px 12px}}
+.kmx{position:relative;margin:14px auto 18px;max-width:980px;border-radius:24px;overflow:hidden;box-shadow:0 24px 50px -24px rgba(0,0,0,.55);touch-action:pan-y}
+.kmx-track{display:flex;transition:transform .8s var(--ease)}
+.kmx-s{position:relative;flex:0 0 100%;min-height:clamp(220px,32vw,300px);display:flex;align-items:center;overflow:hidden;color:#fff;isolation:isolate;font-family:var(--f-body)}
+.kmx-s::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.3) 48%,rgba(0,0,0,0) 70%);pointer-events:none}
+.kmx-c1{background:radial-gradient(120% 140% at 85% 20%,#ff7a1a 0%,#c24700 40%,#1a0b00 80%)}
+.kmx-c2{background:radial-gradient(120% 140% at 85% 20%,#b78bff 0%,#5b2fc4 42%,#0d0620 80%)}
+.kmx-c3{background:radial-gradient(120% 140% at 85% 20%,#3ad07a 0%,#0f7a3e 42%,#04140a 80%)}
+.kmx-c4{background:radial-gradient(120% 140% at 85% 20%,#4dd3ff 0%,#1675c4 42%,#04111e 80%)}
+.kmx-c5{background:radial-gradient(120% 140% at 85% 20%,#ffb020 0%,#e05a00 42%,#140800 80%)}
+.kmx-c6{background:radial-gradient(120% 140% at 85% 20%,#4d90ff 0%,#1b4fc4 42%,#050b1e 80%)}
+.kmx-tx{position:relative;z-index:2;width:58%;padding:20px 0 34px clamp(16px,4vw,44px)}
+.kmx-k{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.06em;opacity:.9}
+.kmx-k img{height:16px;width:auto}
+.kmx h3{margin:.35rem 0 .35rem;font-family:var(--f-body);font-size:clamp(1.2rem,4vw,2.2rem);line-height:1.15;font-weight:900;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.kmx h3 em{font-style:normal;display:block;color:#ffe08a}
+.kmx-c2 h3 em{color:#e3d2ff}.kmx-c4 h3 em,.kmx-c6 h3 em{color:#bfe6ff}.kmx-c3 h3 em{color:#b9ffd2}
+.kmx-part h3 em{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:.2rem;font-size:.82em;min-height:1.2em}
+.kmx-part .am{color:#fff;font-weight:800;font-size:.8em}
+.kmx-part .ap{background:#fff;color:#141210;border-radius:10px;padding:0 8px;font-size:.95em;box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
+.kmx-part .ap.flip{animation:kmxFlip .45s var(--ease)}
+@keyframes kmxFlip{0%{transform:translateY(6px) scale(.9);opacity:.2}100%{transform:none;opacity:1}}
+.kmx p{margin:0 0 .6rem;font-size:clamp(.8rem,2.2vw,1rem);line-height:1.4;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.kmx-ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.8rem}
+.kmx-ch span{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:700}
+.kmx-go{border:0;border-radius:999px;background:#fff;color:#141210;font:inherit;font-weight:800;font-size:.88rem;padding:9px 16px;cursor:pointer;box-shadow:0 8px 18px -8px rgba(0,0,0,.6)}
+.kmx-ph{position:absolute;z-index:0;right:2%;top:50%;height:112%;width:auto;max-width:40%;object-fit:contain;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6));transform:translate(30px,-50%) rotate(8deg);opacity:0;transition:transform 1.2s var(--ease),opacity 1s}
+.kmx-s.on .kmx-ph{transform:translate(0,-50%) rotate(4deg);opacity:1}
+.kmx-pv{position:absolute;z-index:0;right:3%;top:50%;translate:0 -50%;width:38%;height:86%;display:grid;place-items:center}
+.kmx-pv svg{width:auto;height:100%;max-width:100%;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55));animation:kmxPop .45s var(--ease)}
+.kmx-pv img{height:92%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55));animation:kmxPop .45s var(--ease)}
+.kmx-s[data-part="cam"] .kmx-pv img{height:60%;max-width:78%}
+.kmx-s[data-part="fid"] .kmx-pv img{height:72%;max-width:92%}
+@keyframes kmxPop{0%{transform:translateX(18px) scale(.86) rotate(6deg);opacity:0}100%{transform:none;opacity:1}}
+.kmx-tx>*{transform:translateY(14px);opacity:0;transition:transform .7s var(--ease),opacity .7s}
+.kmx-s.on .kmx-tx>*{transform:none;opacity:1}
+.kmx-s.on .kmx-tx>:nth-child(2){transition-delay:.1s}.kmx-s.on .kmx-tx>:nth-child(3){transition-delay:.18s}.kmx-s.on .kmx-tx>:nth-child(4){transition-delay:.24s}.kmx-s.on .kmx-tx>:nth-child(5){transition-delay:.3s}
+.kmx-dots{position:absolute;left:0;right:0;bottom:10px;z-index:3;display:flex;justify-content:center;gap:6px}
+.kmx-dots button{border:0;padding:0;width:20px;height:5px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden;cursor:pointer}
+.kmx-dots button i{display:block;height:100%;width:0;background:#fff}
+.kmx-dots button.on i{animation:kmxBar 5s linear forwards}
+.kmx.pause .kmx-dots button.on i{animation-play-state:paused}
+@keyframes kmxBar{to{width:100%}}
+@media (max-width:560px){.kmx{border-radius:18px}.kmx-s{min-height:236px}.kmx-tx{width:60%;padding:16px 0 30px 16px}.kmx-ph{max-width:40%;height:88%;right:-2%}.kmx-pv{width:35%;height:80%;right:1%}
+  .kmx h3{font-size:1.2rem}.kmx p{font-size:.78rem}.kmx-ch span{font-size:.66rem;padding:2px 8px}.kmx-go{font-size:.8rem;padding:7px 12px}}
 /* ---------- TÌM KIẾM DỊCH VỤ ---------- */
 .gs{position:relative;z-index:15;margin:18px auto 6px;max-width:720px}
 .gs-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--accent);border-radius:999px;padding:4px 8px 4px 16px;box-shadow:0 10px 30px -14px rgba(224,90,0,.6);color:var(--accent)}
@@ -717,7 +717,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
     <div class="gs-chips" id="gsChips"></div>
     <div class="gs-res" id="gsRes" hidden></div>
   </div>
-  <div class="ad" id="ad" aria-roledescription="carousel" aria-label="Ưu đãi Trung Hieu Store"><div class="ad-track" id="adT"><div class="ad-s ad-c3 ad-part" data-part="pin" role="group" aria-label="1 / 6"><div class="ad-pv" aria-hidden="true"></div><div class="ad-tx"><span class="ad-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay pin iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Pin nguyên quả, bảo hành 12 tháng, lỗi là đổi.</p><div class="ad-ch"><span>Thay 20–30 phút</span></div><button type="button" class="ad-go" data-go="pin">Xem giá pin ›</button></div></div><div class="ad-s ad-c4 ad-part" data-part="man" role="group" aria-label="2 / 6"><div class="ad-pv" aria-hidden="true"></div><div class="ad-tx"><span class="ad-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay màn iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Màn LCD, OLED, zin tháo máy. Lấy liền 30–45 phút.</p><div class="ad-ch"><span>Bảo hành đến 9 tháng</span></div><button type="button" class="ad-go" data-go="man">Xem giá màn ›</button></div></div><div class="ad-s ad-c1 ad-part" data-part="cam" role="group" aria-label="3 / 6"><div class="ad-pv" aria-hidden="true"></div><div class="ad-tx"><span class="ad-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay camera sau iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Camera rung, mờ, không lấy nét, đen camera.</p><div class="ad-ch"><span>Bảo hành 6 tháng</span></div><button type="button" class="ad-go" data-go="cam">Xem giá camera ›</button></div></div><div class="ad-s ad-c2 ad-part" data-part="fid" role="group" aria-label="4 / 6"><div class="ad-pv" aria-hidden="true"></div><div class="ad-tx"><span class="ad-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Sửa Face ID iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Face ID không kích hoạt, lỗi chiếu điểm, cam trước.</p><div class="ad-ch"><span>Bảo hành 3 tháng</span></div><button type="button" class="ad-go" data-go="fid">Xem giá Face ID ›</button></div></div><div class="ad-s ad-c5" role="group" aria-label="5 / 6"><img class="ad-ph" src="ph/g16p-deserttitanium.webp" alt="" loading="lazy"><div class="ad-tx"><span class="ad-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Kiểm tra máy <em>miễn phí</em></h3><p>Báo lỗi và giá trước khi sửa. Không sửa không mất phí.</p><div class="ad-ch"><span>🎁 Tặng cường lực mọi dịch vụ</span></div><button type="button" class="ad-go" data-go="sua">Xem bảng giá ›</button></div></div><div class="ad-s ad-c6" role="group" aria-label="6 / 6"><img class="ad-ph" src="ph/s25u-silverblue.webp" alt="" loading="lazy"><div class="ad-tx"><span class="ad-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thu mua máy cũ <em>giá cao</em></h3><p>iPhone, Samsung, iPad, tablet. Định giá qua Zalo, nhận tiền ngay.</p><div class="ad-ch"><span>Thu xác máy hư</span></div><button type="button" class="ad-go" data-go="mua">Xem giá thu ›</button></div></div></div><div class="ad-dots" id="adD"><button type="button" aria-label="Ưu đãi 1"><i></i></button><button type="button" aria-label="Ưu đãi 2"><i></i></button><button type="button" aria-label="Ưu đãi 3"><i></i></button><button type="button" aria-label="Ưu đãi 4"><i></i></button><button type="button" aria-label="Ưu đãi 5"><i></i></button><button type="button" aria-label="Ưu đãi 6"><i></i></button></div></div>
+  <div class="kmx" id="kmx" aria-roledescription="carousel" aria-label="Ưu đãi Trung Hieu Store"><div class="kmx-track" id="kmxT"><div class="kmx-s kmx-c3 kmx-part" data-part="pin" role="group" aria-label="1 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay pin iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Pin nguyên quả, bảo hành 12 tháng, lỗi là đổi.</p><div class="kmx-ch"><span>Thay 20–30 phút</span></div><button type="button" class="kmx-go" data-go="pin">Xem giá pin ›</button></div></div><div class="kmx-s kmx-c4 kmx-part" data-part="man" role="group" aria-label="2 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay màn iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Màn LCD, OLED, zin tháo máy. Lấy liền 30–45 phút.</p><div class="kmx-ch"><span>Bảo hành đến 9 tháng</span></div><button type="button" class="kmx-go" data-go="man">Xem giá màn ›</button></div></div><div class="kmx-s kmx-c1 kmx-part" data-part="cam" role="group" aria-label="3 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay camera sau iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Camera rung, mờ, không lấy nét, đen camera.</p><div class="kmx-ch"><span>Bảo hành 6 tháng</span></div><button type="button" class="kmx-go" data-go="cam">Xem giá camera ›</button></div></div><div class="kmx-s kmx-c2 kmx-part" data-part="fid" role="group" aria-label="4 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Sửa Face ID iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Face ID không kích hoạt, lỗi chiếu điểm, cam trước.</p><div class="kmx-ch"><span>Bảo hành 3 tháng</span></div><button type="button" class="kmx-go" data-go="fid">Xem giá Face ID ›</button></div></div><div class="kmx-s kmx-c5" role="group" aria-label="5 / 6"><img class="kmx-ph" src="ph/g16p-deserttitanium.webp" alt="" loading="lazy"><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Kiểm tra máy <em>miễn phí</em></h3><p>Báo lỗi và giá trước khi sửa. Không sửa không mất phí.</p><div class="kmx-ch"><span>🎁 Tặng cường lực mọi dịch vụ</span></div><button type="button" class="kmx-go" data-go="sua">Xem bảng giá ›</button></div></div><div class="kmx-s kmx-c6" role="group" aria-label="6 / 6"><img class="kmx-ph" src="ph/s25u-silverblue.webp" alt="" loading="lazy"><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thu mua máy cũ <em>giá cao</em></h3><p>iPhone, Samsung, iPad, tablet. Định giá qua Zalo, nhận tiền ngay.</p><div class="kmx-ch"><span>Thu xác máy hư</span></div><button type="button" class="kmx-go" data-go="mua">Xem giá thu ›</button></div></div></div><div class="kmx-dots" id="kmxD"><button type="button" aria-label="Ưu đãi 1"><i></i></button><button type="button" aria-label="Ưu đãi 2"><i></i></button><button type="button" aria-label="Ưu đãi 3"><i></i></button><button type="button" aria-label="Ưu đãi 4"><i></i></button><button type="button" aria-label="Ưu đãi 5"><i></i></button><button type="button" aria-label="Ưu đãi 6"><i></i></button></div></div>
   <div class="mode-sw" id="modeSw" role="tablist" aria-label="Chọn dịch vụ" data-r>
     <button type="button" role="tab" data-mode-sw="sua" aria-selected="true"><span class="mi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><span class="live" aria-hidden="true"></span><b>Sửa chữa</b><small>Báo giá thay màn, pin, Face ID...</small><span class="go">Bấm để xem ›</span><span class="go on">✓ Đang xem</span></button>
     <button type="button" role="tab" data-mode-sw="mua" aria-selected="false"><span class="mi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span><span class="live" aria-hidden="true"></span><b>Thu mua</b><small>Bán máy cũ, bán xác máy</small><span class="go">Bấm để xem ›</span><span class="go on">✓ Đang xem</span></button>
@@ -1439,7 +1439,7 @@ $("gsChips").innerHTML=GCHIP.map(([l,q])=>`<button type="button" data-q="${q}">$
 
 
 /* ===== Banner: mỗi tấm 2,8 giây; tấm linh kiện đổi hình theo từng đời máy mỗi 0,5 giây, giá đổi theo ===== */
-(()=>{const ad=$("ad");if(!ad)return;const T=$("adT"),S=[...T.children],D=[...$("adD").children];let i=0,tm0=0,pt=0,pk=0;
+(()=>{const ad=$("kmx");if(!ad)return;const T=$("kmxT"),S=[...T.children],D=[...$("kmxD").children];let i=0,tm0=0,pt=0,pk=0;
   const IPS=Object.values(BR.iphone.series).flat().filter(m=>!/^iPhone (6|7|8|SE)/.test(m.n)).reverse();
   const camP=m=>(types("iphone",m,"cam").find(t=>/cụm/.test(t.n))||{}).p;
   const PR={pin:m=>minPrice(types("iphone",m,"pin")),man:m=>minPrice(types("iphone",m,"man")),fid:m=>m.fid&&FID[m.fid]?FID[m.fid][1][0]:null,cam:camP};
@@ -1456,15 +1456,15 @@ $("gsChips").innerHTML=GCHIP.map(([l,q])=>`<button type="button" data-q="${q}">$
     cam:(m,j)=>`<img src="ph/${CAMI[m.n]}.webp" alt="Camera ${m.n}">`,
     manP:(m,j)=>{const g=grpOf(m.n);if(!g||!IMG[g])return SVG.man(m,j);const c=IMG[g][j%IMG[g].length];return `<img src="${imgSrc(g,c[0])}" alt="">`;}};
   const partStep=()=>{const sl=S[i];if(!sl||!sl.dataset.part)return;const k=sl.dataset.part,L=LIST[k];if(!L.length)return;const x=L[pk%L.length];
-    {const pv=sl.querySelector(".ad-pv");if(L.length===1&&pv.firstChild&&pk>0){pk++;return;}pv.innerHTML=SVG[k==="man"?"manP":k](x.m,pk);}sl.querySelector(".am").textContent=x.m.n;const ap=sl.querySelector(".ap");ap.textContent=gk(x.p);ap.classList.remove("flip");void ap.offsetWidth;ap.classList.add("flip");pk++;};
+    {const pv=sl.querySelector(".kmx-pv");if(L.length===1&&pv.firstChild&&pk>0){pk++;return;}pv.innerHTML=SVG[k==="man"?"manP":k](x.m,pk);}sl.querySelector(".am").textContent=x.m.n;const ap=sl.querySelector(".ap");ap.textContent=gk(x.p);ap.classList.remove("flip");void ap.offsetWidth;ap.classList.add("flip");pk++;};
   const go=n=>{i=(n+S.length)%S.length;T.style.transform=`translateX(${-i*100}%)`;S.forEach((s,k)=>s.classList.toggle("on",k===i));D.forEach((d,k)=>{d.classList.remove("on");void d.offsetWidth;d.classList.toggle("on",k===i)});
     clearInterval(pt);if(S[i].dataset.part){pk=Math.floor(Math.random()*20);partStep();pt=setInterval(()=>{if(!ad.classList.contains("pause"))partStep()},1200);}};
-  S.forEach((sl,k)=>{if(sl.dataset.part){const L=LIST[sl.dataset.part],x=L[k*3%L.length];sl.querySelector(".ad-pv").innerHTML=SVG[sl.dataset.part==="man"?"manP":sl.dataset.part](x.m,k);sl.querySelector(".am").textContent=x.m.n;sl.querySelector(".ap").textContent=gk(x.p);}});
+  S.forEach((sl,k)=>{if(sl.dataset.part){const L=LIST[sl.dataset.part],x=L[k*3%L.length];sl.querySelector(".kmx-pv").innerHTML=SVG[sl.dataset.part==="man"?"manP":sl.dataset.part](x.m,k);sl.querySelector(".am").textContent=x.m.n;sl.querySelector(".ap").textContent=gk(x.p);}});
   const tick=()=>{clearTimeout(tm0);tm0=setTimeout(()=>{if(!ad.classList.contains("pause"))go(i+1);tick();},5000);};
   D.forEach((d,k)=>d.addEventListener("click",()=>{go(k);tick();}));
   ad.addEventListener("mouseenter",()=>ad.classList.add("pause"));ad.addEventListener("mouseleave",()=>{ad.classList.remove("pause");tick();});
   let x0=null;ad.addEventListener("pointerdown",e=>{x0=e.clientX});ad.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));tick();}});
-  ad.addEventListener("click",e=>{const b=e.target.closest(".ad-go");if(!b)return;const g=b.dataset.go;
+  ad.addEventListener("click",e=>{const b=e.target.closest(".kmx-go");if(!b)return;const g=b.dataset.go;
     if(g==="mua"){setMode("mua",true);return;}setMode("sua");
     if(g==="sua"){glide($("s1"),-70);return;}
     const sv=g==="fid"?"faceid":g,cur=S[i].querySelector(".am"),nm=cur&&cur.textContent;let found=null;
