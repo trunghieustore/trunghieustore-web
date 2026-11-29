@@ -265,8 +265,8 @@ li.gift{color:var(--accent);font-weight:700}
 .svc .sp{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:700;font-size:.84rem;color:var(--muted)}
 .svc .hot{position:absolute;top:10px;left:10px;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--hot);color:#fff;border-radius:999px;padding:3px 7px}
 
-.types{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:1.6rem}
-.type{position:relative;overflow:hidden;cursor:pointer;width:min(100%,250px);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:16px;text-align:center;display:grid;gap:8px;justify-items:center}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,230px));justify-content:center;gap:10px;margin-top:1.4rem}
+.type{position:relative;overflow:hidden;cursor:pointer;width:100%;align-content:start;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:16px;text-align:center;display:grid;gap:8px;justify-items:center}
 .type .tn{font-weight:800;font-size:1.02rem;line-height:1.25;padding:0 24px}
 .q{display:flex;gap:4px;align-items:center;font-size:.72rem;color:var(--muted)}
 .q i{width:22px;height:6px;border-radius:3px;background:var(--line)}
@@ -275,6 +275,15 @@ li.gift{color:var(--accent);font-weight:700}
 .type .tp.na{font-family:var(--f-body);font-size:1.05rem;color:var(--muted)}
 .type .td{font-size:.84rem;color:var(--muted)}
 .type .tb{font-size:.78rem;font-weight:700;background:var(--soft);color:var(--accent);border-radius:999px;padding:3px 10px}
+.tp-o{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);line-height:1}
+.tp-o s{text-decoration-thickness:1.5px}
+.tp-o b,.r-old b{background:#e8262b;color:#fff;font-size:.7rem;font-weight:800;border-radius:6px;padding:2px 5px}
+.r-old{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:.35rem;color:#8fa3bd;font-size:.95rem}
+.fid td.p s{display:block;font-size:.74rem;color:var(--muted)}
+@media (max-width:560px){.types{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .type{padding:12px 8px;border-radius:16px;gap:6px}.type .tn{font-size:.9rem;padding:0 14px}.type .scr{width:44px;height:80px;border-radius:10px;border-width:2px}
+  .type .tp{font-size:1.1rem}.type .tp.na{font-size:.9rem}.type .td{font-size:.76rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .type .tb{font-size:.7rem;padding:2px 8px}.type .q{font-size:.66rem}.type .q i{width:16px;height:5px}.type .tp-tag{font-size:.64rem}.type .tick{transform:scale(.8);transform-origin:top right}}
 .typenote{margin:1rem auto 0;max-width:560px;text-align:center;color:var(--muted);font-size:.88rem}
 
 .fid{max-width:860px;margin:1.6rem auto 0;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px}
@@ -804,6 +813,8 @@ const $=id=>document.getElementById(id);
 const motionOK=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 const r50=v=>v==null?null:Math.round(v/50)*50;
 const vnd=v=>(v*1000).toLocaleString("vi-VN");
+/* Giá gạch: giá gốc +10%, giá bán = giá hiện tại (giảm 10% kích cầu, anh hiếu 29/11/2026) */
+const oldP=p=>Math.round(p*1.1/10)*10;
 const money=(p,from)=>p===0?"Miễn phí":`${from?"từ ":""}${vnd(p)}đ`;
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/\s+/g," ").trim();
 
@@ -1251,7 +1262,7 @@ function renderStage4(){
   $("p4").textContent=s==="faceid"?`Dòng ${m.n} được tô sáng trong bảng.`:"Chọn loại, giá hiện ngay bên dưới.";
   if(s==="faceid"){
     $("stage4").innerHTML=`<div class="fid ani"><table><thead><tr><th>Dòng máy</th>${FID_COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>`+
-      ["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"].filter(g=>FID[g]).map(g=>[g,FID[g]]).map(([g,[n,ps]],ri)=>`<tr class="${g===m.fid?"me":""}" style="--r:${ri}"><td style="--c:0">${n}</td>${ps.map((p,ci)=>`<td class="p" style="--c:${ci+1}">${p==null?"Liên hệ":vnd(p)}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
+      ["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"].filter(g=>FID[g]).map(g=>[g,FID[g]]).map(([g,[n,ps]],ri)=>`<tr class="${g===m.fid?"me":""}" style="--r:${ri}"><td style="--c:0">${n}</td>${ps.map((p,ci)=>`<td class="p" style="--c:${ci+1}">${p==null?"Liên hệ":`<s>${vnd(oldP(p))}</s>${vnd(p)}`}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
     st.t=0;return;
   }
   const ts=types(st.b,m,s);if(st.t>=ts.length)st.t=0;
@@ -1259,7 +1270,7 @@ function renderStage4(){
   if(s==="man"&&BR[st.b].kind==="ip"&&m.lcd)note=`<p class="typenote">${m.n} gốc dùng màn LCD nên không có loại OLED.</p>`;
   $("stage4").innerHTML=`<div class="types">`+ts.map((t,i)=>`<button class="type ani" style="--i:${i}" type="button" data-t="${i}" aria-pressed="${i===st.t}"><span class="tick">✓</span>
      ${s==="man"||s==="epkinh"?`<span class="scr ${/LCD/.test(t.n)?"lcd":/OLED/.test(t.n)?"oled":/zin/.test(t.n)?"zin":"gen"}" aria-hidden="true"><i></i></span>`:""}<span class="tn">${t.n}</span>${s==="main"||s==="nuoc"?"":`<span class="q">Chất lượng ${[1,2,3].map(x=>`<i class="${x<=t.q?"on":""}"></i>`).join("")}</span>`}
-     ${t.p==null?`<span class="tp na">${t.na||"Liên hệ báo giá"}</span>`:`<span class="tp">${money(t.p,t.from)}</span>`}
+     ${t.p==null?`<span class="tp na">${t.na||"Liên hệ báo giá"}</span>`:t.p===0?`<span class="tp">Miễn phí</span>`:`<span class="tp-o"><s>${vnd(oldP(t.p))}đ</s><b>-10%</b></span><span class="tp">${money(t.p,t.from)}</span>`}
      <span class="tp-tag"><i></i>Giá tham khảo</span><span class="td">${t.d}</span><span class="tb">Bảo hành ${t.bh}</span></button>`).join("")+`</div>`+note;
 }
 function renderResult(pop){
@@ -1269,7 +1280,7 @@ function renderResult(pop){
   else{const t=types(st.b,m,s)[st.t];name=t.n;price=t.p;from=!!t.from;var na=t.na;bh=t.bh;time=t.t;desc=t.d;}
   $("result").innerHTML=`<div class="big">${ill(s,st.b,m).replace('class="ill"','width="130" height="130"')}</div>
     <div class="rl">Giá và bảo hành</div><h3>${name}</h3><div class="rm">${m.n}</div>
-    <div class="price${price==null?" na":""}">${price==null?(typeof na!=="undefined"&&na||"Liên hệ báo giá"):price===0?"Miễn phí":`${from?"<small>từ </small>":""}${vnd(price)}<small> đ</small>`}</div>
+    <div class="price${price==null?" na":""}">${price==null?(typeof na!=="undefined"&&na||"Liên hệ báo giá"):price===0?"Miễn phí":`${from?"<small>từ </small>":""}${vnd(price)}<small> đ</small>`}</div>${price?`<div class="r-old"><s>${vnd(oldP(price))} đ</s><b>Giảm 10%</b></div>`:""}
     <span class="tmp">● Đang cập nhật, giá tham khảo</span>
     <div class="facts"><div class="fact"><div class="k">Bảo hành</div><div class="v">${bh}</div></div><div class="fact"><div class="k">Thời gian sửa</div><div class="v">${time}</div></div></div>
     <div class="giftline">🎁 Tặng kính cường lực khi sửa tại tiệm</div>
@@ -1476,7 +1487,7 @@ tmRender();
 function setMode(m,scroll){const mua=m==="mua";document.body.classList.toggle("mua",mua);$("thu-mua").hidden=!mua;
   document.querySelectorAll("[data-mode-sw]").forEach(x=>x.setAttribute("aria-selected",x.dataset.modeSw===m));
   if(mua)$("thu-mua").querySelectorAll("[data-r]").forEach(x=>x.classList.add("in"));
-  if(scroll){try{glide($("modeSw"),-70)}catch(e){}}}
+  if(scroll){try{mua?setTimeout(()=>glide($("tmB").closest(".tm-step"),-90),60):glide($("modeSw"),-70)}catch(e){}}}
 $("modeSw").addEventListener("click",e=>{const t=e.target.closest("[data-mode-sw]");if(t)setMode(t.dataset.modeSw,true);});
 if(/thu-mua|thu-xac/.test(location.hash))setMode("mua");
 $("result").addEventListener("click",e=>{if(e.target.id!=="copyq")return;const m=model();
