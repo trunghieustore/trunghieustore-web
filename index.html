@@ -574,6 +574,17 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 .gs-res .gn small{display:inline-block;margin-top:2px;font-weight:700;color:var(--g,var(--accent));filter:brightness(1.25)}
 body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:none;transition:opacity .3s}
 .gs-res .ge{padding:14px 16px;color:var(--muted)}
+.gs-res button{--g:var(--accent)!important;border-left:3px solid transparent}
+.gs-res button:nth-child(even){border-left-color:var(--accent)}
+.gs-res .gi.ph{background:#f4f4f5}
+.gs-res .gn small{color:var(--accent);filter:none}
+.gs-res .gp{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#ff8a2a,var(--accent));box-shadow:0 6px 14px -8px var(--accent);animation:gpPulse 2.4s ease-in-out infinite}
+.gs-res .gp::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:gpShine 2.4s ease-in-out infinite}
+.gs-res button:nth-child(2n) .gp,.gs-res button:nth-child(2n) .gp::after{animation-delay:.3s}
+.gs-res button:nth-child(3n) .gp,.gs-res button:nth-child(3n) .gp::after{animation-delay:.6s}
+@keyframes gpShine{0%,40%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+@keyframes gpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.gs-res .gp,.gs-res .gp::after{animation:none}}
 /* ---------- NÚT TRÒN NỔI (gọi, Zalo, chỉ đường) ---------- */
 .fabs{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:22;display:grid;gap:12px;justify-items:end}
 .fab{position:relative;isolation:isolate;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;color:#fff;text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,.55),inset 0 -2px 0 rgba(0,0,0,.18);transition:transform .3s var(--ease)}
