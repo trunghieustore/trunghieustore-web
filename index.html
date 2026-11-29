@@ -505,12 +505,17 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 .gs-chips::-webkit-scrollbar{display:none}
 .gs-chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
 .gs-chips button:hover{border-color:var(--accent);color:var(--accent)}
-.gs-res{position:absolute;left:0;right:0;top:58px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 50px -20px rgba(0,0,0,.45);max-height:min(62vh,460px);overflow-y:auto}
+.gs-res{position:absolute;left:0;right:0;top:58px;background:var(--surface);border:2px solid var(--accent);border-radius:18px;box-shadow:0 24px 50px -20px rgba(0,0,0,.45);max-height:min(62vh,460px);overflow-y:auto}
 .gs-res button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:12px 16px;cursor:pointer}
 .gs-res button:last-child{border-bottom:0}
 .gs-res button:hover,.gs-res button.on{background:var(--soft)}
 .gs-res .gn{flex:1;min-width:0}.gs-res .gn b{display:block}.gs-res .gn small{color:var(--muted)}
-.gs-res .gp{flex:none;font-weight:800;color:var(--accent);font-size:.92rem}
+.gs-res .gp{flex:none;font-weight:800;font-size:.86rem;color:#fff;background:var(--accent);border-radius:999px;padding:5px 11px}
+.gs-res button:nth-child(even){background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.gs-res button{border-left:4px solid var(--g,var(--accent))}
+.gs-res .gi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--g,var(--accent));color:#fff;font-weight:900;font-size:.95rem;box-shadow:0 6px 14px -6px var(--g,#000)}
+.gs-res .gn small{display:inline-block;margin-top:2px;font-weight:700;color:var(--g,var(--accent));filter:brightness(1.25)}
+body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:none;transition:opacity .3s}
 .gs-res .ge{padding:14px 16px;color:var(--muted)}
 /* ---------- NÚT TRÒN NỔI (gọi, Zalo, chỉ đường) ---------- */
 .fabs{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:22;display:grid;gap:12px;justify-items:end}
@@ -1348,7 +1353,7 @@ function gsSearch(raw){let t=" "+norm(raw).replace(/[^a-z0-9 +]/g," ")+" ";let s
 function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidden=true;return;}
   const r=gsSearch(v);gsL=[];let h="";
   if(r.list.length){r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
-    h+=`<button type="button" data-g="${gsL.length-1}"><span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":"từ "+gk(x.p)):"Xem giá ›"}</span></button>`;});}
+    h+=`<button type="button" data-g="${gsL.length-1}" style="--g:${BR[x.b].glow}"><span class="gi">${BR[x.b].n.slice(0,1)}</span><span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":"từ "+gk(x.p)):"Xem giá ›"}</span></button>`;});}
   else if(r.mua){gsL.push({go:"mua"});h=`<button type="button" data-g="0"><span class="gn"><b>Thu mua máy cũ</b><small>Chọn máy để xem giá thu</small></span><span class="gp">›</span></button>`;}
   else if(r.s){gsL.push({go:r.s});h=`<button type="button" data-g="0"><span class="gn"><b>${SVN[r.s]}</b><small>Chọn hãng và đời máy để xem giá, hoặc gõ thêm tên máy</small></span><span class="gp">›</span></button>`;}
   else h=`<div class="ge">Chưa tìm thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
