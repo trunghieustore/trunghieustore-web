@@ -574,6 +574,12 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 @media (prefers-reduced-motion:reduce){.gs-box,.gs-h span,.gs-box .gs-ic{animation:none!important}}
 .gs-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 2px}
 .gs-chips::-webkit-scrollbar{display:none}
+.gs-chips{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.gs-rail{display:flex;gap:8px;width:max-content;animation:gsRail 38s linear infinite}
+.gs-rail button{flex:none}
+.gs-chips:hover .gs-rail,.gs-chips:active .gs-rail,.gs-chips:focus-within .gs-rail{animation-play-state:paused}
+@keyframes gsRail{from{transform:translateX(calc(-50% - 4px))}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.gs-chips{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.gs-rail{animation:none}.gs-rail button[aria-hidden]{display:none}}
 .gs-chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
 .gs-chips button:hover{border-color:var(--accent);color:var(--accent)}
 .gs-res{position:absolute;left:0;right:0;top:58px;background:var(--surface);border:2px solid var(--accent);border-radius:18px;box-shadow:0 24px 50px -20px rgba(0,0,0,.45);max-height:min(62vh,460px);overflow-y:auto}
@@ -1485,7 +1491,7 @@ $("gq").addEventListener("keydown",e=>{const bs=[...$("gsRes").querySelectorAll(
   else if(e.key==="Escape")$("gsRes").hidden=true;});
 $("gsRes").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(b)gsGo(gsL[+b.dataset.g]);});
 document.addEventListener("click",e=>{if(!e.target.closest("#gs"))$("gsRes").hidden=true;});
-$("gsChips").innerHTML=GCHIP.map(([l,q])=>`<button type="button" data-q="${q}">${l}</button>`).join("");
+$("gsChips").innerHTML=(h=>`<div class="gs-rail">${h}${h.replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ')}</div>`)(GCHIP.map(([l,q])=>`<button type="button" data-q="${q}">${l}</button>`).join(""));
 
 
 
