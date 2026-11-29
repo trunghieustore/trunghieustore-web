@@ -1274,11 +1274,19 @@ function renderSeries(){
   $("series").classList.toggle("need",!st.pick);
 }
 /* Tìm máy: hiểu cách gõ tắt (ip 13 pm, s24u, rn13...) và tìm cả hãng khác */
+const TYPO=[[/\b(i ?phon|ifone|ip?hone?|iphne|aiphone|aifone|iphome|ihpone|iphoen|iphonr|ipjone|ipone|ifon)(?=\d|\b)/g,"iphone "],[/\b(ipat|aipad|ipadd|ipas)\b/g,"ipad"],
+ [/\b(sam ?sung?|sam ?sum|samxung|samsumg|samsong|sámung|sansung|sam)\b/g,"galaxy"],[/\b(opo|opppo|ôp)\b/g,"oppo"],[/\b(xiaome|siaomi|xiomi|xaomi|xiami|xioami|shaomi|xiao mi)\b/g,"xiaomi"],[/\b(redmy|remi|redme|redmj)\b/g,"redmi"],[/\b(realmi|relme|reamle|realmy)\b/g,"realme"],[/\b(vivio|vjvo|vvo)\b/g,"vivo"],
+ [/(\d)\s?(pro ?ma[xc]?|promax|proma|pr ?max|po max|pro mac)\b/g,"$1 pro max"],[/\b(pro ?ma[xc]?|promax|proma|pr ?max)\b/g,"pro max"],[/\b(xs|pro|\d+) (mac|mx|ma|mã|maxx)\b/g,"$1 max"],[/\b(por|rpo|prro|proo)\b/g,"pro"],[/\b(plush|plut|pluss|plusd|pluc|plux)\b/g,"plus"],[/\b(mi ni|minni|mnii)\b/g,"mini"],[/\b(utra|ultral|untra|unltra|ulta|utral)\b/g,"ultra"],
+ [/\b(pinn|pjn|pim|piin|pinf)\b/g,"pin"],[/\b(mang hinh|man hih|man hinhh|mn hinh|mam hinh|man hjnh|man ninh)\b/g,"man hinh"],[/\b(camra|camerra|cammera|cammer|camere|cameraa|camara|camre|camear|camr)\b/g,"camera"],
+ [/\b(faceid|fai id|phay id|phai id|fe id|face ai|fes id|face it|faid id|fai ai)\b/g,"face id"],[/\b(chan xac|chan sacc|chân xạc|chan sat)\b/g,"chan sac"],[/\b(ep kin|ep kinhh)\b/g,"ep kinh"],[/\b(kinh lumg|kinh luong)\b/g,"kinh lung"],[/\b(mainboard|main board|bo mach)\b/g,"main"]];
+const fixTypo=t=>{for(const [r,v] of TYPO)t=t.replace(r,v);return t.replace(/\s+/g," ").trim()};
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[b.length]};
+const fz=(w,x)=>/^[a-z]{4,}$/.test(w)&&/^[a-z]+$/.test(x)&&(lev(w,x)<=(w.length>=7?2:1)||(x.length>w.length&&lev(w,x.slice(0,w.length))<=1));
 const ALIAS=[[/(\d)\s?(pm|prm)\b/g,"$1 pro max"],[/(\d)\s?p\b/g,"$1 pro"],[/\bip(hone)?\s?(?=\d|x|se)/g,"iphone "],[/\bip(hone)?\b/g,"iphone "],[/\bpm\b/g,"pro max"],[/\bprm\b/g,"pro max"],[/\bss\b/g,"galaxy "],[/\brn(?=\d)/g,"redmi note "],[/\bmi(?=\d)/g,"mi "],
  [/\b([sa]\d{2})u\b/g,"$1 ultra"],[/\bzfold/g,"z fold"],[/\bzflip/g,"z flip"],[/\bfold(?=\d)/g,"fold"],[/(\d)(pro|plus|max|mini|ultra|lite|fe)\b/g,"$1 $2"],[/\+/g," +"]];
-function qTerm(raw){let t=norm(raw);for(const [r,v] of ALIAS)t=t.replace(r,v);return t.replace(/\s+/g," ").trim()}
+function qTerm(raw){let t=fixTypo(norm(raw));for(const [r,v] of ALIAS)t=t.replace(r,v);return t.replace(/\s+/g," ").trim()}
 function qMatch(n,t){if(!t)return true;const a=norm(n).replace(/\+/g," +"),c=a.replace(/ /g,"");
-  return t.split(" ").every(w=>a.split(" ").some(x=>x.startsWith(w)||(w.length>2&&x.includes(w))))||c.includes(t.replace(/ /g,""));}
+  return t.split(" ").every(w=>a.split(" ").some(x=>x.startsWith(w)||(w.length>2&&x.includes(w))))||c.includes(t.replace(/ /g,""))||t.split(" ").every(w=>a.split(" ").some(x=>x.startsWith(w)||fz(w,x)));}
 const PRE=/^(iPhone|iPad|Galaxy|vivo|OPPO|Xiaomi|Realme|Redmi Note|Redmi) /;
 const mName=(n,b)=>{if(b==="tablet")return n.replace(/^Galaxy /,"");const m=n.match(PRE);return m&&!/^Redmi/.test(m[1])?`<span class="pre">${m[1]} </span>${n.slice(m[0].length)}`:n};
 function renderModels(){
@@ -1397,7 +1405,7 @@ const GSM=/\b(thu mua|thu cu|thu xac|ban may|thu may|dinh gia|thu|ban)\b/;
 const GCHIP=[["Thay màn hình","thay màn hình"],["Thay pin","thay pin"],["Ép kính","ép kính"],["Chân sạc","chân sạc"],["Camera","camera"],["Face ID","face id"],["Kính lưng","kính lưng"],["Sửa main","sửa main"],["Thu mua máy cũ","thu mua"]];
 const gk=v=>v==null?"":v<1000?v+"k":v%100?v.toLocaleString("vi-VN")+"k":Math.floor(v/1000)+"tr"+(v%1000?v%1000/100:"");
 let gsL=[],gsI=-1;
-function gsSearch(raw){let t=" "+norm(raw).replace(/[^a-z0-9 +]/g," ")+" ";let s=null,mua=GSM.test(t)&&!/\bthay\b/.test(t);
+function gsSearch(raw){let t=" "+fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "))+" ";let s=null,mua=GSM.test(t)&&!/\bthay\b/.test(t);
   for(const [k,r] of GSV)if(r.test(t)){s=k;t=t.replace(r," ");break;}
   t=t.replace(GSM," ").replace(/\b(thay|sua|gia|bao nhieu|dien thoai|may|cho|cua|de|bi|hu|hong|loi)\b/g," ");const term=qTerm(t);const out=[];
   if(term&&term.replace(/ /g,"").length>=2){for(const [bk,B] of Object.entries(BR)){if(bk==="khac")continue;
@@ -1408,6 +1416,7 @@ function gsSearch(raw){let t=" "+norm(raw).replace(/[^a-z0-9 +]/g," ")+" ";let s
     const ex=term.replace(/ /g,""),sc=n=>{const a=norm(n).replace(/ /g,"");return a.endsWith(ex)?0:1};
     out.sort((a,c)=>(s&&!mua?(!c.s-!a.s)*-1:0)||sc(a.n)-sc(c.n)||(a.b==="iphone"?0:1)-(c.b==="iphone"?0:1)||a.n.length-c.n.length);}
   return {s,mua,term,list:out.slice(0,10)};}
+const gsSearch0=gsSearch;gsSearch=function(raw){const r=gsSearch0(raw);if(r.list.length)return r;const t2=fixTypo(norm(raw)).replace(/\b(xiaomi|galaxy|samsung|apple|dien thoai)\b/g," ").replace(/\s+/g," ").trim();return t2&&t2!==fixTypo(norm(raw))?gsSearch0(t2):r;};
 function gsThumb(x){let g=null;try{const m=BR[x.b].series[x.ser][x.mi];g=BR[x.b].kind==="ip"?grpOf(m.n):grpAnd(x.b,m);}catch(e){}
   return g&&IMG[g]?`<span class="gi ph"><img src="${imgSrc(g,IMG[g][0][0])}" alt="" loading="lazy"></span>`:`<span class="gi">${BR[x.b].n.slice(0,1)}</span>`;}
 function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidden=true;return;}
