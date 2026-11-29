@@ -566,6 +566,10 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 .gs-box input{font-size:1.08rem;font-weight:600;padding:12px 4px}
 .gs-box input::placeholder{color:color-mix(in oklab,var(--ink) 55%,transparent);font-weight:500}
 @keyframes gsSpin{to{--gsa:360deg}}
+#gq::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.gs-x{flex:none;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:#ececef;color:#555;font:800 1rem/1 var(--f-body);cursor:pointer;margin-right:4px;transition:transform .25s,opacity .25s}
+.gs-x:active{transform:scale(.88)}
+.gs-box:has(#gq:placeholder-shown) .gs-x{opacity:0;pointer-events:none;transform:scale(.6)}
 .gs-box:has(input:placeholder-shown) .gs-ic{animation:gsBlink 1.4s ease-in-out infinite}
 @keyframes gsBlink{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,122,26,.6)}50%{transform:scale(1.1);box-shadow:0 0 0 10px rgba(255,122,26,0);filter:brightness(1.15)}}
 .gs-ic{cursor:pointer}
@@ -747,7 +751,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   <div class="gs" id="gs" role="search">
     <div class="gs-h"><span>🔍</span> Tìm nhanh giá sửa &amp; thu mua</div>
     <label class="gs-box"><span class="gs-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
-      <input id="gq" type="search" placeholder="Bạn cần tìm? VD: pin 13 Pro Max" aria-label="Tìm dịch vụ và máy" autocomplete="off" enterkeyhint="search"></label>
+      <input id="gq" type="search" placeholder="Bạn cần tìm? VD: pin 13 Pro Max" aria-label="Tìm dịch vụ và máy" autocomplete="off" enterkeyhint="search"><button type="button" class="gs-x" id="gsX" aria-label="Xoá nội dung tìm kiếm">✕</button></label>
     <div class="gs-chips" id="gsChips"></div>
     <div class="gs-res" id="gsRes" hidden></div>
   </div>
@@ -1444,7 +1448,7 @@ const GSUG=["thay pin iPhone 13 Pro Max","ép kính 12 Pro Max","Face ID iPhone 
     if(!del){c++;q.placeholder=base+w.slice(0,c);if(c>=w.length){del=true;tm=setTimeout(step,1600);return;}tm=setTimeout(step,70);}
     else{c=Math.max(0,c-3);q.placeholder=base+w.slice(0,c);if(!c){del=false;i=(i+1)%GSUG.length;tm=setTimeout(step,300);return;}tm=setTimeout(step,30);}};
   q.addEventListener("focus",()=>{q.placeholder="Gõ tên máy, lỗi... VD: pin 13 Pro Max"});q.addEventListener("blur",()=>{if(!q.value){c=0;del=false}});
-  tm=setTimeout(step,1500);document.querySelector(".gs-ic").addEventListener("click",e=>{e.preventDefault();q.focus()});})();
+  tm=setTimeout(step,1500);document.querySelector(".gs-ic").addEventListener("click",e=>{e.preventDefault();q.focus()});$("gsX").addEventListener("click",e=>{e.preventDefault();q.value="";q.dispatchEvent(new Event("input",{bubbles:true}));$("gsRes").hidden=true;q.focus();});})();
 (()=>{const box=$("gsChips");if(!box||!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;let hold=0;
   const stop=()=>{hold=Date.now()+4000};["pointerdown","touchstart","wheel","focusin","pointerenter"].forEach(ev=>box.addEventListener(ev,stop,{passive:true}));
   box.addEventListener("scroll",()=>{if(!box._auto)stop()},{passive:true});
