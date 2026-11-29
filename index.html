@@ -574,8 +574,10 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 @media (prefers-reduced-motion:reduce){.gs-box,.gs-h span,.gs-box .gs-ic{animation:none!important}}
 .gs-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 2px}
 .gs-chips::-webkit-scrollbar{display:none}
-.gs-chips{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.gs-rail{display:flex;gap:8px;width:max-content;will-change:transform}
+.gs-chips{overflow-x:auto;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.gs-rail{display:flex;gap:8px;width:max-content;padding:0 14px}
+.gs-rail.bnc{animation:gsBnc .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gsBnc{0%{transform:translateX(10px)}45%{transform:translateX(-5px)}75%{transform:translateX(2px)}100%{transform:none}}
 .gs-rail button{flex:none}
 @media (prefers-reduced-motion:reduce){.gs-chips{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
 .gs-chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
@@ -1443,11 +1445,13 @@ const GSUG=["thay pin iPhone 13 Pro Max","ép kính 12 Pro Max","Face ID iPhone 
     else{c=Math.max(0,c-3);q.placeholder=base+w.slice(0,c);if(!c){del=false;i=(i+1)%GSUG.length;tm=setTimeout(step,300);return;}tm=setTimeout(step,30);}};
   q.addEventListener("focus",()=>{q.placeholder="Gõ tên máy, lỗi... VD: pin 13 Pro Max"});q.addEventListener("blur",()=>{if(!q.value){c=0;del=false}});
   tm=setTimeout(step,1500);document.querySelector(".gs-ic").addEventListener("click",e=>{e.preventDefault();q.focus()});})();
-(()=>{const box=$("gsChips");if(!box||!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;let hold=false;
-  ["pointerenter","touchstart","focusin"].forEach(ev=>box.addEventListener(ev,()=>hold=true,{passive:true}));["pointerleave","touchend","focusout"].forEach(ev=>box.addEventListener(ev,()=>setTimeout(()=>hold=false,1500),{passive:true}));
-  const tick=()=>{const r=box.querySelector(".gs-rail");if(r&&!hold&&!document.hidden&&r.firstElementChild){const b=r.firstElementChild,w=b.getBoundingClientRect().width+8;
-      r.style.transition="transform .9s cubic-bezier(.34,1.8,.5,1)";r.style.transform=`translateX(${-w}px)`;
-      setTimeout(()=>{r.style.transition="none";r.append(b);r.style.transform="translateX(0)";void r.offsetWidth;},950);}
+(()=>{const box=$("gsChips");if(!box||!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;let hold=0;
+  const stop=()=>{hold=Date.now()+4000};["pointerdown","touchstart","wheel","focusin","pointerenter"].forEach(ev=>box.addEventListener(ev,stop,{passive:true}));
+  box.addEventListener("scroll",()=>{if(!box._auto)stop()},{passive:true});
+  const tick=()=>{const r=box.querySelector(".gs-rail");if(r&&Date.now()>hold&&!document.hidden&&!box.matches(":hover")){
+      const end=box.scrollLeft+box.clientWidth>=box.scrollWidth-4;let x=0;
+      if(!end){const nx=[...r.children].find(b=>b.offsetLeft>box.scrollLeft+16);x=nx?nx.offsetLeft-14:0;}
+      box._auto=true;box.scrollTo({left:x,behavior:"smooth"});setTimeout(()=>{box._auto=false;r.classList.remove("bnc");void r.offsetWidth;r.classList.add("bnc")},450);}
     setTimeout(tick,2600);};setTimeout(tick,2600);})();
 const gk=v=>v==null?"":v<1000?v+"k":v%100?v.toLocaleString("vi-VN")+"k":Math.floor(v/1000)+"tr"+(v%1000?v%1000/100:"");
 let gsL=[],gsI=-1;
