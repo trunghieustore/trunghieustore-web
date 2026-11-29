@@ -283,7 +283,7 @@ li.gift{color:var(--accent);font-weight:700}
 @media (max-width:560px){.types{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .type{padding:12px 8px;border-radius:16px;gap:6px}.type .tn{font-size:.9rem;padding:0 14px}.type .scr{width:44px;height:80px;border-radius:10px;border-width:2px}
   .type .tp{font-size:1.1rem}.type .tp.na{font-size:.9rem}.type .td{font-size:.76rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .type .tb{font-size:.7rem;padding:2px 8px}.type .q{font-size:.66rem}.type .q i{width:16px;height:5px}.type .tp-tag{font-size:.64rem}.type .tick{transform:scale(.8);transform-origin:top right}}
+  .type .tb{font-size:.7rem;padding:2px 8px}.types>.type:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}.type .q{font-size:.66rem}.type .q i{width:16px;height:5px}.type .tp-tag{font-size:.64rem}.type .tick{transform:scale(.8);transform-origin:top right}}
 .typenote{margin:1rem auto 0;max-width:560px;text-align:center;color:var(--muted);font-size:.88rem}
 
 .fid{max-width:860px;margin:1.6rem auto 0;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px}
@@ -813,8 +813,10 @@ const $=id=>document.getElementById(id);
 const motionOK=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 const r50=v=>v==null?null:Math.round(v/50)*50;
 const vnd=v=>(v*1000).toLocaleString("vi-VN");
-/* Giá gạch: giá gốc +10%, giá bán = giá hiện tại (giảm 10% kích cầu, anh hiếu 29/11/2026) */
-const oldP=p=>Math.round(p*1.1/10)*10;
+/* Giá gạch: giá bán giữ nguyên, giá gạch cao hơn để hiện mức giảm 8–15% khác nhau theo máy/dịch vụ (anh hiếu 29/11/2026) */
+const offPct=k=>{let h=2166136261;for(const c of String(k))h=Math.imul(h^c.charCodeAt(0),16777619);return 8+((h>>>0)%8);};
+const oldP=(p,k)=>Math.round(p/(1-offPct(k)/100)/10)*10;
+const offOf=(p,k)=>Math.round((1-p/oldP(p,k))*100);
 const money=(p,from)=>p===0?"Miễn phí":`${from?"từ ":""}${vnd(p)}đ`;
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/\s+/g," ").trim();
 
@@ -1262,7 +1264,7 @@ function renderStage4(){
   $("p4").textContent=s==="faceid"?`Dòng ${m.n} được tô sáng trong bảng.`:"Chọn loại, giá hiện ngay bên dưới.";
   if(s==="faceid"){
     $("stage4").innerHTML=`<div class="fid ani"><table><thead><tr><th>Dòng máy</th>${FID_COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>`+
-      ["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"].filter(g=>FID[g]).map(g=>[g,FID[g]]).map(([g,[n,ps]],ri)=>`<tr class="${g===m.fid?"me":""}" style="--r:${ri}"><td style="--c:0">${n}</td>${ps.map((p,ci)=>`<td class="p" style="--c:${ci+1}">${p==null?"Liên hệ":`<s>${vnd(oldP(p))}</s>${vnd(p)}`}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
+      ["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"].filter(g=>FID[g]).map(g=>[g,FID[g]]).map(([g,[n,ps]],ri)=>`<tr class="${g===m.fid?"me":""}" style="--r:${ri}"><td style="--c:0">${n}</td>${ps.map((p,ci)=>`<td class="p" style="--c:${ci+1}">${p==null?"Liên hệ":`<s>${vnd(oldP(p,n+ci))}</s>${vnd(p)}`}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
     st.t=0;return;
   }
   const ts=types(st.b,m,s);if(st.t>=ts.length)st.t=0;
@@ -1270,7 +1272,7 @@ function renderStage4(){
   if(s==="man"&&BR[st.b].kind==="ip"&&m.lcd)note=`<p class="typenote">${m.n} gốc dùng màn LCD nên không có loại OLED.</p>`;
   $("stage4").innerHTML=`<div class="types">`+ts.map((t,i)=>`<button class="type ani" style="--i:${i}" type="button" data-t="${i}" aria-pressed="${i===st.t}"><span class="tick">✓</span>
      ${s==="man"||s==="epkinh"?`<span class="scr ${/LCD/.test(t.n)?"lcd":/OLED/.test(t.n)?"oled":/zin/.test(t.n)?"zin":"gen"}" aria-hidden="true"><i></i></span>`:""}<span class="tn">${t.n}</span>${s==="main"||s==="nuoc"?"":`<span class="q">Chất lượng ${[1,2,3].map(x=>`<i class="${x<=t.q?"on":""}"></i>`).join("")}</span>`}
-     ${t.p==null?`<span class="tp na">${t.na||"Liên hệ báo giá"}</span>`:t.p===0?`<span class="tp">Miễn phí</span>`:`<span class="tp-o"><s>${vnd(oldP(t.p))}đ</s><b>-10%</b></span><span class="tp">${money(t.p,t.from)}</span>`}
+     ${t.p==null?`<span class="tp na">${t.na||"Liên hệ báo giá"}</span>`:t.p===0?`<span class="tp">Miễn phí</span>`:`<span class="tp-o"><s>${vnd(oldP(t.p,m.n+t.n))}đ</s><b>-${offOf(t.p,m.n+t.n)}%</b></span><span class="tp">${money(t.p,t.from)}</span>`}
      <span class="tp-tag"><i></i>Giá tham khảo</span><span class="td">${t.d}</span><span class="tb">Bảo hành ${t.bh}</span></button>`).join("")+`</div>`+note;
 }
 function renderResult(pop){
@@ -1280,7 +1282,7 @@ function renderResult(pop){
   else{const t=types(st.b,m,s)[st.t];name=t.n;price=t.p;from=!!t.from;var na=t.na;bh=t.bh;time=t.t;desc=t.d;}
   $("result").innerHTML=`<div class="big">${ill(s,st.b,m).replace('class="ill"','width="130" height="130"')}</div>
     <div class="rl">Giá và bảo hành</div><h3>${name}</h3><div class="rm">${m.n}</div>
-    <div class="price${price==null?" na":""}">${price==null?(typeof na!=="undefined"&&na||"Liên hệ báo giá"):price===0?"Miễn phí":`${from?"<small>từ </small>":""}${vnd(price)}<small> đ</small>`}</div>${price?`<div class="r-old"><s>${vnd(oldP(price))} đ</s><b>Giảm 10%</b></div>`:""}
+    <div class="price${price==null?" na":""}">${price==null?(typeof na!=="undefined"&&na||"Liên hệ báo giá"):price===0?"Miễn phí":`${from?"<small>từ </small>":""}${vnd(price)}<small> đ</small>`}</div>${price?`<div class="r-old"><s>${vnd(oldP(price,m.n+name))} đ</s><b>Giảm ${offOf(price,m.n+name)}%</b></div>`:""}
     <span class="tmp">● Đang cập nhật, giá tham khảo</span>
     <div class="facts"><div class="fact"><div class="k">Bảo hành</div><div class="v">${bh}</div></div><div class="fact"><div class="k">Thời gian sửa</div><div class="v">${time}</div></div></div>
     <div class="giftline">🎁 Tặng kính cường lực khi sửa tại tiệm</div>
@@ -1368,6 +1370,7 @@ $("gq").addEventListener("keydown",e=>{const bs=[...$("gsRes").querySelectorAll(
 $("gsRes").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(b)gsGo(gsL[+b.dataset.g]);});
 document.addEventListener("click",e=>{if(!e.target.closest("#gs"))$("gsRes").hidden=true;});
 $("gsChips").innerHTML=GCHIP.map(([l,q])=>`<button type="button" data-q="${q}">${l}</button>`).join("");
+
 $("gsChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("gq").value=b.dataset.q+" ";$("gq").focus();gsRender();});
 
 async function copyText(btn,text,done,orig,selEl){
