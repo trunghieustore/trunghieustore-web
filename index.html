@@ -510,9 +510,10 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 .gs-res button:last-child{border-bottom:0}
 .gs-res button:hover,.gs-res button.on{background:var(--soft)}
 .gs-res .gn{flex:1;min-width:0}.gs-res .gn b{display:block}.gs-res .gn small{color:var(--muted)}
-.gs-res .gp{flex:none;font-weight:800;font-size:.86rem;color:#fff;background:var(--accent);border-radius:999px;padding:5px 11px}
+.gs-res .gp{flex:none;font-weight:800;font-size:.86rem;color:#fff;background:linear-gradient(135deg,color-mix(in oklab,var(--g,var(--accent)) 70%,#fff 0%),color-mix(in oklab,var(--g,var(--accent)) 35%,var(--accent)));border-radius:999px;padding:6px 12px;box-shadow:0 6px 14px -8px var(--g,#000),inset 0 1px 0 rgba(255,255,255,.25);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .gs-res button:nth-child(even){background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 .gs-res button{border-left:4px solid var(--g,var(--accent))}
+.gs-res .gi.ph{background:color-mix(in oklab,var(--g) 14%,#fff);overflow:hidden;width:44px;height:52px;padding:3px}.gs-res .gi.ph img{width:100%;height:100%;object-fit:contain}
 .gs-res .gi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--g,var(--accent));color:#fff;font-weight:900;font-size:.95rem;box-shadow:0 6px 14px -6px var(--g,#000)}
 .gs-res .gn small{display:inline-block;margin-top:2px;font-weight:700;color:var(--g,var(--accent));filter:brightness(1.25)}
 body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:none;transition:opacity .3s}
@@ -1350,10 +1351,12 @@ function gsSearch(raw){let t=" "+norm(raw).replace(/[^a-z0-9 +]/g," ")+" ";let s
     const ex=term.replace(/ /g,""),sc=n=>{const a=norm(n).replace(/ /g,"");return a.endsWith(ex)?0:1};
     out.sort((a,c)=>(s&&!mua?(!c.s-!a.s)*-1:0)||sc(a.n)-sc(c.n)||(a.b==="iphone"?0:1)-(c.b==="iphone"?0:1)||a.n.length-c.n.length);}
   return {s,mua,term,list:out.slice(0,10)};}
+function gsThumb(x){let g=null;try{const m=BR[x.b].series[x.ser][x.mi];g=BR[x.b].kind==="ip"?grpOf(m.n):grpAnd(x.b,m);}catch(e){}
+  return g&&IMG[g]?`<span class="gi ph"><img src="${imgSrc(g,IMG[g][0][0])}" alt="" loading="lazy"></span>`:`<span class="gi">${BR[x.b].n.slice(0,1)}</span>`;}
 function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidden=true;return;}
   const r=gsSearch(v);gsL=[];let h="";
   if(r.list.length){r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
-    h+=`<button type="button" data-g="${gsL.length-1}" style="--g:${BR[x.b].glow}"><span class="gi">${BR[x.b].n.slice(0,1)}</span><span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":"từ "+gk(x.p)):"Xem giá ›"}</span></button>`;});}
+    h+=`<button type="button" data-g="${gsL.length-1}" style="--g:${BR[x.b].glow}">${gsThumb(x)}<span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":"từ "+gk(x.p)):"Xem giá ›"}</span></button>`;});}
   else if(r.mua){gsL.push({go:"mua"});h=`<button type="button" data-g="0"><span class="gn"><b>Thu mua máy cũ</b><small>Chọn máy để xem giá thu</small></span><span class="gp">›</span></button>`;}
   else if(r.s){gsL.push({go:r.s});h=`<button type="button" data-g="0"><span class="gn"><b>${SVN[r.s]}</b><small>Chọn hãng và đời máy để xem giá, hoặc gõ thêm tên máy</small></span><span class="gp">›</span></button>`;}
   else h=`<div class="ge">Chưa tìm thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
@@ -1375,6 +1378,7 @@ $("gq").addEventListener("keydown",e=>{const bs=[...$("gsRes").querySelectorAll(
 $("gsRes").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(b)gsGo(gsL[+b.dataset.g]);});
 document.addEventListener("click",e=>{if(!e.target.closest("#gs"))$("gsRes").hidden=true;});
 $("gsChips").innerHTML=GCHIP.map(([l,q])=>`<button type="button" data-q="${q}">${l}</button>`).join("");
+
 
 $("gsChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("gq").value=b.dataset.q+" ";$("gq").focus();gsRender();});
 
