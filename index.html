@@ -1286,7 +1286,7 @@ const ALIAS=[[/(\d)\s?(pm|prm)\b/g,"$1 pro max"],[/(\d)\s?p\b/g,"$1 pro"],[/\bip
  [/\b([sa]\d{2})u\b/g,"$1 ultra"],[/\bzfold/g,"z fold"],[/\bzflip/g,"z flip"],[/\bfold(?=\d)/g,"fold"],[/(\d)(pro|plus|max|mini|ultra|lite|fe)\b/g,"$1 $2"],[/\+/g," +"]];
 function qTerm(raw){let t=fixTypo(norm(raw));for(const [r,v] of ALIAS)t=t.replace(r,v);return t.replace(/\s+/g," ").trim()}
 function qMatch(n,t){if(!t)return true;const a=norm(n).replace(/\+/g," +"),c=a.replace(/ /g,"");
-  return t.split(" ").every(w=>a.split(" ").some(x=>x.startsWith(w)||(w.length>2&&x.includes(w))))||c.includes(t.replace(/ /g,""))||t.split(" ").every(w=>a.split(" ").some(x=>x.startsWith(w)||fz(w,x)));}
+  return t.split(" ").every(w=>a.split(" ").some(x=>x.startsWith(w)||(w.length>2&&x.includes(w))))||((t.length>=4||/\d/.test(t))&&c.includes(t.replace(/ /g,"")))||t.split(" ").every(w=>a.split(" ").some(x=>x.startsWith(w)||fz(w,x)));}
 const PRE=/^(iPhone|iPad|Galaxy|vivo|OPPO|Xiaomi|Realme|Redmi Note|Redmi) /;
 const mName=(n,b)=>{if(b==="tablet")return n.replace(/^Galaxy /,"");const m=n.match(PRE);return m&&!/^Redmi/.test(m[1])?`<span class="pre">${m[1]} </span>${n.slice(m[0].length)}`:n};
 function renderModels(){
@@ -1399,7 +1399,7 @@ $("stage4").addEventListener("click",e=>{const t=e.target.closest(".type");if(!t
   setTimeout(()=>glide($("result"),-80),300);});
 $("q").addEventListener("input",renderModels);
 /* ===== Thanh tìm kiếm dịch vụ: gõ "thay pin 13 pro max", "màn s24", "thu mua 14 pro"... ===== */
-const GSV=[["epkinh",/\bep (kinh|cam ung)\b|\bep kinh\b/],["sac",/\b(chan|cong|cum) sac\b|\bsac\b/],["man",/\b(man( hinh)?|lcd|oled|soc man|liet cam ung)\b/],["pin",/\bpin\b/],["faceid",/\bface ?id\b/],["cam",/\b(camera|cam)\b/],
+const GSV=[["epkinh",/\bep (kinh|cam ung)\b|\bep kinh\b/],["sac",/\b(chan|cong|cum) sac\b|\bsac\b/],["man",/\b(man( hinh)?|lcd|oled|soc man|liet cam ung)\b/],["pin",/\bpin\b/],["faceid",/\bface ?id\b|\b(face|fai|phay|fay|phai|faid)\b/],["cam",/\b(camera|cam)\b/],
  ["lung",/\b(kinh )?lung\b|\bvo\b/],["main",/\bmain\b|\bic\b|\bmat nguon\b|\bnguon\b/],["nuoc",/\b(vao )?nuoc\b/],["loa",/\b(loa|mic|rung)\b/],["epkinh",/\bkinh\b/]];
 const GSM=/\b(thu mua|thu cu|thu xac|ban may|thu may|dinh gia|thu|ban)\b/;
 const GCHIP=[["Thay màn hình","thay màn hình"],["Thay pin","thay pin"],["Ép kính","ép kính"],["Chân sạc","chân sạc"],["Camera","camera"],["Face ID","face id"],["Kính lưng","kính lưng"],["Sửa main","sửa main"],["Thu mua máy cũ","thu mua"]];
@@ -1416,16 +1416,22 @@ function gsSearch(raw){let t=" "+fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "))+
     const ex=term.replace(/ /g,""),sc=n=>{const a=norm(n).replace(/ /g,"");return a.endsWith(ex)?0:1};
     out.sort((a,c)=>(s&&!mua?(!c.s-!a.s)*-1:0)||sc(a.n)-sc(c.n)||(a.b==="iphone"?0:1)-(c.b==="iphone"?0:1)||a.n.length-c.n.length);}
   return {s,mua,term,list:out.slice(0,10)};}
-const gsSearch0=gsSearch;gsSearch=function(raw){const r=gsSearch0(raw);if(r.list.length)return r;const t2=fixTypo(norm(raw)).replace(/\b(xiaomi|galaxy|samsung|apple|dien thoai)\b/g," ").replace(/\s+/g," ").trim();return t2&&t2!==fixTypo(norm(raw))?gsSearch0(t2):r;};
+const gsSearch0=gsSearch;gsSearch=function(raw){let r=gsSearch0(raw);if(r.list.length)return r;const base=fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "));
+  const t2=base.replace(/\b(xiaomi|galaxy|samsung|apple|dien thoai)\b/g," ").replace(/\s+/g," ").trim();if(t2&&t2!==base){const r2=gsSearch0(t2);if(r2.list.length)return r2;}
+  const w=base.split(" ").filter(Boolean);if(w.length>1){let best=null;for(let k=1;k<w.length&&!best;k++){for(let i=0;i+k<=w.length;i++){const r3=gsSearch0(w.slice(0,i).concat(w.slice(i+k)).join(" "));if(r3.list.length&&r3.term){best=r3;break;}}}
+    if(best){best.loose=true;if(!best.s&&r.s){best.s=r.s;best.list.forEach(x=>{if(services(x.b,BR[x.b].series[x.ser][x.mi]).includes(r.s)){x.s=r.s;x.p=r.s==="faceid"?null:minPrice(types(x.b,BR[x.b].series[x.ser][x.mi],r.s))}})}return best;}}
+  if(!r.mua){const pop=["iPhone 16 Pro Max","iPhone 15 Pro Max","iPhone 14 Pro Max","iPhone 13 Pro Max","iPhone 12 Pro Max","iPhone 11"];const L=[];
+    for(const [ser,list] of Object.entries(BR.iphone.series))list.forEach((m,mi)=>{if(pop.includes(m.n)||(r.s&&/^iPhone (1[1-7]|X)/.test(m.n)&&!/mini|Plus|e$/.test(m.n)))L.push({b:"iphone",ser,mi,n:m.n,s:r.s&&services("iphone",m).includes(r.s)?r.s:null,p:r.s&&r.s!=="faceid"&&services("iphone",m).includes(r.s)?minPrice(types("iphone",m,r.s)):null})});r.list=L.slice(0,10);r.loose=!r.s;}
+  return r;};
 function gsThumb(x){let g=null;try{const m=BR[x.b].series[x.ser][x.mi];g=BR[x.b].kind==="ip"?grpOf(m.n):grpAnd(x.b,m);}catch(e){}
   return g&&IMG[g]?`<span class="gi ph"><img src="${imgSrc(g,IMG[g][0][0])}" alt="" loading="lazy"></span>`:`<span class="gi">${BR[x.b].n.slice(0,1)}</span>`;}
 function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidden=true;return;}
   const r=gsSearch(v);gsL=[];let h="";
-  if(r.list.length){r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
+  if(r.list.length){if(r.loose)h=`<div class="ge">Gần đúng với "${v.replace(/[<>&"]/g,"")}":</div>`;r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
     h+=`<button type="button" data-g="${gsL.length-1}" style="--g:${BR[x.b].glow}">${gsThumb(x)}<span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":"từ "+gk(x.p)):"Xem giá ›"}</span></button>`;});}
   else if(r.mua){gsL.push({go:"mua"});h=`<button type="button" data-g="0"><span class="gn"><b>Thu mua máy cũ</b><small>Chọn máy để xem giá thu</small></span><span class="gp">›</span></button>`;}
   else if(r.s){gsL.push({go:r.s});h=`<button type="button" data-g="0"><span class="gn"><b>${SVN[r.s]}</b><small>Chọn hãng và đời máy để xem giá, hoặc gõ thêm tên máy</small></span><span class="gp">›</span></button>`;}
-  else h=`<div class="ge">Chưa tìm thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
+  else h=`<div class="ge">Không thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
   box.innerHTML=h;box.hidden=false;gsI=-1;}
 function gsGo(x){$("gsRes").hidden=true;$("gq").blur();
   if(x.s==="mua"){setMode("mua");tm.mode="cu";tm.b=x.b;tm.s=x.ser;tm.m=x.n;tm.g=0;tm.c=0;tm.z=null;tm.f.clear();$("tmQ").value="";
