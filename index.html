@@ -577,8 +577,9 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs-res button{--g:var(--accent)!important;border-left:3px solid transparent}
 .gs-res button:nth-child(even){border-left-color:var(--accent)}
 .gs-res .gi.ph{background:#f4f4f5}
-.gs-res .gn small{color:var(--accent);filter:none}
-.gs-res .gp{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#ff8a2a,var(--accent));box-shadow:0 6px 14px -8px var(--accent);animation:gpPulse 2.4s ease-in-out infinite}
+:root[data-theme="dark"] .gs-res .gn small{color:#5eead4}
+.gs-res .gn small{color:#0f8a7e;filter:none}
+.gs-res .gp{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#3b6fe0,#1e3a8a);box-shadow:0 6px 14px -8px #1e3a8a;animation:gpPulse 2.4s ease-in-out infinite}
 .gs-res .gp::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:gpShine 2.4s ease-in-out infinite}
 .gs-res button:nth-child(2n) .gp,.gs-res button:nth-child(2n) .gp::after{animation-delay:.3s}
 .gs-res button:nth-child(3n) .gp,.gs-res button:nth-child(3n) .gp::after{animation-delay:.6s}
