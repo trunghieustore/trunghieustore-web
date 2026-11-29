@@ -78,7 +78,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{overflow-x:clip}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;padding-bottom:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;padding-bottom:90px}
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15}
 button{font-family:inherit}
@@ -142,8 +142,8 @@ footer strong{color:#fff}
 .lead-done .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .other-hint{text-align:center;margin:1.2rem auto 0;color:var(--muted)}
 .other-hint button{background:none;border:0;color:var(--accent);font:700 1rem var(--f-body);text-decoration:underline;cursor:pointer}
-.updating{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:21;display:flex;align-items:center;gap:10px;
-  max-width:calc(100% - 24px);width:max-content;background:#1a0b00;color:#fff;border:1px solid #ff5a3c;border-radius:999px;padding:8px 16px 8px 12px;
+.updating{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;align-items:center;gap:10px;
+  max-width:calc(100% - 100px);width:max-content;background:#1a0b00;color:#fff;border:1px solid #ff5a3c;border-radius:999px;padding:8px 16px 8px 12px;
   font-size:.85rem;line-height:1.3;box-shadow:0 10px 30px -10px rgba(255,60,40,.7);text-align:left}
 .updating b{color:#ffb38a}
 .rdot{position:relative;flex:none;width:12px;height:12px;border-radius:50%;background:#ff2d2d}
@@ -487,6 +487,37 @@ body.scrl .lit{translate:0 -6px;border-color:#16c8f0!important;box-shadow:0 6px 
 .band.b4 .track span::after{background:#ff7a1a}
 footer{padding-block:2.4rem 1rem;color:var(--muted);font-size:.85rem;text-align:center}
 footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8rem}
+/* ---------- TÌM KIẾM DỊCH VỤ ---------- */
+.gs{position:relative;z-index:15;margin:18px auto 6px;max-width:720px}
+.gs-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--accent);border-radius:999px;padding:4px 8px 4px 16px;box-shadow:0 10px 30px -14px rgba(224,90,0,.6);color:var(--accent)}
+.gs-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;padding:11px 4px}
+.gs-box input::placeholder{color:var(--muted)}
+.gs-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 2px}
+.gs-chips::-webkit-scrollbar{display:none}
+.gs-chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+.gs-chips button:hover{border-color:var(--accent);color:var(--accent)}
+.gs-res{position:absolute;left:0;right:0;top:58px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 50px -20px rgba(0,0,0,.45);max-height:min(62vh,460px);overflow-y:auto}
+.gs-res button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:12px 16px;cursor:pointer}
+.gs-res button:last-child{border-bottom:0}
+.gs-res button:hover,.gs-res button.on{background:var(--soft)}
+.gs-res .gn{flex:1;min-width:0}.gs-res .gn b{display:block}.gs-res .gn small{color:var(--muted)}
+.gs-res .gp{flex:none;font-weight:800;color:var(--accent);font-size:.92rem}
+.gs-res .ge{padding:14px 16px;color:var(--muted)}
+/* ---------- NÚT TRÒN NỔI (gọi, Zalo, chỉ đường) ---------- */
+.fabs{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:22;display:grid;gap:12px;justify-items:end}
+.fab{position:relative;isolation:isolate;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;color:#fff;text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,.55),inset 0 -2px 0 rgba(0,0,0,.18);transition:transform .3s var(--ease)}
+.fab:hover{transform:scale(1.08)}
+.fab .bi{width:26px;height:26px}
+.fab .zt{font-size:.98rem;font-weight:800;letter-spacing:-.02em}
+.fab-call{background:var(--call)}.fab-zalo{background:var(--zalo)}.fab-map{background:#fff;border:1px solid #dfe3ea}
+.fab .fl{position:absolute;right:66px;top:50%;translate:0 -50%;white-space:nowrap;background:rgba(20,18,16,.88);color:#fff;font-size:.82rem;font-weight:700;padding:6px 11px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s}
+.fab:hover .fl,.fab:focus-visible .fl{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .fab::before{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;z-index:-1;animation:fabRing 2.4s ease-out infinite}
+  .fab-zalo::before{animation-delay:.8s}.fab-map::before{display:none}
+  .fab-call .bi{animation:fabShake 2.4s ease-in-out infinite}}
+@keyframes fabRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.7);opacity:0}}
+@keyframes fabShake{0%,60%,100%{rotate:0deg}65%{rotate:-14deg}72%{rotate:12deg}79%{rotate:-8deg}86%{rotate:5deg}}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
   padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 .bar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -609,6 +640,12 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 <div class="band b2" aria-hidden="true"><div class="track" data-marquee="0.25"><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span></div></div>
 
 <main class="wrap">
+  <div class="gs" id="gs" role="search">
+    <label class="gs-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="gq" type="search" placeholder="Bạn cần tìm? Ví dụ: thay pin 13 Pro Max" aria-label="Tìm dịch vụ và máy" autocomplete="off" enterkeyhint="search"></label>
+    <div class="gs-chips" id="gsChips"></div>
+    <div class="gs-res" id="gsRes" hidden></div>
+  </div>
   <div class="mode-sw" id="modeSw" role="tablist" aria-label="Chọn dịch vụ" data-r>
     <button type="button" role="tab" data-mode-sw="sua" aria-selected="true"><span class="mi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><span class="live" aria-hidden="true"></span><b>Sửa chữa</b><small>Báo giá thay màn, pin, Face ID...</small><span class="go">Bấm để xem ›</span><span class="go on">✓ Đang xem</span></button>
     <button type="button" role="tab" data-mode-sw="mua" aria-selected="false"><span class="mi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span><span class="live" aria-hidden="true"></span><b>Thu mua</b><small>Bán máy cũ, bán xác máy</small><span class="go">Bấm để xem ›</span><span class="go on">✓ Đang xem</span></button>
@@ -755,12 +792,10 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
   <button class="btn btn-ghost" type="button" id="csClose">Đóng</button></div>
 </div>
 <div class="updating" role="status"><span class="rdot" aria-hidden="true"></span><span><b>Bảng giá đang cập nhật.</b> Giá hiện tại chỉ mang tính tham khảo.</span></div>
-<nav class="bar" aria-label="Liên hệ nhanh">
-  <div class="in">
-    <a class="btn btn-call" href="tel:0372659937">Gọi</a>
-    <a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Zalo</a>
-    <a class="btn btn-map" href="https://www.google.com/maps/dir/?api=1&destination=32%2F9D%20Phan%20V%C4%83n%20%C4%90%E1%BB%91i%2C%20B%C3%A0%20%C4%90i%E1%BB%83m%2C%20H%C3%B3c%20M%C3%B4n%2C%20TP.HCM" target="_blank" rel="noopener">Chỉ đường</a>
-  </div>
+<nav class="fabs" aria-label="Liên hệ nhanh">
+  <a class="fab fab-map" data-i="map" href="https://www.google.com/maps/dir/?api=1&destination=32%2F9D%20Phan%20V%C4%83n%20%C4%90%E1%BB%91i%2C%20B%C3%A0%20%C4%90i%E1%BB%83m%2C%20H%C3%B3c%20M%C3%B4n%2C%20TP.HCM" target="_blank" rel="noopener" aria-label="Chỉ đường tới tiệm"><span class="fl">Chỉ đường</span></a>
+  <a class="fab fab-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><b class="zt">Zalo</b><span class="fl">Nhắn Zalo</span></a>
+  <a class="fab fab-call" data-i="call" href="tel:0372659937" aria-label="Gọi 0372 659 937"><span class="fl">Gọi 0372 659 937</span></a>
 </nav>
 
 <script>
@@ -1279,6 +1314,50 @@ $("stage4").addEventListener("click",e=>{const t=e.target.closest(".type");if(!t
   st.t=+t.dataset.t;document.querySelectorAll(".type").forEach(x=>x.setAttribute("aria-pressed",x===t));renderResult(true);
   setTimeout(()=>glide($("result"),-80),300);});
 $("q").addEventListener("input",renderModels);
+/* ===== Thanh tìm kiếm dịch vụ: gõ "thay pin 13 pro max", "màn s24", "thu mua 14 pro"... ===== */
+const GSV=[["epkinh",/\bep (kinh|cam ung)\b|\bep kinh\b/],["sac",/\b(chan|cong|cum) sac\b|\bsac\b/],["man",/\b(man( hinh)?|lcd|oled|soc man|liet cam ung)\b/],["pin",/\bpin\b/],["faceid",/\bface ?id\b/],["cam",/\b(camera|cam)\b/],
+ ["lung",/\b(kinh )?lung\b|\bvo\b/],["main",/\bmain\b|\bic\b|\bmat nguon\b|\bnguon\b/],["nuoc",/\b(vao )?nuoc\b/],["loa",/\b(loa|mic|rung)\b/],["epkinh",/\bkinh\b/]];
+const GSM=/\b(thu mua|thu cu|thu xac|ban may|thu may|dinh gia|thu|ban)\b/;
+const GCHIP=[["Thay màn hình","thay màn hình"],["Thay pin","thay pin"],["Ép kính","ép kính"],["Chân sạc","chân sạc"],["Camera","camera"],["Face ID","face id"],["Kính lưng","kính lưng"],["Sửa main","sửa main"],["Thu mua máy cũ","thu mua"]];
+const gk=v=>v==null?"":v<1000?v+"k":v%100?v.toLocaleString("vi-VN")+"k":Math.floor(v/1000)+"tr"+(v%1000?v%1000/100:"");
+let gsL=[],gsI=-1;
+function gsSearch(raw){let t=" "+norm(raw).replace(/[^a-z0-9 +]/g," ")+" ";let s=null,mua=GSM.test(t)&&!/\bthay\b/.test(t);
+  for(const [k,r] of GSV)if(r.test(t)){s=k;t=t.replace(r," ");break;}
+  t=t.replace(GSM," ").replace(/\b(thay|sua|gia|bao nhieu|dien thoai|may|cho|cua|de|bi|hu|hong|loi)\b/g," ");const term=qTerm(t);const out=[];
+  if(term&&term.replace(/ /g,"").length>=2){for(const [bk,B] of Object.entries(BR)){if(bk==="khac")continue;
+    for(const [ser,list] of Object.entries(B.series))list.forEach((m,mi)=>{if(out.length>=80||!qMatch(m.n,term)||(mua&&!BUY[m.n]))return;
+      const sv=mua?"mua":(s&&services(bk,m).includes(s)?s:null);let p=null;
+      if(sv&&sv!=="mua"&&sv!=="faceid")p=minPrice(types(bk,m,sv));
+      out.push({b:bk,ser,mi,n:m.n,s:sv,p});});}
+    const ex=term.replace(/ /g,""),sc=n=>{const a=norm(n).replace(/ /g,"");return a.endsWith(ex)?0:1};
+    out.sort((a,c)=>(s&&!mua?(!c.s-!a.s)*-1:0)||sc(a.n)-sc(c.n)||(a.b==="iphone"?0:1)-(c.b==="iphone"?0:1)||a.n.length-c.n.length);}
+  return {s,mua,term,list:out.slice(0,10)};}
+function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidden=true;return;}
+  const r=gsSearch(v);gsL=[];let h="";
+  if(r.list.length){r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
+    h+=`<button type="button" data-g="${gsL.length-1}"><span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":"từ "+gk(x.p)):"Xem giá ›"}</span></button>`;});}
+  else if(r.mua){gsL.push({go:"mua"});h=`<button type="button" data-g="0"><span class="gn"><b>Thu mua máy cũ</b><small>Chọn máy để xem giá thu</small></span><span class="gp">›</span></button>`;}
+  else if(r.s){gsL.push({go:r.s});h=`<button type="button" data-g="0"><span class="gn"><b>${SVN[r.s]}</b><small>Chọn hãng và đời máy để xem giá, hoặc gõ thêm tên máy</small></span><span class="gp">›</span></button>`;}
+  else h=`<div class="ge">Chưa tìm thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
+  box.innerHTML=h;box.hidden=false;gsI=-1;}
+function gsGo(x){$("gsRes").hidden=true;$("gq").blur();
+  if(x.s==="mua"){setMode("mua");tm.mode="cu";tm.b=x.b;tm.s=x.ser;tm.m=x.n;tm.g=0;tm.c=0;tm.z=null;tm.f.clear();$("tmQ").value="";
+    document.querySelectorAll("#thu-mua [data-b]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.b===x.b));tmRender();setTimeout(()=>{try{glide($("tmR"),-80)}catch(e){}},200);return;}
+  if(x.go==="mua"){setMode("mua",true);return;}
+  setMode("sua");
+  if(x.go){st.s=x.go;glide($("s1"),-70);return;}
+  st.b=x.b;st.ser=x.ser;st.mi=x.mi;st.pick=true;st.t=0;if(x.s)st.s=x.s;else if(!services(st.b,model()).includes(st.s))st.s="man";$("q").value="";
+  document.querySelectorAll(".brand").forEach(e=>e.setAttribute("aria-pressed",e.dataset.k===st.b));renderFrom(0);
+  setTimeout(()=>glide($(x.s?"s4":"s3"),-70),120);}
+$("gq").addEventListener("input",gsRender);$("gq").addEventListener("focus",()=>{if($("gq").value.trim())gsRender()});
+$("gq").addEventListener("keydown",e=>{const bs=[...$("gsRes").querySelectorAll("button")];
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!bs.length)return;e.preventDefault();gsI=(gsI+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle("on",i===gsI));}
+  else if(e.key==="Enter"){e.preventDefault();const i=gsI<0?0:gsI;if(gsL[i])gsGo(gsL[i]);}
+  else if(e.key==="Escape")$("gsRes").hidden=true;});
+$("gsRes").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(b)gsGo(gsL[+b.dataset.g]);});
+document.addEventListener("click",e=>{if(!e.target.closest("#gs"))$("gsRes").hidden=true;});
+$("gsChips").innerHTML=GCHIP.map(([l,q])=>`<button type="button" data-q="${q}">${l}</button>`).join("");
+$("gsChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("gq").value=b.dataset.q+" ";$("gq").focus();gsRender();});
 
 async function copyText(btn,text,done,orig,selEl){
   try{await navigator.clipboard.writeText(text);btn.textContent=done}
@@ -1496,7 +1575,7 @@ fb:'<svg class="bi" width="20" height="20" viewBox="0 0 24 24" fill="currentColo
 tt:'<svg class="bi" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 2h-3.3v13.3a2.9 2.9 0 11-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.3 6.3 0 105.3 6.2V8.6a7.9 7.9 0 004.4 1.3V6.6a4.5 4.5 0 01-4.4-4.6z"/></svg>',
 map:'<svg class="bi" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5l5.5-2 7 2 5.5-2v15l-5.5 2-7-2-5.5 2z" fill="#e8f0fe"/><path d="M8.5 3.5v15" stroke="#c6d4ee" stroke-width="1"/><path d="M3 14.5l6-4 6 5 6-4" fill="none" stroke="#34a853" stroke-width="2.4" stroke-linecap="round"/><path d="M3 9l18 6" fill="none" stroke="#fbbc04" stroke-width="2" stroke-linecap="round"/><path d="M16 1.5a4.5 4.5 0 00-4.5 4.5c0 3.4 4.5 8 4.5 8s4.5-4.6 4.5-8A4.5 4.5 0 0016 1.5z" fill="#ea4335" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="6" r="1.7" fill="#fff"/></svg>'};
 const deco=root=>root.querySelectorAll('a.btn-call,a.btn-zalo,a.btn-fb,a.btn-tt,a.btn-map').forEach(a=>{if(a.dataset.deco)return;a.dataset.deco=1;const k=["call","zalo","fb","tt","map"].find(x=>a.classList.contains("btn-"+x));a.insertAdjacentHTML("afterbegin",I[k]);if(!a.closest(".bar"))a.insertAdjacentHTML("beforeend",'<span class="go" aria-hidden="true">›</span>');});
-deco(document);new MutationObserver(()=>deco(document)).observe(document.body,{childList:true,subtree:true});})();
+document.querySelectorAll(".fab[data-i]").forEach(a=>a.insertAdjacentHTML("afterbegin",I[a.dataset.i]));deco(document);new MutationObserver(()=>deco(document)).observe(document.body,{childList:true,subtree:true});})();
 </script>
 
 </body>
