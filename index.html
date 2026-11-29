@@ -1015,12 +1015,12 @@ const FID={X:["iPhone X, XS, XS Max, XR",[500,500,600]],"11":["iPhone 11, 11 Pro
  "14t":["iPhone 14, 14 Plus",[800,800,980]],"14":["iPhone 14 Pro, 14 Pro Max",[810,810,990]],"15t":["iPhone 15, 15 Plus",[920,920,1100]],"15":["iPhone 15 Pro, 15 Pro Max",[990,990,1170]],"16t":["iPhone 16, 16 Plus, 16e",[1040,1040,1220]],"16":["iPhone 16 Pro, 16 Pro Max",[1170,1080,1350]],"17":["iPhone 17, Air",[1350,1260,1350]],"18":["iPhone 18 Pro, Pro Max",[null,null,null]]};
 
 /* ===== Dịch vụ và loại linh kiện ===== */
-const SVN={man:"Màn hình",pin:"Pin",cam:"Camera",faceid:"Face ID",sac:"Chân sạc",lung:"Kính lưng",main:"Sửa main, IC",epkinh:"Ép kính màn hình",nuoc:"Máy vào nước",loa:"Loa, mic, rung",khac:"Lỗi khác"};
+const SVN={man:"Màn hình",pin:"Pin",cam:"Camera",faceid:"Face ID",sac:"Chân sạc",lung:"Kính lưng",main:"Sửa main, IC",epkinh:"Ép kính màn hình",camung:"Ép, thay cảm ứng",nuoc:"Máy vào nước",loa:"Loa, mic, rung",khac:"Lỗi khác"};
 function services(b,m){
   if(m.other)return ["khac"];
   const k=BR[b].kind;
   if(k==="ip"){const o=["man","pin","epkinh","cam"];if(m.fid)o.push("faceid");o.push("sac");if(!/iPhone (6|6s|7)( Plus)?$/.test(m.n))o.push("lung");o.push("main","nuoc","loa","khac");return o;}
-  if(k==="pad")return ["man","pin","sac","cam","main","nuoc","loa","khac"];
+  if(k==="pad")return ["man"].concat(b==="ipad"?["epkinh"]:[],["pin","sac","cam","main","nuoc","loa","khac"]);
   return ["man","pin","epkinh","cam","sac","lung","main","nuoc","loa","khac"];
 }
 /* Giá iPhone theo cửa hàng (nghìn đ): màn zin tháo máy, hư IC, chân sạc, camera sau, kính lưng, nhóm pin (a: X–11, b: máy thường và Pro, c: Pro Max) */
@@ -1038,6 +1038,8 @@ const IPP={
 /* Giá ép kính của tiệm (đã duyệt 26/11/2026) */
 /* Giá ép cảm ứng anh hiếu chốt 27/11/2026 */
 const ECU={"iPhone X":590,"iPhone XS":590,"iPhone XR":600,"iPhone 11":600,"iPhone XS Max":690,"iPhone 11 Pro":750,"iPhone 11 Pro Max":800,"iPhone 12 mini":790,"iPhone 12":790,"iPhone 12 Pro":790,"iPhone 12 Pro Max":990};
+/* iPad kính + cảm ứng rời với màn (không dán liền): thay tấm cảm ứng. Giá tạm 30/11/2026, chờ anh hiếu duyệt */
+const THCU={"iPad Gen 5":350,"iPad Gen 6":350,"iPad Gen 7":400,"iPad Gen 8":400,"iPad Gen 9":400,"iPad Gen 10":650,"iPad Gen 11 (A16)":700,"iPad Air 1":350};
 const EK={"iPhone X": 490, "iPhone XS": 490, "iPhone XS Max": 590, "iPhone XR": 590, "iPhone 11": 600, "iPhone 11 Pro": 600, "iPhone 11 Pro Max": 600, "iPhone 12 mini": 600, "iPhone 12": 600, "iPhone 12 Pro": 600, "iPhone 12 Pro Max": 600, "iPhone 13 mini": 600, "iPhone 13": 600, "iPhone 13 Pro": 600, "iPhone 13 Pro Max": 700, "iPhone 14": 700, "iPhone 14 Plus": 700, "iPhone 14 Pro": 700, "iPhone 14 Pro Max": 800, "iPhone 15": 700, "iPhone 15 Plus": 800, "iPhone 15 Pro": 800, "iPhone 15 Pro Max": 900, "iPhone 16e": 750, "iPhone 16": 800, "iPhone 16 Plus": 850, "iPhone 16 Pro": 1100, "iPhone 16 Pro Max": 1200, "iPhone 17": 850, "iPhone 17e": 800, "iPhone 17 Pro": 1500, "iPhone 17 Pro Max": 1700};
 /* Giá thị trường TP.HCM (tạm, nghìn đ): [ép kính, màn LCD, màn OLED] */
 const MKT={"iPhone XS Max":[350,650,1000],"iPhone XR":[300],"iPhone X":[300],"iPhone XS":[300],"iPhone 11":[300],"iPhone 11 Pro":[350],"iPhone 11 Pro Max":[400],
@@ -1071,6 +1073,7 @@ function types0(b,m,s){
               T("Màn OLED",OVR[m.n]?.oled??MKT[m.n]?.[2]??(Z&&r50(Z*.45)),2,"9 tháng","30–45 phút","Màu rực, đen sâu, mỏng gần như zin. Lựa chọn cân bằng giữa giá và chất lượng."),
               T("Màn zin tháo máy",OVR[m.n]?.zin??Z,3,"6 tháng","30–45 phút","Màn Apple chính hãng tháo máy. Giữ True Tone, đẹp nhất, như màn gốc của máy.")];
     }
+    if(b==="ipad"&&THCU[m.n])return [T("Thay cảm ứng",THCU[m.n],2,"6 tháng","1–2 giờ","Cảm ứng liệt, loạn, nhảy, kính vỡ. Dòng iPad này cảm ứng rời với màn, chỉ thay tấm cảm ứng, giữ nguyên màn hiển thị."),T("Thay màn LCD",Z,3,"6 tháng","1–2 giờ","Màn sọc, chảy mực, không lên hình, cảm ứng vẫn tốt.")];
     if(k==="pad")return [T("Ép kính cảm ứng",Z&&Math.max(350,r50(Z*.25)),2,"6 tháng","2–3 giờ","Kính hoặc cảm ứng bị vỡ, liệt. Màn hiển thị vẫn tốt."),T("Thay màn nguyên bộ",Z,3,"6 tháng","1–2 giờ","Màn sọc, chảy mực, không lên hình. Thay cả bộ màn và cảm ứng.")];
     return [T("Màn chính hãng",Z,3,"6 tháng","45–60 phút","Màn chính hãng theo máy. Màu, độ sáng và cảm ứng như nguyên bản."),T("Màn thay thế loại tốt",Z&&r50(Z*.45),2,"3 tháng","45–60 phút","Giá tốt, hiển thị ổn định, phù hợp máy đời cũ.")];
   }
@@ -1098,6 +1101,8 @@ function types0(b,m,s){
       T("Dùng một lúc tắt nguồn, nóng máy",500,3,"3 tháng","1–2 ngày","Tự tắt, tự khởi động lại, nóng bất thường ở vùng main.",true),
       T("Lỗi ổ cứng, nâng cấp ổ cứng",500,3,"3 tháng","1 ngày","Lỗi ổ cứng, báo đầy bộ nhớ, hoặc nâng dung lượng ổ cứng.",true),
       T("Treo logo, treo táo không lên",500,3,"3 tháng","1–2 ngày","Máy kẹt ở logo, khởi động lại liên tục, không vào được màn hình chính.",true)];}
+  if(s==="epkinh"&&b==="ipad"){if(THCU[m.n])return types0(b,m,"man").slice(0,1);const E=Z&&Math.max(350,r50(Z*.25));
+    return [T("Ép kính màn hình",E&&Math.max(300,r50(E*.8)),3,"3 tháng","2–3 giờ","Màn vẫn lên hình và cảm ứng tốt, chỉ vỡ mặt kính. Giữ nguyên màn zin."),T("Ép cảm ứng",E,3,"3 tháng","2–3 giờ","Cảm ứng liệt, loạn, kính vỡ. Giữ nguyên màn hiển thị zin, chỉ thay lớp kính và cảm ứng.")];}
   if(s==="epkinh"){let ek=k==="ip"?(EK[m.n]??(Z&&Math.min(450,Math.max(350,r50(Z*.5))))):k==="pad"?Z&&Math.max(350,r50(Z*.25)):Z&&Math.max(300,r50(Z*.2));
     if(!(k==="ip"&&EK[m.n]!=null)&&ek){const cm=minPrice(types0(b,m,"man"));if(cm&&ek>=cm)ek=Math.max(150,r50(cm*.8));} /* ép kính không được đắt bằng thay màn */
     return [T("Ép kính màn hình",ek,3,"3 tháng","2–3 giờ","Màn vẫn lên hình và cảm ứng tốt, chỉ vỡ mặt kính. Giữ nguyên màn zin, chỉ thay lớp kính bên ngoài.")].concat(k==="ip"&&ECU[m.n]?[T("Ép cảm ứng",ECU[m.n],3,"3 tháng","2–3 giờ","Cảm ứng liệt, loạn, kính vỡ. Giữ nguyên màn hiển thị zin của máy, chỉ thay lớp kính và cảm ứng.")]:[]);}
@@ -1106,6 +1111,7 @@ function types0(b,m,s){
   if(s==="loa")return [T("Loa, mic, rung",B&&r50(200+B*.25),3,"3 tháng","30–60 phút","Loa rè, nhỏ, mất tiếng, mic không nghe, không rung.")];
   return [];
 }
+function cuP(b,m){const k=BR[b].kind;if(k==="ip")return ECU[m.n]??null;if(b==="ipad"){const t=types0(b,m,"epkinh").find(x=>/cảm ứng/.test(x.n));return t?t.p:null;}return null;}
 const minPrice=a=>{const v=a.map(t=>t.p).filter(p=>p!=null);return v.length?Math.min(...v):null};
 const illKey=(b,m)=>BR[b].kind==="ip"?"ip":BR[b].kind==="pad"?"pad":"and";
 const ill=(s,b,m)=>(ILL[s]||ILL.main)(illKey(b,m));
@@ -1347,7 +1353,7 @@ function renderSvcs(){
   $("crumb3").innerHTML=`<span>${BR[st.b].n}</span><span>${st.pick?m.n:"Chưa chọn máy"}</span>`;
   $("svcs").innerHTML=list.map((s,i)=>{let mp;
     if(s==="faceid"){mp=FID[m.fid][1][0];}else if(s==="khac"){mp=-1;}else mp=minPrice(types(st.b,m,s));
-    return `<button class="svc ani" style="--i:${i}" type="button" data-s="${s}" aria-pressed="${s===st.s}">${i<2?'<span class="hot">Hay sửa</span>':""}<span class="tick">✓</span>${ill(s,st.b,m)}<span class="sn">${SVN[s]}</span><span class="sp">${mp===-1?"Tả lỗi, tiệm gọi lại":mp==null?"Liên hệ":mp===0?"Sấy miễn phí":"từ "+vnd(mp)+"đ"}</span></button>`}).join("");
+    return `<button class="svc ani" style="--i:${i}" type="button" data-s="${s}" aria-pressed="${s===st.s}">${i<2?'<span class="hot">Hay sửa</span>':""}<span class="tick">✓</span>${ill(s,st.b,m)}<span class="sn">${s==="epkinh"&&cuP(st.b,m)!=null?"Ép kính, cảm ứng":SVN[s]}</span><span class="sp">${mp===-1?"Tả lỗi, tiệm gọi lại":mp==null?"Liên hệ":mp===0?"Sấy miễn phí":"từ "+vnd(mp)+"đ"}</span></button>`}).join("");
 }
 function renderStage4(){
   const m=model(),s=st.s;
@@ -1369,7 +1375,7 @@ function renderStage4(){
     if(m.other){$("t4").textContent="Máy khác: ghi dòng máy và lỗi";$("p4").textContent="Ghi dòng máy và tả lỗi, cửa hàng sẽ gọi lại báo giá.";}
     return;
   }
-  $("t4").textContent=s==="faceid"?"Bảng giá sửa Face ID":`Chọn loại ${SVN[s].toLowerCase()}`;
+  $("t4").textContent=s==="faceid"?"Bảng giá sửa Face ID":`Chọn loại ${(s==="epkinh"&&cuP(st.b,model())!=null?"ép kính, cảm ứng":SVN[s].toLowerCase())}`;
   $("p4").textContent=s==="faceid"?`Dòng ${m.n} được tô sáng trong bảng.`:"Chọn loại, giá hiện ngay bên dưới.";
   if(s==="faceid"){
     $("stage4").innerHTML=`<div class="fid ani"><table><thead><tr><th>Dòng máy</th>${FID_COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>`+
@@ -1437,11 +1443,11 @@ $("stage4").addEventListener("click",e=>{const t=e.target.closest(".type");if(!t
   setTimeout(()=>glide($("result"),-80),300);});
 $("q").addEventListener("input",renderModels);
 /* ===== Thanh tìm kiếm dịch vụ: gõ "thay pin 13 pro max", "màn s24", "thu mua 14 pro"... ===== */
-const GSV=[["epkinh",/\bep (kinh|cam ung)\b|\bep kinh\b/],["sac",/\b(chan|cong|cum) sac\b|\bsac\b/],["man",/\b(man( hinh)?|lcd|oled|soc man|liet cam ung)\b/],["pin",/\bpin\b/],["faceid",/\bface ?id\b|\b(face|fai|phay|fay|phai|faid)\b/],["cam",/\b(camera|cam)\b/],
+const GSV=[["camung",/\b((liet|loan|nhay|thay|ep) )?cam ung\b/],["epkinh",/\bep (kinh|cam ung)\b|\bep kinh\b/],["sac",/\b(chan|cong|cum) sac\b|\bsac\b/],["man",/\b(man( hinh)?|lcd|oled|soc man|liet cam ung)\b/],["pin",/\bpin\b/],["faceid",/\bface ?id\b|\b(face|fai|phay|fay|phai|faid)\b/],["cam",/\b(camera|cam)\b/],
  ["lung",/\b(kinh )?lung\b|\bvo\b/],["main",/\bmain\b|\bic\b|\bmat nguon\b|\bnguon\b/],["nuoc",/\b(vao )?nuoc\b/],["loa",/\b(loa|mic|rung)\b/],["epkinh",/\bkinh\b/]];
 const GSM=/\b(thu mua|thu cu|thu xac|ban may|thu may|dinh gia|thu|ban)\b/;
-const GCHIP=[["Thay màn hình","thay màn hình"],["Thay pin","thay pin"],["Ép kính","ép kính"],["Face ID","face id"],["Chân sạc","chân sạc"],["Camera","camera"],["Kính lưng","kính lưng"],["Sửa main","sửa main"],["Loa, mic","loa"],["Vào nước","vào nước"],["Thu mua máy cũ","thu mua"],["Thu xác máy hư","thu xác"]];
-const GSUG=["thay pin iPhone 13 Pro Max","ép kính 12 Pro Max","Face ID iPhone 11","màn hình Samsung A52","thu mua iPhone 14 Pro Max","camera iPhone 15 Pro","chân sạc Redmi Note 12","kính lưng iPhone 14","thay pin Samsung S23 Ultra","màn hình OPPO Reno8","thu mua Galaxy Z Flip5","sửa main iPhone X"];
+const GCHIP=[["Thay màn hình","thay màn hình"],["Thay pin","thay pin"],["Ép kính","ép kính"],["Cảm ứng","liệt cảm ứng"],["Face ID","face id"],["Chân sạc","chân sạc"],["Camera","camera"],["Kính lưng","kính lưng"],["Sửa main","sửa main"],["Loa, mic","loa"],["Vào nước","vào nước"],["Thu mua máy cũ","thu mua"],["Thu xác máy hư","thu xác"]];
+const GSUG=["thay pin iPhone 13 Pro Max","ép kính 12 Pro Max","Face ID iPhone 11","liệt cảm ứng iPad Gen 9","thay cảm ứng iPhone XS Max","màn hình Samsung A52","thu mua iPhone 14 Pro Max","camera iPhone 15 Pro","chân sạc Redmi Note 12","kính lưng iPhone 14","thay pin Samsung S23 Ultra","màn hình OPPO Reno8","thu mua Galaxy Z Flip5","sửa main iPhone X"];
 (()=>{const q=$("gq");if(!q)return;let i=0,c=0,del=false,tm=0;const base="Bạn cần tìm? ";const red=!matchMedia("(prefers-reduced-motion: no-preference)").matches;
   const step=()=>{if(document.activeElement===q||q.value){tm=setTimeout(step,1200);return;}const w=GSUG[i];
     if(red){q.placeholder=base+w;i=(i+1)%GSUG.length;tm=setTimeout(step,2600);return;}
@@ -1464,18 +1470,18 @@ function gsSearch(raw){let t=" "+fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "))+
   t=t.replace(GSM," ").replace(/\b(thay|sua|gia|bao nhieu|dien thoai|may|cho|cua|de|bi|hu|hong|loi)\b/g," ");const term=qTerm(t);const out=[];
   if(term&&term.replace(/ /g,"").length>=2){for(const [bk,B] of Object.entries(BR)){if(bk==="khac")continue;
     for(const [ser,list] of Object.entries(B.series))list.forEach((m,mi)=>{if(out.length>=80||!qMatch(m.n,term)||(mua&&!BUY[m.n]))return;
-      const sv=mua?"mua":(s&&services(bk,m).includes(s)?s:null);let p=null;
-      if(sv&&sv!=="mua"&&sv!=="faceid")p=minPrice(types(bk,m,sv));else if(sv==="faceid"&&m.fid&&FID[m.fid])p=FID[m.fid][1][0];
+      const sv=mua?"mua":s==="camung"?(cuP(bk,m)!=null?"camung":null):(s&&services(bk,m).includes(s)?s:null);let p=null;if(sv==="camung")p=cuP(bk,m);
+      if(sv&&sv!=="mua"&&sv!=="faceid"&&sv!=="camung")p=minPrice(types(bk,m,sv));else if(sv==="faceid"&&m.fid&&FID[m.fid])p=FID[m.fid][1][0];
       out.push({b:bk,ser,mi,n:m.n,s:sv,p});});}
     const ex=term.replace(/ /g,""),sc=n=>{const a=norm(n).replace(/ /g,"");return a.endsWith(ex)?0:1};
     out.sort((a,c)=>(s&&!mua?(!c.s-!a.s)*-1:0)||sc(a.n)-sc(c.n)||(a.b==="iphone"?0:1)-(c.b==="iphone"?0:1)||a.n.length-c.n.length);}
   return {s,mua,term,list:out.slice(0,10)};}
 const gsSearch0=gsSearch;gsSearch=function(raw){let r=gsSearch0(raw);if(r.list.length)return r;const base=fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "));
   const t2=base.replace(/\b(xiaomi|galaxy|samsung|apple|dien thoai)\b/g," ").replace(/\s+/g," ").trim();if(t2&&t2!==base){const r2=gsSearch0(t2);if(r2.list.length)return r2;}
-  const w=base.split(" ").filter(Boolean);if(w.length>1){let best=null;for(let k=1;k<w.length&&!best;k++){for(let i=0;i+k<=w.length;i++){const r3=gsSearch0(w.slice(0,i).concat(w.slice(i+k)).join(" "));if(r3.list.length&&r3.term){best=r3;break;}}}
+  const w=base.split(" ").filter(Boolean);if(w.length>1&&!(r.s&&!r.term)){let best=null;for(let k=1;k<w.length&&!best;k++){for(let i=0;i+k<=w.length;i++){const r3=gsSearch0(w.slice(0,i).concat(w.slice(i+k)).join(" "));if(r3.list.length&&r3.term){best=r3;break;}}}
     if(best){best.loose=true;if(!best.s&&r.s){best.s=r.s;best.list.forEach(x=>{if(services(x.b,BR[x.b].series[x.ser][x.mi]).includes(r.s)){x.s=r.s;x.p=r.s==="faceid"?null:minPrice(types(x.b,BR[x.b].series[x.ser][x.mi],r.s))}})}return best;}}
   if(!r.mua){const pop=["iPhone 16 Pro Max","iPhone 15 Pro Max","iPhone 14 Pro Max","iPhone 13 Pro Max","iPhone 12 Pro Max","iPhone 11"];const L=[];
-    for(const [ser,list] of Object.entries(BR.iphone.series))list.forEach((m,mi)=>{if(pop.includes(m.n)||(r.s&&/^iPhone (1[1-7]|X)/.test(m.n)&&!/mini|Plus|e$/.test(m.n)))L.push({b:"iphone",ser,mi,n:m.n,s:r.s&&services("iphone",m).includes(r.s)?r.s:null,p:r.s&&r.s!=="faceid"&&services("iphone",m).includes(r.s)?minPrice(types("iphone",m,r.s)):null})});r.list=L.slice(0,10);r.loose=!r.s;}
+    for(const [ser,list] of Object.entries(BR.iphone.series))list.forEach((m,mi)=>{if(r.s==="camung"){if(ECU[m.n])L.push({b:"iphone",ser,mi,n:m.n,s:"camung",p:ECU[m.n]});return;}if(pop.includes(m.n)||(r.s&&/^iPhone (1[1-7]|X)/.test(m.n)&&!/mini|Plus|e$/.test(m.n)))L.push({b:"iphone",ser,mi,n:m.n,s:r.s&&services("iphone",m).includes(r.s)?r.s:null,p:r.s&&r.s!=="faceid"&&services("iphone",m).includes(r.s)?minPrice(types("iphone",m,r.s)):null})});r.list=L.slice(0,10);r.loose=!r.s;}
   return r;};
 function gsThumb(x){let g=null;try{const m=BR[x.b].series[x.ser][x.mi];g=BR[x.b].kind==="ip"?grpOf(m.n):grpAnd(x.b,m);}catch(e){}
   return g&&IMG[g]?`<span class="gi ph"><img src="${imgSrc(g,IMG[g][0][0])}" alt="" loading="lazy"></span>`:`<span class="gi">${BR[x.b].n.slice(0,1)}</span>`;}
@@ -1487,7 +1493,7 @@ function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidde
   else if(r.s){gsL.push({go:r.s});h=`<button type="button" data-g="0"><span class="gn"><b>${SVN[r.s]}</b><small>Chọn hãng và đời máy để xem giá, hoặc gõ thêm tên máy</small></span><span class="gp">›</span></button>`;}
   else h=`<div class="ge">Không thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
   box.innerHTML=h;box.hidden=false;gsI=-1;{const g=document.querySelector(".gs-box");box.style.top=(g.offsetTop+g.offsetHeight+6)+"px";}}
-function gsGo(x){$("gsRes").hidden=true;$("gq").blur();
+function gsGo(x){if(x.s==="camung")x=Object.assign({},x,{s:"epkinh"});if(x.go==="camung")x={go:"epkinh"};$("gsRes").hidden=true;$("gq").blur();
   if(x.s==="mua"){setMode("mua");tm.mode="cu";tm.b=x.b;tm.s=x.ser;tm.m=x.n;tm.g=0;tm.c=0;tm.z=null;tm.f.clear();$("tmQ").value="";
     document.querySelectorAll("#thu-mua [data-b]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.b===x.b));tmRender();setTimeout(()=>{try{glide($("tmR"),-80)}catch(e){}},200);return;}
   if(x.go==="mua"){setMode("mua",true);return;}
