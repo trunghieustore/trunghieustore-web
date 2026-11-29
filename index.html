@@ -557,6 +557,18 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 .gs-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--accent);border-radius:999px;padding:4px 8px 4px 16px;box-shadow:0 10px 30px -14px rgba(224,90,0,.6);color:var(--accent)}
 .gs-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;padding:11px 4px}
 .gs-box input::placeholder{color:var(--muted)}
+@property --gsa{syntax:"<angle>";inherits:false;initial-value:0deg}
+.gs-h{text-align:center;font:900 1.12rem var(--f-body);color:var(--ink);margin:0 0 10px;letter-spacing:.01em}
+.gs-h span{display:inline-block;animation:gsHop 2.4s ease-in-out infinite}
+.gs-box{border:3px solid transparent;padding:6px 8px 6px 8px;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from var(--gsa),#ff7a1a,#ffc24d,#3b6fe0,#ff7a1a) border-box;box-shadow:0 0 0 5px color-mix(in oklab,var(--accent) 14%,transparent),0 16px 36px -14px rgba(224,90,0,.75);animation:gsSpin 4s linear infinite,gsGlow 2.4s ease-in-out infinite;transition:transform .3s var(--ease)}
+.gs-box:focus-within{transform:scale(1.02);box-shadow:0 0 0 7px color-mix(in oklab,var(--accent) 22%,transparent),0 18px 40px -12px rgba(224,90,0,.85)}
+.gs-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff8a2a,var(--accent));color:#fff;box-shadow:0 6px 14px -6px var(--accent)}
+.gs-box input{font-size:1.08rem;font-weight:600;padding:12px 4px}
+.gs-box input::placeholder{color:color-mix(in oklab,var(--ink) 55%,transparent);font-weight:500}
+@keyframes gsSpin{to{--gsa:360deg}}
+@keyframes gsGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,122,26,0))}50%{filter:drop-shadow(0 0 10px rgba(255,122,26,.45))}}
+@keyframes gsHop{0%,70%,100%{transform:none}80%{transform:translateY(-3px) rotate(-10deg)}90%{transform:translateY(0) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.gs-box,.gs-h span{animation:none}}
 .gs-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 2px}
 .gs-chips::-webkit-scrollbar{display:none}
 .gs-chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
@@ -724,8 +736,9 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 
 <main class="wrap">
   <div class="gs" id="gs" role="search">
-    <label class="gs-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="gq" type="search" placeholder="Bạn cần tìm? Ví dụ: thay pin 13 Pro Max" aria-label="Tìm dịch vụ và máy" autocomplete="off" enterkeyhint="search"></label>
+    <div class="gs-h"><span>🔍</span> Tìm nhanh giá sửa &amp; thu mua</div>
+    <label class="gs-box"><span class="gs-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+      <input id="gq" type="search" placeholder="Bạn cần tìm? VD: pin 13 Pro Max" aria-label="Tìm dịch vụ và máy" autocomplete="off" enterkeyhint="search"></label>
     <div class="gs-chips" id="gsChips"></div>
     <div class="gs-res" id="gsRes" hidden></div>
   </div>
@@ -1444,7 +1457,7 @@ function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidde
   else if(r.mua){gsL.push({go:"mua"});h=`<button type="button" data-g="0"><span class="gn"><b>Thu mua máy cũ</b><small>Chọn máy để xem giá thu</small></span><span class="gp">›</span></button>`;}
   else if(r.s){gsL.push({go:r.s});h=`<button type="button" data-g="0"><span class="gn"><b>${SVN[r.s]}</b><small>Chọn hãng và đời máy để xem giá, hoặc gõ thêm tên máy</small></span><span class="gp">›</span></button>`;}
   else h=`<div class="ge">Không thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
-  box.innerHTML=h;box.hidden=false;gsI=-1;}
+  box.innerHTML=h;box.hidden=false;gsI=-1;{const g=document.querySelector(".gs-box");box.style.top=(g.offsetTop+g.offsetHeight+6)+"px";}}
 function gsGo(x){$("gsRes").hidden=true;$("gq").blur();
   if(x.s==="mua"){setMode("mua");tm.mode="cu";tm.b=x.b;tm.s=x.ser;tm.m=x.n;tm.g=0;tm.c=0;tm.z=null;tm.f.clear();$("tmQ").value="";
     document.querySelectorAll("#thu-mua [data-b]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.b===x.b));tmRender();setTimeout(()=>{try{glide($("tmR"),-80)}catch(e){}},200);return;}
