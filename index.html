@@ -589,9 +589,9 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 .gs-chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
 .gs-chips button:hover{border-color:var(--accent);color:var(--accent)}
 .gs-ph{display:none}.gs.pin .gs-ph{display:block}
-.gs.pin .gs-box{position:fixed;top:var(--gst);left:var(--gsl);width:var(--gsw);z-index:24;margin:0;padding:3px 6px;transform:none;animation:none;background:linear-gradient(135deg,#1747c9,#2f6bff) padding-box,linear-gradient(90deg,#7aa6ff,#bcd3ff,#7aa6ff) border-box;box-shadow:0 10px 26px -10px rgba(30,90,255,.85)}
-.gs.pin .gs-box input{padding:7px 4px;color:#fff}.gs.pin .gs-box input::placeholder{color:rgba(255,255,255,.78)}
-.gs.pin .gs-ic{width:34px;height:34px;background:#fff;color:#1d55e6;box-shadow:none}
+.gs.pin .gs-box{position:fixed;top:var(--gst);left:var(--gsl);width:var(--gsw);z-index:24;margin:0;padding:calc(6px - 2px*var(--gp,0)) 8px;transform:none;animation:none;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(90deg,#2f6fe4,#19b5c9,#2f6fe4) border-box;box-shadow:0 0 0 4px rgba(47,111,228,.12),0 12px 28px -12px rgba(25,120,200,.6)}
+.gs.pin .gs-box input{padding:calc(12px - 3.5px*var(--gp,0)) 4px;font-size:calc(1.08rem - .1rem*var(--gp,0))}
+.gs.pin .gs-ic{width:calc(42px - 8px*var(--gp,0));height:calc(42px - 8px*var(--gp,0))}
 .gs.pin .gs-x{width:30px;height:30px}
 .gs.pin .gs-res{position:fixed;top:calc(var(--gst) + var(--gsh) + 6px)!important;left:var(--gsl);right:auto;width:var(--gsw);z-index:24}
 .gs-res{position:absolute;left:0;right:0;top:58px;background:var(--surface);border:2px solid var(--accent);border-radius:18px;box-shadow:0 24px 50px -20px rgba(0,0,0,.45);max-height:min(62vh,460px);overflow-y:auto}
@@ -1791,7 +1791,7 @@ document.querySelectorAll(".fab[data-i]").forEach(a=>a.insertAdjacentHTML("after
 /* Thanh tìm kiếm dính dưới logo khi lướt xuống, nhỏ lại và đổi xanh */
 (()=>{const g=$("gs"),bx=g&&g.querySelector(".gs-box"),mhd=$("minihead");if(!bx)return;const sp=document.createElement("div");sp.className="gs-ph";bx.after(sp);let tk=0;
 const up=()=>{tk=0;const was=g.classList.contains("pin"),top=(mhd&&mhd.classList.contains("show")?mhd.getBoundingClientRect().bottom:0)+8,r=(was?sp:bx).getBoundingClientRect(),pin=r.top<top;
-if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",top+"px");g.style.setProperty("--gsl",r.left+"px");g.style.setProperty("--gsw",r.width+"px");g.classList.toggle("pin",pin);if(pin)g.style.setProperty("--gsh",bx.offsetHeight+"px");};
+if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",top+"px");g.style.setProperty("--gsl",r.left+"px");g.style.setProperty("--gsw",r.width+"px");g.classList.toggle("pin",pin);g.style.setProperty("--gp",pin?Math.min(1,(top-sp.getBoundingClientRect().top)/160).toFixed(3):0);if(pin)g.style.setProperty("--gsh",bx.offsetHeight+"px");};
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();})();
 </script>
 
