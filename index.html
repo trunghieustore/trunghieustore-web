@@ -116,8 +116,8 @@ button{font-family:inherit}
   display:flex;justify-content:center;align-items:center;gap:10px}
 .minihead::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #2c2621;opacity:var(--mb,0)}
 /* Giọt nước: viên đen nhỏ trên cùng, logo to bay lên chạm vào thì bung ra hai bên thành thanh đầu trang */
-.drop{position:absolute;z-index:2;left:0;top:0;width:0;height:0;border-radius:999px;background:#0b0908;pointer-events:none;opacity:0;
-  box-shadow:0 0 0 1px rgba(255,140,60,calc(.28 * var(--g,1))),0 8px 26px -6px rgba(255,100,20,calc(.45 * var(--g,1))),inset 0 1px 0 rgba(255,255,255,.06);will-change:left,top,width,height}
+.dropw{position:absolute;inset:0;z-index:2;pointer-events:none;filter:drop-shadow(0 0 1px rgba(255,150,70,.85))}
+.drop{position:absolute;inset:0;background:#130e0a;opacity:0;clip-path:inset(0 50% 100% 50%);will-change:clip-path}
 .minihead.show{--mb:1;pointer-events:auto}
 .minihead img{height:26px;width:auto;display:block;opacity:0}.minihead.show img{opacity:1}.minihead .mt{height:14px}
 .footlogo{display:block;margin:0 auto 1rem;width:min(80vw,360px);height:auto}
@@ -1797,7 +1797,18 @@ sc.innerHTML=`<div class="ls-date">${dt}</div><div class="ls-clk">10:07</div><di
 if(!motionOK&&box)box.style.setProperty("--k",1);})();
 
 const lgMark=$("lgMark"),lgText=$("lgText"),mh=$("minihead");
-const lgEl=$("logo"),mhMark=mh.querySelector("img"),mhText=mh.querySelector(".mt"),dropEl=document.createElement("div");dropEl.className="drop";dropEl.setAttribute("aria-hidden","true");$("brandline").before(dropEl);
+const lgEl=$("logo"),mhMark=mh.querySelector("img"),mhText=mh.querySelector(".mt"),dropEl=document.createElement("div"),dropW=document.createElement("div");dropEl.className="drop";dropW.className="dropw";dropW.setAttribute("aria-hidden","true");dropW.append(dropEl);$("brandline").before(dropW);
+let geo=null;
+/* Đo vị trí logo gốc và logo nhỏ trên thanh một lần (khi tải, đổi cỡ màn hình) để lúc lướt chỉ đổi transform, không bắt trình duyệt đo lại: mượt hơn trên điện thoại */
+function measureLogo(){const bt=$("brandline").style.transform,mt=lgMark.style.transform,tt=lgText.style.transform;
+  $("brandline").style.transform="translateY(-50%)";lgMark.style.transform=lgText.style.transform="none";
+  const st=dropW.getBoundingClientRect(),r1=lgMark.getBoundingClientRect(),r2=lgText.getBoundingClientRect(),f1=mhMark.getBoundingClientRect(),f2=mhText.getBoundingClientRect(),mr=mh.getBoundingClientRect();
+  $("brandline").style.transform=bt;lgMark.style.transform=mt;lgText.style.transform=tt;
+  if(!r1.width||!f1.width){geo=null;return;}
+  const c=r=>({x:r.left+r.width/2,y:r.top+r.height/2-st.top,w:r.width,h:r.height}),m=c(r1),t=c(r2),fm=c(f1),ft=c(f2);fm.y+=st.top;ft.y+=st.top;
+  const G0x=(Math.min(r1.left,r2.left)+Math.max(r1.right,r2.right))/2,G0y=(r1.top+r2.bottom)/2-st.top,G1x=(Math.min(f1.left,f2.left)+Math.max(f1.right,f2.right))/2,G1y=(Math.min(f1.top,f2.top)+Math.max(f1.bottom,f2.bottom))/2;
+  geo={m,t,fm,ft,G0x,G0y,G1x,G1y,sM:f1.width/r1.width,sT:f2.width/r2.width,bt:mr.top,bb:mr.bottom};}
+addEventListener("resize",()=>{geo=null;});addEventListener("load",()=>{geo=null;req&&req();});
 const prog=$("progress"),hero=document.querySelector(".hero"),pw=$("phoneWrap"),bl=$("brandline"),marquees=[...document.querySelectorAll("[data-marquee]")];
 let mx=0,my=0,tx=0,ty=0,ticking=false;
 function frame(){
@@ -1805,7 +1816,7 @@ function frame(){
   prog.style.setProperty("--p",h>0?y/h:0);
   const hh=hero.offsetHeight,vh=innerHeight,run=Math.max(1,hh-vh);
   if(!motionOK){mh.classList.toggle("show",y>run+vh*.3);return;}
-  const docked=y>=run-1||(y>0&&y/run>=.8);mh.classList.toggle("show",docked);lgEl.style.visibility=docked?"hidden":"";if(docked)mh.style.setProperty("--mb",1);
+  const docked=y>=run-1||(y>0&&y/run>=.8);if(docked){dropEl.style.opacity=0;}mh.classList.toggle("show",docked);lgEl.style.visibility=docked?"hidden":"";if(docked)mh.style.setProperty("--mb",1);
   tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
   if(y<hh+200){
     const p=Math.min(1,Math.max(0,y/run));
@@ -1816,23 +1827,21 @@ function frame(){
     pbox.style.setProperty('--k',e.toFixed(4));
     pw.style.transform=`translateY(${startY+(endY-startY)*e}px) rotateX(${(1-e)*18+ty*-8}deg) rotateY(${tx*12}deg) scale(${.92+e*.08})`;
     bl.style.transform=`translateY(calc(-50% + ${-e*vh*.04}px))`;
-    // Logo to đi thẳng lên giữa, thu nhỏ dần, chạm "giọt nước" trên cùng; giọt nước bung đều sang hai bên thành thanh đầu trang (bố cục luôn cân giữa)
-    const cl=x=>Math.min(1,Math.max(0,x)),cs=x=>.5-.5*Math.cos(Math.PI*x);
-    const mA=cs(cl((p-.03)/.59)),mP=cl((p-.36)/.26),mB=cs(cl((p-.62)/.18));
-    lgMark.style.transform=lgText.style.transform="none";
-    const ra=lgMark.getBoundingClientRect(),rt=lgText.getBoundingClientRect(),fa=mhMark.getBoundingClientRect(),ft=mhText.getBoundingClientRect(),mr=mh.getBoundingClientRect(),sr=dropEl.parentNode.getBoundingClientRect();
-    if(ra.width&&fa.width){
-      const gl=Math.min(ra.left,rt.left),gr=Math.max(ra.right,rt.right),gt=ra.top,gb=rt.bottom,Gx=(gl+gr)/2,Gy=(gt+gb)/2,Hg=gb-gt,Wg=gr-gl;
-      const s1=Math.min(42/Hg,(innerWidth*.42)/Wg),Bx=innerWidth/2,By=Math.max(fa.top+fa.height/2,(Hg*s1+14)/2+6);
-      const mv=(el,r,f,extra)=>{const cx=r.left+r.width/2,cy=r.top+r.height/2,ix=Bx+(cx-Gx)*s1,iy=By+(cy-Gy)*s1,fx=f.left+f.width/2,fy=f.top+f.height/2,sf=f.width/r.width;
-        const bx=1-Math.pow(1-mB,3),by=Math.pow(mB,3);const X=mB>0?ix+(fx-ix)*bx:cx+(ix-cx)*mA,Y=mB>0?iy+(fy-iy)*by:cy+(iy-cy)*mA,S=mB>0?s1*Math.pow(sf/s1,mB):Math.pow(s1,mA);
-        el.style.transform=`translate(${X-cx}px,${Y-cy}px) scale(${S})${extra}`;};
-      mv(lgMark,ra,fa,` rotate(${tx*-4*(1-mA)}deg)`);mv(lgText,rt,ft,"");
-      // giọt nước: hiện ra căng tròn (hơi nảy) rồi bung ngang thành thanh
-      const W0=Wg*s1+30,H0=Hg*s1+14,bo=mP<1?1+2.70158*Math.pow(mP-1,3)+1.70158*Math.pow(mP-1,2):1,sc0=Math.max(0,bo);
-      let w=W0*sc0,hgt=H0*(sc0*.9+.1*Math.min(1,sc0)),cx=Bx,cy=By,rad=hgt/2;
-      if(mB>0){const L=0,T=mr.top,R=innerWidth,Bt=mr.bottom;w=W0+(R-L-W0)*mB;hgt=H0+(Bt-T-H0)*mB;cy=By+((T+Bt)/2-By)*mB;rad=(H0/2)*(1-mB);}
-      dropEl.style.cssText=`opacity:${mP>0?1:0};left:${cx-w/2-sr.left}px;top:${cy-hgt/2-sr.top}px;width:${w}px;height:${hgt}px;border-radius:${rad}px;--g:${(1-mB).toFixed(3)}`;
+    // Kiểu viên thuốc iPhone: logo chạy một mạch lên giữa, nhỏ dần; viên đen ôm theo logo rồi giãn đều hai bên thành thanh đầu trang
+    if(!geo)measureLogo();
+    if(geo){const G=geo,cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+      const q=cl((p-.02)/.78),m=.5-.5*Math.cos(Math.PI*q),mL=1-Math.pow(1-m,1.8),off=-e*vh*.04,wx=ss(.38,.85,m),wy=ss(.7,1,m),gm=Math.pow(G.sM,mL);
+      const gx=G.G0x+(G.G1x-G.G0x)*mL,gy=G.G0y+off+(G.G1y-G.G0y-off)*mL;
+      const place=(el,n,f,sf,extra)=>{const cx=n.x,cy=n.y+off,ox=(n.x-G.G0x)*gm*(1-wx)+(f.x-G.G1x)*wx,oy=(n.y-G.G0y)*gm*(1-wy)+(f.y-G.G1y)*wy,S=Math.pow(sf,mL);
+        el.style.transform=`translate3d(${gx+ox-cx}px,${gy+oy-cy}px,0) scale(${S})${extra}`;return [gx+ox,gy+oy,n.w*S,n.h*S];};
+      const A=place(lgMark,G.m,G.fm,G.sM,` rotate(${tx*-4*(1-m)}deg)`),B=place(lgText,G.t,G.ft,G.sT,"");
+      // viên thuốc: hiện dần như đảo động, ôm khít logo đang thu nhỏ, cuối cùng giãn ra thành thanh
+      let L=Math.min(A[0]-A[2]/2,B[0]-B[2]/2)-14,R=Math.max(A[0]+A[2]/2,B[0]+B[2]/2)+14,T=Math.min(A[1]-A[3]/2,B[1]-B[3]/2)-8,Bo=Math.max(A[1]+A[3]/2,B[1]+B[3]/2)+8;
+      const lL=L,lR=R,lT=T,lB=Bo,iw=90,ih=28,icx=innerWidth/2,icy=G.fm.y,a=ss(.12,.55,m),b=ss(.62,1,m);
+      L=icx-iw/2+(L-(icx-iw/2))*a;R=icx+iw/2+(R-(icx+iw/2))*a;T=icy-ih/2+(T-(icy-ih/2))*a;Bo=icy+ih/2+(Bo-(icy+ih/2))*a;
+      L=L*(1-b);R=R+(innerWidth-R)*b;T=T+(G.bt-T)*b;Bo=Bo+(G.bb-Bo)*b;if(a>.98){L=Math.min(L,lL+8);R=Math.max(R,lR-8);T=Math.min(T,lT+4);Bo=Math.max(Bo,lB-4);}
+      const rad=Math.max(0,(Bo-T)/2*(1-b));
+      dropEl.style.opacity=ss(.08,.28,m);dropEl.style.clipPath=`inset(${T}px ${innerWidth-R}px calc(100% - ${Bo}px) ${L}px round ${rad}px)`;
     }
     mh.style.setProperty("--mb",docked?1:0);
     document.querySelector(".brandtag").style.opacity=1-Math.min(1,p/.35);
