@@ -95,7 +95,8 @@ button{font-family:inherit}
 .hero .halo{position:absolute;left:50%;top:38%;width:min(90vw,620px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
   background:radial-gradient(circle,rgba(255,106,0,.38),rgba(255,106,0,.1) 45%,transparent 70%);filter:blur(10px)}
 .phone-wrap{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;justify-content:center;padding-top:6svh;will-change:transform;transform:translateY(var(--py,0px))}
-.phone{width:min(clamp(230px,62vw,380px),calc(88svh / 2.03));max-width:92%;filter:drop-shadow(0 40px 70px rgba(0,0,0,.75))}
+.pbox{position:relative;width:min(clamp(230px,62vw,380px),calc(88svh / 2.03));max-width:92%}
+.phone{display:block;width:100%;filter:drop-shadow(0 40px 70px rgba(0,0,0,.75))}
 .brandline{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;width:100%;will-change:transform;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .brandtag{text-shadow:0 2px 12px #000;margin:.6rem auto 0;max-width:44ch;color:#b8c4d4;font-size:clamp(.95rem,2.6vw,1.15rem)}
 .brandtag b{color:#fff}
@@ -713,6 +714,30 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   @keyframes drop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 }
 @media (prefers-reduced-motion:reduce){.free{animation:none}.free-in::after{display:none}}
+/* ===== Màn hình điện thoại đầu trang: màn khoá iPhone, thông báo rơi xuống theo lướt ===== */
+.pbox .pnoti,.pbox .plock,.pbox .pblob{display:none}
+.pscreen{position:absolute;left:4.667%;top:2.295%;width:90.667%;height:95.41%;border-radius:14.7%/6.87%;overflow:hidden;container-type:size;pointer-events:none;text-align:left;color:#fff;
+  font-family:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;padding:13cqw 3.2cqw 0;display:flex;flex-direction:column}
+.pscreen *{box-sizing:border-box}
+.pscreen [style*="--i"]{--t:clamp(0,calc((var(--k,0) - var(--i)*.13 - .12)*5),1)}
+.ls-date{text-align:center;font-size:5cqw;font-weight:600;letter-spacing:-.01em;color:rgba(255,255,255,.92);text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ls-clk{text-align:center;font-family:"SF Pro Rounded",-apple-system,ui-rounded,"Nunito",system-ui,sans-serif;font-size:27cqw;font-weight:800;line-height:.92;letter-spacing:-.035em;margin-top:.4cqw;
+  color:rgba(225,222,216,.5);-webkit-text-stroke:.35cqw rgba(255,255,255,.28);
+  text-shadow:0 .5cqw 1cqw rgba(0,0,0,.35),0 -.25cqw .3cqw rgba(255,255,255,.35),0 0 4cqw rgba(255,255,255,.08)}
+.ls-list{display:flex;flex-direction:column;margin-top:7cqw}
+.ls-n{opacity:var(--t);transform:translateY(calc((1 - var(--t))*-12cqw)) scale(calc(.86 + var(--t)*.14));transform-origin:50% 0;
+  max-height:calc(var(--t)*36cqw);margin-bottom:calc(var(--t)*2.2cqw);display:flex;gap:3.2cqw;align-items:center;padding:3.4cqw 3.6cqw;border-radius:6.4cqw;
+  background:rgba(58,55,52,.52);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1.5cqw 5cqw rgba(0,0,0,.25)}
+.ls-n img{flex:none;width:10.5cqw;height:10.5cqw;border-radius:2.5cqw;background:#000;object-fit:contain;padding:1.2cqw;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.ls-n div{flex:1;min-width:0}
+.ls-n b{display:flex;justify-content:space-between;gap:2cqw;font-size:3.9cqw;font-weight:600;line-height:1.25}
+.ls-n b small{flex:none;font-size:3.4cqw;font-weight:400;color:rgba(255,255,255,.55)}
+.ls-n p{margin:.3cqw 0 0;font-size:3.85cqw;line-height:1.3;color:rgba(255,255,255,.95)}
+.ls-btn{position:absolute;top:84.6%;width:16.2cqw;height:16.2cqw;margin-left:-8.1cqw;border-radius:50%;display:grid;place-items:center;
+  background:rgba(70,67,63,.45);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.ls-btn svg{width:8cqw;height:8cqw}
+
 </style>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
@@ -722,33 +747,45 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   <div class="stars" aria-hidden="true"></div>
   <div class="halo" aria-hidden="true"></div>
   <div class="phone-wrap" id="phoneWrap" aria-hidden="true">
-    <svg class="phone" viewBox="0 0 300 610">
+    <div class="pbox" id="pbox"><svg class="phone" viewBox="0 0 300 610">
       <defs>
         <linearGradient id="frame" x1="0" x2="1"><stop offset="0" stop-color="#5a6372"/><stop offset=".5" stop-color="#c3cad4"/><stop offset="1" stop-color="#5a6372"/></linearGradient>
         <linearGradient id="wall" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#2a1408"/><stop offset=".55" stop-color="#0e0603"/><stop offset=".85" stop-color="#6a2a00"/><stop offset="1" stop-color="#c25210"/></linearGradient>
         <radialGradient id="blob" cx=".3" cy=".75" r=".6"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
         <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="scrClip"><rect x="14" y="14" width="272" height="582" rx="40"/></clipPath>
+        <radialGradient id="wS1" cx=".3" cy=".22" r=".85"><stop offset="0" stop-color="#a39d94"/><stop offset=".28" stop-color="#5c5750"/><stop offset=".62" stop-color="#25221f"/><stop offset="1" stop-color="#121110"/></radialGradient>
+        <radialGradient id="wS2" cx=".25" cy=".15" r=".9"><stop offset="0" stop-color="#7a756e"/><stop offset=".45" stop-color="#3a3632"/><stop offset="1" stop-color="#1a1816"/></radialGradient>
+        <radialGradient id="wS3" cx=".7" cy=".2" r=".9"><stop offset="0" stop-color="#4a3a2c"/><stop offset=".5" stop-color="#1e1915"/><stop offset="1" stop-color="#0d0b0a"/></radialGradient>
+        <linearGradient id="wRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff2d8" stop-opacity=".15"/><stop offset=".8" stop-color="#ffe7bd"/><stop offset="1" stop-color="#f0a24a"/></linearGradient>
+        <linearGradient id="wRim2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf8a"/><stop offset=".45" stop-color="#e88a2e"/><stop offset="1" stop-color="#e88a2e" stop-opacity="0"/></linearGradient>
+        <filter id="wGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
       </defs>
       <rect x="-3" y="130" width="5" height="34" rx="2" fill="#7b8594"/><rect x="-3" y="180" width="5" height="54" rx="2" fill="#7b8594"/><rect x="-3" y="244" width="5" height="54" rx="2" fill="#7b8594"/><rect x="298" y="190" width="5" height="80" rx="2" fill="#7b8594"/>
       <rect x="1" y="1" width="298" height="608" rx="52" fill="url(#frame)"/>
       <rect x="6" y="6" width="288" height="598" rx="47" fill="#05070a"/>
       <rect x="14" y="14" width="272" height="582" rx="40" fill="url(#wall)"/>
       <rect x="14" y="14" width="272" height="582" rx="40" fill="url(#blob)"/>
+      <g class="pwall" clip-path="url(#scrClip)"><rect x="14" y="14" width="272" height="582" fill="#0f0e0d"/>
+        <circle cx="330" cy="640" r="235" fill="url(#wS3)"/><circle cx="330" cy="640" r="235" fill="none" stroke="url(#wRim2)" stroke-width="3" filter="url(#wGlow)"/><circle cx="330" cy="640" r="235" fill="none" stroke="url(#wRim2)" stroke-width=".8"/>
+        <circle cx="40" cy="330" r="235" fill="url(#wS1)"/><circle cx="40" cy="330" r="235" fill="none" stroke="url(#wRim)" stroke-width="2.6" filter="url(#wGlow)"/><circle cx="40" cy="330" r="235" fill="none" stroke="url(#wRim)" stroke-width=".7"/>
+        <ellipse cx="150" cy="470" rx="45" ry="150" transform="rotate(38 150 470)" fill="#14110f" stroke="url(#wRim2)" stroke-width="1.2"/><ellipse cx="150" cy="470" rx="45" ry="150" transform="rotate(38 150 470)" fill="none" stroke="url(#wRim2)" stroke-width="3" filter="url(#wGlow)" opacity=".8"/>
+        <circle cx="215" cy="-40" r="205" fill="url(#wS2)"/><circle cx="215" cy="-40" r="205" fill="none" stroke="url(#wRim)" stroke-width="3" filter="url(#wGlow)"/><circle cx="215" cy="-40" r="205" fill="none" stroke="url(#wRim)" stroke-width=".9"/></g>
       <rect x="108" y="28" width="84" height="25" rx="12.5" fill="#000"/><circle cx="176" cy="40.5" r="5" fill="#0f1a2c"/>
-      <text x="40" y="45" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">21:41</text>
+      <text x="40" y="45" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">Viettel</text>
       <rect x="236" y="35" width="22" height="11" rx="3" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="238" y="37" width="16" height="7" rx="1.5" fill="#fff"/>
       
-      <rect x="28" y="404" width="244" height="70" rx="20" fill="#fff" fill-opacity=".2"/>
+      <g class="pnoti"><rect x="28" y="404" width="244" height="70" rx="20" fill="#fff" fill-opacity=".2"/>
       <rect x="40" y="418" width="40" height="40" rx="10" fill="#ff6a00"/><path d="M53 446l9-9m3-6a5 5 0 00-6 6l-9 9 3 3 9-9a5 5 0 006-6l-3 3-3-3z" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <text x="92" y="433" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">TrungHieuStore</text>
       <text x="92" y="452" font-family="Arial,sans-serif" font-size="12" fill="#eef3fa">Máy của bạn đã sửa xong ✓</text>
-      <text x="258" y="433" text-anchor="end" font-family="Arial,sans-serif" font-size="10" fill="#dfe8ff">bây giờ</text>
-      <circle cx="62" cy="540" r="22" fill="#000" fill-opacity=".3"/><circle cx="238" cy="540" r="22" fill="#000" fill-opacity=".3"/>
+      <text x="258" y="433" text-anchor="end" font-family="Arial,sans-serif" font-size="10" fill="#dfe8ff">bây giờ</text></g>
+      <g class="plock"><circle cx="62" cy="540" r="22" fill="#000" fill-opacity=".3"/><circle cx="238" cy="540" r="22" fill="#000" fill-opacity=".3"/>
       <path d="M57 532h10v16H57zM60 529h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <rect x="227" y="532" width="22" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="238" cy="540" r="4" fill="none" stroke="#fff" stroke-width="2"/>
+      <rect x="227" y="532" width="22" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="238" cy="540" r="4" fill="none" stroke="#fff" stroke-width="2"/></g>
       <rect x="100" y="578" width="100" height="5" rx="2.5" fill="#fff"/>
       <rect x="14" y="14" width="272" height="582" rx="40" fill="url(#gloss)"/>
-    </svg>
+    </svg><div class="pscreen" id="pscreen" aria-hidden="true"></div></div>
   </div>
   <div class="brandline" id="brandline">
     <h1 class="logo" id="logo"><span class="lg-mark-w" id="lgMark"><img class="lg-mark" src="logo-mark.png" alt="" width="420" height="247"></span><span class="lg-text-w" id="lgText"><img class="lg-text" src="logo-text.png" alt="TrungHieuStore, mua bán, sửa chữa, thu cũ đổi mới" width="900" height="90"><span class="lg-shine" aria-hidden="true"></span></span></h1>
@@ -1754,6 +1791,17 @@ if(motionOK&&"IntersectionObserver" in window){
 }else rv.forEach(t=>t.classList.add("in"));
 
 /* ===== Parallax: điện thoại trôi lên, tên mờ dần, dải chữ chạy ngang ===== */
+/* Màn khoá trong điện thoại đầu trang: giờ 10:07, thông báo cửa hàng rơi xuống lần lượt khi lướt (biến --k) */
+(()=>{const sc=document.getElementById("pscreen"),box=document.getElementById("pbox");if(!sc)return;
+const now=new Date(),dt=`Thứ ${now.getDay()===0?"CN":now.getDay()+1}, ${now.getDate()} thg ${now.getMonth()+1}`;
+const N=[["Đã nhận máy","30 phút trước","Kiểm tra miễn phí, báo giá trước rồi mới sửa."],["Báo giá","28 phút trước","Thay pin iPhone 11: 550k, bảo hành 12 tháng."],["Đang sửa","20 phút trước","Sửa trước mặt khách, lấy liền 30–45 phút."],["Quà tặng","5 phút trước","Tặng cường lực cho mọi dịch vụ."],["TrungHieuStore","bây giờ","Máy của bạn đã sửa xong ✓"]];
+const fl='<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 2h8v3l-2 4v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V9L8 5z"/><circle cx="12" cy="12.5" r="1.2" fill="#555"/></svg>',
+cm='<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 4h6l1.6 2.2H20a2 2 0 012 2V18a2 2 0 01-2 2H4a2 2 0 01-2-2V8.2a2 2 0 012-2h3.4z"/><circle cx="12" cy="13" r="4" fill="#4a4743"/><circle cx="12" cy="13" r="2.6" fill="#fff"/></svg>';
+sc.innerHTML=`<div class="ls-date">${dt}</div><div class="ls-clk">10:07</div><div class="ls-list">`+
+ N.map((n,i)=>`<div class="ls-n" style="--i:${i}"><img src="logo-mark.png" alt=""><div><b>${n[0]}<small>${n[1]}</small></b><p>${n[2]}</p></div></div>`).reverse().join("")+
+ `</div><i class="ls-btn" style="left:17.6%">${fl}</i><i class="ls-btn" style="left:82.4%">${cm}</i>`;
+if(!motionOK&&box)box.style.setProperty("--k",1);})();
+
 const lgMark=$("lgMark"),lgText=$("lgText"),mh=$("minihead");
 const lgEl=$("logo"),mhMark=mh.querySelector("img"),mhText=mh.querySelector(".mt");
 const prog=$("progress"),hero=document.querySelector(".hero"),pw=$("phoneWrap"),bl=$("brandline"),marquees=[...document.querySelectorAll("[data-marquee]")];
@@ -1771,6 +1819,7 @@ function frame(){
     const k=Math.min(1,Math.max(0,(p-.3)/.7)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
     const ph=pw.firstElementChild.getBoundingClientRect().height||vh,top=vh*.06;
     const startY=vh*.66-top,endY=Math.max(0,(vh-ph)/2-top);
+    pbox.style.setProperty('--k',e.toFixed(4));
     pw.style.transform=`translateY(${startY+(endY-startY)*e}px) rotateX(${(1-e)*18+ty*-8}deg) rotateY(${tx*12}deg) scale(${.92+e*.08})`;
     bl.style.transform=`translateY(calc(-50% + ${-e*vh*.04}px))`;
     // Logo thu nhỏ dần theo lướt, bay lên đúng chỗ logo nhỏ trên đầu trang; lướt ngược lại thì to ra như ban đầu
