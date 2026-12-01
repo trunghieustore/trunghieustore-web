@@ -262,6 +262,8 @@ section{padding-block:4.2rem 0}
 @keyframes giftPulse{50%{box-shadow:0 0 18px 2px rgba(255,122,24,.45)}}
 @media (prefers-reduced-motion:reduce){.giftline{animation:none}}
 li.gift{color:var(--accent);font-weight:700}
+.giftline.ronline{margin-top:8px;background:linear-gradient(90deg,#1d55e6,#19b5c9);color:#fff;box-shadow:0 6px 18px -8px rgba(29,85,230,.8)}
+li.gift.ron{color:#1d55e6}
 .model.other{border:1.5px dashed var(--accent);color:var(--accent);font-weight:700}
 .model.xb small{display:block;font:700 .62rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#888);margin-bottom:1px}.model.xb{border-radius:14px;padding:6px 14px;text-align:center}.model.xb:hover small{color:inherit}
 .xb-h{flex-basis:100%;width:100%;text-align:center;font:600 .8rem var(--f-body);color:var(--muted,#888);margin:10px 0 2px}
@@ -773,7 +775,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   <div class="free" data-r="scale">
     <div class="free-in">
       <h2>Kiểm tra máy <span>miễn phí</span></h2>
-      <ul><li>Báo lỗi và giá trước khi sửa</li><li>Không sửa không mất phí</li><li>Sửa trước mặt khách</li><li>Bảo hành rõ ràng</li><li>Máy vào nước sấy miễn phí</li><li class="gift">🎁 Tặng cường lực khi làm bất kỳ dịch vụ nào</li></ul>
+      <ul><li>Báo lỗi và giá trước khi sửa</li><li>Không sửa không mất phí</li><li>Sửa trước mặt khách</li><li>Bảo hành rõ ràng</li><li>Máy vào nước sấy miễn phí</li><li class="gift">🎁 Tặng cường lực khi làm bất kỳ dịch vụ nào</li><li class="gift ron">🛡️ Đóng lại ron áp suất như xuất xưởng sau mọi dịch vụ</li></ul>
       <a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Hẹn lịch qua Zalo</a>
     </div>
   </div>
@@ -1425,6 +1427,7 @@ function renderResult(pop){
     <span class="tmp">● Đang cập nhật, giá tham khảo</span>
     <div class="facts"><div class="fact"><div class="k">Bảo hành</div><div class="v">${bh}</div></div><div class="fact"><div class="k">Thời gian sửa</div><div class="v">${time}</div></div></div>
     <div class="giftline">🎁 Tặng kính cường lực khi sửa tại tiệm</div>
+    <div class="giftline ronline">🛡️ Mọi dịch vụ đều đóng lại ron áp suất như xuất xưởng</div>
     <p class="rdesc">${desc}</p>
     <div class="r-cta"><a class="btn btn-call" href="tel:0372659937">Gọi đặt lịch</a><a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Hỏi qua Zalo</a>
     <button class="btn btn-ghost" type="button" id="copyq">Sao chép câu hỏi giá để dán vào Zalo</button></div>`;
