@@ -1802,7 +1802,7 @@ function frame(){
   prog.style.setProperty("--p",h>0?y/h:0);
   const hh=hero.offsetHeight,vh=innerHeight,run=Math.max(1,hh-vh);
   if(!motionOK){mh.classList.toggle("show",y>run+vh*.3);return;}
-  const docked=y>=run-1;mh.classList.toggle("show",docked);lgEl.style.visibility=docked?"hidden":"";if(docked)mh.style.setProperty("--mb",1);
+  const docked=y>=run-1||(y>0&&y/run>=.75);mh.classList.toggle("show",docked);lgEl.style.visibility=docked?"hidden":"";if(docked)mh.style.setProperty("--mb",1);
   tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
   if(y<hh+200){
     const p=Math.min(1,Math.max(0,y/run));
@@ -1814,11 +1814,11 @@ function frame(){
     pw.style.transform=`translateY(${startY+(endY-startY)*e}px) rotateX(${(1-e)*18+ty*-8}deg) rotateY(${tx*12}deg) scale(${.92+e*.08})`;
     bl.style.transform=`translateY(calc(-50% + ${-e*vh*.04}px))`;
     // Logo thu nhỏ dần theo lướt, bay lên đúng chỗ logo nhỏ trên đầu trang; lướt ngược lại thì to ra như ban đầu
-    const q=Math.min(1,Math.max(0,(p-.2)/.8)),m=q*q*(3-2*q);
+    const q=Math.min(1,Math.max(0,(p-.05)/.7)),m=.5-.5*Math.cos(Math.PI*q);
     lgMark.style.transform=lgText.style.transform="none";
     const morph=(el,tg,extra,lag)=>{const a=el.getBoundingClientRect(),b=tg.getBoundingClientRect();if(!a.width||!b.width)return;
       const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2),sc=b.width/a.width;
-      const mxh=1-(1-m)*(1-m);el.style.transform=`translate(${dx*mxh}px,${dy*(lag?Math.pow(m,1.6):m)}px) scale(${1+(sc-1)*m})${extra}`;};
+      const mxh=1-Math.pow(1-m,1.5);el.style.transform=`translate(${dx*mxh}px,${dy*(lag?Math.pow(m,1.45):m)}px) scale(${Math.pow(sc,m)})${extra}`;};
     morph(lgMark,mhMark,` rotate(${tx*-4*(1-m)}deg)`);morph(lgText,mhText,"",1);
     mh.style.setProperty("--mb",docked?1:0);
     document.querySelector(".brandtag").style.opacity=1-Math.min(1,p/.35);
