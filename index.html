@@ -950,6 +950,8 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   </section>
 </main>
 
+<style>.dvlinks{text-align:center;padding-top:26px;padding-bottom:4px}.dvlinks h2{font-size:clamp(20px,3.2vw,26px);margin:0 0 12px}.dvlinks div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.dvlinks a{text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:600;font-size:14.5px;transition:border-color .3s,color .3s}@media (hover:hover){.dvlinks a:hover{border-color:var(--accent);color:var(--accent)}}</style>
+<nav class="wrap dvlinks" aria-label="Bảng giá theo dịch vụ"><h2>Bảng giá theo dịch vụ</h2><div><a href="/sua-face-id-iphone/">Sửa Face ID iPhone, iPad</a><a href="/thay-man-hinh-iphone/">Thay màn hình iPhone</a><a href="/thay-pin-iphone/">Thay pin iPhone</a><a href="/ep-kinh-iphone/">Ép kính, ép cảm ứng</a><a href="/sua-camera-iphone/">Sửa camera iPhone</a><a href="/thay-kinh-lung-iphone/">Thay kính lưng iPhone</a><a href="/sua-main-iphone/">Sửa main iPhone</a><a href="/thay-chan-sac-iphone/">Thay chân sạc</a><a href="/sua-ipad/">Sửa iPad</a><a href="/sua-samsung/">Sửa Samsung</a><a href="/thu-mua-iphone-cu/">Thu mua iPhone cũ</a></div></nav>
 <footer class="wrap">
   <img class="footlogo" src="logo-full.png" alt="TrungHieuStore" width="900" height="344">
   <div><strong>TrungHieuStore</strong> · Sửa điện thoại, iPad tất cả các hãng</div>
@@ -1089,6 +1091,7 @@ function services(b,m){
   if(k==="pad")return ["man"].concat(b==="ipad"?["epkinh"]:[],["pin","sac","cam"],m.fid?["faceid"]:[],["main","nuoc","loa","khac"]);
   return ["man","pin","epkinh","cam","sac","lung","main","nuoc","loa","khac"];
 }
+/* Sau khi đổi giá: chạy  node tools/dich-vu/gen.js  để cập nhật các trang dịch vụ riêng (sua-face-id-iphone/ ...) */
 /* Giá iPhone theo cửa hàng (nghìn đ): màn zin tháo máy, hư IC, chân sạc, camera sau, kính lưng, nhóm pin (a: X–11, b: máy thường và Pro, c: Pro Max) */
 const IPP={
 "iPhone 18 Pro Max":[null,1200,null,null,null,"c"],"iPhone 18 Pro":[null,1200,null,null,null,"b"],
