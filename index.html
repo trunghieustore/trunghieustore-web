@@ -1073,7 +1073,10 @@ for(const b of Object.values(BR))b.oth={n:"Máy khác",other:true};
 /* ===== Bảng giá Face ID (tạm) ===== */
 const FID_COLS=["Lỗi cụm chiếu điểm","Lỗi camera hồng ngoại, cảm biến"];
 const FID={X:["iPhone X, XS, XS Max, XR",[390,390]],"11":["iPhone 11, 11 Pro, 11 Pro Max",[420,420]],"12":["iPhone 12 các loại",[500,500]],"13t":["iPhone 13, 13 mini",[790,790]],"13":["iPhone 13 Pro, 13 Pro Max",[800,800]],
- "14t":["iPhone 14, 14 Plus",[800,800]],"14":["iPhone 14 Pro, 14 Pro Max",[810,810]],"15t":["iPhone 15, 15 Plus",[920,920]],"15":["iPhone 15 Pro, 15 Pro Max",[990,990]],"16t":["iPhone 16, 16 Plus, 16e",[1040,1040]],"16":["iPhone 16 Pro, 16 Pro Max",[1170,1080]],"17":["iPhone 17, Air",[1350,1260]],"18":["iPhone 18 Pro, Pro Max",[null,null]]};
+ "14t":["iPhone 14, 14 Plus",[800,800]],"14":["iPhone 14 Pro, 14 Pro Max",[810,810]],"15t":["iPhone 15, 15 Plus",[920,920]],"15":["iPhone 15 Pro, 15 Pro Max",[990,990]],"16t":["iPhone 16, 16 Plus, 16e",[1040,1040]],"16":["iPhone 16 Pro, 16 Pro Max",[1170,1080]],"17":["iPhone 17, Air",[1350,1260]],"18":["iPhone 18 Pro, Pro Max",[null,null]],
+ "p18":["iPad Pro 11, 12.9 (2018)",[750,750]],"p20":["iPad Pro 11, 12.9 (2020)",[850,850]],"p21":["iPad Pro 11, 12.9 (2021, M1)",[1200,1200]],"p22":["iPad Pro 11, 12.9 (2022, M2)",[1500,1500]],"pm4":["iPad Pro 11, 13 M4",[2500,2500]],"pm5":["iPad Pro 11, 13 M5",[null,null]]};
+/* iPad Pro có Face ID (từ 2018): gán nhóm giá */
+for(const m of BR.ipad.series.Pro){const k=/M5$/.test(m.n)?"pm5":/M4$/.test(m.n)?"pm4":/\(2022\)/.test(m.n)?"p22":/\(2021\)/.test(m.n)?"p21":/\(2020\)/.test(m.n)?"p20":/^iPad Pro (11|12\.9) \(2018\)$/.test(m.n)?"p18":null;if(k)m.fid=k;}
 
 /* ===== Dịch vụ và loại linh kiện ===== */
 const SVN={man:"Màn hình",pin:"Pin",cam:"Camera",faceid:"Face ID",sac:"Chân sạc",lung:"Kính lưng",main:"Sửa main, IC",epkinh:"Ép kính màn hình",camung:"Ép, thay cảm ứng",nuoc:"Máy vào nước",loa:"Loa, mic, rung",khac:"Lỗi khác"};
@@ -1081,7 +1084,7 @@ function services(b,m){
   if(m.other)return ["khac"];
   const k=BR[b].kind;
   if(k==="ip"){const o=["man","pin","epkinh","cam"];if(m.fid)o.push("faceid");o.push("sac");if(!/iPhone (6|6s|7)( Plus)?$/.test(m.n))o.push("lung");o.push("main","nuoc","loa","khac");return o;}
-  if(k==="pad")return ["man"].concat(b==="ipad"?["epkinh"]:[],["pin","sac","cam","main","nuoc","loa","khac"]);
+  if(k==="pad")return ["man"].concat(b==="ipad"?["epkinh"]:[],["pin","sac","cam"],m.fid?["faceid"]:[],["main","nuoc","loa","khac"]);
   return ["man","pin","epkinh","cam","sac","lung","main","nuoc","loa","khac"];
 }
 /* Giá iPhone theo cửa hàng (nghìn đ): màn zin tháo máy, hư IC, chân sạc, camera sau, kính lưng, nhóm pin (a: X–11, b: máy thường và Pro, c: Pro Max) */
@@ -1454,7 +1457,7 @@ function renderStage4(){
   $("p4").textContent=s==="faceid"?`Dòng ${m.n} được tô sáng trong bảng.`:"Chọn loại, giá hiện ngay bên dưới.";
   if(s==="faceid"){
     $("stage4").innerHTML=`<div class="fid ani"><table><thead><tr><th>Dòng máy</th>${FID_COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>`+
-      ["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"].filter(g=>FID[g]).map(g=>[g,FID[g]]).map(([g,[n,ps]],ri)=>`<tr class="${g===m.fid?"me":""}" style="--r:${ri}"><td style="--c:0">${n}</td>${ps.map((p,ci)=>`<td class="p" style="--c:${ci+1}">${p==null?"Liên hệ":`<s>${vnd(oldP(p,n+ci))}</s>${vnd(p)}`}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
+      (st.b==="ipad"?["p18","p20","p21","p22","pm4","pm5"]:["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"]).filter(g=>FID[g]).map(g=>[g,FID[g]]).map(([g,[n,ps]],ri)=>`<tr class="${g===m.fid?"me":""}" style="--r:${ri}"><td style="--c:0">${n}</td>${ps.map((p,ci)=>`<td class="p" style="--c:${ci+1}">${p==null?"Liên hệ":`<s>${vnd(oldP(p,n+ci))}</s>${vnd(p)}`}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
     st.t=0;return;
   }
   const ts=types(st.b,m,s);if(st.t>=ts.length)st.t=0;
