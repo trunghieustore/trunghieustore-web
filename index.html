@@ -320,13 +320,15 @@ li.gift.ron{color:#1d55e6}
 .typenote{margin:1rem auto 0;max-width:560px;text-align:center;color:var(--muted);font-size:.88rem}
 
 .fid{max-width:860px;margin:1.6rem auto 0;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px}
-.fid table{border-collapse:collapse;width:100%;min-width:560px;font-size:.9rem}
+.fid table{border-collapse:collapse;width:100%;font-size:.9rem}
 .fid th,.fid td{padding:11px 12px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.fid td:first-child{white-space:normal}
 .fid th:first-child,.fid td:first-child{text-align:left;font-weight:700}
 .fid thead th{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:normal;min-width:110px}
 .fid td.p{font-family:var(--f-num);font-variant-numeric:tabular-nums}
 .fid tr.me td{background:var(--soft);color:var(--accent)}
 .fid tbody tr:last-child td{border-bottom:0}
+@media (max-width:560px){.fid th,.fid td{padding:10px 4px}.fid table{font-size:.8rem}.fid th:first-child,.fid td:first-child{padding-left:10px}.fid th{white-space:normal}.fid thead th{min-width:0;letter-spacing:.02em;font-size:.66rem}.fid td.p s{font-size:.68rem}}
 @media (prefers-reduced-motion:no-preference){.fid tbody tr:not(.me) td{animation:rowWave 5.2s ease-in-out infinite;animation-delay:calc(var(--r,0)*.17s + var(--c,0)*.13s)}}
 @keyframes rowWave{0%,34%,100%{background-color:rgba(124,92,255,0)}12%{background-color:rgba(124,92,255,.24)}22%{background-color:rgba(124,92,255,.08)}}
 
@@ -1071,7 +1073,7 @@ for(const [b,obj] of Object.entries(ANRAW))for(const [ser,str] of Object.entries
 for(const b of Object.values(BR))b.oth={n:"Máy khác",other:true};
 
 /* ===== Bảng giá Face ID (tạm) ===== */
-const FID_COLS=["Lỗi cụm chiếu điểm","Lỗi camera hồng ngoại, cảm biến"];
+const FID_COLS=["Lỗi chiếu điểm","Lỗi hồng ngoại, cảm biến"];
 const FID={X:["iPhone X, XS, XS Max, XR",[390,390]],"11":["iPhone 11, 11 Pro, 11 Pro Max",[420,420]],"12":["iPhone 12 các loại",[500,500]],"13t":["iPhone 13, 13 mini",[790,790]],"13":["iPhone 13 Pro, 13 Pro Max",[800,800]],
  "14t":["iPhone 14, 14 Plus",[800,800]],"14":["iPhone 14 Pro, 14 Pro Max",[810,810]],"15t":["iPhone 15, 15 Plus",[920,920]],"15":["iPhone 15 Pro, 15 Pro Max",[990,990]],"16t":["iPhone 16, 16 Plus, 16e",[1040,1040]],"16":["iPhone 16 Pro, 16 Pro Max",[1170,1080]],"17":["iPhone 17, Air",[1350,1260]],"18":["iPhone 18 Pro, Pro Max",[null,null]],
  "p18":["iPad Pro 11, 12.9 (2018)",[750,750]],"p20":["iPad Pro 11, 12.9 (2020)",[850,850]],"p21":["iPad Pro 11, 12.9 (2021, M1)",[1200,1200]],"p22":["iPad Pro 11, 12.9 (2022, M2)",[1500,1500]],"pm4":["iPad Pro 11, 13 M4",[2500,2500]],"pm5":["iPad Pro 11, 13 M5",[null,null]]};
