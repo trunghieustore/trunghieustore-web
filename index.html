@@ -52,6 +52,18 @@
   ]
 }
 </script>
+<script>/* Ghi lượt vào và lượt bấm (không lưu thông tin cá nhân) */
+(function(){var sid,no=false;try{no=localStorage.getItem("thno")==="1";sid=localStorage.getItem("thsid");if(!sid){sid=Math.random().toString(36).slice(2,12);localStorage.setItem("thsid",sid)}}catch(e){sid="x"+Math.random().toString(36).slice(2,10)}
+var mob=0;try{mob=matchMedia("(pointer:coarse)").matches?1:0}catch(e){}
+function ref(){try{var h=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,""):"";return h===location.hostname?"":h}catch(e){return""}}
+function send(t,l){if(no||!/apple49\.id\.vn$/.test(location.hostname))return;try{var d=JSON.stringify({t:t,l:String(l||"").slice(0,140),s:sid,r:t==="view"?ref():"",m:mob});if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/e",d)))fetch("/api/e",{method:"POST",body:d,keepalive:true})}catch(e){}}
+var used=false,tmr={},last={};["pointerdown","keydown","touchstart"].forEach(function(e){addEventListener(e,function(){used=true},{capture:true,passive:true})});
+window.thLog=send;
+window.thLater=function(t,l,ms){if(!used||!l)return;clearTimeout(tmr[t]);tmr[t]=setTimeout(function(){if(last[t]===l)return;last[t]=l;send(t,l)},ms||1500)};
+send("view");
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.href,t=/^tel:/.test(h)?"goi":/zalo\.me/.test(h)?"zalo":/google\.[a-z.]+\/maps|maps\.app|maps\.apple|goo\.gl\/maps/.test(h)?"map":/facebook\.com|fb\.com/.test(h)?"fb":/tiktok\.com/.test(h)?"tiktok":"";if(!t)return;
+var sec=a.closest("[id]"),w=sec?sec.id:"";var lab={result:"Kết quả giá sửa",tmR:"Kết quả giá thu"}[w]||(a.closest("header,.hero")?"Đầu trang":a.closest("footer")?"Cuối trang":a.closest(".dock,.fab,[class*=bar]")?"Thanh nút nhanh":w);send(t,lab)},true);
+})();</script>
 </head>
 <body>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1464,6 +1476,7 @@ function renderResult(pop){
     <div class="r-cta"><a class="btn btn-call" href="tel:0372659937">Gọi đặt lịch</a><a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Hỏi qua Zalo</a>
     <button class="btn btn-ghost" type="button" id="copyq">Sao chép câu hỏi giá để dán vào Zalo</button></div>`;
   if(pop&&motionOK){const r=$("result");r.classList.remove("pop");void r.offsetWidth;r.classList.add("pop");}
+  try{thLater("gia",m.n+" · "+name)}catch(e){}
 }
 function renderFrom(level){ // 0 brand,1 series,2 model,3 service,4 type
   if(level<=0)renderSeries();if(level<=1)renderModels();if(level<=2)pvRender(model(),false);if(level<=2)renderSvcs();if(level<=3)renderStage4();renderResult(level<5);
@@ -1561,7 +1574,7 @@ function gsGo(x){if(x.s==="camung")x=Object.assign({},x,{s:"epkinh"});if(x.go===
   st.b=x.b;st.ser=x.ser;st.mi=x.mi;st.pick=true;st.t=0;if(x.s)st.s=x.s;else if(!services(st.b,model()).includes(st.s))st.s="man";$("q").value="";
   document.querySelectorAll(".brand").forEach(e=>e.setAttribute("aria-pressed",e.dataset.k===st.b));renderFrom(0);
   setTimeout(()=>glide($(x.s?"s4":"s3"),-70),120);}
-$("gq").addEventListener("input",gsRender);$("gq").addEventListener("focus",()=>{if($("gq").value.trim())gsRender()});
+$("gq").addEventListener("input",gsRender);$("gq").addEventListener("input",()=>{const v=$("gq").value.trim();if(v.length>=2)try{thLater("tim",v,2500)}catch(e){}});$("gq").addEventListener("focus",()=>{if($("gq").value.trim())gsRender()});
 $("gq").addEventListener("keydown",e=>{const bs=[...$("gsRes").querySelectorAll("button")];
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!bs.length)return;e.preventDefault();gsI=(gsI+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle("on",i===gsI));}
   else if(e.key==="Enter"){e.preventDefault();const i=gsI<0?0:gsI;if(gsL[i])gsGo(gsL[i]);}
@@ -1698,7 +1711,7 @@ function tmText(){const bu=BUY[tm.m],fl=tmFlags().map(x=>x.toLowerCase()),C=tmCo
 function tmResult(){const el=$("tmR");el.classList.toggle("xac",tm.mode==="xac");
   const lab=tm.mode==="xac"?"Giá thu xác tham khảo":"Giá thu tham khảo";
   if(!tm.m){el.innerHTML=`<div class="rl">${lab}</div><h3>Chọn máy cần bán</h3><p class="rm">Chọn đời máy ở trên để xem giá thu.</p><p class="rdesc tm-ref">Giá thu mua là giá tham khảo. Muốn biết giá chính xác vui lòng liên hệ trực tiếp tiệm.</p>${tm.b==="khac"?tmCta():'<span class="go-hint">↑ Bấm vào đây để chọn máy</span>'}`;el.classList.toggle("go-up",tm.b!=="khac");return;}
-  el.classList.remove("go-up");
+  el.classList.remove("go-up");try{thLater("thu",(tm.mode==="xac"?"Xác ":"")+tm.m)}catch(e){}
   const m=Object.values(BR[tm.b].series).flat().find(x=>x.n===tm.m);let img="";
   try{const g=BR[tm.b].kind==="ip"?grpOf(m.n):grpAnd(tm.b,m);if(g&&IMG[g]){const ci=Math.max(0,IMG[g].findIndex(c=>c[1]===tm.col));img=`<img class="tm-img" alt="${m.n}" src="${imgSrc(g,IMG[g][ci][0])}">`;}}catch(e){}
   const pr=tmPrice(),bu=BUY[tm.m],fl=tmFlags();
@@ -1729,7 +1742,7 @@ function setMode(m,scroll){const mua=m==="mua";document.body.classList.toggle("m
   if(scroll){try{mua?setTimeout(()=>glide($("tmB").closest(".tm-step"),-90),60):glide($("modeSw"),-70)}catch(e){}}}
 $("modeSw").addEventListener("click",e=>{const t=e.target.closest("[data-mode-sw]");if(t)setMode(t.dataset.modeSw,true);});
 if(/thu-mua|thu-xac/.test(location.hash))setMode("mua");
-$("result").addEventListener("click",e=>{if(e.target.id!=="copyq")return;const m=model();
+$("result").addEventListener("click",e=>{if(e.target.id!=="copyq")return;try{thLog("chep",model().n)}catch(_){}const m=model();
   const tn=st.s==="faceid"?"sửa Face ID":(types(st.b,m,st.s)[st.t].n).toLowerCase();
   copyText(e.target,`Chào TrungHieuStore, mình cần báo giá ${SVN[st.s].toLowerCase()} (${tn}) cho ${m.n}.`,"Đã sao chép, mở Zalo và dán vào","Sao chép câu hỏi giá để dán vào Zalo");});
 
