@@ -519,6 +519,11 @@ body.scrl .lit{translate:0 -5px;border-color:#16c8f0!important;box-shadow:0 0 0 
 .band.b3 .track span::after{-webkit-text-stroke:0;background:var(--accent)}
 .band.b4{rotate:-1deg;margin-top:-4px;background:#000;color:#fff}
 .band.b4 .track span::after{background:#ff7a1a}
+.band .track.loop{gap:0;width:max-content;animation:bandL 48s linear infinite}
+.band .track.loop span{padding-right:2.2rem}
+.band .track.loop.l-right{animation-name:bandR;animation-duration:54s}
+@keyframes bandL{from{translate:0 0}to{translate:-50% 0}}
+@keyframes bandR{from{translate:-50% 0}to{translate:0 0}}
 footer{padding-block:2.4rem 1rem;color:var(--muted);font-size:.85rem;text-align:center}
 footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8rem}
 /* ---------- BANNER ƯU ĐÃI CHẠY LIÊN TỤC ---------- */
@@ -788,8 +793,8 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   </div>
  </div>
 </header>
-<div class="band top" aria-hidden="true"><div class="track" data-marquee="-0.3"><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span></div></div>
-<div class="band b2" aria-hidden="true"><div class="track" data-marquee="0.25"><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span></div></div>
+<div class="band top" aria-hidden="true"><div class="track loop l-left"><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span></div></div>
+<div class="band b2" aria-hidden="true"><div class="track loop l-right"><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span></div></div>
 
 <main class="wrap">
   <div class="gs" id="gs" role="search">
