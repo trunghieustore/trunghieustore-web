@@ -1,13 +1,140 @@
 // Mọi địa chỉ cũ (*.pages.dev, www) tự chuyển về tên miền chính apple49.id.vn
+// + Ghi lượt truy cập / lượt bấm của khách vào kho D1 (biến DB) và trang /thong-ke cho chủ tiệm.
+// Không lưu IP, tên, SĐT hay dữ liệu cá nhân: chỉ loại thao tác, nhãn (máy/dịch vụ), nguồn vào, điện thoại hay máy tính.
 const MAIN = 'apple49.id.vn';
+// SHA-256 của mã xem thống kê (mã thật không nằm trong mã nguồn)
+const KEY_HASH = '300a8fc09adb2d1cac610bf590e12e9eac61ac66aa231673348145e1c92f2c17';
+const TYPES = new Set(['view', 'goi', 'zalo', 'map', 'fb', 'tiktok', 'gia', 'thu', 'tim', 'chep']);
+const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|zalo.*link|python|curl|wget/i;
+const H = 7 * 3600e3; // giờ Việt Nam
+
+let ready = false;
+async function init(db) {
+  if (ready) return;
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS ev(id INTEGER PRIMARY KEY, ts INTEGER, d TEXT, s TEXT, t TEXT, l TEXT, r TEXT, m INTEGER)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS ev_dt ON ev(d, t)'),
+  ]);
+  ready = true;
+}
+const day = (ts) => new Date(ts + H).toISOString().slice(0, 10);
+const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+
+async function logEvent(text, ua, env) {
+  if (!env.DB || BOT.test(ua || '')) return;
+  let b;
+  try { b = JSON.parse(text); } catch { return; }
+  if (!b || !TYPES.has(b.t)) return;
+  const s = /^[a-z0-9]{4,16}$/.test(b.s) ? b.s : 'x';
+  const now = Date.now();
+  await init(env.DB);
+  await env.DB.prepare('INSERT INTO ev(ts,d,s,t,l,r,m) VALUES(?,?,?,?,?,?,?)')
+    .bind(now, day(now), s, b.t, clean(b.l, 140), clean(b.r, 60), b.m ? 1 : 0).run();
+}
+
+async function sha(s) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const html = (body, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+
+async function stats(url, env) {
+  const k = url.searchParams.get('k') || '';
+  if ((await sha(k)) !== KEY_HASH) return html(page('Thống kê', '<p class="note">Link không đúng. Dùng đúng link thống kê tiệm đã được gửi.</p>'), 403);
+  if (!env.DB) return html(page('Thống kê', '<p class="note">Chưa nối kho dữ liệu (biến DB) trong Cloudflare Pages.</p>'));
+  await init(env.DB);
+  const n = [1, 7, 30, 90].includes(+url.searchParams.get('n')) ? +url.searchParams.get('n') : 7;
+  const now = Date.now(), from = day(now - (n - 1) * 864e5);
+  const db = env.DB;
+  const q = (sql, ...a) => db.prepare(sql).bind(...a);
+  const sums = `SUM(t='view') v, COUNT(DISTINCT CASE WHEN t='view' THEN s END) k, SUM(t='goi') goi, SUM(t='zalo') zalo, SUM(t='map') map, SUM(t IN('fb','tiktok')) mxh, SUM(t='gia') gia, SUM(t='thu') thu`;
+  const top = (t) => q(`SELECT l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=? AND t=? AND l<>'' GROUP BY l ORDER BY c DESC LIMIT 25`, from, t);
+  const [tot, byDay, gia, thu, tim, ref, dev, hours, recent] = (await db.batch([
+    q(`SELECT ${sums} FROM ev WHERE d>=?`, from),
+    q(`SELECT d, ${sums} FROM ev WHERE d>=? GROUP BY d ORDER BY d DESC`, from),
+    top('gia'), top('thu'), top('tim'),
+    q(`SELECT CASE WHEN r='' THEN 'Gõ thẳng / lưu sẵn' ELSE r END l, COUNT(*) c FROM ev WHERE d>=? AND t='view' GROUP BY l ORDER BY c DESC LIMIT 12`, from),
+    q(`SELECT m, COUNT(*) c FROM ev WHERE d>=? AND t='view' GROUP BY m`, from),
+    q(`SELECT CAST(((ts+${H})/3600000)%24 AS INT) h, COUNT(*) c FROM ev WHERE d>=? AND t='view' GROUP BY h`, from),
+    q(`SELECT ts, s, t, l, r, m FROM ev WHERE d>=? ORDER BY id DESC LIMIT 80`, from),
+  ])).map((r) => r.results);
+  // dọn dữ liệu quá 400 ngày
+  try { await q('DELETE FROM ev WHERE d<?', day(now - 400 * 864e5)).run(); } catch {}
+
+  const T = tot[0] || {};
+  const nm = (x) => Number(x || 0).toLocaleString('vi-VN');
+  const card = (lab, v, cls = '') => `<div class="card ${cls}"><b>${nm(v)}</b><span>${lab}</span></div>`;
+  const tabs = [[1, 'Hôm nay'], [7, '7 ngày'], [30, '30 ngày'], [90, '90 ngày']].map(([v, l]) => `<a href="?k=${esc(k)}&n=${v}" class="${v === n ? 'on' : ''}">${l}</a>`).join('');
+  const maxV = Math.max(1, ...byDay.map((r) => r.v || 0));
+  const dd = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
+  const dayRows = byDay.map((r) => `<tr><td>${dd(r.d)}</td><td class="bar"><i style="width:${Math.round(((r.v || 0) / maxV) * 100)}%"></i><em>${nm(r.v)}</em></td><td>${nm(r.k)}</td><td>${nm(r.goi)}</td><td>${nm(r.zalo)}</td><td>${nm(r.map)}</td><td>${nm(r.gia)}</td></tr>`).join('') || '<tr><td colspan="7" class="note">Chưa có dữ liệu</td></tr>';
+  const list = (rows, empty) => rows.length ? `<ol>${rows.map((r) => `<li><span>${esc(r.l)}</span><b>${nm(r.c)}</b>${r.u != null ? `<small>${nm(r.u)} khách</small>` : ''}</li>`).join('')}</ol>` : `<p class="note">${empty}</p>`;
+  const mob = dev.find((r) => r.m === 1)?.c || 0, pc = dev.find((r) => r.m === 0)?.c || 0;
+  const hc = Array.from({ length: 24 }, (_, h) => hours.find((r) => r.h === h)?.c || 0), hm = Math.max(1, ...hc);
+  const hourBars = hc.map((c, h) => `<div title="${h}h: ${c} lượt"><i style="height:${Math.round((c / hm) * 100)}%"></i><span>${h % 3 ? '' : h}</span></div>`).join('');
+  const LBL = { view: 'Vào web', goi: '📞 Bấm gọi', zalo: '💬 Bấm Zalo', map: '📍 Chỉ đường', fb: 'Facebook', tiktok: 'TikTok', gia: 'Xem giá sửa', thu: 'Xem giá thu', tim: '🔎 Tìm', chep: 'Chép câu hỏi giá' };
+  const tm = (ts) => { const x = new Date(ts + H); return `${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')} ${String(x.getUTCDate()).padStart(2, '0')}/${String(x.getUTCMonth() + 1).padStart(2, '0')}`; };
+  const recentRows = recent.map((r) => `<tr class="t-${r.t}"><td>${tm(r.ts)}</td><td>${LBL[r.t] || r.t}</td><td>${esc(r.t === 'view' ? (r.r || 'Gõ thẳng') : r.l)}</td><td>${r.m ? '📱' : '💻'}</td><td class="sid">${esc(r.s.slice(0, 4))}</td></tr>`).join('') || '<tr><td colspan="5" class="note">Chưa có lượt nào</td></tr>';
+
+  const body = `
+<nav class="tabs">${tabs}</nav>
+<section class="cards">
+${card('Lượt vào web', T.v)}${card('Khách (máy khác nhau)', T.k)}
+${card('Bấm gọi', T.goi, 'hot')}${card('Bấm Zalo', T.zalo, 'hot')}${card('Bấm chỉ đường', T.map, 'hot')}${card('Bấm Facebook/TikTok', T.mxh)}
+${card('Lượt xem giá sửa', T.gia)}${card('Lượt xem giá thu', T.thu)}
+</section>
+<p class="note">📱 Điện thoại ${nm(mob)} · 💻 Máy tính ${nm(pc)} lượt vào.</p>
+<h2>Theo ngày</h2>
+<div class="scroll"><table class="days"><tr><th>Ngày</th><th>Lượt vào</th><th>Khách</th><th>Gọi</th><th>Zalo</th><th>Đường</th><th>Xem giá</th></tr>${dayRows}</table></div>
+<h2>Giờ khách hay vào</h2><div class="hours">${hourBars}</div>
+<div class="grid">
+<div><h2>Giá sửa được xem nhiều</h2>${list(gia, 'Chưa có ai xem giá sửa.')}</div>
+<div><h2>Máy khách muốn bán</h2>${list(thu, 'Chưa có ai xem giá thu.')}</div>
+<div><h2>Khách gõ tìm</h2>${list(tim, 'Chưa có ai tìm kiếm.')}</div>
+<div><h2>Khách vào từ đâu</h2>${list(ref, 'Chưa có dữ liệu.')}</div>
+</div>
+<h2>Hoạt động gần đây</h2>
+<p class="note">Cột cuối là mã ngẫu nhiên của từng máy khách (không phải thông tin cá nhân), giúp nhận ra cùng một người bấm nhiều lần.</p>
+<div class="scroll"><table class="recent">${recentRows}</table></div>
+<p class="note">Máy đang mở trang này sẽ không bị tính vào thống kê. Giờ theo giờ Việt Nam.</p>
+<script>try{localStorage.setItem("thno","1")}catch(e){}</script>`;
+  return html(page('Thống kê khách – TrungHieuStore', body));
+}
+
+function page(title, body) {
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><style>
+:root{--bg:#0b0b0c;--card:#17171a;--line:#2a2a2f;--tx:#f2f2f3;--mu:#9a9aa3;--or:#ff7a1a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:1000px;margin:auto}
+h1{font-size:20px;margin:4px 0 12px}h1 span{color:var(--or)}h2{font-size:16px;margin:22px 0 8px;color:var(--or)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs a{color:var(--tx);text-decoration:none;padding:7px 14px;border:1px solid var(--line);border-radius:99px}.tabs a.on{background:var(--or);border-color:var(--or);color:#000;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.card b{display:block;font-size:26px}.card span{color:var(--mu);font-size:13px}.card.hot b{color:var(--or)}
+.note{color:var(--mu);font-size:13px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mu);font-weight:500}
+.bar{position:relative;min-width:120px}.bar i{position:absolute;left:0;top:6px;bottom:6px;background:#ff7a1a33;border-radius:4px}.bar em{position:relative;font-style:normal}
+.hours{display:flex;gap:2px;height:110px;align-items:flex-end;background:var(--card);border-radius:12px;padding:8px 8px 20px}.hours div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.hours i{background:var(--or);border-radius:3px 3px 0 0;min-height:1px}.hours span{position:absolute;bottom:-17px;font-size:11px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 20px}ol{margin:0;padding-left:22px}li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}li span{flex:1}li small{color:var(--mu)}
+.recent td:nth-child(3){white-space:normal}.sid{color:var(--mu);font-family:monospace}.t-goi td:nth-child(2),.t-zalo td:nth-child(2),.t-map td:nth-child(2){color:var(--or);font-weight:600}
+</style></head><body><h1><span>TrungHieuStore</span> · Thống kê khách vào web</h1>${body}</body></html>`;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.hostname !== MAIN) {
+    if (url.hostname !== MAIN && url.hostname !== 'localhost') {
       url.hostname = MAIN;
       url.protocol = 'https:';
       url.port = '';
       return Response.redirect(url.toString(), 301);
+    }
+    if (url.pathname === '/api/e') {
+      if (request.method === 'POST') {
+        const text = (await request.text()).slice(0, 2000);
+        ctx.waitUntil(logEvent(text, request.headers.get('user-agent'), env).catch(() => {}));
+      }
+      return new Response(null, { status: 204 });
+    }
+    if (url.pathname === '/thong-ke' || url.pathname === '/thong-ke/') {
+      try { return await stats(url, env); } catch (e) { return html(page('Thống kê', `<p class="note">Lỗi đọc dữ liệu: ${esc(e.message)}</p>`), 500); }
     }
     return env.ASSETS.fetch(request);
   }
