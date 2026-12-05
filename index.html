@@ -55,7 +55,7 @@
 <script>/* Ghi lượt vào và lượt bấm (không lưu thông tin cá nhân) */
 (function(){var sid,no=false;try{no=localStorage.getItem("thno")==="1";sid=localStorage.getItem("thsid");if(!sid){sid=Math.random().toString(36).slice(2,12);localStorage.setItem("thsid",sid)}}catch(e){sid="x"+Math.random().toString(36).slice(2,10)}
 var mob=0;try{mob=matchMedia("(pointer:coarse)").matches?1:0}catch(e){}
-function ref(){try{var h=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,""):"";return h===location.hostname?"":h}catch(e){return""}}
+function ref(){try{var q=new URLSearchParams(location.search),u=q.get("utm_source");if(u)return u.toLowerCase().slice(0,40);if(q.get("fbclid"))return"facebook (quảng cáo/link)";if(q.get("gclid"))return"google (quảng cáo)";if(q.get("ttclid"))return"tiktok (quảng cáo)"}catch(e){}try{var h=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,""):"";return h===location.hostname?"":h}catch(e){return""}}
 function send(t,l){if(no||!/apple49\.id\.vn$/.test(location.hostname))return;try{var d=JSON.stringify({t:t,l:String(l||"").slice(0,140),s:sid,r:t==="view"?ref():"",m:mob});if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/e",d)))fetch("/api/e",{method:"POST",body:d,keepalive:true})}catch(e){}}
 var used=false,tmr={},last={};["pointerdown","keydown","touchstart"].forEach(function(e){addEventListener(e,function(){used=true},{capture:true,passive:true})});
 window.thLog=send;
@@ -958,6 +958,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   <div>32/9D Phan Văn Đối, Bà Điểm, Hóc Môn · 0372 659 937</div>
   <p class="seo-note">Nhận sửa điện thoại, iPhone, iPad, Samsung, Xiaomi, OPPO, Vivo, Realme tại Hóc Môn, Bà Điểm và các khu lân cận như Quận 12, Củ Chi: thay màn hình, ép kính, thay pin, sửa Face ID, sửa main, camera, chân sạc. Thu mua điện thoại, iPhone, iPad cũ, thu xác điện thoại hư, vỡ giá tốt. Kiểm tra máy miễn phí.</p>
   <div>Giá trên trang là giá tạm, cập nhật sau.</div>
+  <div style="font-size:12px;opacity:.6;margin-top:6px">Trang web có ghi lại thống kê truy cập (địa chỉ IP, khu vực, loại máy, trình duyệt, nút đã bấm) để cải thiện dịch vụ. Không chia sẻ cho bên thứ ba.</div>
 </footer>
 
 <div class="callsheet" id="callsheet" hidden role="dialog" aria-modal="true" aria-labelledby="csT">
