@@ -53,7 +53,7 @@
 }
 </script>
 <script>/* Ghi lượt vào và lượt bấm (không lưu thông tin cá nhân) */
-(function(){var sid,no=false;try{no=localStorage.getItem("thno")==="1";sid=localStorage.getItem("thsid");if(!sid){sid=Math.random().toString(36).slice(2,12);localStorage.setItem("thsid",sid)}}catch(e){sid="x"+Math.random().toString(36).slice(2,10)}
+(function(){var sid,no=false;try{no=localStorage.getItem("thno")==="1"||/[?&]qt=1/.test(location.search);sid=localStorage.getItem("thsid");if(!sid){sid=Math.random().toString(36).slice(2,12);localStorage.setItem("thsid",sid)}}catch(e){sid="x"+Math.random().toString(36).slice(2,10)}
 var mob=0;try{mob=matchMedia("(pointer:coarse)").matches?1:0}catch(e){}
 function ref(){try{var q=new URLSearchParams(location.search),u=q.get("utm_source");if(u)return u.toLowerCase().slice(0,40);if(q.get("fbclid"))return"facebook (quảng cáo/link)";if(q.get("gclid"))return"google (quảng cáo)";if(q.get("ttclid"))return"tiktok (quảng cáo)"}catch(e){}try{var h=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,""):"";return h===location.hostname?"":h}catch(e){return""}}
 function send(t,l){if(no||!/apple49\.id\.vn$/.test(location.hostname))return;try{var d=JSON.stringify({t:t,l:String(l||"").slice(0,140),s:sid,r:t==="view"?ref():"",m:mob});if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/e",d)))fetch("/api/e",{method:"POST",body:d,keepalive:true})}catch(e){}}
@@ -1080,6 +1080,8 @@ const FID_COLS=["Face ID TrueDepth","Lỗi hồng ngoại, cảm biến"];
 const FID={X:["iPhone X, XS, XS Max, XR",[390,390]],"11":["iPhone 11, 11 Pro, 11 Pro Max",[420,420]],"12":["iPhone 12 các loại",[500,500]],"13t":["iPhone 13, 13 mini",[790,790]],"13":["iPhone 13 Pro, 13 Pro Max",[800,800]],
  "14t":["iPhone 14, 14 Plus",[800,800]],"14":["iPhone 14 Pro, 14 Pro Max",[810,810]],"15t":["iPhone 15, 15 Plus",[1060,1060]],"15":["iPhone 15 Pro, 15 Pro Max",[1140,1140]],"16t":["iPhone 16, 16 Plus, 16e",[1250,1250]],"16":["iPhone 16 Pro, 16 Pro Max",[1400,1300]],"17":["iPhone 17, Air",[1760,1640]],"18":["iPhone 18 Pro, Pro Max",[null,null]],
  "p18":["iPad Pro 11, 12.9 (2018)",[750,750]],"p20":["iPad Pro 11, 12.9 (2020)",[850,850]],"p21":["iPad Pro 11, 12.9 (2021, M1)",[1200,1200]],"p22":["iPad Pro 11, 12.9 (2022, M2)",[1500,1500]],"pm4":["iPad Pro 11, 13 M4",[2500,2500]],"pm5":["iPad Pro 11, 13 M5",[null,null]]};
+/* Giá Face ID anh sửa trong /quan-tri (khóa f|nhóm|cột) */
+window.__goc=window.__goc||{};__goc.FID=JSON.parse(JSON.stringify(FID));for(const[k,v]of Object.entries(window.GIA_SUA||{})){const a=k.split("|");if(a[0]==="f"&&FID[a[1]])FID[a[1]][1][+a[2]]=v==null||v<=0?null:v;}
 /* iPad Pro có Face ID (từ 2018): gán nhóm giá */
 for(const m of BR.ipad.series.Pro){const k=/M5$/.test(m.n)?"pm5":/M4$/.test(m.n)?"pm4":/\(2022\)/.test(m.n)?"p22":/\(2021\)/.test(m.n)?"p21":/\(2020\)/.test(m.n)?"p20":/^iPad Pro (11|12\.9) \(2018\)$/.test(m.n)?"p18":null;if(k)m.fid=k;}
 
@@ -1210,6 +1212,12 @@ function types0(b,m,s){
   if(s==="loa")return [T("Loa, mic, rung",B&&r50(200+B*.25),3,"3 tháng","30–60 phút","Loa rè, nhỏ, mất tiếng, mic không nghe, không rung.")];
   return [];
 }
+/* Giá anh sửa trong /quan-tri (khóa s|máy|dịch vụ|loại): null = Liên hệ, -1 = Tạm hết hàng. Giá gạch tự tính theo giá mới */
+const __t0=types0;window.__goc=window.__goc||{};__goc.types0=__t0;
+types0=function(b,m,s){const r=__t0(b,m,s),G=window.GIA_SUA;if(!G||!m||!m.n)return r;
+  for(const t of r){const k="s|"+m.n+"|"+s+"|"+t.n;if(!(k in G))continue;const v=G[k];if(v==null){t.p=null;t.na=undefined;}else if(v<0){t.p=null;t.na="Tạm hết hàng";}else{t.p=v;t.na=undefined;}}
+  return r;};
+for(const[k,v]of Object.entries(window.GIA_SUA||{})){const a=k.split("|");if(a[0]==="s"&&a[2]==="epkinh"&&a[3]==="Ép cảm ứng"&&ECU[a[1]]!=null&&v>0)ECU[a[1]]=v;}
 function cuP(b,m){const k=BR[b].kind;if(k==="ip")return ECU[m.n]??null;if(b==="ipad"){const t=types0(b,m,"epkinh").find(x=>/cảm ứng/.test(x.n));return t?t.p:null;}return null;}
 function devImg(b,m){try{const g=BR[b].kind==="ip"?grpOf(m.n):grpAnd(b,m);return g&&IMG[g]?imgSrc(g,IMG[g][0][0]):null}catch(e){return null}}
 const minPrice=a=>{const v=a.map(t=>t.p).filter(p=>p!=null);return v.length?Math.min(...v):null};
@@ -1676,6 +1684,8 @@ const BUY={
 "iPhone 11 Pro Max":[4000,[64,256,512]],"iPhone 11 Pro":[3400,[64,256,512]],"iPhone 11":[2900,[64,128,256]],
 "iPhone XS Max":[2400,[64,256,512]],"iPhone XS":[1700,[64,256,512]],"iPhone XR":[1700,[64,128,256]],"iPhone X":[1400,[64,256]],
 "iPhone SE 2022":[2200,[64,128,256]],"iPhone SE 2020":[1100,[64,128,256]],"iPhone 8 Plus":[1100,[64,256]],"iPhone 8":[700,[64,256]],"iPhone 7 Plus":[800,[32,128,256]],"iPhone 7":[500,[32,128,256]]};
+/* Giá thu anh sửa trong /quan-tri (khóa t|máy): null/-1 = Liên hệ định giá */
+window.__goc=window.__goc||{};__goc.BUY=JSON.parse(JSON.stringify(BUY));for(const[k,v]of Object.entries(window.GIA_SUA||{})){if(k.slice(0,2)!=="t|")continue;const n=k.slice(2);if(!BUY[n])continue;if(v==null||v<=0)delete BUY[n];else BUY[n][0]=v;}
 const TMC=[["Đẹp như mới","Không trầy, như máy mới",1],["Trầy xước nhẹ","Vài vết nhỏ, nhìn kỹ mới thấy",.93],["Trầy nhiều, cấn móp","Vỏ cấn, trầy rõ",.83]]; /* lỗi chọn riêng ở TMF */
 const TMX=[["Vỡ màn, còn lên nguồn","Màn nứt, sọc, liệt cảm ứng",.4],["Không lên nguồn","Chết nguồn, treo táo, lỗi main",.22],["Vào nước nặng","Ngâm nước, chập, rỉ sét",.15],["Thiếu linh kiện","Chỉ còn vỏ, màn hoặc main",.08]];
 const TMS={"Đẹp như mới":"Như mới","Trầy xước nhẹ":"Trầy nhẹ","Trầy nhiều, cấn móp":"Trầy nhiều","Có lỗi nhẹ":"Lỗi nhẹ","Lỗi Face ID / vân tay":"Lỗi Face ID","Lỗi chức năng (loa, mic, camera, sóng...)":"Lỗi chức năng","Vỡ màn, còn lên nguồn":"Vỡ màn","Không lên nguồn":"Mất nguồn","Vào nước nặng":"Vào nước","Thiếu linh kiện":"Thiếu đồ"};

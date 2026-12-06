@@ -171,6 +171,92 @@ h1{font-size:20px;margin:4px 0 12px}h1 span{color:var(--or)}h2{font-size:16px;ma
 </style></head><body><h1><span>TrungHieuStore</span> · Thống kê khách vào web</h1>${body}</body></html>`;
 }
 
+// ===== Sửa giá trên web (/quan-tri) =====
+// Giá anh sửa lưu trong bảng gia của D1 (khóa -> giá nghìn đồng; NULL = Liên hệ; -1 = Tạm hết hàng).
+// Mỗi lần mở trang chủ, worker chèn window.GIA_SUA vào <head>; index.html áp lên bảng giá gốc.
+// Khóa: s|<máy>|<dịch vụ>|<loại>  ·  t|<máy> (giá thu, máy đẹp, dung lượng thấp nhất)  ·  f|<nhóm>|<cột> (Face ID)
+// SHA-256 của mật khẩu ban đầu (mật khẩu thật không nằm trong mã nguồn); đổi được trong trang quản trị.
+const PW_HASH = 'fc8dcb5b9518c913790cecbbc60c7973aa31e6ed685daf2fb83a27043cbaef39';
+let giaReady = false, giaCache = null, giaAt = 0;
+async function giaInit(db) {
+  if (giaReady) return;
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS gia(k TEXT PRIMARY KEY, v INTEGER, ts INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS gia_ls(id INTEGER PRIMARY KEY, ts INTEGER, k TEXT, cu TEXT, moi TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS cfg(k TEXT PRIMARY KEY, v TEXT)'),
+  ]);
+  giaReady = true;
+}
+async function giaAll(env, fresh) {
+  if (!env.DB) return {};
+  if (!fresh && giaCache && Date.now() - giaAt < 20e3) return giaCache;
+  await giaInit(env.DB);
+  const rows = (await env.DB.prepare('SELECT k, v FROM gia').all()).results;
+  const o = {};
+  for (const r of rows) o[r.k] = r.v;
+  giaCache = o; giaAt = Date.now();
+  return o;
+}
+async function pwOk(env, pw) {
+  if (!pw || pw.length > 100) return false;
+  const h = await sha('apple49:' + pw), h0 = await sha(pw);
+  let saved = null;
+  try { saved = (await env.DB.prepare("SELECT v FROM cfg WHERE k='pw'").first())?.v; } catch {}
+  return saved ? h === saved : h0 === PW_HASH;
+}
+const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const KEY_OK = /^(s\|[^|]{1,80}\|[a-z]{2,8}\|[^|]{1,120}|t\|[^|]{1,80}|f\|[a-z0-9]{1,4}\|[01])$/;
+async function giaApi(request, env) {
+  if (!env.DB) return J({ ok: false, err: 'Chưa nối kho dữ liệu (biến DB).' }, 500);
+  await giaInit(env.DB);
+  if (request.method === 'GET') return J(await giaAll(env, true));
+  if (request.method !== 'POST') return J({ ok: false }, 405);
+  let b;
+  try { b = JSON.parse((await request.text()).slice(0, 200000)); } catch { return J({ ok: false, err: 'Dữ liệu lỗi' }, 400); }
+  if (!(await pwOk(env, b.pw))) { await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+  if (b.act === 'login') return J({ ok: true });
+  if (b.act === 'pw') {
+    const n = String(b.moi || '');
+    if (n.length < 6 || n.length > 60) return J({ ok: false, err: 'Mật khẩu mới phải từ 6 ký tự' }, 400);
+    await env.DB.prepare("INSERT INTO cfg(k,v) VALUES('pw',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(await sha('apple49:' + n)).run();
+    return J({ ok: true });
+  }
+  if (b.act === 'lich-su') {
+    const r = (await env.DB.prepare('SELECT ts,k,cu,moi FROM gia_ls ORDER BY id DESC LIMIT 300').all()).results;
+    return J({ ok: true, ls: r });
+  }
+  if (b.act !== 'luu' || !b.doi || typeof b.doi !== 'object') return J({ ok: false, err: 'Thiếu dữ liệu' }, 400);
+  const now = Date.now(), cur = await giaAll(env, true), st = [];
+  let n = 0;
+  for (const [k, v] of Object.entries(b.doi)) {
+    if (!KEY_OK.test(k) || ++n > 3000) continue;
+    const old = k in cur ? String(cur[k]) : 'gốc';
+    if (v === 'goc') {
+      st.push(env.DB.prepare('DELETE FROM gia WHERE k=?').bind(k));
+      st.push(env.DB.prepare('INSERT INTO gia_ls(ts,k,cu,moi) VALUES(?,?,?,?)').bind(now, k, old, 'gốc'));
+    } else if (v === null || (Number.isInteger(v) && v >= -1 && v <= 200000)) {
+      st.push(env.DB.prepare('INSERT INTO gia(k,v,ts) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, ts=excluded.ts').bind(k, v, now));
+      st.push(env.DB.prepare('INSERT INTO gia_ls(ts,k,cu,moi) VALUES(?,?,?,?)').bind(now, k, old, String(v)));
+    }
+  }
+  for (let i = 0; i < st.length; i += 90) await env.DB.batch(st.slice(i, i + 90));
+  giaCache = null;
+  return J({ ok: true, gia: await giaAll(env, true) });
+}
+async function homeWithPrices(request, env) {
+  const h = new Headers(request.headers);
+  h.delete('if-none-match'); h.delete('if-modified-since');
+  const res = await env.ASSETS.fetch(new Request(request.url, { method: 'GET', headers: h }));
+  if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
+  let g = {};
+  try { g = await giaAll(env); } catch {}
+  const js = JSON.stringify(g).replace(/</g, '\\u003c');
+  const out = new HTMLRewriter().on('head', { element(e) { e.prepend(`<script>window.GIA_SUA=${js}</script>`, { html: true }); } }).transform(res);
+  const hd = new Headers(out.headers);
+  hd.delete('etag'); hd.set('cache-control', 'no-cache');
+  return new Response(out.body, { status: out.status, headers: hd });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -193,6 +279,18 @@ export default {
     }
     if (url.pathname === '/thong-ke' || url.pathname === '/thong-ke/') {
       try { return await stats(url, env); } catch (e) { return html(page('Thống kê', `<p class="note">Lỗi đọc dữ liệu: ${esc(e.message)}</p>`), 500); }
+    }
+    if (url.pathname === '/api/gia') {
+      try { return await giaApi(request, env); } catch (e) { return J({ ok: false, err: 'Lỗi: ' + e.message }, 500); }
+    }
+    if ((url.pathname === '/' || url.pathname === '/index.html') && (request.method === 'GET' || request.method === 'HEAD')) {
+      try { return await homeWithPrices(request, env); } catch { return env.ASSETS.fetch(request); }
+    }
+    if (url.pathname.startsWith('/quan-tri')) {
+      const r = await env.ASSETS.fetch(request);
+      const hd = new Headers(r.headers);
+      hd.set('x-robots-tag', 'noindex'); hd.set('cache-control', 'no-cache');
+      return new Response(r.body, { status: r.status, headers: hd });
     }
     return env.ASSETS.fetch(request);
   }
