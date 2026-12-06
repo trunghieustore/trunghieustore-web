@@ -22,6 +22,10 @@ async function extract() {
   const port = srv.address().port;
   const b = await chromium.launch();
   const pg = await b.newPage();
+  // Giá anh sửa trong /quan-tri (lưu ở D1) cũng phải vào trang dịch vụ
+  let gia = {};
+  try { gia = await (await fetch(SITE + '/api/gia')).json(); } catch (e) { console.warn('Không đọc được giá đã sửa:', e.message); }
+  await pg.addInitScript((g) => { window.GIA_SUA = g; }, gia);
   await pg.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => typeof types0 === 'function' && typeof BR === 'object');
   const d = await pg.evaluate(() => {
