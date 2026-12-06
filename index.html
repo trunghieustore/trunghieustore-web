@@ -589,6 +589,12 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
   .kmx h3{font-size:1.2rem}.kmx p{font-size:.78rem}.kmx-ch span{font-size:.66rem;padding:2px 8px}.kmx-go{font-size:.8rem;padding:7px 12px}}
 /* ---------- TÌM KIẾM DỊCH VỤ ---------- */
 .gs{position:relative;z-index:15;margin:18px auto 6px;max-width:720px}
+.gs-dim{position:fixed;inset:0;z-index:40;background:rgba(6,6,8,.8);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:opacity .22s ease}
+body.gsf .gs-dim{opacity:1;pointer-events:auto}
+body.gsf .gs{z-index:41}
+body.gsf .gs-box{animation:none;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(var(--accent),var(--accent)) border-box;box-shadow:0 0 0 6px color-mix(in oklab,var(--accent) 18%,transparent)}
+body.gsf .gs-box .gs-ic{animation:none}
+body.gsf .gs-h{color:#fff}
 .gs-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--accent);border-radius:999px;padding:4px 8px 4px 16px;box-shadow:0 10px 30px -14px rgba(224,90,0,.6);color:var(--accent)}
 .gs-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;padding:11px 4px}
 .gs-box input::placeholder{color:var(--muted)}
@@ -1659,6 +1665,16 @@ $("gq").addEventListener("keydown",e=>{const bs=[...$("gsRes").querySelectorAll(
 $("gsRes").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(b)gsGo(gsL[+b.dataset.g]);});
 document.addEventListener("click",e=>{if(!e.target.closest("#gs"))$("gsRes").hidden=true;});
 $("gsChips").innerHTML=(h=>`<div class="gs-rail">${h}</div>`)(GCHIP.map(([l,q])=>`<button type="button" data-q="${q}">${l}</button>`).join(""));
+
+/* Bấm vào ô tìm kiếm: làm tối và mờ phần còn lại để chỉ còn ô tìm và kết quả */
+(()=>{const q=$("gq"),dim=document.createElement("div");dim.className="gs-dim";dim.setAttribute("aria-hidden","true");document.body.appendChild(dim);
+  const on=()=>document.body.classList.add("gsf"),off=()=>document.body.classList.remove("gsf");window.gsFocusOff=off;
+  q.addEventListener("focus",on);
+  q.addEventListener("blur",()=>setTimeout(()=>{if(!q.value.trim()&&!$("gs").contains(document.activeElement))off()},150));
+  dim.addEventListener("click",()=>{off();$("gsRes").hidden=true;q.blur();});
+  q.addEventListener("keydown",e=>{if(e.key==="Escape"){off();q.blur();}});
+  $("gsRes").addEventListener("click",e=>{if(e.target.closest("button[data-g]"))off();});
+  $("gq").addEventListener("keydown",e=>{if(e.key==="Enter")setTimeout(()=>{if($("gsRes").hidden)off()},0)});})();
 
 
 
