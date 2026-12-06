@@ -368,7 +368,7 @@ function build(d) {
   /* Camera */
   {
     const list = ipF.filter((m) => m.s.cam);
-    const rows = list.map((m) => ({ n: m.n, img: m.img, cells: [cell(find(m.s.cam, /kính camera/)), cell(find(m.s.cam, /cụm camera/))] }));
+    const rows = list.map((m) => ({ n: m.n, img: m.img, cells: [cell(find(m.s.cam, /kính camera/)), cell(find(m.s.cam, /cụm camera/)), cell(find(m.s.cam, /camera trước/))] }));
     const all = priced(list.flatMap((m) => m.s.cam.map((t) => t.p)));
     const from = Math.min(...all);
     PAGES.push({
@@ -377,11 +377,11 @@ function build(d) {
       desc: `Sửa camera iPhone rung, mờ, không lấy nét, đen camera; thay kính camera nứt vỡ tại Bà Điểm, Hóc Môn. Thay kính camera từ ${vnd(from)}đ, làm 20–60 phút. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Làm nhanh 20–60 phút',
       h1: 'Sửa camera iPhone, thay kính camera tại Hóc Môn',
-      lead: 'Camera iPhone bị rung, mờ, không lấy nét, chụp bị đen, hay kính camera nứt vỡ làm ảnh nhoè? Tiệm thay kính camera riêng từng mắt, hoặc thay cụm camera sau, làm nhanh trong ngày.',
+      lead: 'Camera iPhone bị rung, mờ, không lấy nét, chụp bị đen, hay kính camera nứt vỡ làm ảnh nhoè? Tiệm thay kính camera riêng từng mắt, thay cụm camera sau hoặc camera trước, làm nhanh trong ngày.',
       from, chips: ['Thay từng mắt kính', 'Cụm camera bảo hành 6 tháng', 'Làm 20–60 phút', 'Tặng kính cường lực'],
       hero: 'ph/cam-15pm.webp', heroAlt: 'Cụm camera sau iPhone 15 Pro Max', offers: all,
-      main: sec('Bảng giá sửa camera iPhone', table(['Kính camera (mỗi kính)', 'Cụm camera sau'], rows) +
-        note('Kính camera tính theo mỗi mắt kính bị vỡ, giữ nguyên cụm camera. Camera rung, mờ, không lấy nét, đen camera thì thay cụm camera sau (bảo hành 6 tháng).'), 'bang-gia'),
+      main: sec('Bảng giá sửa camera iPhone', table(['Kính camera (mỗi kính)', 'Cụm camera sau', 'Camera trước'], rows) +
+        note('Kính camera tính theo mỗi mắt kính bị vỡ, giữ nguyên cụm camera. Camera rung, mờ, không lấy nét, đen camera thì thay cụm camera sau (bảo hành 6 tháng). Camera trước (selfie) mờ, nhoè, đen thì thay camera trước, bảo hành 6 tháng.'), 'bang-gia'),
       faq: [
         ['Thay kính camera iPhone bao nhiêu tiền?', `Thay kính camera iPhone từ ${vnd(from)}đ mỗi kính, làm 20 đến 30 phút.`],
         ['Camera iPhone bị rung, không lấy nét sửa sao?', 'Thường do cụm camera sau bị hỏng chống rung, cần thay cụm camera. Tiệm kiểm tra miễn phí trước.'],
@@ -415,10 +415,11 @@ function build(d) {
   /* Main */
   {
     const list = ipF.filter((m) => m.s.main);
-    const rows = list.map((m) => ({ n: m.n, img: m.img, cells: [cell(find(m.s.main, /cơ bản/)), cell(find(m.s.main, /Hư IC/))] }));
-    const faults = list[0].s.main;
+    const rows = list.map((m) => ({ n: m.n, img: m.img, cells: [cell(find(m.s.main, /cơ bản/)), cell(find(m.s.main, /Không lên nguồn/)), cell(find(m.s.main, /Mất sóng/)), cell(find(m.s.main, /Hư IC/))] }));
+    /* mỗi lỗi hiện giá thấp nhất trong các đời máy */
+    const faults = list[0].s.main.map((t) => ({ ...t, p: Math.min(...priced(list.map((m) => (m.s.main.find((x) => x.n === t.n) || {}).p))) }));
     const all = priced(list.flatMap((m) => m.s.main.map((t) => t.p)));
-    const from = Math.min(...all);
+    const from = Math.min(...priced(list.map((m) => (find(m.s.main, /cơ bản/) || {}).p)));
     PAGES.push({
       slug: 'sua-main-iphone', crumb: 'Sửa main iPhone', service: 'Sửa main iPhone, thay IC',
       title: `Sửa main iPhone tại Hóc Môn: mất nguồn, mất sóng, treo táo từ ${gk(from)} | TrungHieuStore`,
@@ -430,9 +431,9 @@ function build(d) {
       hero: 'ph/mn-ip-15.webp', heroAlt: 'Main iPhone 15', offers: all,
       main: sec('Các lỗi main thường gặp', `<ul class="faults">${faults.map((t) => `<li><span>${esc(t.n)}</span><b>${t.from ? 'từ ' : ''}${vnd(t.p)}đ</b></li>`).join('')}</ul>` +
         note('Giá trên là giá khởi điểm cho lỗi nhẹ. Tiệm đo kiểm main miễn phí rồi báo giá chính xác trước khi làm.')) +
-        sec('Bảng giá sửa main, thay IC theo đời máy', table(['Lỗi main cơ bản', 'Hư IC (sạc, nguồn, âm thanh…)'], rows), 'bang-gia'),
+        sec('Bảng giá sửa main, thay IC theo đời máy', table(['Lỗi main cơ bản', 'Không lên nguồn', 'Mất sóng', 'Hư IC (sạc, nguồn, âm thanh…)'], rows), 'bang-gia'),
       faq: [
-        ['Sửa main iPhone bao nhiêu tiền?', `Lỗi main cơ bản từ ${vnd(from)}đ. Hư IC tuỳ đời máy, xem bảng trên. Tiệm đo kiểm miễn phí và báo giá trước.`],
+        ['Sửa main iPhone bao nhiêu tiền?', `Lỗi main cơ bản từ ${vnd(from)}đ. Không lên nguồn, mất sóng, hư IC tuỳ đời máy, xem bảng trên. Tiệm đo kiểm miễn phí và báo giá trước.`],
         ['iPhone không lên nguồn có sửa được không?', 'Đa số sửa được. Mang máy tới để tiệm đo kiểm miễn phí, biết lỗi pin, chân sạc hay main.'],
         ['iPhone treo táo có mất dữ liệu không?', 'Tiệm ưu tiên sửa giữ dữ liệu. Trường hợp lỗi ổ cứng sẽ báo rõ trước khi làm.'],
       ],
