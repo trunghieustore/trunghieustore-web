@@ -2009,7 +2009,7 @@ document.querySelectorAll(".fab[data-i]").forEach(a=>a.insertAdjacentHTML("after
 (()=>{const g=$("gs"),bx=g&&g.querySelector(".gs-box"),mhd=$("minihead");if(!bx)return;const sp=document.createElement("div");sp.className="gs-ph";bx.after(sp);let tk=0;
 const up=()=>{tk=0;if(g.dataset.fly)return;const was=g.classList.contains("pin"),top=(mhd&&mhd.classList.contains("show")?mhd.getBoundingClientRect().bottom:0)+8,r=(was?sp:bx).getBoundingClientRect(),pin=r.top<top;
 if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",top+"px");g.style.setProperty("--gsl",r.left+"px");g.style.setProperty("--gsw",r.width+"px");g.classList.toggle("pin",pin);g.style.setProperty("--gp",pin?Math.min(1,(top-sp.getBoundingClientRect().top)/160).toFixed(3):0);if(pin)g.style.setProperty("--gsh",bx.offsetHeight+"px");};
-const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();})();
+const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
 
