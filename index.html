@@ -646,6 +646,7 @@ body.gsf .gs-h{color:#fff}
 .gs-res .gn small{display:inline-block;margin-top:2px;font-weight:700;color:var(--g,var(--accent));filter:brightness(1.25)}
 body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:none;transition:opacity .3s}
 .gs-res .ge{padding:14px 16px;color:var(--muted)}
+.gs-res .gsi .gi{background:color-mix(in oklab,var(--accent) 14%,var(--surface));font-size:1.15rem}.gs-res .gsi .gn small{white-space:normal}
 .gs-res button{--g:var(--accent)!important;border-left:3px solid transparent}
 .gs-res button:nth-child(even){border-left-color:var(--accent)}
 .gs-res .gi.ph{background:#f4f4f5}
@@ -773,8 +774,12 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 
 /* Điện thoại: bấm vào ô tìm thì ô trượt lên sát đầu màn hình, hẹp lại 20%, kết quả hiện ngay bên dưới */
 .gs.gsup .gs-ph{display:block}
-.gs.gsup .gs-box{position:fixed;top:var(--gut,12px);left:10%;width:80%;z-index:43;margin:0;transform:none}
-.gs.gsup .gs-res{position:fixed;top:var(--gur,80px)!important;left:4%;right:auto;width:92%;z-index:43;max-height:var(--guh,60vh)}
+.gs.gsup{z-index:41}
+.gs.gsup .gs-box{position:fixed;top:var(--gut,12px);left:10px;width:calc(100% - 20px);z-index:43;margin:0;transform:none;padding:3px 6px}
+.gs.gsup .gs-box input{padding:9px 4px;font-size:1rem}
+.gs.gsup .gs-ic{width:34px;height:34px}.gs.gsup .gs-ic svg{width:18px;height:18px}
+.gs.gsup .gs-x{width:30px;height:30px}
+.gs.gsup .gs-res{position:fixed;top:var(--gur,80px)!important;left:10px;right:auto;width:calc(100% - 20px);z-index:43;max-height:var(--guh,60vh)}
 .gs.gsup .gs-chips{position:fixed;top:var(--gur,80px);left:0;right:0;z-index:43}
 .gs.gsup:has(#gsRes:not([hidden])) .gs-chips{opacity:0;pointer-events:none}
 .gs .gs-h,.gs .gs-chips{transition:opacity .45s ease}
@@ -1610,11 +1615,11 @@ const GSM=/\b(thu mua|thu cu|thu xac|ban may|thu may|dinh gia|thu|ban)\b/;
 const GCHIP=[["Thay màn hình","thay màn hình"],["Thay pin","thay pin"],["Ép kính","ép kính"],["Cảm ứng","liệt cảm ứng"],["Face ID","face id"],["Chân sạc","chân sạc"],["Camera","camera"],["Kính lưng","kính lưng"],["Sửa main","sửa main"],["Loa, mic","loa"],["Vào nước","vào nước"],["Thu mua máy cũ","thu mua"],["Thu xác máy hư","thu xác"]];
 const GSUG=["thay pin iPhone 13 Pro Max","ép kính 12 Pro Max","Face ID iPhone 11","liệt cảm ứng iPad Gen 9","thay cảm ứng iPhone XS Max","màn hình Samsung A52","thu mua iPhone 14 Pro Max","camera iPhone 15 Pro","chân sạc Redmi Note 12","kính lưng iPhone 14","thay pin Samsung S23 Ultra","màn hình OPPO Reno8","thu mua Galaxy Z Flip5","sửa main iPhone X"];
 (()=>{const q=$("gq");if(!q)return;let i=0,c=0,del=false,tm=0;const base="Bạn cần tìm? ";const red=!matchMedia("(prefers-reduced-motion: no-preference)").matches;
-  const step=()=>{if(document.activeElement===q||q.value){tm=setTimeout(step,1200);return;}const w=GSUG[i];
+  const step=()=>{if(q.value){tm=setTimeout(step,1200);return;}const w=GSUG[i];
     if(red){q.placeholder=base+w;i=(i+1)%GSUG.length;tm=setTimeout(step,2600);return;}
     if(!del){c++;q.placeholder=base+w.slice(0,c);if(c>=w.length){del=true;tm=setTimeout(step,1600);return;}tm=setTimeout(step,70);}
     else{c=Math.max(0,c-3);q.placeholder=base+w.slice(0,c);if(!c){del=false;i=(i+1)%GSUG.length;tm=setTimeout(step,300);return;}tm=setTimeout(step,30);}};
-  q.addEventListener("focus",()=>{q.placeholder="Gõ tên máy, lỗi... VD: pin 13 Pro Max"});q.addEventListener("blur",()=>{if(!q.value){c=0;del=false}});
+  q.addEventListener("blur",()=>{if(!q.value){c=0;del=false}});
   tm=setTimeout(step,1500);document.querySelector(".gs-ic").addEventListener("click",e=>{e.preventDefault();q.focus()});$("gsX").addEventListener("click",e=>{e.preventDefault();q.value="";q.dispatchEvent(new Event("input",{bubbles:true}));$("gsRes").hidden=true;q.focus();});})();
 (()=>{const box=$("gsChips");if(!box||!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;let hold=0;
   const stop=()=>{hold=Date.now()+4000};["pointerdown","touchstart","wheel","focusin","pointerenter"].forEach(ev=>box.addEventListener(ev,stop,{passive:true}));
@@ -1648,15 +1653,38 @@ const gsSearch0=gsSearch1;gsSearch=function(raw){return gsPin(gsSearchX(raw));};
   return r;}
 function gsThumb(x){let g=null;try{const m=BR[x.b].series[x.ser][x.mi];g=BR[x.b].kind==="ip"?grpOf(m.n):grpAnd(x.b,m);}catch(e){}
   return g&&IMG[g]?`<span class="gi ph"><img src="${imgSrc(g,IMG[g][0][0])}" alt="" loading="lazy"></span>`:`<span class="gi">${BR[x.b].n.slice(0,1)}</span>`;}
+/* Tìm cả thông tin tiệm: địa chỉ, giờ mở cửa, SĐT, Zalo, Facebook, TikTok, bảo hành, miễn phí, quy trình, thu xác, lỗi khác */
+const GINF=[
+ [/\b(dia chi|o dau|cho nao|duong nao|chi duong|ban do|map|maps|google map|vi tri|tiem o|cua hang o|hoc mon|ba diem|phan van doi|toi tiem|den tiem|ghe tiem)\b/,"📍","Địa chỉ cửa hàng","32/9D Phan Văn Đối, Bà Điểm, Hóc Môn · bấm để chỉ đường",{href:"https://www.google.com/maps/search/?api=1&query=32%2F9D%20Phan%20V%C4%83n%20%C4%90%E1%BB%91i%2C%20B%C3%A0%20%C4%90i%E1%BB%83m%2C%20H%C3%B3c%20M%C3%B4n%2C%20TP.HCM"}],
+ [/\b(gio|may gio|mo cua|dong cua|lam viec|chu nhat|ngay le|thu 7|thu bay|toi nay|buoi toi|sang som)\b/,"🕒","Giờ mở cửa","7:30 – 22:00, mở cửa tất cả các ngày trong tuần",{sec:"lien-he"}],
+ [/\b(sdt|so dien thoai|dien thoai tiem|hotline|goi tiem|goi dien|goi cho tiem|so tiem|lien he|lien lac)\b/,"📞","Gọi cửa hàng","0372 659 937 · bấm để gọi ngay",{href:"tel:0372659937"}],
+ [/\b(zalo|zl|nhan tin|hen lich|dat lich|hen)\b/,"💬","Nhắn Zalo","0372 659 937 · gửi ảnh máy, hẹn lịch sửa",{href:"https://zalo.me/0372659937"}],
+ [/\b(facebook|fb|face book|fanpage|page)\b/,"📘","Facebook Trung Hieu Store","Xem video sửa máy, tin mới",{href:"https://www.facebook.com/share/1CiXipCWGW/"}],
+ [/\b(tiktok|tik tok|tt|video)\b/,"🎵","TikTok @trunghieu.apple49","Video sửa máy thực tế",{href:"https://www.tiktok.com/@trunghieu.apple49"}],
+ [/\b(bao hanh|bh|doi tra|bao lau hu|tem)\b/,"🛡️","Bảo hành","Pin 12 tháng (lỗi là đổi), màn OLED 9 tháng, LCD và zin 6 tháng, ép cảm ứng 3 tháng. Dán tem, ghi phiếu theo từng linh kiện",{sec:"quy-trinh"}],
+ [/\b(mien phi|free|kiem tra may|kiem tra|say|cuong luc|dan cuong luc|tang|qua tang|khuyen mai|giam gia|uu dai)\b/,"🎁","Kiểm tra máy miễn phí","Không sửa không mất phí · vào nước sấy miễn phí · tặng cường lực mọi dịch vụ",{sel:".free"}],
+ [/\b(quy trinh|bao lau|lay lien|lay ngay|mat bao lau|may phut|sua lien|sua truoc mat|ngoi cho)\b/,"⏱️","Quy trình sửa máy","Kiểm tra, báo giá trước, sửa trước mặt khách, test lại rồi giao · đa số lấy liền 20–45 phút",{sec:"quy-trinh"}],
+ [/\b(thu xac|xac may|xac|may hu|may chet|may vo nat|ban may hu|ban xac)\b/,"♻️","Thu xác máy hư, vỡ","Vỡ nát, chết nguồn vẫn thu · chọn máy để xem giá",{xac:1}],
+ [/\b(thu mua|thu cu|ban may|dinh gia|thu may|doi may|len doi|thu cu doi moi)\b/,"💵","Thu mua máy cũ","Giá thu tham khảo, nhận tiền ngay",{go:"mua"}],
+ [/\b(loi khac|khong biet loi|chua ro loi|loi gi|bi gi|tu van|hoi gia)\b/,"✍️","Lỗi khác, chưa rõ lỗi","Để lại số điện thoại, tiệm gọi lại tư vấn",{go:"khac"}]];
+function gsInfo(raw){const t=" "+fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," ")).replace(/\s+/g," ")+" ";return GINF.filter(x=>x[0].test(t));}
+
 function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidden=true;return;}
-  const r=gsSearch(v);gsL=[];let h="";
-  if(r.list.length){if(r.loose)h=`<div class="ge">Gần đúng với "${v.replace(/[<>&"]/g,"")}":</div>`;r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.tn?SVN[x.s]+" · "+x.tn:x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
+  let r=gsSearch(v);gsL=[];let h="";const inf=gsInfo(v);const isS=r=>!!(r.list.length&&!r.loose&&r.term);
+  if(inf.length&&!isS(r)){let t=" "+fixTypo(norm(v).replace(/[^a-z0-9 +]/g," ")).replace(/\s+/g," ")+" ";inf.forEach(x=>{t=t.replace(new RegExp(x[0].source,"g")," ")});t=t.trim();if(t){const r1=gsSearch(t);if(isS(r1))r=r1;}}
+  const infH=()=>{let o="";inf.forEach(x=>{gsL.push({info:x[4]});o+=`<button type="button" class="gsi" data-g="${gsL.length-1}"><span class="gi">${x[1]}</span><span class="gn"><b>${x[2]}</b><small>${x[3]}</small></span><span class="gp">›</span></button>`;});return o;};const strict=isS(r);
+  if(inf.length&&!strict)h=infH();else if(r.list.length){if(r.loose)h=`<div class="ge">Gần đúng với "${v.replace(/[<>&"]/g,"")}":</div>`;r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.tn?SVN[x.s]+" · "+x.tn:x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
     h+=`<button type="button" data-g="${gsL.length-1}" style="--g:${BR[x.b].glow}">${gsThumb(x)}<span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":(x.ti!=null?"":"từ ")+gk(x.p)):x.ti!=null?"Liên hệ":"Xem giá ›"}</span></button>`;});}
   else if(r.mua){gsL.push({go:"mua"});h=`<button type="button" data-g="0"><span class="gn"><b>Thu mua máy cũ</b><small>Chọn máy để xem giá thu</small></span><span class="gp">›</span></button>`;}
   else if(r.s){gsL.push({go:r.s});h=`<button type="button" data-g="0"><span class="gn"><b>${SVN[r.s]}</b><small>Chọn hãng và đời máy để xem giá, hoặc gõ thêm tên máy</small></span><span class="gp">›</span></button>`;}
-  else h=`<div class="ge">Không thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
+  else if(!inf.length)h=`<div class="ge">Không thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
+  if(inf.length&&strict)h+=infH();
   box.innerHTML=h;box.hidden=false;gsI=-1;{const g=document.querySelector(".gs-box");box.style.top=(g.offsetTop+g.offsetHeight+6)+"px";}}
-function gsGo(x){if(x.s==="camung")x=Object.assign({},x,{s:"epkinh"});if(x.go==="camung")x={go:"epkinh"};$("gsRes").hidden=true;$("gq").blur();
+function gsGo(x){if(x.info){const i=x.info;$("gsRes").hidden=true;$("gq").blur();try{window.gsFocusOff&&window.gsFocusOff()}catch(e){}
+    if(i.href){if(/^tel:/.test(i.href))location.href=i.href;else window.open(i.href,"_blank","noopener");return;}
+    if(i.xac){setMode("mua");const b=document.querySelector('.tm-tab[data-mode="xac"]');if(b)b.click();setTimeout(()=>{try{glide($("thu-mua"),-70)}catch(e){}},150);return;}
+    if(i.go){x={go:i.go};}else{const el=i.sec?$(i.sec):document.querySelector(i.sel);if(el){if(i.sec==="lien-he"||i.sec==="quy-trinh")setMode("sua");setTimeout(()=>glide(el,-70),60);}return;}}
+if(x.s==="camung")x=Object.assign({},x,{s:"epkinh"});if(x.go==="camung")x={go:"epkinh"};$("gsRes").hidden=true;$("gq").blur();
   if(x.s==="mua"){setMode("mua");tm.mode="cu";tm.b=x.b;tm.s=x.ser;tm.m=x.n;tm.g=0;tm.c=0;tm.z=null;tm.f.clear();$("tmQ").value="";
     document.querySelectorAll("#thu-mua [data-b]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.b===x.b));tmRender();setTimeout(()=>{try{glide($("tmR"),-80)}catch(e){}},200);return;}
   if(x.go==="mua"){setMode("mua",true);return;}
@@ -1688,12 +1716,12 @@ $("gsChips").innerHTML=(h=>`<div class="gs-rail">${h}</div>`)(GCHIP.map(([l,q])=
   let up=false,down=false,tm=0;const E="cubic-bezier(.22,1,.36,1)";
   const place=()=>{if(!up)return;const t=(vv?vv.offsetTop:0)+12,h=vv?vv.height:innerHeight;g.style.setProperty("--gut",t+"px");const b=t+bx.offsetHeight+8;g.style.setProperty("--gur",b+"px");g.style.setProperty("--guh",Math.max(160,h-(b-(vv?vv.offsetTop:0))-10)+"px");};
   const fly=(r0)=>{const r1=bx.getBoundingClientRect();if(!r0.width||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-    return bx.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px)`,width:r0.width+"px"},{transform:"translate(0,0)",width:r1.width+"px"}],{duration:620,easing:E});};
+    return bx.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px)`,width:r0.width+"px",height:r0.height+"px"},{transform:"translate(0,0)",width:r1.width+"px",height:r1.height+"px"}],{duration:620,easing:E});};
   const enter=()=>{clearTimeout(tm);if(up||!mq.matches)return;const r0=bx.getBoundingClientRect(),sp=g.querySelector(".gs-ph");if(sp&&!g.classList.contains("pin"))sp.style.height=bx.offsetHeight+"px";
     up=true;g.dataset.fly=1;g.classList.add("gsup");place();fly(r0);};
   const leave=()=>{clearTimeout(tm);if(!up)return;const r0=bx.getBoundingClientRect();up=false;g.classList.remove("gsup");const an=fly(r0),done=()=>{if(up)return;delete g.dataset.fly;dispatchEvent(new Event("scroll"));};if(an)an.finished.then(done,done);else done();};
   window.gsUpLeave=leave;
-  bx.addEventListener("pointerdown",enter);q.addEventListener("focus",enter);
+  q.addEventListener("focus",enter);addEventListener("scroll",()=>{if(up&&document.activeElement!==q&&!down)leave();},{passive:true});
   g.addEventListener("pointerdown",()=>{down=true},true);addEventListener("pointerup",()=>{setTimeout(()=>{down=false},350)},true);addEventListener("pointercancel",()=>{down=false},true);
   q.addEventListener("blur",()=>{const chk=()=>{if(document.activeElement===q||g.contains(document.activeElement))return;if(down){tm=setTimeout(chk,250);return;}leave();};tm=setTimeout(chk,200);});
   $("gsX").addEventListener("click",()=>{setTimeout(()=>{q.blur();window.gsFocusOff&&window.gsFocusOff();leave();},0)});
@@ -2008,7 +2036,7 @@ document.querySelectorAll(".fab[data-i]").forEach(a=>a.insertAdjacentHTML("after
 (()=>{const g=$("gs"),bx=g&&g.querySelector(".gs-box"),mhd=$("minihead");if(!bx)return;const sp=document.createElement("div");sp.className="gs-ph";bx.after(sp);let tk=0;
 const up=()=>{tk=0;if(g.dataset.fly)return;const was=g.classList.contains("pin"),top=(mhd&&mhd.classList.contains("show")?mhd.getBoundingClientRect().bottom:0)+8,r=(was?sp:bx).getBoundingClientRect(),pin=r.top<top;
 if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",top+"px");g.style.setProperty("--gsl",r.left+"px");g.style.setProperty("--gsw",r.width+"px");g.classList.toggle("pin",pin);g.style.setProperty("--gp",pin?Math.min(1,(top-sp.getBoundingClientRect().top)/160).toFixed(3):0);if(pin)g.style.setProperty("--gsh",bx.offsetHeight+"px");};
-const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();})();
+const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
 
