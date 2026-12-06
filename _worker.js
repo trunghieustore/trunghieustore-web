@@ -171,103 +171,224 @@ h1{font-size:20px;margin:4px 0 12px}h1 span{color:var(--or)}h2{font-size:16px;ma
 </style></head><body><h1><span>TrungHieuStore</span> · Thống kê khách vào web</h1>${body}</body></html>`;
 }
 
-// ===== Sửa giá trên web (/quan-tri) =====
-// Giá anh sửa lưu trong bảng gia của D1 (khóa -> giá nghìn đồng; NULL = Liên hệ; -1 = Tạm hết hàng).
-// Mỗi lần mở trang chủ, worker chèn window.GIA_SUA vào <head>; index.html áp lên bảng giá gốc.
-// Khóa: s|<máy>|<dịch vụ>|<loại>  ·  t|<máy> (giá thu, máy đẹp, dung lượng thấp nhất)  ·  f|<nhóm>|<cột> (Face ID)
+// ===== Quản trị web (/quan-tri): sửa giá + sửa cả trang =====
+// Dữ liệu anh sửa lưu ở D1, không đụng mã nguồn:
+//  - bảng gia: khóa -> giá nghìn đồng (NULL = Liên hệ, -1 = Tạm hết hàng). Khóa: s|máy|dịch vụ|loại · t|máy · f|nhóm|cột
+//  - cfg 'web': JSON sửa trang (thông tin tiệm, màu, cỡ chữ, thay chữ, ẩn khối, thêm khối, banner)
+//  - anh: ảnh anh tải lên thay ảnh cũ (ph/..., img/...) hoặc ảnh mới (u/...)
+// Bản xem thử (*.trunghieustore-web.pages.dev) dùng bảng riêng đuôi _thu, không ảnh hưởng web thật.
+// Thêm ?goc=1 vào link trang để xem trang gốc khi lỡ sửa hỏng.
 // SHA-256 của mật khẩu ban đầu (mật khẩu thật không nằm trong mã nguồn); đổi được trong trang quản trị.
 const PW_HASH = 'fc8dcb5b9518c913790cecbbc60c7973aa31e6ed685daf2fb83a27043cbaef39';
-let giaReady = false, giaCache = null, giaAt = 0;
-async function giaInit(db) {
-  if (giaReady) return;
+const isPreview = (h) => /^[a-z0-9-]+\.trunghieustore-web\.pages\.dev$/.test(h);
+const C = {}; // bộ nhớ đệm theo ns
+const nsOf = (url) => (isPreview(url.hostname) ? '_thu' : '');
+const qtReady = {};
+async function qtInit(db, ns) {
+  if (qtReady[ns]) return;
   await db.batch([
-    db.prepare('CREATE TABLE IF NOT EXISTS gia(k TEXT PRIMARY KEY, v INTEGER, ts INTEGER)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS gia_ls(id INTEGER PRIMARY KEY, ts INTEGER, k TEXT, cu TEXT, moi TEXT)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS cfg(k TEXT PRIMARY KEY, v TEXT)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS gia${ns}(k TEXT PRIMARY KEY, v INTEGER, ts INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS gia_ls${ns}(id INTEGER PRIMARY KEY, ts INTEGER, k TEXT, cu TEXT, moi TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS cfg${ns}(k TEXT PRIMARY KEY, v TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS anh${ns}(k TEXT PRIMARY KEY, mime TEXT, data BLOB, ts INTEGER)`),
   ]);
-  giaReady = true;
+  qtReady[ns] = true;
 }
-async function giaAll(env, fresh) {
-  if (!env.DB) return {};
-  if (!fresh && giaCache && Date.now() - giaAt < 20e3) return giaCache;
-  await giaInit(env.DB);
-  const rows = (await env.DB.prepare('SELECT k, v FROM gia').all()).results;
-  const o = {};
-  for (const r of rows) o[r.k] = r.v;
-  giaCache = o; giaAt = Date.now();
-  return o;
+async function state(env, ns, fresh) {
+  const c = C[ns];
+  if (!fresh && c && Date.now() - c.at < 20e3) return c;
+  if (!env.DB) return { gia: {}, web: {}, anh: {}, at: Date.now() };
+  await qtInit(env.DB, ns);
+  const [g, w, a] = (await env.DB.batch([
+    env.DB.prepare(`SELECT k, v FROM gia${ns}`),
+    env.DB.prepare(`SELECT v FROM cfg${ns} WHERE k='web'`),
+    env.DB.prepare(`SELECT k, ts FROM anh${ns}`),
+  ])).map((r) => r.results);
+  const gia = {}, anh = {};
+  for (const r of g) gia[r.k] = r.v;
+  for (const r of a) anh[r.k] = r.ts;
+  let web = {};
+  try { web = JSON.parse(w[0]?.v || '{}') || {}; } catch {}
+  return (C[ns] = { gia, web, anh, at: Date.now() });
 }
-async function pwOk(env, pw) {
+async function pwOk(env, ns, pw) {
   if (!pw || pw.length > 100) return false;
   const h = await sha('apple49:' + pw), h0 = await sha(pw);
   let saved = null;
-  try { saved = (await env.DB.prepare("SELECT v FROM cfg WHERE k='pw'").first())?.v; } catch {}
+  try { saved = (await env.DB.prepare(`SELECT v FROM cfg${ns} WHERE k='pw'`).first())?.v; } catch {}
   return saved ? h === saved : h0 === PW_HASH;
 }
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const KEY_OK = /^(s\|[^|]{1,80}\|[a-z]{2,8}\|[^|]{1,120}|t\|[^|]{1,80}|f\|[a-z0-9]{1,4}\|[01])$/;
-async function giaApi(request, env) {
+const ANH_OK = /^(ph|img|u)\/[A-Za-z0-9._-]{1,120}\.(webp|png|jpe?g)$/;
+async function api(request, env, ns) {
   if (!env.DB) return J({ ok: false, err: 'Chưa nối kho dữ liệu (biến DB).' }, 500);
-  await giaInit(env.DB);
-  if (request.method === 'GET') return J(await giaAll(env, true));
+  await qtInit(env.DB, ns);
+  const db = env.DB;
+  if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, thu: !!ns }); }
   if (request.method !== 'POST') return J({ ok: false }, 405);
   let b;
-  try { b = JSON.parse((await request.text()).slice(0, 200000)); } catch { return J({ ok: false, err: 'Dữ liệu lỗi' }, 400); }
-  if (!(await pwOk(env, b.pw))) { await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+  try { b = JSON.parse((await request.text()).slice(0, 3e6)); } catch { return J({ ok: false, err: 'Dữ liệu lỗi' }, 400); }
+  if (!(await pwOk(env, ns, b.pw))) { await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+  const now = Date.now(), log = (k, cu, moi) => db.prepare(`INSERT INTO gia_ls${ns}(ts,k,cu,moi) VALUES(?,?,?,?)`).bind(now, k, String(cu).slice(0, 300), String(moi).slice(0, 300));
+  const done = async () => { delete C[ns]; const s = await state(env, ns, true); return J({ ok: true, gia: s.gia, web: s.web, anh: s.anh }); };
   if (b.act === 'login') return J({ ok: true });
   if (b.act === 'pw') {
     const n = String(b.moi || '');
     if (n.length < 6 || n.length > 60) return J({ ok: false, err: 'Mật khẩu mới phải từ 6 ký tự' }, 400);
-    await env.DB.prepare("INSERT INTO cfg(k,v) VALUES('pw',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(await sha('apple49:' + n)).run();
+    await db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('pw',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(await sha('apple49:' + n)).run();
     return J({ ok: true });
   }
-  if (b.act === 'lich-su') {
-    const r = (await env.DB.prepare('SELECT ts,k,cu,moi FROM gia_ls ORDER BY id DESC LIMIT 300').all()).results;
-    return J({ ok: true, ls: r });
+  if (b.act === 'lich-su') return J({ ok: true, ls: (await db.prepare(`SELECT ts,k,cu,moi FROM gia_ls${ns} ORDER BY id DESC LIMIT 300`).all()).results });
+  if (b.act === 'web') {
+    const s = JSON.stringify(b.web || {});
+    if (s.length > 400000) return J({ ok: false, err: 'Dữ liệu quá lớn' }, 400);
+    const old = (await state(env, ns, true)).web;
+    await db.batch([db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('web',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(s), db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES(?,?)`).bind('web@' + now, JSON.stringify(old)), log('web', 'sửa trang', b.ghi || 'lưu')]);
+    return done();
+  }
+  if (b.act === 'anh') {
+    if (!ANH_OK.test(b.k || '')) return J({ ok: false, err: 'Tên ảnh lỗi' }, 400);
+    if (b.xoa) { await db.batch([db.prepare(`DELETE FROM anh${ns} WHERE k=?`).bind(b.k), log('anh|' + b.k, 'ảnh mới', 'ảnh gốc')]); return done(); }
+    const bin = Uint8Array.from(atob(String(b.b64 || '')), (c) => c.charCodeAt(0));
+    if (!bin.length || bin.length > 1.5e6) return J({ ok: false, err: 'Ảnh quá lớn' }, 400);
+    const mime = /^image\/(webp|png|jpeg)$/.test(b.mime) ? b.mime : 'image/webp';
+    await db.batch([db.prepare(`INSERT INTO anh${ns}(k,mime,data,ts) VALUES(?,?,?,?) ON CONFLICT(k) DO UPDATE SET mime=excluded.mime, data=excluded.data, ts=excluded.ts`).bind(b.k, mime, bin, now), log('anh|' + b.k, 'ảnh cũ', 'ảnh mới')]);
+    return done();
   }
   if (b.act !== 'luu' || !b.doi || typeof b.doi !== 'object') return J({ ok: false, err: 'Thiếu dữ liệu' }, 400);
-  const now = Date.now(), cur = await giaAll(env, true), st = [];
+  const cur = (await state(env, ns, true)).gia, st = [];
   let n = 0;
   for (const [k, v] of Object.entries(b.doi)) {
-    if (!KEY_OK.test(k) || ++n > 3000) continue;
+    if (!KEY_OK.test(k) || ++n > 5000) continue;
     const old = k in cur ? String(cur[k]) : 'gốc';
-    if (v === 'goc') {
-      st.push(env.DB.prepare('DELETE FROM gia WHERE k=?').bind(k));
-      st.push(env.DB.prepare('INSERT INTO gia_ls(ts,k,cu,moi) VALUES(?,?,?,?)').bind(now, k, old, 'gốc'));
-    } else if (v === null || (Number.isInteger(v) && v >= -1 && v <= 200000)) {
-      st.push(env.DB.prepare('INSERT INTO gia(k,v,ts) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, ts=excluded.ts').bind(k, v, now));
-      st.push(env.DB.prepare('INSERT INTO gia_ls(ts,k,cu,moi) VALUES(?,?,?,?)').bind(now, k, old, String(v)));
+    if (v === 'goc') { st.push(db.prepare(`DELETE FROM gia${ns} WHERE k=?`).bind(k), log(k, old, 'gốc')); }
+    else if (v === null || (Number.isInteger(v) && v >= -1 && v <= 200000)) {
+      st.push(db.prepare(`INSERT INTO gia${ns}(k,v,ts) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, ts=excluded.ts`).bind(k, v, now), log(k, old, v));
     }
   }
-  for (let i = 0; i < st.length; i += 90) await env.DB.batch(st.slice(i, i + 90));
-  giaCache = null;
-  return J({ ok: true, gia: await giaAll(env, true) });
+  for (let i = 0; i < st.length; i += 90) await db.batch(st.slice(i, i + 90));
+  return done();
 }
-async function homeWithPrices(request, env) {
+async function serveAnh(url, env, ns) {
+  const k = decodeURIComponent(url.pathname.slice(1));
+  if (!ANH_OK.test(k) || !env.DB) return null;
+  const s = await state(env, ns);
+  if (!(k in s.anh)) return null;
+  const r = await env.DB.prepare(`SELECT mime, data FROM anh${ns} WHERE k=?`).bind(k).first();
+  if (!r) return null;
+  return new Response(new Uint8Array(r.data), { headers: { 'content-type': r.mime, 'cache-control': 'public, max-age=120' } });
+}
+
+// ----- Áp phần sửa trang vào HTML -----
+const S = (v, n = 4000) => String(v ?? '').slice(0, n);
+const escH = (s) => S(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = (u) => { u = S(u, 500).trim(); return /^(https?:\/\/|\/|tel:|mailto:|#)/i.test(u) ? u : ''; };
+const safeCss = (v) => S(v, 60).replace(/[;{}<>]/g, '');
+const SEL_OK = (s) => typeof s === 'string' && s.length < 400 && !/[{}<;@]/.test(s);
+const OLD = { sdt: '0372659937', diachi: '32/9D Phan Văn Đối, Bà Điểm, Hóc Môn', fb: 'https://www.facebook.com/share/1CiXipCWGW/', tiktok: 'trunghieu.apple49' };
+function pairs(w) {
+  const p = [], i = w.info || {};
+  const d = (x) => S(x, 20).replace(/\D/g, '');
+  const zalo = d(i.zalo), sdt = d(i.sdt);
+  if (zalo && zalo !== OLD.sdt) p.push(['zalo.me/' + OLD.sdt, 'zalo.me/' + zalo]);
+  if (sdt && sdt !== OLD.sdt) {
+    const sp = sdt.length === 10 ? `${sdt.slice(0, 4)} ${sdt.slice(4, 7)} ${sdt.slice(7)}` : sdt;
+    p.push(['+84' + OLD.sdt.slice(1), '+84' + sdt.slice(1)], ['84' + OLD.sdt.slice(1), '84' + sdt.slice(1)], [OLD.sdt, sdt], ['0372 659 937', sp]);
+  }
+  const dc = S(i.diachi, 200).trim();
+  if (dc && dc !== OLD.diachi) p.push([OLD.diachi, dc], [encodeURIComponent(OLD.diachi), encodeURIComponent(dc)], ['32/9D Phan Văn Đối', dc]);
+  const fb = safeUrl(i.fb); if (fb && fb !== OLD.fb) p.push([OLD.fb, fb]);
+  const tt = S(i.tiktok, 60).replace(/^@/, '').replace(/[^\w.]/g, ''); if (tt && tt !== OLD.tiktok) p.push(['@' + OLD.tiktok, '@' + tt]);
+  for (const x of Array.isArray(w.thay) ? w.thay.slice(0, 500) : []) if (Array.isArray(x) && S(x[0]).length >= 2 && x[0] !== x[1]) p.push([S(x[0]), S(x[1])]);
+  return p;
+}
+function applyText(t, w) {
+  for (const [a, b] of pairs(w)) t = t.split(a).join(b);
+  const map = safeUrl((w.info || {}).map);
+  if (map) t = t.replace(/https:\/\/www\.google\.com\/maps\/(dir|search)\/\?api=1&amp;[^"'\s<]*|https:\/\/www\.google\.com\/maps\/(dir|search)\/\?api=1&[^"'\s<]*/g, map);
+  return t;
+}
+const VARS = ['bg', 'surface', 'ink', 'muted', 'line', 'soft', 'accent', 'accent-ink', 'hero', 'hero-ink', 'zalo', 'call', 'fb', 'gold', 'hot'];
+function cssOf(w) {
+  const m = w.mau || {}, sang = [], toi = [];
+  for (const v of VARS) { if (m[v]) sang.push(`--${v}:${safeCss(m[v])}`); if (m[v + '@toi']) toi.push(`--${v}:${safeCss(m[v + '@toi'])}`); }
+  let css = '';
+  if (sang.length) css += `:root,:root[data-theme]{${sang.join(';')}}`;
+  if (toi.length) css += `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${toi.join(';')}}}:root[data-theme="dark"]{${toi.join(';')}}`;
+  const co = +w.co; if (co >= 80 && co <= 140 && co !== 100) css += `body{font-size:${(15 * co / 100).toFixed(2)}px}`;
+  for (const s of (w.an || []).filter(SEL_OK)) css += `${s}{display:none!important}`;
+  for (const k of (w.kieu || [])) if (k && SEL_OK(k.sel)) {
+    const r = [];
+    if (k.mau) r.push(`color:${safeCss(k.mau)}!important`);
+    if (k.nen) r.push(`background:${safeCss(k.nen)}!important`);
+    if (+k.co) r.push(`font-size:${Math.max(50, Math.min(300, +k.co))}%!important`);
+    if (k.dam) r.push('font-weight:800!important');
+    if (k.canh) r.push(`text-align:${k.canh === 'giua' ? 'center' : k.canh === 'phai' ? 'right' : 'left'}!important`);
+    if (r.length) css += `${k.sel}{${r.join(';')}}`;
+  }
+  css += '.qt-khoi{max-width:1080px;margin:18px auto;padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}.qt-khoi h2{font-size:1.35rem;margin:0 0 8px}.qt-khoi p{margin:0 0 10px;white-space:pre-line}.qt-khoi img{display:block;max-width:100%;height:auto;margin:6px auto 10px;border-radius:14px}.qt-khoi .btn{display:inline-block}.qt-khoi.giua{text-align:center}';
+  return css;
+}
+function khoiHTML(k) {
+  return `<section class="qt-khoi${k.canh === 'giua' ? ' giua' : ''}" data-qt="${escH(k.id)}">${k.tieu ? `<h2>${escH(k.tieu)}</h2>` : ''}${k.anh ? `<img src="/${escH(k.anh)}" alt="${escH(k.tieu || '')}" loading="lazy">` : ''}${k.chu ? `<p>${escH(k.chu)}</p>` : ''}${k.nut && safeUrl(k.link) ? `<a class="btn btn-zalo" href="${escH(safeUrl(k.link))}">${escH(k.nut)}</a>` : ''}</section>`;
+}
+function bannerHTML(b, i) {
+  return `<div class="kmx-s kmx-c${(i % 6) + 1} qt-bn" role="group"><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>${escH(b.tieu)}${b.nho ? ` <em>${escH(b.nho)}</em>` : ''}</h3>${b.chu ? `<p>${escH(b.chu)}</p>` : ''}${b.the ? `<div class="kmx-ch"><span>${escH(b.the)}</span></div>` : ''}${b.nut ? `<a class="kmx-go" href="${escH(safeUrl(b.link) || '#lien-he')}">${escH(b.nut)} ›</a>` : ''}</div>${b.anh ? `<img class="kmx-ph" src="/${escH(b.anh)}" alt="" loading="lazy">` : ''}</div>`;
+}
+async function servePage(request, env, ns, url) {
   const h = new Headers(request.headers);
   h.delete('if-none-match'); h.delete('if-modified-since');
-  const res = await env.ASSETS.fetch(new Request(request.url, { method: 'GET', headers: h }));
-  if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
-  let g = {};
-  try { g = await giaAll(env); } catch {}
-  const js = JSON.stringify(g).replace(/</g, '\\u003c');
-  const out = new HTMLRewriter().on('head', { element(e) { e.prepend(`<script>window.GIA_SUA=${js}</script>`, { html: true }); } }).transform(res);
-  const hd = new Headers(out.headers);
-  hd.delete('etag'); hd.set('cache-control', 'no-cache');
-  return new Response(out.body, { status: out.status, headers: hd });
+  const res = await env.ASSETS.fetch(new Request(url.toString(), { method: 'GET', headers: h }));
+  const ct = res.headers.get('content-type') || '';
+  if (!res.ok || !ct.includes('text/html')) return res;
+  const hd = new Headers(res.headers);
+  hd.delete('etag'); hd.delete('content-length'); hd.set('cache-control', 'no-cache');
+  if (ns) hd.set('x-robots-tag', 'noindex');
+  if (url.searchParams.get('goc') === '1') return new Response(res.body, { status: res.status, headers: hd });
+  let s;
+  try { s = await state(env, ns); } catch { return new Response(res.body, { status: res.status, headers: hd }); }
+  const w = s.web || {};
+  const text = applyText(await res.text(), w);
+  const home = url.pathname === '/' || url.pathname === '/index.html';
+  if (!home) return new Response(text, { status: res.status, headers: hd });
+  const js = JSON.stringify(s.gia).replace(/</g, '\\u003c');
+  let rw = new HTMLRewriter().on('head', { element(e) {
+    e.prepend(`<script>window.GIA_SUA=${js}</script>`, { html: true });
+    e.append(`<style id="qt-css">${cssOf(w).replace(/<\//g, '<\\/')}</style>`, { html: true });
+  } });
+  // banner: bỏ tấm có sẵn, thêm tấm mới
+  const bo = new Set((w.bannerAn || []).map(Number).filter((x) => x >= 1 && x <= 20));
+  const moi = (w.banner || []).filter((b) => b && b.tieu && !b.tat);
+  for (const n of bo) {
+    rw = rw.on(`#kmxT > div:nth-child(${n})`, { element(e) { e.remove(); } }).on(`#kmxD > button:nth-child(${n})`, { element(e) { e.remove(); } });
+  }
+  if (moi.length) {
+    rw = rw.on('#kmxT', { element(e) { e.append(applyText(moi.map(bannerHTML).join(''), w), { html: true }); } })
+      .on('#kmxD', { element(e) { e.append(moi.map((_, i) => `<button type="button" aria-label="Ưu đãi thêm ${i + 1}"><i></i></button>`).join(''), { html: true }); } });
+  }
+  // khối thêm: đặt bằng script cuối trang (trình duyệt tìm đúng chỗ theo bộ chọn)
+  const them = (w.them || []).slice(0, 100).filter((k) => k && SEL_OK(k.sau)).map((k) => [k.sau, applyText(khoiHTML(k), w), k.truoc ? 1 : 0]);
+  if (them.length) {
+    const tj = JSON.stringify(them).replace(/</g, '\\u003c');
+    rw = rw.on('body', { element(e) { e.append(`<script>(function(){var L=${tj};for(var i=0;i<L.length;i++){try{var el=document.querySelector(L[i][0]);if(el)el.insertAdjacentHTML(L[i][2]?"beforebegin":"afterend",L[i][1]);}catch(e){}}})();</script>`, { html: true }); } });
+  }
+  try { return rw.transform(new Response(text, { status: res.status, headers: hd })); }
+  catch { return new Response(text, { status: res.status, headers: hd }); }
 }
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.hostname !== MAIN && url.hostname !== 'localhost') {
+    if (url.hostname !== MAIN && url.hostname !== 'localhost' && !isPreview(url.hostname)) {
       url.hostname = MAIN;
       url.protocol = 'https:';
       url.port = '';
       return Response.redirect(url.toString(), 301);
     }
+    const ns = nsOf(url);
     if (url.pathname === '/api/e') {
-      if (request.method === 'POST') {
+      if (request.method === 'POST' && !ns) {
         const text = (await request.text()).slice(0, 2000);
         const cf = request.cf || {};
         const vn = { 'Ho Chi Minh': 'TP.HCM', 'Hanoi': 'Hà Nội', 'Ha Noi': 'Hà Nội' };
@@ -281,16 +402,20 @@ export default {
       try { return await stats(url, env); } catch (e) { return html(page('Thống kê', `<p class="note">Lỗi đọc dữ liệu: ${esc(e.message)}</p>`), 500); }
     }
     if (url.pathname === '/api/gia') {
-      try { return await giaApi(request, env); } catch (e) { return J({ ok: false, err: 'Lỗi: ' + e.message }, 500); }
-    }
-    if ((url.pathname === '/' || url.pathname === '/index.html') && (request.method === 'GET' || request.method === 'HEAD')) {
-      try { return await homeWithPrices(request, env); } catch { return env.ASSETS.fetch(request); }
+      try { return await api(request, env, ns); } catch (e) { return J({ ok: false, err: 'Lỗi: ' + e.message }, 500); }
     }
     if (url.pathname.startsWith('/quan-tri')) {
       const r = await env.ASSETS.fetch(request);
       const hd = new Headers(r.headers);
       hd.set('x-robots-tag', 'noindex'); hd.set('cache-control', 'no-cache');
       return new Response(r.body, { status: r.status, headers: hd });
+    }
+    if (/^\/(ph|img|u)\//.test(url.pathname) && request.method === 'GET') {
+      try { const r = await serveAnh(url, env, ns); if (r) return r; } catch {}
+      if (url.pathname.startsWith('/u/')) return new Response('Không có ảnh', { status: 404 });
+    }
+    if ((request.method === 'GET' || request.method === 'HEAD') && /(\/|\.html)$/.test(url.pathname)) {
+      try { return await servePage(request, env, ns, url); } catch { return env.ASSETS.fetch(request); }
     }
     return env.ASSETS.fetch(request);
   }

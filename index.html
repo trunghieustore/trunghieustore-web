@@ -1652,7 +1652,7 @@ $("gsChips").innerHTML=(h=>`<div class="gs-rail">${h}</div>`)(GCHIP.map(([l,q])=
   D.forEach((d,k)=>d.addEventListener("click",()=>{go(k);tick();}));
   ad.addEventListener("mouseenter",()=>ad.classList.add("pause"));ad.addEventListener("mouseleave",()=>{ad.classList.remove("pause");tick();});
   let x0=null;ad.addEventListener("pointerdown",e=>{x0=e.clientX});ad.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));tick();}});
-  ad.addEventListener("click",e=>{const b=e.target.closest(".kmx-go");if(!b)return;const g=b.dataset.go;
+  ad.addEventListener("click",e=>{const b=e.target.closest(".kmx-go");if(!b||b.tagName==="A")return;const g=b.dataset.go;
     if(g==="mua"){setMode("mua",true);return;}setMode("sua");
     if(g==="sua"){glide($("s1"),-70);return;}
     const sv=g==="fid"?"faceid":g,cur=S[i].querySelector(".am"),nm=cur&&cur.textContent;let found=null;
