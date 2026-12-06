@@ -247,6 +247,13 @@ async function api(request, env, ns) {
     await db.batch([db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('web',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(s), db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES(?,?)`).bind('web@' + now, JSON.stringify(old)), log('web', 'sửa trang', b.ghi || 'lưu')]);
     return done();
   }
+  if (b.act === 'nhap') {
+    // bản nháp để xem trước & so sánh (chưa lên web thật): {gia, web}
+    const s = JSON.stringify({ gia: b.gia || {}, web: b.web || {} });
+    if (s.length > 900000) return J({ ok: false, err: 'Dữ liệu quá lớn' }, 400);
+    await db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('nhap',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(s).run();
+    return J({ ok: true });
+  }
   if (b.act === 'anh') {
     if (!ANH_OK.test(b.k || '')) return J({ ok: false, err: 'Tên ảnh lỗi' }, 400);
     if (b.xoa) { await db.batch([db.prepare(`DELETE FROM anh${ns} WHERE k=?`).bind(b.k), log('anh|' + b.k, 'ảnh mới', 'ảnh gốc')]); return done(); }
@@ -310,6 +317,22 @@ function applyText(t, w) {
   return t;
 }
 const VARS = ['bg', 'surface', 'ink', 'muted', 'line', 'soft', 'accent', 'accent-ink', 'hero', 'hero-ink', 'zalo', 'call', 'fb', 'gold', 'hot'];
+// thời gian chuyển (ms): bn = mỗi tấm banner, bnp = đổi ảnh trong tấm, anh = ảnh linh kiện thêm, tr = tốc độ chuyển cảnh
+function tgOf(w) {
+  const t = w.tg || {}, o = {}, lim = { bn: [1500, 30000], bnp: [400, 10000], anh: [800, 20000], tr: [100, 4000] };
+  for (const k in lim) { const v = Math.round(+t[k]); if (v >= lim[k][0] && v <= lim[k][1]) o[k] = v; }
+  return o;
+}
+function tenOf(w) {
+  const t = w.ten || {}, o = {};
+  for (const k in t) if (/^(sv|tn|td|bh|tg)\|/.test(k) && k.length < 200 && typeof t[k] === 'string' && t[k].trim()) o[k] = t[k].slice(0, 600);
+  return o;
+}
+function anhThemOf(w) {
+  const t = w.anhThem || {}, o = {};
+  for (const k in t) if (/^[A-Za-z0-9._-]{1,80}$/.test(k) && Array.isArray(t[k])) { const l = t[k].filter((u) => typeof u === 'string' && ANH_OK.test(u)).slice(0, 6); if (l.length) o[k] = l; }
+  return o;
+}
 function cssOf(w) {
   const m = w.mau || {}, sang = [], toi = [];
   for (const v of VARS) { if (m[v]) sang.push(`--${v}:${safeCss(m[v])}`); if (m[v + '@toi']) toi.push(`--${v}:${safeCss(m[v + '@toi'])}`); }
@@ -320,13 +343,16 @@ function cssOf(w) {
   for (const s of (w.an || []).filter(SEL_OK)) css += `${s}{display:none!important}`;
   for (const k of (w.kieu || [])) if (k && SEL_OK(k.sel)) {
     const r = [];
-    if (k.mau) r.push(`color:${safeCss(k.mau)}!important`);
+    if (k.mau) { const c = safeCss(k.mau); css += `${k.sel} :not(img):not(svg):not(svg *){color:${c}!important;-webkit-text-fill-color:${c}!important}`; r.push(`color:${c}!important;-webkit-text-fill-color:${c}!important`); }
     if (k.nen) r.push(`background:${safeCss(k.nen)}!important`);
     if (+k.co) r.push(`font-size:${Math.max(50, Math.min(300, +k.co))}%!important`);
     if (k.dam) r.push('font-weight:800!important');
     if (k.canh) r.push(`text-align:${k.canh === 'giua' ? 'center' : k.canh === 'phai' ? 'right' : 'left'}!important`);
     if (r.length) css += `${k.sel}{${r.join(';')}}`;
   }
+  const tg = tgOf(w);
+  if (tg.bn) css += `.kmx-dots button.on i{animation-duration:${tg.bn / 1000}s}`;
+  if (tg.tr) css += `.kmx-track{transition-duration:${tg.tr / 1000}s!important}.ph-sl>img{transition-duration:${tg.tr / 1000}s}`;
   css += '.qt-khoi{max-width:1080px;margin:18px auto;padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}.qt-khoi h2{font-size:1.35rem;margin:0 0 8px}.qt-khoi p{margin:0 0 10px;white-space:pre-line}.qt-khoi img{display:block;max-width:100%;height:auto;margin:6px auto 10px;border-radius:14px}.qt-khoi .btn{display:inline-block}.qt-khoi.giua{text-align:center}';
   return css;
 }
@@ -348,11 +374,16 @@ async function servePage(request, env, ns, url) {
   if (url.searchParams.get('goc') === '1') return new Response(res.body, { status: res.status, headers: hd });
   let s;
   try { s = await state(env, ns); } catch { return new Response(res.body, { status: res.status, headers: hd }); }
+  if (url.searchParams.get('nhap') === '1' && env.DB) {
+    hd.set('x-robots-tag', 'noindex');
+    try { const r = await env.DB.prepare(`SELECT v FROM cfg${ns} WHERE k='nhap'`).first(); if (r) { const n = JSON.parse(r.v); s = { gia: n.gia || {}, web: n.web || {}, anh: s.anh }; } } catch {}
+  }
   const w = s.web || {};
   const text = applyText(await res.text(), w);
   const home = url.pathname === '/' || url.pathname === '/index.html';
   if (!home) return new Response(text, { status: res.status, headers: hd });
-  const js = JSON.stringify(s.gia).replace(/</g, '\\u003c');
+  const jj = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+  const js = `${jj(s.gia)};window.WEB_TEN=${jj(tenOf(w))};window.WEB_ANH_THEM=${jj(anhThemOf(w))};window.WEB_TG=${jj(tgOf(w))}`;
   let rw = new HTMLRewriter().on('head', { element(e) {
     e.prepend(`<script>window.GIA_SUA=${js}</script>`, { html: true });
     e.append(`<style id="qt-css">${cssOf(w).replace(/<\//g, '<\\/')}</style>`, { html: true });

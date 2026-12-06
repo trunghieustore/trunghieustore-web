@@ -108,18 +108,37 @@ td.bad input{background:#4a1515;color:#ffc4c4}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .cmp div{background:repeating-conic-gradient(#202026 0 25%,#18181c 0 50%) 0 0/16px 16px;border-radius:10px;padding:6px;text-align:center}
 .cmp img{max-width:100%;max-height:220px}.cmp small{display:block;color:var(--mu);font-size:12px}
+.im.mx::before{content:attr(data-nx);position:absolute;top:4px;right:4px;background:var(--or);color:#000;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px}
+.athl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.athl>div{background:repeating-conic-gradient(#202026 0 25%,#18181c 0 50%) 0 0/16px 16px;border-radius:10px;padding:6px;text-align:center}
+.athl img{max-width:100%;height:90px;object-fit:contain}.athl small{display:block;color:var(--mu);font-size:12px;margin:2px 0 4px}
+.tcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.tcmp>div{background:#fff;color:#141210;border-radius:12px;padding:9px 11px;font-size:13px;border:2px solid transparent}
+.tcmp small{display:block;font-size:11px;font-weight:700;color:#8a8178;text-transform:uppercase;margin-bottom:3px}.tcmp b{display:block;font-size:14.5px}.tcmp span{display:block;color:#e05a00;font-size:12px;margin:2px 0}.tcmp p{margin:0;color:#625b54;font-size:12.5px}
+.tcmp .tc1{border-color:var(--or)}.tcmp .tc1 small{color:#e05a00}
+@media(max-width:600px){.tcmp{grid-template-columns:1fr}}
+.md.full{align-items:stretch}.md.full>div{max-width:none;width:100%;height:100dvh;max-height:none;border-radius:0;padding:0;display:flex;flex-direction:column}
+.ssh{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}.ssh b{flex:1;min-width:180px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{background:var(--c2);border:0;padding:7px 11px;font-size:13px}.seg button[aria-pressed=true]{background:var(--or);color:#000;font-weight:700}
+.ssb{flex:1;display:grid;gap:8px;padding:8px;min-height:0}.ssb[data-v="2"]{grid-template-columns:1fr 1fr}.ssb[data-v="0"]>div:nth-child(2),.ssb[data-v="1"]>div:nth-child(1){display:none}
+.ssb>div{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ssb small{padding:5px 10px;font-weight:700;font-size:12px;background:var(--c2)}.ssb>div:nth-child(2) small{color:var(--or)}
+.ssb iframe{flex:1;width:100%;border:0;background:#fff}
 /* Sửa trang */
 .ed{display:flex;flex-direction:column;height:100%}
 .ed .ebar{flex:none;display:flex;gap:6px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mu);flex-wrap:wrap}.ed .ebar>span{flex:1 1 100%!important;line-height:1.4}
 .ed .fw{flex:1;position:relative;display:flex;justify-content:center;background:#050506;min-height:0}
 .ed iframe{width:100%;height:100%;border:0;background:#fff}
 .ed.mb iframe{width:400px;max-width:100%}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;background:var(--card);border-top:2px solid var(--or);border-radius:16px 16px 0 0;padding:10px 12px 14px;box-shadow:0 -10px 30px #000a}
+.ed .fw{flex-direction:column;align-items:center}.ed .fw>iframe{flex:1;min-height:0}
+.sheet{flex:none;width:100%;max-height:52%;overflow:auto;background:var(--card);border-top:2px solid var(--or);border-radius:16px 16px 0 0;padding:10px 12px 14px;box-shadow:0 -10px 30px #000a}
 .sheet .sh{display:flex;gap:8px;align-items:center;margin-bottom:6px}.sheet .sh b{flex:1;font-size:14px}
 .sheet .pre{color:var(--mu);font-size:12.5px;margin-bottom:8px;max-height:3.2em;overflow:hidden}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .acts button{background:var(--c2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px}
 .acts button[aria-pressed=true]{border-color:var(--or);color:var(--or)}
+@media(max-width:899px){.ed.son .ebar{display:none}.sheet{max-height:46%}}
+@media(min-width:900px){.ed .fw{flex-direction:row;align-items:stretch;justify-content:center}.ed .fw>.sheet{width:400px;max-height:none;border-top:0;border-left:2px solid var(--or);border-radius:0;box-shadow:none}}
+.fld>span.sw,.sw{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.sw i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);cursor:pointer;display:block}
+.fld input[type=color]{height:40px;padding:3px}
+.hold{background:var(--or)!important;color:#000!important}
 .chg{font-size:13px}.chg div{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.chg div span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#1f2a22;border:1px solid var(--gr);color:#dfffee;padding:10px 16px;border-radius:12px;z-index:90;font-size:14px;max-width:92vw;text-align:center;opacity:0;transition:.3s;pointer-events:none}
 .toast.on{opacity:1}.toast.err{background:#2a1f1f;border-color:var(--rd);color:#ffe3e3}
@@ -184,10 +203,11 @@ function loginView(msg){
     try{await api({act:"login"});localStorage.setItem("qtpw",PW);start();}catch(err){b.disabled=false;b.textContent="Vào trang quản trị";e.target.querySelector(".err").textContent=err.code===403?"Sai mật khẩu, thử lại.":err.message;}};}
 function readHome(w){const BR=w.eval("BR"),t0=w.__goc.types0,out={brands:[],fid:w.__goc.FID,fidcols:w.eval("FID_COLS"),buy:w.__goc.BUY,maps:{}};
   for(const b in BR){const bb={b,n:BR[b].n,models:[]};for(const[ser,l]of Object.entries(BR[b].series))for(const m of l){if(m.other)continue;const sv={};
-    for(const s of w.services(b,m)){if(s==="faceid"||s==="khac")continue;try{sv[s]=t0(b,m,s).map(t=>[t.n,t.p,t.na||null,t.from?1:0])}catch(e){}}
+    for(const s of w.services(b,m)){if(s==="faceid"||s==="khac")continue;try{sv[s]=t0(b,m,s).map(t=>[t.n,t.p,t.na||null,t.from?1:0,t.d||"",t.bh||"",t.t||""])}catch(e){}}
     bb.models.push({n:m.n,ser,sv});}
     if(bb.models.length)out.brands.push(bb);}
   for(const k of ["MANX","PINX","LUNGX","EKI","CUI","CAMX","FIDX","SACX","LOAX","MAINX"])try{const o=w.eval(`typeof ${k}!=="undefined"?${k}:{}`);for(const[mn,f]of Object.entries(o))(out.maps[f]=out.maps[f]||[]).push(mn);}catch(e){}
+  try{out.svn=Object.assign({},w.eval("SVN"))}catch(e){out.svn={}}
   out.banner=[...w.document.querySelectorAll("#kmxT > .kmx-s:not(.qt-bn)")].map(s=>(s.querySelector("h3")||{}).textContent||"Banner");
   return out;}
 function loadHome(){return new Promise((ok,no)=>{const f=$("#fr");let n=0;
@@ -202,7 +222,7 @@ async function start(){
   render();}
 
 /* ---------- Khung chung ---------- */
-const SECS=[["gia","Bảng giá"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["banner","Banner"],["trang","Sửa trang"],["ls","Đã sửa & lịch sử"]];
+const SECS=[["gia","Bảng giá"],["ten","Tên & mô tả"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["banner","Banner"],["trang","Sửa trang"],["ls","Đã sửa & lịch sử"]];
 const cntP=()=>Object.keys(P).length;
 const dirtyW=()=>JSON.stringify(WD)!==JSON.stringify(WS);
 function render(){
@@ -213,14 +233,14 @@ function render(){
   <nav class="nav" id="nav">${SECS.map(([k,n])=>`<button data-sec="${k}" aria-pressed="${k===ui.sec}">${n}${k==="ls"&&nO?`<b>${nO}</b>`:""}</button>`).join("")}</nav>
   <div id="sub"></div></div>
   <div class="main" id="main"></div>
-  <div class="bar"><div class="info" id="info"></div><button class="undo" id="undo">Hủy</button><button class="save" id="save">Lưu lên web</button></div>`;
+  <div class="bar"><div class="info" id="info"></div><button class="undo" id="undo">Hủy</button><button class="undo" id="cmpb">👁 So sánh</button><button class="save" id="save">Lưu lên web</button></div>`;
   $("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.sec=b.dataset.sec;render();};
   $("#undo").onclick=()=>{P={};WD=clone(WS);toast("Đã bỏ các thay đổi chưa lưu");render();};
-  $("#save").onclick=save;
-  ({gia:secGia,tiem:secTiem,mau:secMau,anh:secAnh,banner:secBanner,trang:secTrang,ls:secLs})[ui.sec]();
+  $("#save").onclick=save;$("#cmpb").onclick=soSanh;
+  ({gia:secGia,ten:secTen,tiem:secTiem,mau:secMau,anh:secAnh,banner:secBanner,trang:secTrang,ls:secLs})[ui.sec]();
   barSync();}
 function barSync(){const n=cntP(),w=dirtyW(),a=document.activeElement;
-  $("#save").disabled=!(n||w);$("#undo").style.display=n||w?"":"none";
+  $("#save").disabled=!(n||w);$("#undo").style.display=n||w?"":"none";$("#cmpb").style.display=n||w?"":"none";
   if(!(a&&a.dataset&&a.dataset.k))$("#info").innerHTML=n||w?`<b>${n+(w?1:0)}</b> ${[n?n+" ô giá":"",w?"phần sửa trang":""].filter(Boolean).join(" và ")} chưa lưu`:"Chưa có gì cần lưu";}
 async function save(){
   if(document.querySelector("td.bad"))return toast("Có ô ghi giá chưa đúng (ô đỏ). Sửa lại kiểu 1tr2, 700k.",1);
@@ -257,27 +277,36 @@ function info(i){const k=i.dataset.k,base=baseOf(i),v=parse(i.value),na=i.datase
   const vv=v===undefined?eff(k,base):v,gg=vv>0&&i.dataset.g?oldP(vv,i.dataset.g):null;
   $("#info").innerHTML=`<em>${esc(i.dataset.t)}</em>${v===undefined?'<span style="color:var(--rd)">Ghi chưa đúng, gõ kiểu 1tr2 hoặc 700k</span>':`Web hiện <b style="font-size:13px">${esc(show(vv,na))}</b>${gg?` · gạch ${vnd(gg)} (−${Math.round((1-vv/gg)*100)}%)`:""} · gốc ${esc(show(base,na))}`}`;}
 /* Tô sáng cả hàng và cột của ô đang sửa */
+/* Chrome trên PC không có w.onfocusin, phải dùng addEventListener */
+function onEv(el,ev,fn){el._ev=el._ev||{};if(el._ev[ev])el.removeEventListener(ev,el._ev[ev]);el._ev[ev]=fn;el.addEventListener(ev,fn);}
 function cross(i){const m=$("#main");m.querySelectorAll(".hr").forEach(x=>x.classList.remove("hr"));m.querySelectorAll(".hc").forEach(x=>x.classList.remove("hc"));
   if(!i)return;const td=i.parentNode,tr=td.parentNode,ci=[...tr.children].indexOf(td);tr.classList.add("hr");
   for(const r of m.querySelectorAll("tbody tr:not(.ser)"))if(r.children[ci])r.children[ci].classList.add("hc");
   const hc=m.querySelector("thead tr.c");if(hc&&hc.children[ci-1])hc.children[ci-1].classList.add("hc");}
+/* Tìm thông minh như trên web: gõ tắt, sai chính tả, kèm tên linh kiện (vd "14 prm pin", "ss a55 man") */
+const SVQ=[[/\bkinh lung\b|\blung\b/,"lung"],[/\bep kinh\b|\bep\b/,"epkinh"],[/\bchan sac\b|\bsac\b/,"sac"],[/\bvao nuoc\b|\bnuoc\b/,"nuoc"],[/\bman hinh\b|\bman\b|\blcd\b|\boled\b/,"man"],[/\bpin\b/,"pin"],[/\bcamera\b|\bcam\b/,"cam"],[/\bmain\b|\bmat song\b|\bsong\b|\bwifi\b|\bnguon\b/,"main"],[/\bloa\b|\bmic\b/,"loa"]];
+function qParse(raw){raw=String(raw||"").trim();if(!raw)return {t:"",s:null};let t;
+  try{t=FW.qTerm(raw)}catch(e){t=raw.toLowerCase()}let s=null;
+  for(const[r,k]of SVQ)if(r.test(t)){s=k;t=t.replace(r," ").replace(/\s+/g," ").trim();break;}
+  return {t,s};}
+function qOk(n,t){if(!t)return true;try{return FW.qMatch(n,t)}catch(e){return n.toLowerCase().includes(t)}}
 function secGia(){
   const nO=Object.keys(G).length;
   const tabs=D.brands.map(b=>[b.b,b.n]).concat([["fid","Face ID"],["thu","Thu mua"],["da","Giá đã sửa"+(nO?" ("+nO+")":"")]]);
   if(!tabs.some(t=>t[0]===ui.b))ui.b="iphone";
   $("#sub").innerHTML=`<div class="chips" id="tb">${tabs.map(([k,n],i)=>(i===D.brands.length?'<span class="sep"></span>':"")+`<button data-b="${k}" aria-pressed="${k===ui.b}">${esc(n)}</button>`).join("")}</div>
   <div class="chips sv" id="sv"></div>
-  <div class="tools"><input id="q" type="search" placeholder="Tìm máy…" value="${esc(ui.q)}"><button class="hb" id="hb">Cách ghi giá</button></div>
+  <div class="tools"><input id="q" type="search" placeholder="Tìm máy, gõ tắt được: 14 prm pin, ss a55 man…" value="${esc(ui.q)}"><button class="hb" id="hb">Cách ghi giá</button></div>
   <div class="help${ui.help?" on":""}" id="help">Bấm vào ô để sửa, như Excel. Ô đang sửa được tô sáng cả hàng (máy) và cột (linh kiện) cho đỡ nhầm. Gõ <code>1tr2</code> = 1.200.000đ, <code>1tr25</code> = 1.250.000đ, <code>700k</code> hoặc <code>700</code> = 700.000đ. Xoá trống = “Liên hệ”, <code>het</code> = “Tạm hết hàng”, <code>0</code> = “Miễn phí”. Enter xuống ô dưới, Tab sang phải. Giá gạch web tự tính.
   <div class="legend"><span><i style="background:#4a2a0c"></i>Vừa sửa, chưa lưu</span><span><i style="background:#163626"></i>Đã sửa (khác giá gốc)</span><span><i style="background:repeating-linear-gradient(135deg,#111114 0 3px,#2a2a30 3px 6px)"></i>Máy không có mục này</span></div></div>`;
   $("#tb").onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.b=b.dataset.b;ui.q="";secGia();};
   $("#hb").onclick=()=>{ui.help=!ui.help;$("#help").classList.toggle("on",ui.help);};
   const qi=$("#q");qi.oninput=()=>{ui.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(gBody,200);};
   const w=$("#main");
-  w.onfocusin=e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;setTimeout(()=>i.select(),0);info(i);cross(i);};
+  onEv(w,"focusin",e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;setTimeout(()=>i.select(),0);info(i);cross(i);});
   w.oninput=e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;const v=parse(i.value),td=i.parentNode,k=i.dataset.k;
     td.classList.toggle("bad",v===undefined);if(v!==undefined){setP(k,v,baseOf(i));td.classList.toggle("c",k in P);td.classList.toggle("o",!(k in P)&&isO(k));}info(i);barSync();};
-  w.onfocusout=e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;if(!i.parentNode.classList.contains("bad"))i.value=fmt(eff(i.dataset.k,baseOf(i)));setTimeout(()=>{const a=document.activeElement;if(!a||!a.dataset||!a.dataset.k)cross(null);barSync();},0);};
+  onEv(w,"focusout",e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;if(!i.parentNode.classList.contains("bad"))i.value=fmt(eff(i.dataset.k,baseOf(i)));setTimeout(()=>{const a=document.activeElement;if(!a||!a.dataset||!a.dataset.k)cross(null);barSync();},0);});
   w.onkeydown=e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;
     const mv=dr=>{const td=i.parentNode,ci=[...td.parentNode.children].indexOf(td);let r=td.parentNode;
       do{r=dr>0?r.nextElementSibling:r.previousElementSibling}while(r&&!(r.children[ci]&&r.children[ci].querySelector("input")));
@@ -286,28 +315,32 @@ function secGia(){
     else if(e.key==="Escape"){i.value=fmt(eff(i.dataset.k,baseOf(i)));i.blur();}};
   w.onclick=e=>{const b=e.target.closest("[data-rs]");if(!b)return;const k=b.dataset.rs;if(k in G)P[k]="goc";else delete P[k];gBody();barSync();};
   gBody();}
-function gBody(){const w=$("#main"),q=ui.q.toLowerCase().trim(),sv=$("#sv");
+function gBody(){const w=$("#main"),Q=qParse(ui.q),q=Q.t,sv=$("#sv");
   if(ui.b==="fid"){sv.innerHTML="";return tFid(w);}
   if(ui.b==="thu"){sv.innerHTML="";return tThu(w,q);}
   if(ui.b==="da"){sv.innerHTML="";return tDa(w);}
   const br=D.brands.find(b=>b.b===ui.b),svs=SVO.filter(s=>br.models.some(m=>m.sv[s]));
   if(ui.s!=="all"&&!svs.includes(ui.s))ui.s="all";
-  sv.innerHTML=[["all","Tất cả mục"]].concat(svs.map(s=>[s,SVL[s]])).map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===ui.s}">${n}</button>`).join("");
-  sv.onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.s=b.dataset.s;gBody();};
-  const cols=columns(br,ui.s==="all"?svs:[ui.s]);
+  const sOn=Q.s&&svs.includes(Q.s)?Q.s:ui.s;
+  sv.innerHTML=[["all","Tất cả mục"]].concat(svs.map(s=>[s,SVL[s]])).map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===sOn}">${n}</button>`).join("");
+  sv.onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.s=b.dataset.s;if(Q.s){ui.q=q;$("#q").value=q;}gBody();};
+  const cols=columns(br,sOn==="all"?svs:[sOn]);
   const groups=[];for(const c of cols){const g=groups[groups.length-1];if(g&&g.s===c.s)g.n++;else groups.push({s:c.s,n:1});}
   let rows="",last=null,shown=0;
-  for(const m of br.models){if(q&&!m.n.toLowerCase().includes(q))continue;shown++;
+  for(const m of br.models){if(q&&!qOk(m.n,q))continue;shown++;
     if(m.ser!==last&&!q){last=m.ser;rows+=`<tr class="ser"><td colspan="${cols.length+1}"><span>${esc(m.ser)}</span></td></tr>`;}
     rows+=`<tr><td class="m">${esc(m.n)}</td>`+cols.map(c=>{const t=(m.sv[c.s]||[]).find(x=>c.names.includes(x[0]));
       return t?cell(`s|${m.n}|${c.s}|${t[0]}`,t[1],t[2],m.n+t[0],`${m.n} · ${SVC[c.s]} · ${t[0]}`):`<td class="x"></td>`;}).join("")+`</tr>`;}
   w.innerHTML=shown?`<table><thead><tr class="g"><th class="m" rowspan="2">Máy</th>${groups.map(g=>`<th colspan="${g.n}">${g.s==="main"&&g.n>2?SVL.main:SVC[g.s]}</th>`).join("")}</tr>
-  <tr class="c">${cols.map(c=>`<th title="${esc(c.names.join(" / "))}">${esc(c.c)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`:`<div class="empty">Không có máy nào khớp “${esc(ui.q)}”.</div>`;}
+  <tr class="c">${cols.map(c=>`<th title="${esc(c.names.join(" / "))}">${esc(c.c)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`:"";if(!shown)emptyQ(br);}
+function emptyQ(br){const q=qParse(ui.q).t,o=D.brands.filter(b=>b!==br).map(b=>[b,b.models.filter(m=>qOk(m.n,q)).length]).filter(x=>x[1]);
+  $("#main").innerHTML=`<div class="empty">Không có máy nào trong ${esc(br.n)} khớp “${esc(ui.q)}”.${o.length?`<br><br>Có ở: <span class="btns" style="justify-content:center;margin-top:8px">${o.map(([b,n])=>`<button class="btn sec sm" data-go="${b.b}">${esc(b.n)} · ${n} máy</button>`).join("")}</span>`:""}</div>`;
+  $("#main").querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{ui.b=x.dataset.go;secGia();});}
 function tFid(w){const F=D.fid,C=D.fidcols,ip=["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"],pd=["p18","p20","p21","p22","pm4","pm5"];
   const sec=(t,gs)=>`<tr class="ser"><td colspan="3"><span>${t}</span></td></tr>`+gs.filter(g=>F[g]).map(g=>`<tr><td class="m">${esc(F[g][0])}</td>${C.map((c,i)=>cell(`f|${g}|${i}`,F[g][1][i],"Liên hệ",F[g][0]+i,`Face ID · ${F[g][0]} · ${c}`)).join("")}</tr>`).join("");
   w.innerHTML=`<table><thead><tr class="g"><th class="m" rowspan="2">Nhóm máy</th><th colspan="2">Sửa Face ID</th></tr><tr class="c">${C.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${sec("iPhone",ip)}${sec("iPad Pro",pd)}</tbody></table>`;}
 function tThu(w,q){const B=D.buy,gb=v=>v>=1024?v/1024+"TB":v+"GB";let rows="";
-  for(const br of D.brands){let part="";for(const m of br.models){const bu=B[m.n];if(!bu||(q&&!m.n.toLowerCase().includes(q)))continue;
+  for(const br of D.brands){let part="";for(const m of br.models){const bu=B[m.n];if(!bu||(q&&!qOk(m.n,q)))continue;
     part+=`<tr><td class="m">${esc(m.n)}</td>${cell("t|"+m.n,bu[0],"Liên hệ định giá",null,`Thu mua · ${m.n} · máy đẹp ${gb(bu[1][0])}`)}<td style="padding:0 8px;color:var(--mu);font-size:12.5px">${bu[1].map(gb).join(", ")}</td></tr>`;}
     if(part)rows+=`<tr class="ser"><td colspan="3"><span>${esc(br.n)}</span></td></tr>`+part;}
   w.innerHTML=`<table><thead><tr class="g"><th class="m" rowspan="2">Máy</th><th colspan="2">Thu mua (không có giá gạch)</th></tr><tr class="c"><th>Máy đẹp, dung lượng thấp nhất</th><th>Các dung lượng (+10% mỗi bậc)</th></tr></thead><tbody>${rows||'<tr><td colspan="3" class="empty">Không có máy nào khớp.</td></tr>'}</tbody></table>`;}
@@ -321,6 +354,57 @@ function label(k){const a=k.split("|");
 function tDa(w){const ks=[...new Set(Object.keys(G).concat(Object.keys(P)))];
   const rows=ks.map(k=>{const o=label(k);return `<tr><td class="m">${esc(o.m)}</td><td style="padding:0 8px;white-space:normal;min-width:150px">${esc(o.t)}</td><td style="padding:0 8px;color:var(--mu)">${esc(show(o.base,o.na))}</td>${cell(k,o.base,o.na,o.g,o.m+" · "+o.t)}<td style="padding:0 8px"><button data-rs="${esc(k)}" class="lnk">về gốc</button></td></tr>`;}).join("");
   w.innerHTML=`<table><thead><tr class="c"><th class="m" style="top:0">Máy</th><th style="top:0">Mục</th><th style="top:0">Giá gốc</th><th style="top:0">Giá đang dùng</th><th style="top:0"></th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Chưa sửa giá nào.</td></tr>'}</tbody></table>`;}
+
+/* ================= XEM TRƯỚC & SO SÁNH (mọi mục) ================= */
+async function soSanh(){
+  if(document.querySelector("td.bad"))return toast("Có ô giá ghi chưa đúng (ô đỏ), sửa lại trước.",1);
+  const gia=Object.assign({},G);for(const[k,v]of Object.entries(P)){if(v==="goc")delete gia[k];else gia[k]=v;}
+  const m=modal(`<div class="ssh"><b>So sánh: web hiện tại / sau khi sửa</b><span class="seg" id="seg"><button data-v="2">Cạnh nhau</button><button data-v="0">Trước</button><button data-v="1">Sau</button></span><button class="btn sec sm" id="ssc">Đóng</button></div>
+   <div class="ssb" id="ssb"><div><small>TRƯỚC · web khách đang xem</small><iframe id="sa" title="Trước"></iframe></div><div><small>SAU · bản anh vừa sửa (chưa lưu)</small><iframe id="sb" title="Sau"></iframe></div></div>
+   <p class="note" style="margin:6px 10px">Kéo một bên, bên kia chạy theo. Bấm chọn máy, dịch vụ trong khung để xem giá. Ưng thì bấm Lưu lên web.</p>`);
+  m.classList.add("full");m.querySelector("#ssc").onclick=()=>m.remove();
+  const mode=v=>{ui.ss=v;m.querySelector("#ssb").dataset.v=v;m.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==v));};
+  mode(ui.ss!=null?ui.ss:(innerWidth>=900?2:1));m.querySelector("#seg").onclick=e=>{const b=e.target.closest("button");if(b)mode(b.dataset.v);};
+  try{await api({act:"nhap",gia,web:WD});}catch(e){toast("Chưa tạo được bản xem trước: "+e.message,1);}
+  const a=m.querySelector("#sa"),b=m.querySelector("#sb"),t=Date.now();a.src="/?qt=1&_="+t;b.src="/?qt=1&nhap=1&_="+t;
+  let lock=0;const sync=(x,y)=>{try{x.contentWindow.addEventListener("scroll",()=>{if(lock)return;lock=1;const X=x.contentWindow,Y=y.contentWindow,
+    r=X.scrollY/Math.max(1,X.document.documentElement.scrollHeight-X.innerHeight);Y.scrollTo(0,r*(Y.document.documentElement.scrollHeight-Y.innerHeight));requestAnimationFrame(()=>lock=0);});}catch(e){}};
+  a.onload=()=>sync(a,b);b.onload=()=>sync(b,a);}
+
+/* ================= TÊN & MÔ TẢ ================= */
+const FIDT={n:"Sửa Face ID",d:"Sửa lỗi không kích hoạt được Face ID. Kiểm tra miễn phí và báo đúng lỗi trước khi sửa.",bh:"3 tháng",t:"1–2 ngày"};
+function tenList(){if(D._tl)return D._tl;const M={};
+  for(const br of D.brands)for(const m of br.models)for(const[s,l]of Object.entries(m.sv))for(const t of l){
+    const o=M[t[0]]||(M[t[0]]={n:t[0],sv:new Set(),br:new Set(),c:0,d:{},bh:{},t:{}});o.c++;o.sv.add(s);o.br.add(br.n);
+    for(const[f,i]of[["d",4],["bh",5],["t",6]])if(t[i])o[f][t[i]]=(o[f][t[i]]||0)+1;}
+  const top=x=>Object.entries(x).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+  D._tl=Object.values(M).map(o=>({n:o.n,sv:[...o.sv],br:[...o.br],c:o.c,d:top(o.d),bh:top(o.bh),t:top(o.t)}));
+  D._tl.push({n:FIDT.n,sv:["faceid"],br:["iPhone","iPad"],c:0,d:[FIDT.d],bh:[FIDT.bh],t:[FIDT.t]});return D._tl;}
+function secTen(){const SV=["muc"].concat(SVO,["faceid"]);if(!SV.includes(ui.ts))ui.ts="muc";
+  $("#sub").innerHTML=`<div class="chips sv" id="tsv">${SV.map(k=>`<button data-k="${k}" aria-pressed="${k===ui.ts}">${k==="muc"?"Tên các mục":k==="faceid"?"Face ID":SVC[k]}</button>`).join("")}</div>
+  <div class="tools"><input id="tq" type="search" placeholder="Tìm tên loại, mô tả…" value="${esc(ui.tq||"")}"></div>`;
+  $("#tsv").onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.ts=b.dataset.k;secTen();};
+  const qi=$("#tq");qi.oninput=()=>{ui.tq=qi.value;clearTimeout(qi._t);qi._t=setTimeout(tBody,200);};tBody();}
+function tBody(){const T=WD.ten||{},q=(ui.tq||"").toLowerCase().trim(),w=$("#main");
+  const f=(k,lab,ph,area,note)=>`<label class="fld"><span>${lab}</span>${area?`<textarea data-tk="${esc(k)}" placeholder="${esc(ph)}">${esc(T[k]||"")}</textarea>`:`<input data-tk="${esc(k)}" value="${esc(T[k]||"")}" placeholder="${esc(ph)}">`}${note?`<small>${note}</small>`:""}</label>`;
+  let h="";
+  if(ui.ts==="muc"){const S=D.svn||{};
+    h=`<h2>Tên các mục dịch vụ</h2><p class="note">Tên hiện trên các ô dịch vụ (Màn hình, Pin…) và trong ô tìm kiếm. Để trống = giữ tên gốc (chữ mờ).</p><div class="box">`+
+      Object.keys(S).filter(k=>!q||S[k].toLowerCase().includes(q)).map(k=>f("sv|"+k,"Gốc: "+S[k],S[k])).join("")+`</div>`;}
+  else{const L=tenList().filter(o=>o.sv.includes(ui.ts)&&(!q||(o.n+" "+o.d.join(" ")).toLowerCase().includes(q)));
+    h=`<h2>${ui.ts==="faceid"?"Face ID":SVC[ui.ts]}: tên loại, mô tả, bảo hành, thời gian</h2><p class="note">Mỗi loại sửa ở đây là đổi cho <b>mọi máy</b> có loại đó. Để trống = giữ chữ gốc (chữ mờ). Giá thì sửa ở mục Bảng giá. Bấm 👁 So sánh ở dưới để xem trước.</p>`+
+      (L.map(o=>`<div class="box"><h3>${esc(o.n)} <small>${o.c?o.c+" máy · ":""}${esc(o.br.slice(0,4).join(", "))}${o.br.length>4?"…":""}</small></h3>
+      ${f("tn|"+o.n,"Tên hiện trên web",o.n)}
+      ${f("td|"+o.n,"Mô tả",o.d[0]||"",1,o.d.length>1?`Mô tả gốc có ${o.d.length} kiểu khác nhau theo máy (đang hiện kiểu hay gặp nhất). Ghi ở đây sẽ dùng chung cho mọi máy.`:"")}
+      <div class="row2">${f("bh|"+o.n,"Bảo hành",o.bh[0]||"",0,o.bh.length>1?"Gốc khác nhau theo máy: "+esc(o.bh.join(", ")):"")}${f("tg|"+o.n,"Thời gian sửa",o.t[0]||"",0,o.t.length>1?"Gốc khác nhau theo máy: "+esc(o.t.slice(0,4).join(", ")):"")}</div><div class="tcmp" data-tc="${esc(o.n)}">${tCard(o)}</div></div>`).join("")||'<div class="empty">Không có loại nào khớp.</div>');}
+  w.innerHTML=`<div class="pg">${h}</div>`;
+  w.oninput=e=>{const i=e.target.closest("[data-tk]");if(!i)return;const k=i.dataset.tk,v=i.value;WD.ten=WD.ten||{};
+    if(v.trim()&&v.trim()!==i.placeholder)WD.ten[k]=v.trim();else delete WD.ten[k];if(!Object.keys(WD.ten).length)delete WD.ten;barSync();
+    const bx=i.closest(".box"),tc=bx&&bx.querySelector("[data-tc]");if(tc){const o=tenList().find(x=>x.n===tc.dataset.tc);if(o)tc.innerHTML=tCard(o);}};}
+/* Thẻ xem trước: trước (gốc) và sau (đang sửa) đặt cạnh nhau */
+function tCard(o){const T=WD.ten||{},g={n:o.n,d:o.d[0]||"",bh:o.bh[0]||"",t:o.t[0]||""},m={n:T["tn|"+o.n]||g.n,d:T["td|"+o.n]||g.d,bh:T["bh|"+o.n]||g.bh,t:T["tg|"+o.n]||g.t};
+  const c=(x,lb,cl)=>`<div class="${cl}"><small>${lb}</small><b>${esc(x.n)}</b><span>Bảo hành ${esc(x.bh)} · ${esc(x.t)}</span><p>${esc(x.d)}</p></div>`;
+  return c(g,"Trước (web đang hiện)","tc0")+c(m,"Sau khi sửa",JSON.stringify(g)===JSON.stringify(m)?"tc0":"tc1");}
 
 /* ================= 2. THÔNG TIN TIỆM ================= */
 const OLDI={sdt:"0372659937",zalo:"0372659937",diachi:"32/9D Phan Văn Đối, Bà Điểm, Hóc Môn",map:"",fb:"https://www.facebook.com/share/1CiXipCWGW/",tiktok:"trunghieu.apple49"};
@@ -362,6 +446,7 @@ function mauLive(){const f=$("#pvf");try{const d=f.contentDocument;let s=d.getEl
 
 /* ================= 4. ẢNH LINH KIỆN ================= */
 const AG=[["mh","Màn hình",/^mh-/],["pin","Pin",/^(pin|pn)-/],["kl","Kính lưng",/^kl-/],["ek","Ép kính",/^ek-/],["cu","Cảm ứng",/^cu-/],["cam","Camera",/^(cam|cm)-/],["fid","Face ID",/^(fid|fd)-/],["cs","Chân sạc",/^cs-/],["lo","Loa",/^lo-/],["mn","Main",/^mn-/],["may","Ảnh máy, khác",null]];
+const IMGSV={man:"mh",pin:"pin",lung:"kl",epkinh:"ek",cam:"cam",sac:"cs",loa:"lo",main:"mn"};
 const grpOfImg=f=>{for(const[k,,r]of AG)if(r&&r.test(f))return k;return "may";};
 const nameOf=f=>{const b=f.replace(/\.webp$/,"");const ms=D.maps[b];return ms?ms.join(", "):b;};
 const imgUrl=k=>"/"+k+(ANH[k]?"?v="+ANH[k]:"");
@@ -371,10 +456,10 @@ function secAnh(){
   <div class="tools"><input id="aq" type="search" placeholder="Tìm theo tên máy…" value="${esc(ui.aq)}"></div>`;
   $("#ag").onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.ia=b.dataset.g;secAnh();};
   const qi=$("#aq");qi.oninput=()=>{ui.aq=qi.value;clearTimeout(qi._t);qi._t=setTimeout(aBody,200);};aBody();}
-function aBody(){const L=D.anhs||[],q=ui.aq.toLowerCase().trim();
-  const ls=L.filter(x=>(q?true:grpOfImg(x[0])===ui.ia)&&(!q||nameOf(x[0]).toLowerCase().includes(q)||x[0].includes(q))).slice(0,400);
+function aBody(){const L=D.anhs||[],Q=qParse(ui.aq),q=Q.t,raw=ui.aq.toLowerCase().trim();
+  const ls=L.filter(x=>(raw?true:grpOfImg(x[0])===ui.ia)&&(!raw||((!q||qOk(nameOf(x[0]),q))&&(!Q.s||grpOfImg(x[0])===IMGSV[Q.s]))||x[0].includes(raw))).slice(0,400);
   $("#main").innerHTML=`<div class="pg"><p class="note">Bấm vào ảnh để thay. Ảnh tải lên được <b>tự cắt bỏ phần nền thừa và thu nhỏ</b> đúng khung ảnh cũ, xem trước rồi mới lưu. Ảnh xanh là ảnh đã thay.</p>
-  <div class="grid">${ls.map(([f,w,h])=>{const k="ph/"+f;return `<div class="im${ANH[k]?" new":""}" data-k="${esc(k)}" data-w="${w}" data-h="${h}"><img src="${esc(imgUrl(k))}" alt="" loading="lazy"><span>${esc(nameOf(f))}</span></div>`;}).join("")||'<div class="empty">Không có ảnh nào.</div>'}</div></div>`;
+  <div class="grid">${ls.map(([f,w,h])=>{const k="ph/"+f;const nx=((WD.anhThem||{})[f.replace(/\.\w+$/,"")]||[]).length;return `<div class="im${ANH[k]?" new":""}${nx?" mx":""}" data-nx="+${nx} ảnh" data-k="${esc(k)}" data-w="${w}" data-h="${h}"><img src="${esc(imgUrl(k))}" alt="" loading="lazy"><span>${esc(nameOf(f))}</span></div>`;}).join("")||'<div class="empty">Không có ảnh nào.</div>'}</div></div>`;
   $("#main").onclick=e=>{const d=e.target.closest(".im");if(!d)return;doiAnh(d.dataset.k,+d.dataset.w,+d.dataset.h,nameOf(d.dataset.k.slice(3)));};}
 
 /* Chọn ảnh, tự cắt nền thừa, thu nhỏ, xem trước, tải lên */
@@ -400,7 +485,18 @@ async function doiAnh(k,w,h,ten,cb){
   const m=modal(`<h3>Đổi ảnh: ${esc(ten)}</h3><p class="note">Chọn ảnh linh kiện (chụp hoặc tải về). Web tự cắt nền thừa, thu nhỏ vừa khung ${w}×${h}.</p>
    <div class="cmp"><div><img src="${esc(imgUrl(k))}" alt=""><small>Ảnh đang dùng</small></div><div id="nw"><small style="padding:40px 0">Chưa chọn ảnh</small></div></div>
    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:10px"><input type="checkbox" id="tr" checked> Tự cắt nền thừa (bỏ nền trắng quanh linh kiện)</label>
-   <div class="btns"><button class="btn sec" id="pk">Chọn ảnh…</button><button class="btn" id="ok" disabled>Dùng ảnh này</button>${ANH[k]?`<button class="btn red" id="rv">Trả ảnh gốc</button>`:""}<button class="btn sec" id="cl">Đóng</button></div>`);
+   <div class="btns"><button class="btn sec" id="pk">Chọn ảnh…</button><button class="btn" id="ok" disabled>Dùng ảnh này</button>${ANH[k]?`<button class="btn red" id="rv">Trả ảnh gốc</button>`:""}<button class="btn sec" id="cl">Đóng</button></div>
+   ${/^ph\//.test(k)?`<div class="box" style="margin-top:12px"><h3>Ảnh thêm <small>mặt sau, chi tiết… trên web tự chuyển qua lại</small></h3><div id="ath"></div></div>`:""}`);
+  const fk=k.replace(/^ph\//,"").replace(/\.\w+$/,""),ath=m.querySelector("#ath");
+  const athR=()=>{if(!ath)return;const L=(WD.anhThem||{})[fk]||[];
+    ath.innerHTML=`<div class="athl"><div><img src="${esc(imgUrl(k))}" alt=""><small>Ảnh chính</small></div>${L.map((u,i)=>`<div><img src="/${esc(u)}" alt=""><small>Ảnh ${i+2}</small><span class="btns" style="justify-content:center"><button class="btn sec sm" data-ai="${i}" data-aa="len">←</button><button class="btn red sm" data-ai="${i}" data-aa="xoa">Xoá</button></span></div>`).join("")}</div>
+    <div class="btns" style="margin-top:8px">${L.length<5?`<button class="btn sec sm" id="athadd">+ Thêm ảnh</button>`:""}<span class="note" style="margin:0">${L.length?"Nhớ bấm Lưu lên web. Đổi tốc độ chuyển ở mục Banner.":"Chưa có ảnh thêm."}</span></div>`;
+    const ad=ath.querySelector("#athadd");if(ad)ad.onclick=async()=>{const file=await chonFile();if(!file)return;ad.disabled=true;ad.textContent="Đang tải lên…";
+      try{const r=await lamAnh(file,{w,h,trim:m.querySelector("#tr").checked});const u="u/"+Date.now().toString(36)+uid()+(r.mime==="image/png"?".png":".webp");took(await api({act:"anh",k:u,mime:r.mime,b64:r.b64}));
+        WD.anhThem=WD.anhThem||{};(WD.anhThem[fk]=WD.anhThem[fk]||[]).push(u);barSync();athR();toast("Đã thêm ảnh (bấm Lưu lên web để khách thấy)");}catch(er){toast(er.message,1);athR();}};
+    ath.querySelectorAll("[data-aa]").forEach(b=>b.onclick=()=>{const L2=WD.anhThem[fk],i=+b.dataset.ai;if(b.dataset.aa==="xoa")L2.splice(i,1);else if(i>0)[L2[i-1],L2[i]]=[L2[i],L2[i-1]];
+      if(!L2.length)delete WD.anhThem[fk];if(!Object.keys(WD.anhThem).length)delete WD.anhThem;barSync();athR();});};
+  athR();
   let r=null,file=null;const draw=async()=>{if(!file)return;try{r=await lamAnh(file,{w,h,trim:m.querySelector("#tr").checked});m.querySelector("#nw").innerHTML=`<img src="${r.u}" alt=""><small>Ảnh mới ${r.w}×${r.h}, ${r.kb} KB</small>`;m.querySelector("#ok").disabled=false;}catch(e){toast(e.message,1);}};
   m.querySelector("#pk").onclick=async()=>{file=await chonFile();draw();};m.querySelector("#tr").onchange=draw;m.querySelector("#cl").onclick=()=>m.remove();
   m.querySelector("#ok").onclick=async e=>{e.target.disabled=true;e.target.textContent="Đang tải lên…";try{took(await api({act:"anh",k,mime:r.mime,b64:r.b64}));toast("Đã thay ảnh trên web.");m.remove();cb?cb():render();}catch(er){toast("Chưa lưu được: "+er.message,1);e.target.disabled=false;e.target.textContent="Dùng ảnh này";}};
@@ -409,8 +505,9 @@ async function taiAnhMoi(o){const file=await chonFile();if(!file)return null;con
   const k="u/"+Date.now().toString(36)+uid()+(r.mime==="image/png"?".png":".webp");took(await api({act:"anh",k,mime:r.mime,b64:r.b64}));return k;}
 
 /* ================= 5. BANNER ================= */
+const TGF=[["bn","Mỗi tấm banner dừng",5,1.5,30],["bnp","Đổi ảnh, giá trong tấm",1.2,0.4,10],["tr","Tốc độ trượt, mờ dần khi chuyển",0.8,0.1,4],["anh","Ảnh thêm của linh kiện tự chuyển",2.5,0.8,20]];
 function secBanner(){$("#sub").innerHTML="";const an=new Set((WD.bannerAn||[]).map(Number)),B=WD.banner||[];
-  $("#main").innerHTML=`<div class="pg"><h2>Banner chạy đầu trang</h2><p class="note">Banner có sẵn bật/tắt được. Banner mới anh tự thêm: chữ, ảnh, nút bấm. Mỗi tấm dừng 5 giây rồi chuyển.</p>
+  $("#main").innerHTML=`<div class="pg"><h2>Banner chạy đầu trang</h2><p class="note">Banner có sẵn bật/tắt được. Banner mới anh tự thêm: chữ, ảnh, nút bấm. Thời gian chuyển chỉnh ở khung cuối trang.</p>
   <div class="box"><h3>Banner có sẵn</h3>${D.banner.map((t,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)"><input type="checkbox" data-bi="${i+1}" ${an.has(i+1)?"":"checked"} style="width:20px;height:20px"> <span style="flex:1">${i+1}. ${esc(t)}</span><small style="color:var(--mu)">${an.has(i+1)?"đang tắt":"đang hiện"}</small></label>`).join("")}</div>
   ${B.map((b,i)=>`<div class="box" data-bn="${i}"><h3>Banner mới ${i+1} <small>${b.tat?"(đang tạm tắt)":""}</small></h3>
    <div class="row2"><label class="fld"><span>Tiêu đề</span><input data-f="tieu" value="${esc(b.tieu||"")}" placeholder="VD: Thay pin iPhone"></label><label class="fld"><span>Chữ nổi màu cạnh tiêu đề</span><input data-f="nho" value="${esc(b.nho||"")}" placeholder="VD: giảm 20%"></label></div>
@@ -419,10 +516,14 @@ function secBanner(){$("#sub").innerHTML="";const an=new Set((WD.bannerAn||[]).m
    <label class="fld"><span>Nút bấm mở link</span><input data-f="link" value="${esc(b.link||"")}" placeholder="https://zalo.me/0372659937 hoặc #lien-he"></label>
    <div class="btns">${b.anh?`<img src="${esc(imgUrl(b.anh))}" style="height:60px;border-radius:8px" alt="">`:""}<button class="btn sec sm" data-a="anh">${b.anh?"Đổi ảnh":"Thêm ảnh"}</button>${b.anh?`<button class="btn sec sm" data-a="boanh">Bỏ ảnh</button>`:""}
    <button class="btn sec sm" data-a="len">↑</button><button class="btn sec sm" data-a="xuong">↓</button><button class="btn sec sm" data-a="tat">${b.tat?"Bật lại":"Tạm tắt"}</button><button class="btn red sm" data-a="xoa">Xoá</button></div></div>`).join("")}
+  <div class="box"><h3>Thời gian chuyển cảnh <small>(giây)</small></h3>
+   <div class="row2">${TGF.map(([k,n,d,mi,ma])=>`<label class="fld"><span>${n}</span><input type="number" inputmode="decimal" step="0.1" min="${mi}" max="${ma}" data-tg="${k}" value="${WD.tg&&WD.tg[k]?WD.tg[k]/1000:""}" placeholder="${d} (gốc)"></label>`).join("")}</div>
+   <small style="color:var(--mu)">Để trống = như gốc. Ảnh thêm của linh kiện thì thêm ở mục Ảnh linh kiện.</small></div>
   <button class="btn" id="bnadd">+ Thêm banner mới</button><p class="note" style="margin-top:10px">Sửa xong bấm <b>Lưu lên web</b>. Muốn xem thử thì vào mục Sửa trang.</p></div>`;
   const m=$("#main");
   m.onchange=e=>{const c=e.target.closest("[data-bi]");if(!c)return;const n=+c.dataset.bi;const s=new Set((WD.bannerAn||[]).map(Number));c.checked?s.delete(n):s.add(n);WD.bannerAn=[...s].sort();if(!WD.bannerAn.length)delete WD.bannerAn;secBanner();barSync();};
-  m.oninput=e=>{const f=e.target.closest("[data-f]");if(!f)return;const i=+f.closest("[data-bn]").dataset.bn;WD.banner[i][f.dataset.f]=f.value;barSync();};
+  m.oninput=e=>{const g=e.target.closest("[data-tg]");if(g){const v=parseFloat(String(g.value).replace(",","."));WD.tg=WD.tg||{};if(v>0)WD.tg[g.dataset.tg]=Math.round(v*1000);else delete WD.tg[g.dataset.tg];if(!Object.keys(WD.tg).length)delete WD.tg;barSync();return;}
+    const f=e.target.closest("[data-f]");if(!f)return;const i=+f.closest("[data-bn]").dataset.bn;WD.banner[i][f.dataset.f]=f.value;barSync();};
   m.onclick=async e=>{if(e.target.id==="bnadd"){WD.banner=WD.banner||[];WD.banner.push({id:uid(),tieu:"",chu:"",nut:"Nhắn Zalo",link:"https://zalo.me/0372659937"});secBanner();barSync();m.scrollTop=m.scrollHeight;return;}
     const a=e.target.closest("[data-a]");if(!a)return;const i=+a.closest("[data-bn]").dataset.bn,L=WD.banner,b=L[i];
     if(a.dataset.a==="xoa"){L.splice(i,1);}else if(a.dataset.a==="len"&&i>0){[L[i-1],L[i]]=[L[i],L[i-1]];}else if(a.dataset.a==="xuong"&&i<L.length-1){[L[i+1],L[i]]=[L[i],L[i+1]];}
@@ -439,11 +540,13 @@ function secTrang(){$("#sub").innerHTML="";
   $("#mb").onclick=()=>{ui.mb=!ui.mb;secTrang();};$("#rl").onclick=()=>secTrang();$("#dsc").onclick=dsChg;
   const f=$("#ef");f.src="/?qt=1&_="+Date.now();f.onload=()=>edInit(f);}
 const nChg=()=>(WD.thay||[]).length+(WD.an||[]).length+(WD.kieu||[]).length+(WD.them||[]).length;
-function edInit(f){const d=f.contentDocument;ED={el:null,doc:d};
-  const st=d.createElement("style");st.textContent=`.qt-hov{outline:2px dashed #ff7a1a!important;outline-offset:2px;cursor:pointer}.qt-sel{outline:3px solid #ff7a1a!important;outline-offset:2px;box-shadow:0 0 0 9999px rgba(0,0,0,.25)!important;position:relative;z-index:5}`+cssPreview(WD);st.id="qt-live";d.head.appendChild(st);
+function edInit(f){const d=f.contentDocument;ED={el:null,doc:d,khoi:""};
+  const st=d.createElement("style");st.textContent=`.qt-hov{outline:2px dashed #ff7a1a!important;outline-offset:2px;cursor:pointer}.qt-sel{outline:3px solid #ff7a1a!important;outline-offset:2px;position:relative;z-index:5}`;d.head.appendChild(st);
+  // css sửa trang của web thật thay bằng css từ bản nháp, đổi gì thấy ngay
+  let wc=d.getElementById("qt-css");if(wc){const t=wc.textContent,i=t.indexOf(".qt-khoi{");ED.khoi=i>=0?t.slice(i):"";}else{wc=d.createElement("style");wc.id="qt-css";d.head.appendChild(wc);}
+  edLive();
   // áp lại các phần nháp chưa lưu để xem trước
   for(const s of WD.an||[])try{d.querySelectorAll(s).forEach(x=>x.style.setProperty("display","none","important"));}catch(e){}
-  for(const k of WD.kieu||[])try{d.querySelectorAll(k.sel).forEach(x=>styleEl(x,k));}catch(e){}
   for(const [a,b] of WD.thay||[])if(!WS.thay||!WS.thay.some(p=>p[0]===a&&p[1]===b))d.querySelectorAll("body *").forEach(x=>{if(x.children.length===0&&x.innerHTML===a)x.innerHTML=b;});
   let hov=null;
   d.addEventListener("pointerover",e=>{if(e.pointerType==="touch")return;const t=pick(e.target);if(hov)hov.classList.remove("qt-hov");hov=t;if(t&&t!==ED.el)t.classList.add("qt-hov");},true);
@@ -463,9 +566,11 @@ function topBlock(el){let e=el;const d=el.ownerDocument;while(e.parentElement&&!
   return e;}
 const TEN={H1:"Tiêu đề lớn",H2:"Tiêu đề",H3:"Tiêu đề nhỏ",P:"Đoạn chữ",A:"Nút / liên kết",BUTTON:"Nút",IMG:"Ảnh",LI:"Dòng danh sách",SPAN:"Chữ",B:"Chữ đậm",STRONG:"Chữ đậm",EM:"Chữ nhấn",SECTION:"Khối",DIV:"Khối",UL:"Danh sách",NAV:"Thanh liên kết",FOOTER:"Chân trang",HEADER:"Đầu trang",LABEL:"Ô nhập",SMALL:"Chữ nhỏ"};
 const isTextEl=el=>el.textContent.trim().length>0&&[...el.children].every(c=>["B","I","EM","STRONG","SPAN","BR","SMALL","U"].includes(c.tagName)&&c.children.length===0);
-function sel(el){if(ED.el)ED.el.classList.remove("qt-sel");ED.el=el;el.classList.remove("qt-hov");el.classList.add("qt-sel");sheet();}
+function sel(el){if(ED.h0&&ED.h0.el!==el){ED.h0.el.innerHTML=ED.h0.h;ED.h0=null;}edLive();if(ED.el)ED.el.classList.remove("qt-sel");ED.el=el;el.classList.remove("qt-hov");el.classList.add("qt-sel");sheet();}
 function sheet(mode){const el=ED.el;let s=$("#sheet");if(!s){s=document.createElement("div");s.id="sheet";s.className="sheet";$("#fw").appendChild(s);}
+  const edv=$("#ed");if(edv)edv.classList.toggle("son",!!el);
   if(!el){s.remove();return;}
+  setTimeout(()=>{try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},60);
   const s0=selector(el),k=(WD.kieu||[]).find(x=>x.sel===s0)||{},txt=isTextEl(el),img=el.tagName==="IMG"?el:(el.children.length===1&&el.firstElementChild.tagName==="IMG"?el.firstElementChild:null);
   const imk=img&&(img.getAttribute("src")||"").replace(/^\//,"").replace(/\?.*$/,"");
   s.innerHTML=`<div class="sh"><b>${TEN[el.tagName]||"Khối"}</b><button class="btn sec sm" data-e="cha">↑ Chọn khối lớn hơn</button><button class="btn sec sm" data-e="dong">✕</button></div>
@@ -473,37 +578,59 @@ function sheet(mode){const el=ED.el;let s=$("#sheet");if(!s){s=document.createEl
   <div class="acts">${txt?`<button data-e="chu" aria-pressed="${mode==="chu"}">✏️ Sửa chữ</button>`:""}<button data-e="kieu" aria-pressed="${mode==="kieu"}">🎨 Màu, cỡ chữ</button>${imk&&/^(ph|img|u)\//.test(imk)?`<button data-e="anh">🖼 Đổi ảnh</button>`:""}<button data-e="them" aria-pressed="${mode==="them"}">➕ Thêm nội dung bên dưới</button><button data-e="an">🙈 Ẩn khối này</button></div>
   <div id="sf"></div>`;
   const sf=s.querySelector("#sf");
-  if(mode==="chu"){sf.innerHTML=`<label class="fld"><span>Chữ mới</span><textarea id="tx">${esc(el.innerText.trim())}</textarea>${el.children.length?"<small>Đoạn này có chữ đậm/màu bên trong, sửa xong sẽ thành chữ thường.</small>":""}</label><div class="btns"><button class="btn" data-e="chuok">Áp dụng</button></div>`;}
-  if(mode==="kieu"){sf.innerHTML=`<div class="row2"><label class="fld"><span>Màu chữ</span><input type="color" id="km" value="${esc(k.mau||rgbHex(getComputedStyle(el).color))}"></label><label class="fld"><span>Màu nền</span><input type="color" id="kn" value="${esc(k.nen||"#ffffff")}"></label></div>
+  if(mode==="chu"){const h0=el.innerHTML;ED.h0={el,h:h0};
+   sf.innerHTML=`<label class="fld"><span>Chữ mới (gõ tới đâu trang đổi tới đó)</span><textarea id="tx">${esc(el.innerText.trim())}</textarea>${el.children.length?"<small>Đoạn này có chữ đậm/màu bên trong, sửa xong sẽ thành chữ thường.</small>":""}</label>
+   <div class="note" style="margin:0 0 8px">Chữ cũ: <i>${esc(el.textContent.trim().slice(0,200))}</i></div><div class="btns"><button class="btn" data-e="chuok">Áp dụng</button><button class="btn sec sm" id="cmp1">👁 Giữ để xem bản cũ</button></div>`;
+   const tx=sf.querySelector("#tx");tx.oninput=()=>{el.innerHTML=esc(tx.value.trim()).replace(/\n/g,"<br>")||h0;};
+   holdCmp(sf.querySelector("#cmp1"),()=>{el.innerHTML=h0;},()=>{tx.oninput();});}
+  if(mode==="kieu"){const SW=["#ff7a1a","#e05a00","#000000","#ffffff","#141210","#625b54","#ff5a5f","#12a150","#0068ff","#ffb020"];
+   sf.innerHTML=`<div class="row2"><label class="fld"><span>Màu chữ</span><input type="color" id="km" value="${esc(k.mau||rgbHex(getComputedStyle(el).color))}"><span class="sw">${SW.map(c=>`<i style="background:${c}" data-sw="km" data-c="${c}"></i>`).join("")}</span></label><label class="fld"><span>Màu nền</span><input type="color" id="kn" value="${esc(k.nen||"#ffffff")}"><span class="sw">${SW.map(c=>`<i style="background:${c}" data-sw="kn" data-c="${c}"></i>`).join("")}</span></label></div>
    <label class="fld"><span>Cỡ chữ <b id="kcv">${k.co||100}%</b></span><input type="range" id="kc" min="60" max="220" step="10" value="${k.co||100}"></label>
    <div class="btns" style="margin-bottom:8px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="kd" ${k.dam?"checked":""}> Chữ đậm</label>
    <select id="kca" class="btn sec sm"><option value="">Canh lề: như cũ</option><option value="trai" ${k.canh==="trai"?"selected":""}>Canh trái</option><option value="giua" ${k.canh==="giua"?"selected":""}>Canh giữa</option><option value="phai" ${k.canh==="phai"?"selected":""}>Canh phải</option></select></div>
-   <div class="btns"><button class="btn" data-e="kieuok">Áp dụng</button><label style="font-size:13px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="knb" ${k.nen?"checked":""}> Đổi cả màu nền</label>${k.sel?`<button class="btn sec sm" data-e="kieuxoa">Trả kiểu gốc</button>`:""}</div>`;
-   sf.querySelector("#kc").oninput=e=>{sf.querySelector("#kcv").textContent=e.target.value+"%";};}
+   <div class="btns"><button class="btn" data-e="kieuok">Áp dụng</button><label style="font-size:13px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="knb" ${k.nen?"checked":""}> Đổi cả màu nền</label><button class="btn sec sm hb2" id="cmp0">👁 Giữ để xem bản cũ</button>${k.sel?`<button class="btn sec sm" data-e="kieuxoa">Trả kiểu gốc</button>`:""}</div>
+   <p class="note" style="margin:6px 0 0">Đổi màu, cỡ chữ là thấy ngay trên trang. Bấm Áp dụng để giữ lại.</p>`;
+   const cur=()=>{const o={sel:s0,mau:sf.querySelector("#km").value,co:+sf.querySelector("#kc").value,dam:sf.querySelector("#kd").checked,canh:sf.querySelector("#kca").value};
+     if(sf.querySelector("#knb").checked)o.nen=sf.querySelector("#kn").value;if(o.co===100)delete o.co;if(!o.dam)delete o.dam;if(!o.canh)delete o.canh;return o;};
+   ED.kcur=cur;const live=()=>{sf.querySelector("#kcv").textContent=sf.querySelector("#kc").value+"%";edLive(cur());};
+   sf.oninput=live;sf.onchange=live;
+   sf.querySelectorAll("[data-sw]").forEach(x=>x.onclick=e=>{e.preventDefault();sf.querySelector("#"+x.dataset.sw).value=x.dataset.c;if(x.dataset.sw==="kn")sf.querySelector("#knb").checked=true;live();});
+   holdCmp(sf.querySelector("#cmp0"),()=>{const st=ED.doc.getElementById("qt-css");st.textContent=cssPreview(WS)+kieuCss((WS.kieu||[]))+ED.khoi;el.classList.remove("qt-sel");},()=>{live();el.classList.add("qt-sel");});}
   if(mode==="them"){sf.innerHTML=`<p class="note">Khối mới nằm ngay dưới cả phần chứa chỗ anh bấm.</p><label class="fld"><span>Tiêu đề</span><input id="tt"></label><label class="fld"><span>Nội dung</span><textarea id="tc"></textarea></label>
    <div class="row2"><label class="fld"><span>Chữ trên nút (tuỳ chọn)</span><input id="tn" placeholder="VD: Nhắn Zalo"></label><label class="fld"><span>Nút mở link</span><input id="tl" placeholder="https://…"></label></div>
    <div class="btns" style="margin-bottom:8px"><button class="btn sec sm" data-e="themanh">Thêm ảnh</button><span id="ta" class="note" style="margin:0"></span><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="tg" checked> Canh giữa</label></div>
    <div class="btns"><button class="btn" data-e="themok">Thêm vào trang</button></div>`;}
   s.onclick=async e=>{const b=e.target.closest("[data-e]");if(!b)return;const a=b.dataset.e;
-    if(a==="dong"){el.classList.remove("qt-sel");ED.el=null;sheet();return;}
+    if(a==="dong"){if(ED.h0&&ED.h0.el===el)el.innerHTML=ED.h0.h;ED.h0=null;edLive();el.classList.remove("qt-sel");ED.el=null;sheet();return;}
     if(a==="cha"){const p=pick(el.parentElement);if(p)sel(p);return;}
     if(["chu","kieu","them"].includes(a))return sheet(a);
     if(a==="an"){(WD.an=WD.an||[]).push(selector(el));el.style.setProperty("display","none","important");el.classList.remove("qt-sel");ED.el=null;sheet();barSync();toast("Đã ẩn (chưa lưu). Bỏ ẩn trong “Các chỗ đã sửa”.");upd();return;}
     if(a==="anh"){doiAnh(imk,img.naturalWidth||300,img.naturalHeight||300,"ảnh trên trang",()=>{img.src="/"+imk+"?v="+Date.now();});return;}
     if(a==="chuok"){suaChu(el,sf.querySelector("#tx").value);return;}
-    if(a==="kieuok"){const o={sel:s0,mau:sf.querySelector("#km").value,co:+sf.querySelector("#kc").value,dam:sf.querySelector("#kd").checked,canh:sf.querySelector("#kca").value};
-      if(sf.querySelector("#knb").checked)o.nen=sf.querySelector("#kn").value;if(o.co===100)delete o.co;if(!o.dam)delete o.dam;if(!o.canh)delete o.canh;
-      WD.kieu=(WD.kieu||[]).filter(x=>x.sel!==s0);WD.kieu.push(o);styleEl(el,o);barSync();upd();toast("Đã áp dụng (chưa lưu)");return;}
-    if(a==="kieuxoa"){WD.kieu=(WD.kieu||[]).filter(x=>x.sel!==s0);["color","background","font-size","font-weight","text-align"].forEach(p=>el.style.removeProperty(p));barSync();upd();sheet();return;}
+    if(a==="kieuok"){const o=ED.kcur();
+      WD.kieu=(WD.kieu||[]).filter(x=>x.sel!==s0);WD.kieu.push(o);if(!WD.kieu.length)delete WD.kieu;edLive();barSync();upd();toast("Đã áp dụng (chưa lưu). Bấm Lưu lên web để khách thấy.");return;}
+    if(a==="kieuxoa"){WD.kieu=(WD.kieu||[]).filter(x=>x.sel!==s0);if(!WD.kieu.length)delete WD.kieu;edLive();barSync();upd();sheet();return;}
     if(a==="themanh"){try{b.textContent="Đang tải…";const k2=await taiAnhMoi({max:1200});if(k2){sf.dataset.anh=k2;sf.querySelector("#ta").textContent="Đã có ảnh ✓";}b.textContent="Đổi ảnh";}catch(er){toast(er.message,1);}return;}
     if(a==="themok"){const o={id:uid(),sau:selector(topBlock(el)),tieu:sf.querySelector("#tt").value.trim(),chu:sf.querySelector("#tc").value.trim(),nut:sf.querySelector("#tn").value.trim(),link:sf.querySelector("#tl").value.trim(),anh:sf.dataset.anh||"",canh:sf.querySelector("#tg").checked?"giua":""};
       if(!o.tieu&&!o.chu&&!o.anh)return toast("Nhập tiêu đề, nội dung hoặc thêm ảnh",1);
       (WD.them=WD.them||[]).push(o);topBlock(el).insertAdjacentHTML("afterend",khoiHTML(o));barSync();upd();el.classList.remove("qt-sel");ED.el=null;sheet();toast("Đã thêm (chưa lưu)");return;}};}
+/* CSS màu/cỡ chữ giống hệt web thật (áp cả chữ con bên trong, kể cả chữ màu chuyển sắc) */
+function kieuCss(L){let c="";for(const k of L||[]){if(!k||!k.sel)continue;const r=[];
+  if(k.mau){c+=`${k.sel} :not(img):not(svg):not(svg *){color:${k.mau}!important;-webkit-text-fill-color:${k.mau}!important}`;r.push(`color:${k.mau}!important;-webkit-text-fill-color:${k.mau}!important`);}
+  if(k.nen)r.push(`background:${k.nen}!important`);if(+k.co)r.push(`font-size:${k.co}%!important`);if(k.dam)r.push("font-weight:800!important");
+  if(k.canh)r.push(`text-align:${k.canh==="giua"?"center":k.canh==="phai"?"right":"left"}!important`);if(r.length)c+=`${k.sel}{${r.join(";")}}`;}return c;}
+function edLive(tmp){const d=ED.doc;if(!d)return;const st=d.getElementById("qt-css");if(!st)return;let L=(WD.kieu||[]).slice();
+  if(tmp){L=L.filter(x=>x.sel!==tmp.sel);L.push(tmp);}
+  st.textContent=cssPreview(WD)+kieuCss(L)+ED.khoi;}
+/* Giữ nút để xem bản cũ, thả ra xem bản mới */
+function holdCmp(btn,on,off){const a=e=>{e.preventDefault();on();btn.classList.add("hold");},b=()=>{off();btn.classList.remove("hold");};
+  btn.addEventListener("pointerdown",a);["pointerup","pointerleave","pointercancel"].forEach(x=>btn.addEventListener(x,b));btn.oncontextmenu=e=>e.preventDefault();}
 function upd(){const b=$("#dsc");if(b)b.textContent=`Các chỗ đã sửa (${nChg()})`;}
 function rgbHex(c){const m=String(c).match(/\d+/g);return m?"#"+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,"0")).join(""):"#000000";}
 function styleEl(el,k){const S=(p,v)=>v?el.style.setProperty(p,v,"important"):el.style.removeProperty(p);S("color",k.mau);S("background",k.nen);S("font-size",k.co?k.co+"%":"");S("font-weight",k.dam?"800":"");S("text-align",k.canh==="giua"?"center":k.canh==="phai"?"right":k.canh==="trai"?"left":"");}
 function khoiHTML(k){const ok=u=>/^(https?:\/\/|\/|tel:|#)/i.test(u||"");return `<section class="qt-khoi${k.canh==="giua"?" giua":""}" data-qt="${esc(k.id)}">${k.tieu?`<h2>${esc(k.tieu)}</h2>`:""}${k.anh?`<img src="/${esc(k.anh)}" alt="">`:""}${k.chu?`<p>${esc(k.chu)}</p>`:""}${k.nut&&ok(k.link)?`<a class="btn btn-zalo" href="${esc(k.link)}">${esc(k.nut)}</a>`:""}</section>`;}
 function suaChu(el,txt){txt=txt.trim();if(!txt)return toast("Chữ không được để trống. Muốn bỏ hẳn thì dùng “Ẩn khối này”.",1);
+  if(ED.h0&&ED.h0.el===el){el.innerHTML=ED.h0.h;ED.h0=null;}
   const cur=el.innerHTML,nw=esc(txt).replace(/\n/g,"<br>");if(nw===cur){sheet();return;}
   WD.thay=WD.thay||[];const pr=WD.thay.find(p=>p[1]===cur);
   if(pr){pr[1]=nw;if(pr[0]===nw)WD.thay=WD.thay.filter(p=>p!==pr);}
