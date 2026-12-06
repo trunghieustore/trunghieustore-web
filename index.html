@@ -646,6 +646,7 @@ body.gsf .gs-h{color:#fff}
 .gs-res .gn small{display:inline-block;margin-top:2px;font-weight:700;color:var(--g,var(--accent));filter:brightness(1.25)}
 body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:none;transition:opacity .3s}
 .gs-res .ge{padding:14px 16px;color:var(--muted)}
+.gs-res .gsi .gi{background:color-mix(in oklab,var(--accent) 14%,var(--surface));font-size:1.15rem}.gs-res .gsi .gn small{white-space:normal}
 .gs-res button{--g:var(--accent)!important;border-left:3px solid transparent}
 .gs-res button:nth-child(even){border-left-color:var(--accent)}
 .gs-res .gi.ph{background:#f4f4f5}
@@ -1649,15 +1650,38 @@ const gsSearch0=gsSearch1;gsSearch=function(raw){return gsPin(gsSearchX(raw));};
   return r;}
 function gsThumb(x){let g=null;try{const m=BR[x.b].series[x.ser][x.mi];g=BR[x.b].kind==="ip"?grpOf(m.n):grpAnd(x.b,m);}catch(e){}
   return g&&IMG[g]?`<span class="gi ph"><img src="${imgSrc(g,IMG[g][0][0])}" alt="" loading="lazy"></span>`:`<span class="gi">${BR[x.b].n.slice(0,1)}</span>`;}
+/* Tìm cả thông tin tiệm: địa chỉ, giờ mở cửa, SĐT, Zalo, Facebook, TikTok, bảo hành, miễn phí, quy trình, thu xác, lỗi khác */
+const GINF=[
+ [/\b(dia chi|o dau|cho nao|duong nao|chi duong|ban do|map|maps|google map|vi tri|tiem o|cua hang o|hoc mon|ba diem|phan van doi|toi tiem|den tiem|ghe tiem)\b/,"📍","Địa chỉ cửa hàng","32/9D Phan Văn Đối, Bà Điểm, Hóc Môn · bấm để chỉ đường",{href:"https://www.google.com/maps/search/?api=1&query=32%2F9D%20Phan%20V%C4%83n%20%C4%90%E1%BB%91i%2C%20B%C3%A0%20%C4%90i%E1%BB%83m%2C%20H%C3%B3c%20M%C3%B4n%2C%20TP.HCM"}],
+ [/\b(gio|may gio|mo cua|dong cua|lam viec|chu nhat|ngay le|thu 7|thu bay|toi nay|buoi toi|sang som)\b/,"🕒","Giờ mở cửa","7:30 – 22:00, mở cửa tất cả các ngày trong tuần",{sec:"lien-he"}],
+ [/\b(sdt|so dien thoai|dien thoai tiem|hotline|goi tiem|goi dien|goi cho tiem|so tiem|lien he|lien lac)\b/,"📞","Gọi cửa hàng","0372 659 937 · bấm để gọi ngay",{href:"tel:0372659937"}],
+ [/\b(zalo|zl|nhan tin|hen lich|dat lich|hen)\b/,"💬","Nhắn Zalo","0372 659 937 · gửi ảnh máy, hẹn lịch sửa",{href:"https://zalo.me/0372659937"}],
+ [/\b(facebook|fb|face book|fanpage|page)\b/,"📘","Facebook Trung Hieu Store","Xem video sửa máy, tin mới",{href:"https://www.facebook.com/share/1CiXipCWGW/"}],
+ [/\b(tiktok|tik tok|tt|video)\b/,"🎵","TikTok @trunghieu.apple49","Video sửa máy thực tế",{href:"https://www.tiktok.com/@trunghieu.apple49"}],
+ [/\b(bao hanh|bh|doi tra|bao lau hu|tem)\b/,"🛡️","Bảo hành","Pin 12 tháng (lỗi là đổi), màn OLED 9 tháng, LCD và zin 6 tháng, ép cảm ứng 3 tháng. Dán tem, ghi phiếu theo từng linh kiện",{sec:"quy-trinh"}],
+ [/\b(mien phi|free|kiem tra may|kiem tra|say|cuong luc|dan cuong luc|tang|qua tang|khuyen mai|giam gia|uu dai)\b/,"🎁","Kiểm tra máy miễn phí","Không sửa không mất phí · vào nước sấy miễn phí · tặng cường lực mọi dịch vụ",{sel:".free"}],
+ [/\b(quy trinh|bao lau|lay lien|lay ngay|mat bao lau|may phut|sua lien|sua truoc mat|ngoi cho)\b/,"⏱️","Quy trình sửa máy","Kiểm tra, báo giá trước, sửa trước mặt khách, test lại rồi giao · đa số lấy liền 20–45 phút",{sec:"quy-trinh"}],
+ [/\b(thu xac|xac may|xac|may hu|may chet|may vo nat|ban may hu|ban xac)\b/,"♻️","Thu xác máy hư, vỡ","Vỡ nát, chết nguồn vẫn thu · chọn máy để xem giá",{xac:1}],
+ [/\b(thu mua|thu cu|ban may|dinh gia|thu may|doi may|len doi|thu cu doi moi)\b/,"💵","Thu mua máy cũ","Giá thu tham khảo, nhận tiền ngay",{go:"mua"}],
+ [/\b(loi khac|khong biet loi|chua ro loi|loi gi|bi gi|tu van|hoi gia)\b/,"✍️","Lỗi khác, chưa rõ lỗi","Để lại số điện thoại, tiệm gọi lại tư vấn",{go:"khac"}]];
+function gsInfo(raw){const t=" "+fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," ")).replace(/\s+/g," ")+" ";return GINF.filter(x=>x[0].test(t));}
+
 function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidden=true;return;}
-  const r=gsSearch(v);gsL=[];let h="";
-  if(r.list.length){if(r.loose)h=`<div class="ge">Gần đúng với "${v.replace(/[<>&"]/g,"")}":</div>`;r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.tn?SVN[x.s]+" · "+x.tn:x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
+  let r=gsSearch(v);gsL=[];let h="";const inf=gsInfo(v);const isS=r=>!!(r.list.length&&!r.loose&&r.term);
+  if(inf.length&&!isS(r)){let t=" "+fixTypo(norm(v).replace(/[^a-z0-9 +]/g," ")).replace(/\s+/g," ")+" ";inf.forEach(x=>{t=t.replace(new RegExp(x[0].source,"g")," ")});t=t.trim();if(t){const r1=gsSearch(t);if(isS(r1))r=r1;}}
+  const infH=()=>{let o="";inf.forEach(x=>{gsL.push({info:x[4]});o+=`<button type="button" class="gsi" data-g="${gsL.length-1}"><span class="gi">${x[1]}</span><span class="gn"><b>${x[2]}</b><small>${x[3]}</small></span><span class="gp">›</span></button>`;});return o;};const strict=isS(r);
+  if(inf.length&&!strict)h=infH();else if(r.list.length){if(r.loose)h=`<div class="ge">Gần đúng với "${v.replace(/[<>&"]/g,"")}":</div>`;r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.tn?SVN[x.s]+" · "+x.tn:x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
     h+=`<button type="button" data-g="${gsL.length-1}" style="--g:${BR[x.b].glow}">${gsThumb(x)}<span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":(x.ti!=null?"":"từ ")+gk(x.p)):x.ti!=null?"Liên hệ":"Xem giá ›"}</span></button>`;});}
   else if(r.mua){gsL.push({go:"mua"});h=`<button type="button" data-g="0"><span class="gn"><b>Thu mua máy cũ</b><small>Chọn máy để xem giá thu</small></span><span class="gp">›</span></button>`;}
   else if(r.s){gsL.push({go:r.s});h=`<button type="button" data-g="0"><span class="gn"><b>${SVN[r.s]}</b><small>Chọn hãng và đời máy để xem giá, hoặc gõ thêm tên máy</small></span><span class="gp">›</span></button>`;}
-  else h=`<div class="ge">Không thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
+  else if(!inf.length)h=`<div class="ge">Không thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
+  if(inf.length&&strict)h+=infH();
   box.innerHTML=h;box.hidden=false;gsI=-1;{const g=document.querySelector(".gs-box");box.style.top=(g.offsetTop+g.offsetHeight+6)+"px";}}
-function gsGo(x){if(x.s==="camung")x=Object.assign({},x,{s:"epkinh"});if(x.go==="camung")x={go:"epkinh"};$("gsRes").hidden=true;$("gq").blur();
+function gsGo(x){if(x.info){const i=x.info;$("gsRes").hidden=true;$("gq").blur();try{window.gsFocusOff&&window.gsFocusOff()}catch(e){}
+    if(i.href){if(/^tel:/.test(i.href))location.href=i.href;else window.open(i.href,"_blank","noopener");return;}
+    if(i.xac){setMode("mua");const b=document.querySelector('.tm-tab[data-mode="xac"]');if(b)b.click();setTimeout(()=>{try{glide($("thu-mua"),-70)}catch(e){}},150);return;}
+    if(i.go){x={go:i.go};}else{const el=i.sec?$(i.sec):document.querySelector(i.sel);if(el){if(i.sec==="lien-he"||i.sec==="quy-trinh")setMode("sua");setTimeout(()=>glide(el,-70),60);}return;}}
+if(x.s==="camung")x=Object.assign({},x,{s:"epkinh"});if(x.go==="camung")x={go:"epkinh"};$("gsRes").hidden=true;$("gq").blur();
   if(x.s==="mua"){setMode("mua");tm.mode="cu";tm.b=x.b;tm.s=x.ser;tm.m=x.n;tm.g=0;tm.c=0;tm.z=null;tm.f.clear();$("tmQ").value="";
     document.querySelectorAll("#thu-mua [data-b]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.b===x.b));tmRender();setTimeout(()=>{try{glide($("tmR"),-80)}catch(e){}},200);return;}
   if(x.go==="mua"){setMode("mua",true);return;}
