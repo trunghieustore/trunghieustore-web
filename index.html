@@ -1571,6 +1571,27 @@ $("q").addEventListener("input",renderModels);
 /* ===== Thanh tìm kiếm dịch vụ: gõ "thay pin 13 pro max", "màn s24", "thu mua 14 pro"... ===== */
 const GSV=[["camung",/\b((liet|loan|nhay|thay|ep) )?cam ung\b/],["epkinh",/\bep (kinh|cam ung)\b|\bep kinh\b/],["sac",/\b(chan|cong|cum) sac\b|\bsac\b/],["man",/\b(man( hinh)?|lcd|oled|soc man|liet cam ung)\b/],["pin",/\bpin\b/],["faceid",/\bface ?id\b|\b(face|fai|phay|fay|phai|faid)\b/],["cam",/\b(camera|cam)\b/],
  ["lung",/\b(kinh )?lung\b|\bvo\b/],["main",/\bmain\b|\bic\b|\bmat nguon\b|\bnguon\b/],["nuoc",/\b(vao )?nuoc\b/],["loa",/\b(loa|mic|rung)\b/],["epkinh",/\bkinh\b/]];
+/* Triệu chứng -> dịch vụ + đúng dòng sửa (tìm "12prm mất sóng" ra thẳng dòng "Mất sóng, không nhận sim") */
+const SYM=[
+ [/\b(mat|ko|k|khong|yeu|chap chon|lost) song\b|\bsong yeu\b|\b(khong|ko|k|mat) (nhan|doc|nhan duoc) sim\b|\bmat sim\b|\bkhong co dich vu\b|\bno service\b|\bdang tim kiem\b|\bmat imei\b|\bmat mang\b/,"main",/Mất sóng/],
+ [/\b(mat|ko|k|khong|loi) (wifi|wi fi|bluetooth|blutooth|bluetoot|bt)\b|\bwifi\b|\bwi fi\b|\bbluetooth\b|\bblutooth\b/,"main",/wifi/],
+ [/\btreo (logo|tao|qua tao)\b|\b(lap|nhay|chop) tao\b|\bkhoi dong lai lien tuc\b|\bbootloop\b/,"main",/Treo logo/],
+ [/\b(tu|bi) (tat|sap|reset|restart|khoi dong lai)( nguon| may)?\b|\btat nguon\b|\bnong (may|bat thuong|ran)\b|\bmay nong\b|\b3 phut\b/,"main",/tắt nguồn, nóng/],
+ [/\b(mat|ko|k|khong|chet|sap) (len )?nguon\b|\b(ko|k|khong) len (man|hinh)\b|\bchet nguon\b|\bdo nguon\b/,"main",/Không lên nguồn/],
+ [/\bic (sac|nguon|am thanh|audio|wifi)\b|\bhu ic\b/,"main",/Hư IC/],
+ [/\b(vao|roi|nga|dinh|ngam|xuong) nuoc\b|\bbi uot\b|\bam nuoc\b/,"nuoc",/Sấy khô/],
+ [/\bloa (ngoai|duoi)\b|\b(re|nho|mat tieng) loa\b|\bloa (re|nho|mat tieng|khong (co )?tieng|ko (co )?tieng)\b|\bnghe nhac (khong|ko) (co )?tieng\b|\bmat tieng\b/,"loa",/loa ngoài/i],
+ [/\bloa trong\b|\bnghe goi\b|\bmic\b|\b(ben kia|nguoi ta) (khong|ko) nghe\b|\b(khong|ko|mat) rung\b|\bloa thoai\b/,"loa",/Loa trong|Loa, mic/],
+ [/\b(cam|camera) truoc\b|\bselfie\b/,"cam",/camera trước/],
+ [/\bkinh (cam|camera)\b|\b(vo|be|nut|tray) kinh (cam|camera)\b|\bmat kinh cam\b/,"cam",/kính camera/],
+ [/\b(cam|camera) (sau|rung|mo|den|nhoe|khong lay net|ko lay net|khong net|bi rung|bi mo|bi den)\b|\brung (cam|camera)\b|\b(den|mo) (cam|camera)\b/,"cam",/cụm camera sau/],
+ [/\b(vo|be|nut|tray|rot) (kinh )?lung\b|\blung (vo|be|nut)\b/,"lung",null],
+ [/\b(vo|be|nut|tray|xuoc) kinh( man( hinh)?)?\b|\bkinh (vo|be|nut)\b/,"epkinh",null],
+ [/\b(chai|hao|tut|sut|phu|phong|yeu|het) pin\b|\bpin (chai|hao|tut|sut|yeu|phu|phong|nhanh het|duoi \d+)\b|\bbao tri pin\b|\bservice pin\b|\bsuc khoe pin\b/,"pin",null],
+ [/\b(khong|ko|k) (vao |nhan |an )?sac\b|\bsac (khong|ko|k) (vao|an|nhan|duoc)\b|\bsac cham\b|\b(long|ro) (chan )?sac\b|\bcham sac\b|\bkhong sac duoc\b/,"sac",null],
+ [/\b(mat|loi|hu|khong nhan|ko nhan|k nhan) face( ?id)?\b|\bface( ?id)? (khong|ko|k) (nhan|dung|kich hoat|hoat dong)\b/,"faceid",null],
+ [/\b(liet|loan|nhay|do) (cam ung|man)\b|\bcam ung (liet|loan|nhay)\b/,"camung",null],
+ [/\b(soc|soc xanh|soc hong|chay muc|loang muc|den|xanh|vo|be|nut|sọc|nhoe|nhap nhay|chop) man( hinh)?\b|\bman( hinh)? (soc|den|xanh|vo|be|nut|chay muc|nhap nhay|chop|hong|loang)\b|\bchay muc\b|\bdom muc\b/,"man",null]];
 const GSM=/\b(thu mua|thu cu|thu xac|ban may|thu may|dinh gia|thu|ban)\b/;
 const GCHIP=[["Thay màn hình","thay màn hình"],["Thay pin","thay pin"],["Ép kính","ép kính"],["Cảm ứng","liệt cảm ứng"],["Face ID","face id"],["Chân sạc","chân sạc"],["Camera","camera"],["Kính lưng","kính lưng"],["Sửa main","sửa main"],["Loa, mic","loa"],["Vào nước","vào nước"],["Thu mua máy cũ","thu mua"],["Thu xác máy hư","thu xác"]];
 const GSUG=["thay pin iPhone 13 Pro Max","ép kính 12 Pro Max","Face ID iPhone 11","liệt cảm ứng iPad Gen 9","thay cảm ứng iPhone XS Max","màn hình Samsung A52","thu mua iPhone 14 Pro Max","camera iPhone 15 Pro","chân sạc Redmi Note 12","kính lưng iPhone 14","thay pin Samsung S23 Ultra","màn hình OPPO Reno8","thu mua Galaxy Z Flip5","sửa main iPhone X"];
@@ -1592,8 +1613,9 @@ const GSUG=["thay pin iPhone 13 Pro Max","ép kính 12 Pro Max","Face ID iPhone 
 const gk=v=>v==null?"":v<1000?v+"k":v%100?v.toLocaleString("vi-VN")+"k":Math.floor(v/1000)+"tr"+(v%1000?v%1000/100:"");
 let gsL=[],gsI=-1;
 function gsSearch(raw){let t=" "+fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "))+" ";let s=null,mua=GSM.test(t)&&!/\bthay\b/.test(t);
-  for(const [k,r] of GSV)if(r.test(t)){s=k;t=t.replace(r," ");break;}
-  t=t.replace(GSM," ").replace(/\b(thay|sua|gia|bao nhieu|dien thoai|may|cho|cua|de|bi|hu|hong|loi)\b/g," ");const term=qTerm(t);const out=[];
+  let ty=null;for(const [r,k,y] of SYM)if(r.test(t)){s=k;ty=y;t=t.replace(r," ");break;}
+  if(!s)for(const [k,r] of GSV)if(r.test(t)){s=k;t=t.replace(r," ");break;}
+  t=t.replace(GSM," ").replace(/\b(thay|sua|gia|bao nhieu|dien thoai|may|cho|cua|de|bi|hu|hong|loi|khong|ko|k|bi loi|roi|nhu|the|nao|o dau|can|muon|em|anh|chi|shop|tiem|oi|a|nhe|nha|duoc|ha|vay)\b/g," ");const term=qTerm(t);const out=[];
   if(term&&term.replace(/ /g,"").length>=2){for(const [bk,B] of Object.entries(BR)){if(bk==="khac")continue;
     for(const [ser,list] of Object.entries(B.series))list.forEach((m,mi)=>{if(out.length>=80||!qMatch(m.n,term)||(mua&&!BUY[m.n]))return;
       const sv=mua?"mua":s==="camung"?(cuP(bk,m)!=null?"camung":null):(s&&services(bk,m).includes(s)?s:null);let p=null;if(sv==="camung")p=cuP(bk,m);
@@ -1601,20 +1623,21 @@ function gsSearch(raw){let t=" "+fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "))+
       out.push({b:bk,ser,mi,n:m.n,s:sv,p});});}
     const ex=term.replace(/ /g,""),sc=n=>{const a=norm(n).replace(/ /g,"");return a.endsWith(ex)?0:1};
     out.sort((a,c)=>(s&&!mua?(!c.s-!a.s)*-1:0)||sc(a.n)-sc(c.n)||(a.b==="iphone"?0:1)-(c.b==="iphone"?0:1)||a.n.length-c.n.length);}
-  return {s,mua,term,list:out.slice(0,10)};}
-const gsSearch0=gsSearch;gsSearch=function(raw){let r=gsSearch0(raw);if(r.list.length)return r;const base=fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "));
+  return {s,ty,mua,term,list:out.slice(0,10)};}
+const gsSearch1=gsSearch;function gsPin(r){if(r&&r.ty)r.list.forEach(x=>{if(!x.s||x.s==="mua")return;try{const ts=types(x.b,BR[x.b].series[x.ser][x.mi],x.s),i=ts.findIndex(t=>r.ty.test(t.n));if(i>=0){x.ti=i;x.tn=ts[i].n;x.p=ts[i].p;}}catch(e){}});return r;}
+const gsSearch0=gsSearch1;gsSearch=function(raw){return gsPin(gsSearchX(raw));};function gsSearchX(raw){let r=gsSearch0(raw);if(r.list.length)return r;const base=fixTypo(norm(raw).replace(/[^a-z0-9 +]/g," "));
   const t2=base.replace(/\b(xiaomi|galaxy|samsung|apple|dien thoai)\b/g," ").replace(/\s+/g," ").trim();if(t2&&t2!==base){const r2=gsSearch0(t2);if(r2.list.length)return r2;}
   const w=base.split(" ").filter(Boolean);if(w.length>1&&!(r.s&&!r.term)){let best=null;for(let k=1;k<w.length&&!best;k++){for(let i=0;i+k<=w.length;i++){const r3=gsSearch0(w.slice(0,i).concat(w.slice(i+k)).join(" "));if(r3.list.length&&r3.term){best=r3;break;}}}
-    if(best){best.loose=true;if(!best.s&&r.s){best.s=r.s;best.list.forEach(x=>{if(services(x.b,BR[x.b].series[x.ser][x.mi]).includes(r.s)){x.s=r.s;x.p=r.s==="faceid"?null:minPrice(types(x.b,BR[x.b].series[x.ser][x.mi],r.s))}})}return best;}}
+    if(best){best.loose=true;if(!best.ty&&r.ty&&(!best.s||best.s===r.s))best.ty=r.ty;if(!best.s&&r.s){best.s=r.s;best.list.forEach(x=>{if(services(x.b,BR[x.b].series[x.ser][x.mi]).includes(r.s)){x.s=r.s;x.p=r.s==="faceid"?null:minPrice(types(x.b,BR[x.b].series[x.ser][x.mi],r.s))}})}return best;}}
   if(!r.mua){const pop=["iPhone 16 Pro Max","iPhone 15 Pro Max","iPhone 14 Pro Max","iPhone 13 Pro Max","iPhone 12 Pro Max","iPhone 11"];const L=[];
     for(const [ser,list] of Object.entries(BR.iphone.series))list.forEach((m,mi)=>{if(r.s==="camung"){if(ECU[m.n])L.push({b:"iphone",ser,mi,n:m.n,s:"camung",p:ECU[m.n]});return;}if(pop.includes(m.n)||(r.s&&/^iPhone (1[1-7]|X)/.test(m.n)&&!/mini|Plus|e$/.test(m.n)))L.push({b:"iphone",ser,mi,n:m.n,s:r.s&&services("iphone",m).includes(r.s)?r.s:null,p:r.s&&r.s!=="faceid"&&services("iphone",m).includes(r.s)?minPrice(types("iphone",m,r.s)):null})});r.list=L.slice(0,10);r.loose=!r.s;}
-  return r;};
+  return r;}
 function gsThumb(x){let g=null;try{const m=BR[x.b].series[x.ser][x.mi];g=BR[x.b].kind==="ip"?grpOf(m.n):grpAnd(x.b,m);}catch(e){}
   return g&&IMG[g]?`<span class="gi ph"><img src="${imgSrc(g,IMG[g][0][0])}" alt="" loading="lazy"></span>`:`<span class="gi">${BR[x.b].n.slice(0,1)}</span>`;}
 function gsRender(){const v=$("gq").value,box=$("gsRes");if(!v.trim()){box.hidden=true;return;}
   const r=gsSearch(v);gsL=[];let h="";
-  if(r.list.length){if(r.loose)h=`<div class="ge">Gần đúng với "${v.replace(/[<>&"]/g,"")}":</div>`;r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
-    h+=`<button type="button" data-g="${gsL.length-1}" style="--g:${BR[x.b].glow}">${gsThumb(x)}<span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":"từ "+gk(x.p)):"Xem giá ›"}</span></button>`;});}
+  if(r.list.length){if(r.loose)h=`<div class="ge">Gần đúng với "${v.replace(/[<>&"]/g,"")}":</div>`;r.list.forEach(x=>{gsL.push(x);const what=x.s==="mua"?"Xem giá thu mua máy cũ":x.tn?SVN[x.s]+" · "+x.tn:x.s?SVN[x.s]:"Xem tất cả dịch vụ sửa";
+    h+=`<button type="button" data-g="${gsL.length-1}" style="--g:${BR[x.b].glow}">${gsThumb(x)}<span class="gn"><b>${x.n}</b><small>${what}</small></span><span class="gp">${x.p!=null?(x.p===0?"Miễn phí":(x.ti!=null?"":"từ ")+gk(x.p)):x.ti!=null?"Liên hệ":"Xem giá ›"}</span></button>`;});}
   else if(r.mua){gsL.push({go:"mua"});h=`<button type="button" data-g="0"><span class="gn"><b>Thu mua máy cũ</b><small>Chọn máy để xem giá thu</small></span><span class="gp">›</span></button>`;}
   else if(r.s){gsL.push({go:r.s});h=`<button type="button" data-g="0"><span class="gn"><b>${SVN[r.s]}</b><small>Chọn hãng và đời máy để xem giá, hoặc gõ thêm tên máy</small></span><span class="gp">›</span></button>`;}
   else h=`<div class="ge">Không thấy. Thử gõ tên máy, ví dụ "13 Pro Max", "S24 Ultra", hoặc gọi 0372 659 937.</div>`;
@@ -1625,9 +1648,9 @@ function gsGo(x){if(x.s==="camung")x=Object.assign({},x,{s:"epkinh"});if(x.go===
   if(x.go==="mua"){setMode("mua",true);return;}
   setMode("sua");
   if(x.go){st.s=x.go;glide($("s1"),-70);return;}
-  st.b=x.b;st.ser=x.ser;st.mi=x.mi;st.pick=true;st.t=0;if(x.s)st.s=x.s;else if(!services(st.b,model()).includes(st.s))st.s="man";$("q").value="";
+  st.b=x.b;st.ser=x.ser;st.mi=x.mi;st.pick=true;st.t=x.ti!=null?x.ti:0;if(x.s)st.s=x.s;else if(!services(st.b,model()).includes(st.s))st.s="man";$("q").value="";
   document.querySelectorAll(".brand").forEach(e=>e.setAttribute("aria-pressed",e.dataset.k===st.b));renderFrom(0);
-  setTimeout(()=>glide($(x.s?"s4":"s3"),-70),120);}
+  setTimeout(()=>glide($(x.ti!=null?"result":x.s?"s4":"s3"),-70),120);}
 $("gq").addEventListener("input",gsRender);$("gq").addEventListener("input",()=>{const v=$("gq").value.trim();if(v.length>=2)try{thLater("tim",v,2500)}catch(e){}});$("gq").addEventListener("focus",()=>{if($("gq").value.trim())gsRender()});
 $("gq").addEventListener("keydown",e=>{const bs=[...$("gsRes").querySelectorAll("button")];
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!bs.length)return;e.preventDefault();gsI=(gsI+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle("on",i===gsI));}
