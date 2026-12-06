@@ -5,280 +5,262 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0b0c">
-<title>Sửa giá web · TrungHieuStore</title>
+<title>Bảng sửa giá · TrungHieuStore</title>
 <link rel="icon" href="/logo-mark.png">
-<link rel="apple-touch-icon" href="/logo-mark.png">
 <style>
-:root{--bg:#0b0b0c;--card:#16161a;--card2:#1d1d22;--line:#2b2b31;--tx:#f2f2f3;--mu:#9a9aa3;--or:#ff7a1a;--gr:#3ecf8e;--rd:#ff5d5d}
+:root{--bg:#0b0b0c;--card:#16161a;--c2:#1c1c21;--line:#2c2c33;--tx:#f2f2f3;--mu:#9a9aa3;--or:#ff7a1a;--gr:#3ecf8e;--rd:#ff5d5d;--hd:#121216}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{max-width:760px;margin:auto;padding:0 12px calc(90px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
-header img{width:34px;height:34px;border-radius:8px}
-header h1{font-size:17px;margin:0;flex:1}header h1 span{color:var(--or)}
-header a{color:var(--mu);font-size:13px;text-decoration:none;border:1px solid var(--line);padding:6px 10px;border-radius:99px}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
-.tabs button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 2px;font-size:14px;font-weight:600}
-.tabs button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#000}
-.tabs b{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#000;color:var(--or);font-size:12px;margin-left:3px}
-.lbl{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 5px}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:14px}
-.chips button[aria-pressed=true]{border-color:var(--or);color:var(--or);background:#ff7a1a14;font-weight:600}
-.search{width:100%;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--tx);font-size:16px;outline:none}
-.search:focus{border-color:var(--or)}
-.hint{color:var(--mu);font-size:13px;margin:10px 0 0;line-height:1.5}.hint b{color:var(--tx)}
-h2.ser{font-size:13px;color:var(--or);margin:18px 2px 6px;text-transform:uppercase;letter-spacing:.5px}
-.dev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
-.dev>h3{font-size:15px;margin:2px 0 6px;display:flex;justify-content:space-between;gap:8px}
-.dev>h3 small{color:var(--mu);font-weight:400;font-size:12px}
-.row{display:grid;grid-template-columns:1fr 128px;gap:4px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.row .n{font-size:14px}.row .n small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
-.row input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--tx);font-size:16px;font-weight:700;text-align:right;outline:none}
-.row input::placeholder{color:#777;font-weight:500;font-size:14px}
-.row input:focus{border-color:var(--or)}
-.row.chg input{border-color:var(--or);background:#ff7a1a1c}
-.row.bad input{border-color:var(--rd);background:#ff5d5d1c}
-.row.ovr .n::after{content:"đã sửa";margin-left:6px;font-size:11px;color:var(--gr);border:1px solid #3ecf8e55;border-radius:6px;padding:0 5px;vertical-align:1px}
-.row .sub{grid-column:1/-1;display:flex;gap:10px;justify-content:space-between;color:var(--mu);font-size:12px;margin-top:-2px}
-.row .sub .rs{background:none;border:0;color:var(--or);padding:0;font-size:12px;text-decoration:underline}
-.empty{color:var(--mu);text-align:center;padding:30px 0}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#111114ee;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-.bar>div{max-width:760px;margin:auto;display:flex;gap:8px;align-items:center}
-.bar span{flex:1;font-size:14px;color:var(--mu)}.bar span b{color:var(--or);font-size:16px}
-.bar button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px}
-.bar .save{background:var(--or);color:#000}.bar .save:disabled{opacity:.4}
+.top{padding:10px 12px 6px;border-bottom:1px solid var(--line);flex:none}
+.hd{display:flex;align-items:center;gap:8px}
+.hd img{width:28px;height:28px;border-radius:7px}
+.hd h1{font-size:15px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd h1 span{color:var(--or)}
+.hd a{color:var(--mu);font-size:12px;text-decoration:none;border:1px solid var(--line);padding:5px 9px;border-radius:99px;white-space:nowrap}
+.demo{background:#3a2a10;color:#ffd59a;border:1px solid #6b4a17;border-radius:8px;padding:6px 10px;font-size:12.5px;margin-top:8px}
+.chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:7px 0 1px}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 11px;font-size:13.5px}
+.chips button[aria-pressed=true]{border-color:var(--or);color:#000;background:var(--or);font-weight:700}
+.chips.sv button[aria-pressed=true]{background:#ff7a1a22;color:var(--or)}
+.chips .sep{flex:none;width:1px;background:var(--line);margin:3px 2px}
+.tools{display:flex;gap:6px;align-items:center;padding-top:7px}
+.tools input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:var(--tx);font-size:16px;outline:none}
+.tools input:focus{border-color:var(--or)}
+.tools .hb{flex:none;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;color:var(--mu)}
+.help{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:7px;font-size:13px;line-height:1.55}
+.help.on{display:block}.help code{background:#000;color:var(--or);padding:1px 5px;border-radius:5px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--mu);font-size:12px;margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.wrap{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;font-size:13.5px}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;white-space:nowrap}
+thead th{position:sticky;background:var(--hd);color:var(--mu);font-weight:600;z-index:2;text-align:center;padding:5px 6px}
+thead tr.g th{top:0;height:28px;color:var(--or);font-size:12.5px;text-transform:uppercase;letter-spacing:.3px;border-bottom-color:#3a3a42}
+thead tr.c th{top:28px;font-size:12px;line-height:1.2;white-space:normal;min-width:78px;max-width:110px;height:40px}
+th.m,td.m{position:sticky;left:0;z-index:1;background:var(--hd);text-align:left;min-width:128px;max-width:150px}
+thead th.m{z-index:3;top:0}
+td.m{padding:0 8px;font-weight:600;color:var(--tx);white-space:normal;line-height:1.2;font-size:13px}
+tr.ser td{background:#0f0f12;color:var(--or);font-weight:700;font-size:12px;padding:6px 8px;text-transform:uppercase;letter-spacing:.4px}
+tr.ser td span{position:sticky;left:8px}
+td.x{background:repeating-linear-gradient(135deg,#111114 0 6px,#16161b 6px 12px)}
+td input{display:block;width:100%;min-width:78px;height:36px;border:0;background:transparent;color:var(--tx);font:600 14px/1 system-ui,sans-serif;text-align:right;padding:0 8px;outline:none;border-radius:0}
+td input::placeholder{color:#6d6d76;font-weight:500;font-size:12px}
+td input:focus{background:#2a2a31;box-shadow:inset 0 0 0 2px var(--or)}
+td.o input{background:#163626;color:#b8ffd9}
+td.c input{background:#4a2a0c;color:#ffd2a8}
+td.bad input{background:#4a1515;color:#ffc4c4}
+.empty{color:var(--mu);padding:40px 16px;text-align:center}
+.bar{flex:none;background:#111114;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+.bar .info{flex:1;font-size:12.5px;color:var(--mu);line-height:1.3;min-width:0}
+.bar .info b{color:var(--or);font-size:15px}.bar .info em{display:block;font-style:normal;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;font-size:14px;flex:none}
+.bar .save{background:var(--or);color:#000}.bar .save:disabled{opacity:.35}
 .bar .undo{background:var(--card);border:1px solid var(--line)}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2a22;border:1px solid var(--gr);color:#dfffee;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px;max-width:92vw;text-align:center;opacity:0;transition:.3s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#1f2a22;border:1px solid var(--gr);color:#dfffee;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px;max-width:92vw;text-align:center;opacity:0;transition:.3s;pointer-events:none}
 .toast.on{opacity:1}.toast.err{background:#2a1f1f;border-color:var(--rd);color:#ffe3e3}
-.login{max-width:360px;margin:60px auto;text-align:center}
-.login img{width:72px;border-radius:16px}
-.login h1{font-size:20px;margin:14px 0 4px}.login p{color:var(--mu);margin:0 0 18px}
+.login{max-width:340px;margin:70px auto;text-align:center;padding:0 16px}
+.login img{width:68px;border-radius:16px}.login h1{font-size:20px;margin:14px 0 4px}.login p{color:var(--mu);margin:0 0 18px}
 .login input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--tx);font-size:17px;text-align:center;outline:none}
-.login button,.btn{width:100%;margin-top:10px;background:var(--or);color:#000;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:16px}
+.btn{width:100%;margin-top:10px;background:var(--or);color:#000;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:16px}
 .btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--line)}
-.err{color:var(--rd);min-height:20px;margin-top:8px;font-size:14px}
-.loading{text-align:center;color:var(--mu);padding:60px 0}
+.err{color:var(--rd);min-height:20px;margin-top:8px}
+.loading{text-align:center;color:var(--mu);padding:70px 0}
 .loading i{display:block;width:34px;height:34px;margin:0 auto 12px;border:3px solid var(--line);border-top-color:var(--or);border-radius:50%;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+.pane{padding:12px}
 .log{font-size:13px}.log div{padding:6px 0;border-top:1px solid var(--line)}.log small{color:var(--mu)}
-.help{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-top:8px;font-size:14px;line-height:1.55}
-.help summary{cursor:pointer;font-weight:600}
-.help code{background:#000;color:var(--or);padding:1px 6px;border-radius:6px}
+@media(max-width:600px){th.m,td.m{min-width:104px;max-width:112px;font-size:12.5px}.top{padding:8px 10px 5px}}
 #fr{position:fixed;left:-9999px;top:0;width:400px;height:800px;border:0;visibility:hidden}
-@media(max-width:380px){.row{grid-template-columns:1fr 112px}}
 </style>
 </head>
 <body>
-<div id="app"><div class="loading"><i></i>Đang mở…</div></div>
+<div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
 const app=$("#app");
-let PW=localStorage.getItem("qtpw")||"";
-let G={};            // giá đã sửa đang lưu trên web
-let P={};            // thay đổi chưa lưu: khóa -> số | null | -1 | "goc"
-let W=null;          // cửa sổ trang chủ (để đọc bảng giá gốc)
-const ui={tab:"sua",b:"iphone",s:"man",q:"",tb:"iphone"};
+const DEMO=!!window.DEMO_DATA;
+let PW=DEMO?"":localStorage.getItem("qtpw")||"";
+let G={};      // giá đã sửa đang lưu trên web (khóa -> nghìn đồng | null | -1)
+let P={};      // ô vừa sửa, chưa lưu
+let D=null;    // bảng giá gốc
+const ui={b:"iphone",s:"all",q:"",help:false};
 
-/* ---------- Tiền: nghìn đồng <-> chữ kiểu 1tr2, 700k ---------- */
+/* ---------- Tiền ---------- */
 function fmt(v){if(v==null)return "";if(v<0)return "hết";if(v===0)return "0";if(v<1000)return v+"k";const t=Math.floor(v/1000),r=v%1000;return t+"tr"+(r?String(r).padStart(3,"0").replace(/0+$/,""):"");}
 function parse(s){
   s=String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/\s+/g,"").replace(/d$|dong$|vnd$/,"");
-  if(s==="")return null;
-  if(/^het/.test(s))return -1;
-  if(/^(lien|lh)/.test(s))return null;
-  if(/^mien/.test(s))return 0;
+  if(s==="")return null;if(/^het/.test(s))return -1;if(/^(lien|lh)/.test(s))return null;if(/^mien/.test(s))return 0;
   let m;
   if((m=s.match(/^(\d+)(?:tr|trieu|m)(\d{0,3})k?$/)))return +m[1]*1000+(m[2]?+m[2].padEnd(3,"0"):0);
   if((m=s.match(/^(\d+)[.,](\d{1,3})(?:tr|trieu|m)$/)))return +m[1]*1000+ +m[2].padEnd(3,"0");
   if((m=s.match(/^(\d+)k$/)))return +m[1];
-  if((m=s.match(/^\d{1,3}(?:[.,]\d{3})+$/)))s=s.replace(/[.,]/g,"");
+  if(/^\d{1,3}(?:[.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,"");
   if(/^\d+$/.test(s)){const n=+s;return n>=100000?Math.round(n/1000):n;}
-  return undefined;
-}
+  return undefined;}
+/* Giá gạch: y công thức trang chủ (cao hơn 8–15% tuỳ máy) */
+const offPct=k=>{let h=2166136261;for(const c of String(k))h=Math.imul(h^c.charCodeAt(0),16777619);return 8+((h>>>0)%8);};
+const oldP=(p,k)=>Math.round(p/(1-offPct(k)/100)/10)*10;
 const vnd=v=>(v*1000).toLocaleString("vi-VN")+"đ";
-function show(v,na){return v==null?(na||"Liên hệ"):v<0?"Tạm hết hàng":v===0?"Miễn phí":fmt(v);}
-function toast(t,bad){const e=$("#toast");e.textContent=t;e.className="toast on"+(bad?" err":"");clearTimeout(e._t);e._t=setTimeout(()=>e.className="toast",3200);}
+const show=(v,na)=>v==null?(na||"Liên hệ"):v<0?"Tạm hết hàng":v===0?"Miễn phí":fmt(v);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t,bad){const e=$("#toast");e.textContent=t;e.className="toast on"+(bad?" err":"");clearTimeout(e._t);e._t=setTimeout(()=>e.className="toast",3200);}
 
 async function api(body){
   const r=await fetch("/api/gia",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({pw:PW},body))});
   let j={};try{j=await r.json()}catch(e){}
-  if(!r.ok||!j.ok){const e=new Error(j.err||("Lỗi "+r.status));e.code=r.status;throw e;}
-  return j;
-}
+  if(!r.ok||!j.ok){const e=new Error(j.err||("Lỗi "+r.status));e.code=r.status;throw e;}return j;}
 
 /* ---------- Đăng nhập ---------- */
 function loginView(msg){
-  app.innerHTML=`<div class="login"><img src="/logo-mark.png" alt=""><h1>Sửa giá web</h1><p>TrungHieuStore · apple49.id.vn</p>
-  <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu" autofocus><button>Vào trang sửa giá</button><div class="err">${esc(msg||"")}</div></form></div>`;
+  app.innerHTML=`<div class="login"><img src="/logo-mark.png" alt=""><h1>Bảng sửa giá</h1><p>TrungHieuStore · apple49.id.vn</p>
+  <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu" autofocus><button class="btn">Vào bảng giá</button><div class="err">${esc(msg||"")}</div></form></div>`;
   $("#lf").onsubmit=async e=>{e.preventDefault();PW=$("#pw").value.trim();const b=e.target.querySelector("button");b.disabled=true;b.textContent="Đang kiểm tra…";
-    try{await api({act:"login"});localStorage.setItem("qtpw",PW);start();}catch(err){b.disabled=false;b.textContent="Vào trang sửa giá";e.target.querySelector(".err").textContent=err.code===403?"Sai mật khẩu, thử lại.":err.message;}};
-}
+    try{await api({act:"login"});localStorage.setItem("qtpw",PW);start();}catch(err){b.disabled=false;b.textContent="Vào bảng giá";e.target.querySelector(".err").textContent=err.code===403?"Sai mật khẩu, thử lại.":err.message;}};}
 
-/* ---------- Nạp bảng giá từ trang chủ ---------- */
+/* ---------- Đọc bảng giá gốc từ trang chủ ---------- */
+function readHome(w){const BR=w.eval("BR"),t0=w.__goc.types0,out={brands:[],fid:w.__goc.FID,fidcols:w.eval("FID_COLS"),buy:w.__goc.BUY};
+  for(const b in BR){const bb={b,n:BR[b].n,models:[]};for(const[ser,l]of Object.entries(BR[b].series))for(const m of l){if(m.other)continue;const sv={};
+    for(const s of w.services(b,m)){if(s==="faceid"||s==="khac")continue;try{sv[s]=t0(b,m,s).map(t=>[t.n,t.p,t.na||null,t.from?1:0])}catch(e){}}
+    bb.models.push({n:m.n,ser,sv});}
+    if(bb.models.length)out.brands.push(bb);}
+  return out;}
 function loadHome(){return new Promise((ok,no)=>{const f=$("#fr");let n=0;
-  f.onload=()=>{const t=setInterval(()=>{try{const w=f.contentWindow;if(w.__goc&&w.__goc.types0&&w.__goc.BUY){clearInterval(t);w.GIA_SUA={};ok(w);}}catch(e){}if(++n>150){clearInterval(t);no(new Error("Không đọc được bảng giá trang chủ"));}},100);};
+  f.onload=()=>{const t=setInterval(()=>{try{const w=f.contentWindow;if(w.__goc&&w.__goc.types0&&w.__goc.BUY){clearInterval(t);w.GIA_SUA={};ok(readHome(w));}}catch(e){}if(++n>150){clearInterval(t);no(new Error("Không đọc được bảng giá trang chủ"));}},100);};
   f.src="/?qt=1&_="+Date.now();});}
-
 async function start(){
   app.innerHTML=`<div class="loading"><i></i>Đang tải bảng giá…</div>`;
-  try{
-    const [w,g]=await Promise.all([W?Promise.resolve(W):loadHome(),fetch("/api/gia",{cache:"no-store"}).then(r=>r.json())]);
-    W=w;G=g&&typeof g==="object"&&!g.err?g:{};
-  }catch(e){app.innerHTML=`<div class="loading">${esc(e.message)}<br><br><button class="btn sec" onclick="location.reload()">Tải lại</button></div>`;return;}
-  render();
-}
+  try{if(DEMO){D=window.DEMO_DATA;G={};}
+    else{const [d,g]=await Promise.all([D?Promise.resolve(D):loadHome(),fetch("/api/gia",{cache:"no-store"}).then(r=>r.json())]);D=d;G=g&&!g.err?g:{};}
+  }catch(e){app.innerHTML=`<div class="loading">${esc(e.message)}<br><br><button class="btn sec" style="width:auto;padding:10px 20px" onclick="location.reload()">Tải lại</button></div>`;return;}
+  render();}
 
-/* ---------- Đọc dữ liệu ---------- */
-const X=code=>W.eval(code);
-const SVL={man:"Màn hình",pin:"Pin",epkinh:"Ép kính, cảm ứng",cam:"Camera",sac:"Chân sạc",lung:"Kính lưng",main:"Sửa main (nguồn, sóng, IC)",nuoc:"Vào nước",loa:"Loa, mic"};
+/* ---------- Cột ---------- */
+const SVL={man:"Màn hình",pin:"Pin",epkinh:"Ép kính",cam:"Camera",sac:"Chân sạc",lung:"Kính lưng",main:"Sửa main",nuoc:"Vào nước",loa:"Loa, mic"};
 const SVO=["man","pin","epkinh","cam","sac","lung","main","nuoc","loa"];
-function brands(){const BR=X("BR");return Object.keys(BR).filter(b=>Object.values(BR[b].series).some(l=>l.length)).map(b=>[b,BR[b].n]);}
-function eff(k,base){return k in P?(P[k]==="goc"?base:P[k]):k in G?G[k]:base;}
-function isOvr(k){return k in P?P[k]!=="goc":k in G;}
-const cnt=()=>Object.keys(P).length;
+const SHORT=[[/^Màn LCD/,"LCD"],[/^Màn OLED/,"OLED"],[/zin tháo máy/,"Zin tháo máy"],[/^Màn chính hãng/,"Chính hãng"],[/^Màn thay thế/,"Loại tốt"],[/gập bên trong/,"Màn trong (gập)"],[/màn ngoài\)/,"Màn ngoài (gập)"],
+ [/^Pin nguyên quả/,"Nguyên quả"],[/^Pin chính hãng/,"Chính hãng"],[/^Thay pin/,"Thay pin"],[/^Ép kính màn ngoài/,"Ép kính màn ngoài"],[/^Ép kính màn hình/,"Ép kính"],[/^Ép kính cảm ứng/,"Ép kính cảm ứng"],[/^Ép cảm ứng/,"Ép cảm ứng"],[/^Thay cảm ứng/,"Thay cảm ứng"],[/^Thay màn LCD/,"Màn LCD"],[/^Thay màn nguyên bộ/,"Màn nguyên bộ"],
+ [/kính camera/,"Kính cam (1 kính)"],[/cụm camera sau/,"Cụm cam sau"],[/camera trước/,"Cam trước"],[/cả cụm chân sạc/,"Cả cụm (gồm mic)"],[/^Thay chân sạc/,"Đầu cắm"],[/chân sạc/,"Cụm chân sạc"],[/kính lưng/,"Kính lưng"],
+ [/^Lỗi cơ bản/,"Lỗi cơ bản (từ)"],[/^Hư IC/,"Hư IC (từ)"],[/^Mất sóng/,"Mất sóng"],[/^Mất wifi/,"Wifi, BT"],[/^Không lên nguồn/,"Không lên nguồn"],[/tắt nguồn/,"Tự tắt, nóng"],[/ổ cứng/,"Ổ cứng"],[/^Treo logo/,"Treo logo"],
+ [/^Sấy/,"Sấy khô"],[/^Xử lý main/,"Main sau nước"],[/^Thay loa ngoài/,"Loa ngoài"],[/^Loa trong/,"Loa trong, mic"],[/^Loa, mic/,"Loa, mic, rung"]];
+const short=n=>{for(const[r,s]of SHORT)if(r.test(n))return s;return n;};
+function columns(br,svs){const cols=[];
+  for(const s of svs){const seen=new Map();
+    for(const m of br.models)for(const t of (m.sv[s]||[])){const c=short(t[0]);if(!seen.has(c))seen.set(c,new Set());seen.get(c).add(t[0]);}
+    for(const[c,names]of seen)cols.push({s,c,names:[...names]});}
+  return cols;}
 
-/* ---------- Vẽ ---------- */
+/* ---------- Giá đang dùng ---------- */
+function eff(k,base){return k in P?(P[k]==="goc"?base:P[k]):k in G?G[k]:base;}
+const isO=k=>k in P?P[k]!=="goc":k in G;
+const cnt=()=>Object.keys(P).length;
+function cell(k,base,na,gk,title){const v=eff(k,base),cls=(k in P?"c":isO(k)?"o":"");
+  const ph=na?(/hết/i.test(na)?"Hết hàng":/chưa có pin/i.test(na)?"Chưa có pin":na.length>12?"Liên hệ":na):"Liên hệ";
+  return `<td class="${cls}"><input value="${esc(fmt(v))}" placeholder="${esc(ph)}" data-k="${esc(k)}" data-b="${base==null?"":base}" data-g="${esc(gk||"")}" data-na="${esc(na||"")}" data-t="${esc(title)}" inputmode="text" autocomplete="off" enterkeyhint="next"></td>`;}
+const baseOf=i=>i.dataset.b===""?null:+i.dataset.b;
+
+/* ---------- Khung ---------- */
 function render(){
   const nO=Object.keys(G).length;
-  app.innerHTML=`<header><img src="/logo-mark.png" alt=""><h1><span>TrungHieuStore</span> · Sửa giá</h1><a href="/" target="_blank">Xem web ↗</a></header>
-  <nav class="tabs">${[["sua","Sửa chữa"],["fid","Face ID"],["thu","Thu mua"],["da","Đã sửa"+(nO?`<b>${nO}</b>`:"")]].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${ui.tab===k}">${l}</button>`).join("")}</nav>
-  <main id="main"></main>
-  <div class="bar"><div><span id="bc"></span><button class="undo" id="undo">Hủy</button><button class="save" id="save">Lưu lên web</button></div></div>`;
-  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ui.tab=b.dataset.tab;render();scrollTo(0,0);});
-  $("#undo").onclick=()=>{if(!cnt())return;if(confirm("Bỏ hết "+cnt()+" thay đổi chưa lưu?")){P={};render();}};
+  const tabs=D.brands.map(b=>[b.b,b.n]).concat([["fid","Face ID"],["thu","Thu mua"],["da","Đã sửa"+(nO?" ("+nO+")":"")]]);
+  if(!tabs.some(t=>t[0]===ui.b))ui.b="iphone";
+  app.innerHTML=`<div class="top">
+  <div class="hd"><img src="/logo-mark.png" alt="" onerror="this.style.display='none'"><h1><span>TrungHieuStore</span> · Bảng sửa giá</h1>${DEMO?"":`<a href="/" target="_blank">Xem web ↗</a>`}</div>
+  ${DEMO?`<div class="demo">Bản xem thử, giá thật đang có trên web. Sửa thử thoải mái, bấm Lưu ở đây không đổi web.</div>`:""}
+  <div class="chips" id="tb">${tabs.map(([k,n],i)=>(i===D.brands.length?'<span class="sep"></span>':"")+`<button data-b="${k}" aria-pressed="${k===ui.b}">${esc(n)}</button>`).join("")}</div>
+  <div class="chips sv" id="sv"></div>
+  <div class="tools"><input id="q" type="search" placeholder="Tìm máy…" value="${esc(ui.q)}"><button class="hb" id="hb">Cách ghi giá</button></div>
+  <div class="help${ui.help?" on":""}" id="help">Bấm vào ô để sửa, như Excel. Gõ <code>1tr2</code> = 1.200.000đ, <code>1tr25</code> = 1.250.000đ, <code>700k</code> hoặc <code>700</code> = 700.000đ. Xoá trống = “Liên hệ”, gõ <code>het</code> = “Tạm hết hàng”, <code>0</code> = “Miễn phí”. Enter xuống ô dưới, Tab sang ô bên phải. Giá gạch web tự tính theo giá mới.
+  <div class="legend"><span><i style="background:#4a2a0c"></i>Vừa sửa, chưa lưu</span><span><i style="background:#163626"></i>Đã sửa (khác giá gốc)</span><span><i style="background:repeating-linear-gradient(135deg,#111114 0 3px,#2a2a30 3px 6px)"></i>Máy không có mục này</span></div></div>
+  </div>
+  <div class="wrap" id="wrap"></div>
+  <div class="bar"><div class="info" id="info"></div><button class="undo" id="undo">Hủy</button><button class="save" id="save">Lưu lên web</button></div>`;
+  $("#tb").onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.b=b.dataset.b;ui.q="";render();};
+  $("#hb").onclick=()=>{ui.help=!ui.help;$("#help").classList.toggle("on",ui.help);};
+  const qi=$("#q");qi.oninput=()=>{ui.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(body,200);};
+  $("#undo").onclick=()=>{if(cnt()){P={};body();barSync();toast("Đã bỏ các ô vừa sửa");}};
   $("#save").onclick=save;
-  ({sua:viewSua,fid:viewFid,thu:viewThu,da:viewDa})[ui.tab]();
-  barSync();
-}
-function barSync(){const n=cnt();$("#bc").innerHTML=n?`<b>${n}</b> giá chưa lưu`:"Chưa đổi giá nào";$("#save").disabled=!n;$("#undo").style.display=n?"":"none";}
-
-function rowHTML(k,label,sub,base,na,gk){
-  const v=eff(k,base),c=k in P,o=isOvr(k);
-  const old=v>0&&gk?X("oldP")(v,gk):null,off=old?Math.round((1-v/old)*100):0;
-  return `<div class="row${c?" chg":""}${o?" ovr":""}" data-k="${esc(k)}"><div class="n">${esc(label)}${sub?`<small>${sub}</small>`:""}</div>
-  <input inputmode="text" autocomplete="off" enterkeyhint="next" value="${esc(fmt(v))}" placeholder="${esc(na||"Liên hệ")}" data-base="${base==null?"":base}" data-gk="${esc(gk||"")}" data-na="${esc(na||"")}">
-  <div class="sub"><span class="gg">${old?`Giá gạch ${vnd(old)} · giảm ${off}%`:v==null?"Web hiện: "+esc(na||"Liên hệ báo giá"):v<0?"Web hiện: Tạm hết hàng":v===0?"Web hiện: Miễn phí":""}</span>${o||c?`<span>gốc ${esc(show(base,na))} <button class="rs" type="button">về gốc</button></span>`:""}</div></div>`;
-}
-function bindRows(root){
-  root.querySelectorAll(".row").forEach(r=>{
-    const i=r.querySelector("input"),k=r.dataset.k,base=i.dataset.base===""?null:+i.dataset.base;
-    i.addEventListener("input",()=>{const v=parse(i.value);r.classList.toggle("bad",v===undefined);if(v===undefined)return;setP(k,v,base);rowSync(r,k,base);});
-    i.addEventListener("blur",()=>{if(!r.classList.contains("bad"))i.value=fmt(eff(k,base));});
-    i.addEventListener("focus",()=>setTimeout(()=>i.select(),0));
-    i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const all=[...document.querySelectorAll(".row input")];const nx=all[all.indexOf(i)+1];nx?nx.focus():i.blur();}});
-    r.addEventListener("click",e=>{if(!e.target.closest(".rs"))return;if(k in G)P[k]="goc";else delete P[k];i.value=fmt(base);r.classList.remove("bad");rowSync(r,k,base);});
-  });
-}
+  const w=$("#wrap");
+  w.addEventListener("focusin",e=>{const i=e.target;if(i.tagName!=="INPUT")return;setTimeout(()=>i.select(),0);info(i);});
+  w.addEventListener("input",e=>{const i=e.target;if(i.tagName!=="INPUT")return;const v=parse(i.value),td=i.parentNode,k=i.dataset.k;
+    td.classList.toggle("bad",v===undefined);if(v!==undefined){setP(k,v,baseOf(i));td.classList.toggle("c",k in P);td.classList.toggle("o",!(k in P)&&isO(k));}info(i);barSync();});
+  w.addEventListener("focusout",e=>{const i=e.target;if(i.tagName!=="INPUT"||i.parentNode.classList.contains("bad"))return;i.value=fmt(eff(i.dataset.k,baseOf(i)));setTimeout(barSync,0);});
+  w.addEventListener("keydown",e=>{const i=e.target;if(i.tagName!=="INPUT")return;
+    const mv=dr=>{const td=i.parentNode,ci=[...td.parentNode.children].indexOf(td);let r=td.parentNode;
+      do{r=dr>0?r.nextElementSibling:r.previousElementSibling}while(r&&!(r.children[ci]&&r.children[ci].querySelector("input")));
+      if(r){e.preventDefault();r.children[ci].querySelector("input").focus();}};
+    if(e.key==="Enter"||e.key==="ArrowDown")mv(e.shiftKey&&e.key==="Enter"?-1:1);else if(e.key==="ArrowUp")mv(-1);
+    else if(e.key==="Escape"){i.value=fmt(eff(i.dataset.k,baseOf(i)));i.blur();}});
+  w.addEventListener("click",e=>{const b=e.target.closest("[data-rs]");if(!b)return;const k=b.dataset.rs;if(k in G)P[k]="goc";else delete P[k];body();barSync();});
+  body();barSync();}
 function setP(k,v,base){const cur=k in G?G[k]:base;
-  if(v===cur){delete P[k];return;}
-  if(v===base&&k in G){P[k]="goc";return;}
-  if(v===base&&!(k in G)){delete P[k];return;}
-  P[k]=v;}
-function rowSync(r,k,base){const i=r.querySelector("input"),tmp=document.createElement("div");
-  tmp.innerHTML=rowHTML(k,"","",base,i.dataset.na,i.dataset.gk);const nr=tmp.firstElementChild;
-  r.className=nr.className+(r.classList.contains("bad")?" bad":"");r.querySelector(".sub").innerHTML=nr.querySelector(".sub").innerHTML;barSync();}
+  if(v===cur){delete P[k];return;}if(v===base){if(k in G)P[k]="goc";else delete P[k];return;}P[k]=v;}
+function info(i){const k=i.dataset.k,base=baseOf(i),v=parse(i.value),na=i.dataset.na||null;
+  const vv=v===undefined?eff(k,base):v,gg=vv>0&&i.dataset.g?oldP(vv,i.dataset.g):null;
+  $("#info").innerHTML=`<em>${esc(i.dataset.t)}</em>${v===undefined?'<span style="color:var(--rd)">Ghi chưa đúng, gõ kiểu 1tr2 hoặc 700k</span>':`Web hiện <b style="font-size:13px">${esc(show(vv,na))}</b>${gg?` · gạch ${vnd(gg)} (−${Math.round((1-vv/gg)*100)}%)`:""} · gốc ${esc(show(base,na))}`}`;}
+function barSync(){const n=cnt();$("#save").disabled=!n;$("#undo").style.display=n?"":"none";
+  const a=document.activeElement;if(!a||a.tagName!=="INPUT"||!a.dataset.k)$("#info").innerHTML=n?`<b>${n}</b> ô vừa sửa, chưa lưu`:"Bấm vào ô giá để sửa";}
 
-/* ----- Tab Sửa chữa ----- */
-function viewSua(){
-  const BR=X("BR"),bs=brands();if(!BR[ui.b])ui.b="iphone";
-  const services=W.services,t0=W.__goc.types0;
-  const ms=Object.entries(BR[ui.b].series);
-  const svs=SVO.filter(s=>ms.some(([,l])=>l.some(m=>services(ui.b,m).includes(s))));
-  if(!svs.includes(ui.s))ui.s=svs[0];
-  const q=ui.q.toLowerCase().trim();
-  let html="",n=0;
-  for(const [ser,list] of ms){let part="";
-    for(const m of list){if(m.other||!services(ui.b,m).includes(ui.s))continue;if(q&&!m.n.toLowerCase().includes(q))continue;
-      let rows;try{rows=t0(ui.b,m,ui.s);}catch(e){rows=[];}
-      if(!rows.length)continue;n++;
-      part+=`<div class="dev"><h3>${esc(m.n)}</h3>${rows.map(t=>rowHTML(`s|${m.n}|${ui.s}|${t.n}`,t.n,t.from?"Giá ghi “từ …”":"",t.p,t.na,m.n+t.n)).join("")}</div>`;}
-    if(part)html+=(ms.length>1?`<h2 class="ser">${esc(ser)}</h2>`:"")+part;}
-  $("#main").innerHTML=`<div class="lbl">Hãng</div><div class="chips" id="cb">${bs.map(([b,n])=>`<button data-b="${b}" aria-pressed="${b===ui.b}">${esc(n)}</button>`).join("")}</div>
-  <div class="lbl">Dịch vụ</div><div class="chips" id="cs">${svs.map(s=>`<button data-s="${s}" aria-pressed="${s===ui.s}">${SVL[s]}</button>`).join("")}</div>
-  <input class="search" id="q" type="search" placeholder="Tìm máy (vd: 14 pro, a55, note 13)…" value="${esc(ui.q)}">
-  ${helpHTML()}
-  <div id="list">${html||`<div class="empty">Không có máy nào khớp.</div>`}</div>`;
-  $("#cb").onclick=e=>{const b=e.target.closest("button");if(b){ui.b=b.dataset.b;ui.q="";viewSua();}};
-  $("#cs").onclick=e=>{const b=e.target.closest("button");if(b){ui.s=b.dataset.s;viewSua();}};
-  const qi=$("#q");qi.oninput=()=>{ui.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const pos=qi.selectionStart;viewSua();const n2=$("#q");n2.focus();n2.setSelectionRange(pos,pos);},250);};
-  bindRows($("#list"));
-}
-function helpHTML(){return `<details class="help"><summary>Cách ghi giá</summary>
-  Gõ kiểu <code>1tr2</code> = 1.200.000đ, <code>1tr25</code> = 1.250.000đ, <code>700k</code> hoặc <code>700</code> = 700.000đ.<br>
-  Để <b>trống</b> = web hiện “Liên hệ báo giá”. Gõ <code>het</code> = “Tạm hết hàng”. Gõ <code>0</code> = “Miễn phí”.<br>
-  Giá gạch và % giảm (8–15%) web tự tính theo giá mới. Sửa xong bấm <b>Lưu lên web</b>, khách tải lại trang là thấy giá mới.</details>`;}
+/* ---------- Bảng ---------- */
+function body(){const w=$("#wrap"),q=ui.q.toLowerCase().trim(),sv=$("#sv");
+  if(ui.b==="fid"){sv.innerHTML="";return tFid(w);}
+  if(ui.b==="thu"){sv.innerHTML="";return tThu(w,q);}
+  if(ui.b==="da"){sv.innerHTML="";return tDa(w);}
+  const br=D.brands.find(b=>b.b===ui.b),svs=SVO.filter(s=>br.models.some(m=>m.sv[s]));
+  if(ui.s!=="all"&&!svs.includes(ui.s))ui.s="all";
+  sv.innerHTML=[["all","Tất cả mục"]].concat(svs.map(s=>[s,SVL[s]])).map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===ui.s}">${n}</button>`).join("");
+  sv.onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.s=b.dataset.s;body();};
+  const cols=columns(br,ui.s==="all"?svs:[ui.s]);
+  const groups=[];for(const c of cols){const g=groups[groups.length-1];if(g&&g.s===c.s)g.n++;else groups.push({s:c.s,n:1});}
+  let rows="",last=null,shown=0;
+  for(const m of br.models){if(q&&!m.n.toLowerCase().includes(q))continue;shown++;
+    if(m.ser!==last&&!q){last=m.ser;rows+=`<tr class="ser"><td colspan="${cols.length+1}"><span>${esc(m.ser)}</span></td></tr>`;}
+    rows+=`<tr><td class="m">${esc(m.n)}</td>`+cols.map(c=>{const t=(m.sv[c.s]||[]).find(x=>c.names.includes(x[0]));
+      return t?cell(`s|${m.n}|${c.s}|${t[0]}`,t[1],t[2],m.n+t[0],`${m.n} · ${t[0]}`):`<td class="x"></td>`;}).join("")+`</tr>`;}
+  w.innerHTML=shown?`<table><thead><tr class="g"><th class="m" rowspan="2">Máy</th>${groups.map(g=>`<th colspan="${g.n}">${SVL[g.s]}</th>`).join("")}</tr>
+  <tr class="c">${cols.map(c=>`<th title="${esc(c.names.join(" / "))}">${esc(c.c)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`:`<div class="empty">Không có máy nào khớp “${esc(ui.q)}”.</div>`;}
 
-/* ----- Tab Face ID ----- */
-function viewFid(){
-  const F=W.__goc.FID,C=X("FID_COLS");
-  const ip=["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"],pd=["p18","p20","p21","p22","pm4","pm5"];
-  const blk=(t,gs)=>`<h2 class="ser">${t}</h2>`+gs.filter(g=>F[g]).map(g=>`<div class="dev"><h3>${esc(F[g][0])}</h3>${C.map((c,i)=>rowHTML(`f|${g}|${i}`,c,"",F[g][1][i],"Liên hệ",F[g][0]+i)).join("")}</div>`).join("");
-  $("#main").innerHTML=`<p class="hint">Bảng giá Face ID theo nhóm đời máy (web hiện dạng bảng). Để trống = Liên hệ.</p>${helpHTML()}<div id="list">${blk("iPhone",ip)}${blk("iPad Pro",pd)}</div>`;
-  bindRows($("#list"));
-}
+function tFid(w){const F=D.fid,C=D.fidcols,ip=["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"],pd=["p18","p20","p21","p22","pm4","pm5"];
+  const sec=(t,gs)=>`<tr class="ser"><td colspan="3"><span>${t}</span></td></tr>`+gs.filter(g=>F[g]).map(g=>`<tr><td class="m">${esc(F[g][0])}</td>${C.map((c,i)=>cell(`f|${g}|${i}`,F[g][1][i],"Liên hệ",F[g][0]+i,`Face ID · ${F[g][0]} · ${c}`)).join("")}</tr>`).join("");
+  w.innerHTML=`<table><thead><tr class="g"><th class="m" rowspan="2">Nhóm máy</th><th colspan="2">Sửa Face ID</th></tr><tr class="c">${C.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${sec("iPhone",ip)}${sec("iPad Pro",pd)}</tbody></table>`;}
 
-/* ----- Tab Thu mua ----- */
-function viewThu(){
-  const BR=X("BR"),B=W.__goc.BUY,bs=brands().filter(([b])=>Object.values(BR[b].series).flat().some(m=>B[m.n]));
-  if(!bs.some(([b])=>b===ui.tb))ui.tb=bs[0][0];
-  const q=ui.q.toLowerCase().trim();let html="";
-  for(const [ser,list] of Object.entries(BR[ui.tb].series)){let part="";
-    for(const m of list){const bu=B[m.n];if(!bu||(q&&!m.n.toLowerCase().includes(q)))continue;
-      const caps=bu[1].map(v=>v>=1024?v/1024+"TB":v+"GB").join(", ");
-      part+=`<div class="dev"><h3>${esc(m.n)} <small>${caps}</small></h3>${rowHTML("t|"+m.n,"Máy đẹp, bản "+(bu[1][0]>=1024?bu[1][0]/1024+"TB":bu[1][0]+"GB"),"",bu[0],"Liên hệ định giá",null)}</div>`;}
-    if(part)html+=`<h2 class="ser">${esc(ser)}</h2>`+part;}
-  $("#main").innerHTML=`<div class="lbl">Hãng</div><div class="chips" id="cb">${bs.map(([b,n])=>`<button data-b="${b}" aria-pressed="${b===ui.tb}">${esc(n)}</button>`).join("")}</div>
-  <input class="search" id="q" type="search" placeholder="Tìm máy…" value="${esc(ui.q)}">
-  <p class="hint">Chỉ cần sửa <b>giá máy đẹp, dung lượng thấp nhất</b>. Web tự tính phần còn lại: mỗi bậc dung lượng +10%, trầy nhẹ ×0,93, trầy nhiều ×0,83, trừ tiền theo lỗi; giá thu xác theo % giá này. Thu mua không có giá gạch. Để trống = “Liên hệ định giá”.</p>
-  <div id="list">${html||`<div class="empty">Không có máy nào khớp.</div>`}</div>`;
-  $("#cb").onclick=e=>{const b=e.target.closest("button");if(b){ui.tb=b.dataset.b;ui.q="";viewThu();}};
-  const qi=$("#q");qi.oninput=()=>{ui.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const pos=qi.selectionStart;viewThu();const n2=$("#q");n2.focus();n2.setSelectionRange(pos,pos);},250);};
-  bindRows($("#list"));
-}
+function tThu(w,q){const B=D.buy,gb=v=>v>=1024?v/1024+"TB":v+"GB";let rows="";
+  for(const br of D.brands){let part="";for(const m of br.models){const bu=B[m.n];if(!bu||(q&&!m.n.toLowerCase().includes(q)))continue;
+    part+=`<tr><td class="m">${esc(m.n)}</td>${cell("t|"+m.n,bu[0],"Liên hệ định giá",null,`Thu mua · ${m.n} · máy đẹp ${gb(bu[1][0])}`)}<td style="padding:0 8px;color:var(--mu);font-size:12.5px">${bu[1].map(gb).join(", ")}</td></tr>`;}
+    if(part)rows+=`<tr class="ser"><td colspan="3"><span>${esc(br.n)}</span></td></tr>`+part;}
+  w.innerHTML=`<table><thead><tr class="g"><th class="m" rowspan="2">Máy</th><th colspan="2">Thu mua (không có giá gạch)</th></tr><tr class="c"><th>Máy đẹp, dung lượng thấp nhất</th><th>Các dung lượng (+10% mỗi bậc)</th></tr></thead><tbody>${rows||'<tr><td colspan="3" class="empty">Không có máy nào khớp.</td></tr>'}</tbody></table>`;}
 
-/* ----- Tab Đã sửa ----- */
-function baseOf(k){const a=k.split("|");
-  try{
-    if(a[0]==="t"){const b=W.__goc.BUY[a[1]];return {lab:"Thu mua · "+a[1],base:b?b[0]:null,na:"Liên hệ định giá",gk:null};}
-    if(a[0]==="f"){const f=W.__goc.FID[a[1]];return {lab:"Face ID · "+(f?f[0]:a[1]),sub:X("FID_COLS")[+a[2]],base:f?f[1][+a[2]]:null,na:"Liên hệ",gk:(f?f[0]:"")+a[2]};}
-    const BR=X("BR");for(const b in BR)for(const l of Object.values(BR[b].series))for(const m of l)if(m.n===a[1]){const t=W.__goc.types0(b,m,a[2]).find(x=>x.n===a[3]);
-      return {lab:a[1]+" · "+(SVL[a[2]]||a[2]),sub:a[3],base:t?t.p:null,na:t?t.na:null,gk:a[1]+a[3]};}
-  }catch(e){}
-  return {lab:a.slice(1).join(" · "),base:null,na:null,gk:null};}
-function viewDa(){
-  const ks=[...new Set(Object.keys(G).concat(Object.keys(P)))].sort((x,y)=>x.localeCompare(y,"vi"));
-  $("#main").innerHTML=`<p class="hint">Các giá đã sửa so với bảng gốc. Bấm <b>về gốc</b> để trả lại giá ban đầu.</p>
-  <div id="list">${ks.length?ks.map(k=>{const o=baseOf(k);return `<div class="dev"><h3>${esc(o.lab)}</h3>${rowHTML(k,o.sub||"Giá",'',o.base,o.na,o.gk)}</div>`;}).join(""):`<div class="empty">Chưa sửa giá nào.</div>`}</div>
-  <div class="lbl">Lịch sử sửa giá</div><button class="btn sec" id="ls">Xem 300 lần sửa gần nhất</button><div class="log" id="log"></div>
-  <div class="lbl">Tài khoản</div><button class="btn sec" id="cp">Đổi mật khẩu</button><button class="btn sec" id="lo">Đăng xuất trên máy này</button>`;
-  bindRows($("#list"));
-  $("#ls").onclick=async()=>{try{const j=await api({act:"lich-su"});const t=ts=>new Date(ts).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
+function label(k){const a=k.split("|");
+  if(a[0]==="t"){const b=D.buy[a[1]];return {m:a[1],t:"Thu mua",base:b?b[0]:null,na:"Liên hệ định giá",g:null};}
+  if(a[0]==="f"){const f=D.fid[a[1]];return {m:f?f[0]:a[1],t:"Face ID · "+D.fidcols[+a[2]],base:f?f[1][+a[2]]:null,na:"Liên hệ",g:(f?f[0]:"")+a[2]};}
+  for(const br of D.brands)for(const m of br.models)if(m.n===a[1]){const t=(m.sv[a[2]]||[]).find(x=>x[0]===a[3]);return {m:a[1],t:SVL[a[2]]+" · "+a[3],base:t?t[1]:null,na:t?t[2]:null,g:a[1]+a[3]};}
+  return {m:a[1],t:a.slice(2).join(" · "),base:null,na:null,g:null};}
+function tDa(w){const ks=[...new Set(Object.keys(G).concat(Object.keys(P)))];
+  const rows=ks.map(k=>{const o=label(k);return `<tr><td class="m">${esc(o.m)}</td><td style="padding:0 8px;white-space:normal;min-width:150px">${esc(o.t)}</td><td style="padding:0 8px;color:var(--mu)">${esc(show(o.base,o.na))}</td>${cell(k,o.base,o.na,o.g,o.m+" · "+o.t)}<td style="padding:0 8px"><button data-rs="${esc(k)}" style="background:none;border:0;color:var(--or);text-decoration:underline;font-size:13px">về gốc</button></td></tr>`;}).join("");
+  w.innerHTML=`<table><thead><tr class="c"><th class="m" style="top:0">Máy</th><th style="top:0">Mục</th><th style="top:0">Giá gốc</th><th style="top:0">Giá đang dùng</th><th style="top:0"></th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Chưa sửa giá nào.</td></tr>'}</tbody></table>
+  <div class="pane" style="max-width:520px">${DEMO?"":`<button class="btn sec" id="ls">Xem lịch sử sửa giá</button><div class="log" id="log"></div><button class="btn sec" id="cp">Đổi mật khẩu</button><button class="btn sec" id="lo">Đăng xuất trên máy này</button>`}</div>`;
+  if(DEMO)return;
+  $("#ls").onclick=async()=>{try{const j=await api({act:"lich-su"});const tm=ts=>new Date(ts).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
     const sv=x=>x==="gốc"?"giá gốc":x==="null"?"Liên hệ":x==="-1"?"hết hàng":fmt(+x);
-    $("#log").innerHTML=j.ls.length?j.ls.map(r=>`<div><small>${t(r.ts)}</small> · ${esc(baseOf(r.k).lab)} ${esc(baseOf(r.k).sub||"")}: ${esc(sv(r.cu))} → <b>${esc(sv(r.moi))}</b></div>`).join(""):"<div>Chưa có.</div>";}catch(e){toast(e.message,1);}};
+    $("#log").innerHTML=j.ls.length?j.ls.map(r=>{const o=label(r.k);return `<div><small>${tm(r.ts)}</small> · ${esc(o.m)} · ${esc(o.t)}: ${esc(sv(r.cu))} → <b>${esc(sv(r.moi))}</b></div>`;}).join(""):"<div>Chưa có.</div>";}catch(e){toast(e.message,1);}};
   $("#cp").onclick=async()=>{const n=prompt("Mật khẩu mới (ít nhất 6 ký tự):");if(!n)return;if(n.length<6)return toast("Mật khẩu phải từ 6 ký tự",1);
     try{await api({act:"pw",moi:n});PW=n;localStorage.setItem("qtpw",n);toast("Đã đổi mật khẩu");}catch(e){toast(e.message,1);}};
-  $("#lo").onclick=()=>{localStorage.removeItem("qtpw");PW="";loginView();};
-}
+  $("#lo").onclick=()=>{localStorage.removeItem("qtpw");PW="";loginView();};}
 
 /* ---------- Lưu ---------- */
 async function save(){
-  if(document.querySelector(".row.bad"))return toast("Có ô ghi giá chưa đúng (viền đỏ). Sửa lại kiểu 1tr2, 700k.",1);
+  if(document.querySelector("td.bad"))return toast("Có ô ghi giá chưa đúng (ô đỏ). Sửa lại kiểu 1tr2, 700k.",1);
   const n=cnt();if(!n)return;
+  if(DEMO){for(const[k,v]of Object.entries(P)){if(v==="goc")delete G[k];else G[k]=v;}P={};toast(`Bản xem thử: đã giả lưu ${n} ô (ô chuyển xanh). Web thật chưa đổi.`);render();return;}
   const b=$("#save");b.disabled=true;b.textContent="Đang lưu…";
-  try{const j=await api({act:"luu",doi:P});G=j.gia||{};P={};toast(`Đã lưu ${n} giá. Khách tải lại web là thấy giá mới.`);render();}
-  catch(e){b.disabled=false;b.textContent="Lưu lên web";if(e.code===403){toast("Mật khẩu đã đổi, đăng nhập lại",1);localStorage.removeItem("qtpw");}else toast("Chưa lưu được: "+e.message,1);}
-}
-addEventListener("beforeunload",e=>{if(cnt()){e.preventDefault();e.returnValue="";}});
+  try{const j=await api({act:"luu",doi:P});G=j.gia||{};P={};toast(`Đã lưu ${n} giá. Khách tải lại web là thấy.`);render();}
+  catch(e){b.disabled=false;b.textContent="Lưu lên web";if(e.code===403){toast("Mật khẩu đã đổi, đăng nhập lại",1);localStorage.removeItem("qtpw");}else toast("Chưa lưu được: "+e.message,1);}}
+addEventListener("beforeunload",e=>{if(cnt()&&!DEMO){e.preventDefault();e.returnValue="";}});
 
-/* ---------- Mở ---------- */
-(async()=>{if(!PW)return loginView();try{await api({act:"login"});start();}catch(e){loginView(e.code===403?"":e.message);}})();
+(async()=>{if(DEMO)return start();if(!PW)return loginView();try{await api({act:"login"});start();}catch(e){loginView(e.code===403?"":e.message);}})();
 </script>
 </body>
 </html>
