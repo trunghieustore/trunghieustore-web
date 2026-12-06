@@ -773,6 +773,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 
 /* Điện thoại: bấm vào ô tìm thì ô trượt lên sát đầu màn hình, hẹp lại 20%, kết quả hiện ngay bên dưới */
 .gs.gsup .gs-ph{display:block}
+.gs.gsup{z-index:41}
 .gs.gsup .gs-box{position:fixed;top:var(--gut,12px);left:10%;width:80%;z-index:43;margin:0;transform:none}
 .gs.gsup .gs-res{position:fixed;top:var(--gur,80px)!important;left:4%;right:auto;width:92%;z-index:43;max-height:var(--guh,60vh)}
 .gs.gsup .gs-chips{position:fixed;top:var(--gur,80px);left:0;right:0;z-index:43}
@@ -1693,7 +1694,7 @@ $("gsChips").innerHTML=(h=>`<div class="gs-rail">${h}</div>`)(GCHIP.map(([l,q])=
     up=true;g.dataset.fly=1;g.classList.add("gsup");place();fly(r0);};
   const leave=()=>{clearTimeout(tm);if(!up)return;const r0=bx.getBoundingClientRect();up=false;g.classList.remove("gsup");const an=fly(r0),done=()=>{if(up)return;delete g.dataset.fly;dispatchEvent(new Event("scroll"));};if(an)an.finished.then(done,done);else done();};
   window.gsUpLeave=leave;
-  bx.addEventListener("pointerdown",enter);q.addEventListener("focus",enter);
+  q.addEventListener("focus",enter);addEventListener("scroll",()=>{if(up&&document.activeElement!==q&&!down)leave();},{passive:true});
   g.addEventListener("pointerdown",()=>{down=true},true);addEventListener("pointerup",()=>{setTimeout(()=>{down=false},350)},true);addEventListener("pointercancel",()=>{down=false},true);
   q.addEventListener("blur",()=>{const chk=()=>{if(document.activeElement===q||g.contains(document.activeElement))return;if(down){tm=setTimeout(chk,250);return;}leave();};tm=setTimeout(chk,200);});
   $("gsX").addEventListener("click",()=>{setTimeout(()=>{q.blur();window.gsFocusOff&&window.gsFocusOff();leave();},0)});
