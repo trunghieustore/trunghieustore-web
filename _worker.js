@@ -377,6 +377,35 @@ async function servePage(request, env, ns, url) {
   catch { return new Response(text, { status: res.status, headers: hd }); }
 }
 
+// ----- Bản xem thử khi Cloudflare chưa nối D1 cho nhánh thử: giả D1 bằng bộ nhớ đệm Cloudflare (chỉ dùng để xem thử) -----
+const CK = (k) => new Request('https://qt-thu.invalid/' + encodeURIComponent(k));
+async function ckGet(k) { const r = await caches.default.match(CK(k)); return r ? r : null; }
+async function ckPut(k, body, type) { await caches.default.put(CK(k), new Response(body, { headers: { 'content-type': type || 'application/json', 'cache-control': 'public, max-age=2592000' } })); }
+function fakeDB() {
+  let doc = null;
+  const load = async () => { if (doc) return doc; const r = await ckGet('doc'); doc = r ? await r.json() : { gia: {}, cfg: {}, anh: {}, ls: [] }; return doc; };
+  const save = async () => { if (doc.ls.length > 300) doc.ls = doc.ls.slice(-300); await ckPut('doc', JSON.stringify(doc)); };
+  const run = async (sql, a) => {
+    const d = await load();
+    if (/^CREATE/.test(sql)) return [];
+    if (/^SELECT k, v FROM gia/.test(sql)) return Object.entries(d.gia).map(([k, v]) => ({ k, v }));
+    if (/^SELECT v FROM cfg\S* WHERE k='(\w+)'/.test(sql)) { const k = sql.match(/k='(\w+)'/)[1]; return k in d.cfg ? [{ v: d.cfg[k] }] : []; }
+    if (/^SELECT k, ts FROM anh/.test(sql)) return Object.entries(d.anh).map(([k, ts]) => ({ k, ts }));
+    if (/^SELECT ts,k,cu,moi FROM gia_ls/.test(sql)) return d.ls.slice().reverse();
+    if (/^SELECT mime, data FROM anh/.test(sql)) { const r = await ckGet('anh:' + a[0]); return r ? [{ mime: r.headers.get('content-type'), data: new Uint8Array(await r.arrayBuffer()) }] : []; }
+    if (/^INSERT INTO cfg\S*\(k,v\) VALUES\('(\w+)',\?\)/.test(sql)) { d.cfg[sql.match(/VALUES\('(\w+)'/)[1]] = a[0]; await save(); return []; }
+    if (/^INSERT INTO cfg\S*\(k,v\) VALUES\(\?,\?\)/.test(sql)) return [];
+    if (/^INSERT INTO gia_ls/.test(sql)) { d.ls.push({ ts: a[0], k: a[1], cu: a[2], moi: a[3] }); await save(); return []; }
+    if (/^INSERT INTO gia\S*\(k,v,ts\)/.test(sql)) { d.gia[a[0]] = a[1]; await save(); return []; }
+    if (/^DELETE FROM gia/.test(sql)) { delete d.gia[a[0]]; await save(); return []; }
+    if (/^INSERT INTO anh/.test(sql)) { await ckPut('anh:' + a[0], a[2], a[1]); d.anh[a[0]] = a[3]; await save(); return []; }
+    if (/^DELETE FROM anh/.test(sql)) { delete d.anh[a[0]]; await save(); return []; }
+    return [];
+  };
+  const st = (sql) => { const o = { a: [], bind(...x) { o.a = x; return o; }, async all() { return { results: await run(sql, o.a) }; }, async first() { return (await run(sql, o.a))[0] || null; }, async run() { await run(sql, o.a); return {}; }, _r() { return run(sql, o.a); } }; return o; };
+  return { prepare: st, async batch(l) { const out = []; for (const x of l) out.push({ results: await x._r() }); return out; } };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -387,6 +416,7 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     const ns = nsOf(url);
+    if (ns && !env.DB) env = Object.assign({}, env, { DB: fakeDB() });
     if (url.pathname === '/api/e') {
       if (request.method === 'POST' && !ns) {
         const text = (await request.text()).slice(0, 2000);
