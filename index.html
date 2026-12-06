@@ -771,6 +771,14 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   background:rgba(70,67,63,.45);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .ls-btn svg{width:8cqw;height:8cqw}
 
+/* Điện thoại: bấm vào ô tìm thì ô trượt lên sát đầu màn hình, hẹp lại 20%, kết quả hiện ngay bên dưới */
+.gs.gsup .gs-ph{display:block}
+.gs.gsup .gs-box{position:fixed;top:var(--gut,12px);left:10%;width:80%;z-index:43;margin:0;transform:none}
+.gs.gsup .gs-res{position:fixed;top:var(--gur,80px)!important;left:4%;right:auto;width:92%;z-index:43;max-height:var(--guh,60vh)}
+.gs.gsup .gs-chips{position:fixed;top:var(--gur,80px);left:0;right:0;z-index:43}
+.gs.gsup:has(#gsRes:not([hidden])) .gs-chips{opacity:0;pointer-events:none}
+.gs .gs-h,.gs .gs-chips{transition:opacity .45s ease}
+.gs.gsup .gs-h{opacity:0}
 </style>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
@@ -1675,6 +1683,23 @@ $("gsChips").innerHTML=(h=>`<div class="gs-rail">${h}</div>`)(GCHIP.map(([l,q])=
   q.addEventListener("keydown",e=>{if(e.key==="Escape"){off();q.blur();}});
   $("gsRes").addEventListener("click",e=>{if(e.target.closest("button[data-g]"))off();});
   $("gq").addEventListener("keydown",e=>{if(e.key==="Enter")setTimeout(()=>{if($("gsRes").hidden)off()},0)});})();
+/* Điện thoại: bấm vào ô tìm thì ô trượt lên đầu màn hình và hẹp lại 20% để có chỗ hiện kết quả; thoát thì trượt về chỗ cũ */
+(()=>{const g=$("gs"),bx=g&&g.querySelector(".gs-box"),q=$("gq");if(!bx||!q)return;const mq=matchMedia("(max-width:900px)"),vv=window.visualViewport;
+  let up=false,down=false,tm=0;const E="cubic-bezier(.22,1,.36,1)";
+  const place=()=>{if(!up)return;const t=(vv?vv.offsetTop:0)+12,h=vv?vv.height:innerHeight;g.style.setProperty("--gut",t+"px");const b=t+bx.offsetHeight+8;g.style.setProperty("--gur",b+"px");g.style.setProperty("--guh",Math.max(160,h-(b-(vv?vv.offsetTop:0))-10)+"px");};
+  const fly=(r0)=>{const r1=bx.getBoundingClientRect();if(!r0.width||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    return bx.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px)`,width:r0.width+"px"},{transform:"translate(0,0)",width:r1.width+"px"}],{duration:620,easing:E});};
+  const enter=()=>{clearTimeout(tm);if(up||!mq.matches)return;const r0=bx.getBoundingClientRect(),sp=g.querySelector(".gs-ph");if(sp&&!g.classList.contains("pin"))sp.style.height=bx.offsetHeight+"px";
+    up=true;g.dataset.fly=1;g.classList.add("gsup");place();fly(r0);};
+  const leave=()=>{clearTimeout(tm);if(!up)return;const r0=bx.getBoundingClientRect();up=false;g.classList.remove("gsup");const an=fly(r0),done=()=>{if(up)return;delete g.dataset.fly;dispatchEvent(new Event("scroll"));};if(an)an.finished.then(done,done);else done();};
+  window.gsUpLeave=leave;
+  bx.addEventListener("pointerdown",enter);q.addEventListener("focus",enter);
+  g.addEventListener("pointerdown",()=>{down=true},true);addEventListener("pointerup",()=>{setTimeout(()=>{down=false},350)},true);addEventListener("pointercancel",()=>{down=false},true);
+  q.addEventListener("blur",()=>{const chk=()=>{if(document.activeElement===q||g.contains(document.activeElement))return;if(down){tm=setTimeout(chk,250);return;}leave();};tm=setTimeout(chk,200);});
+  $("gsX").addEventListener("click",()=>{setTimeout(()=>{q.blur();window.gsFocusOff&&window.gsFocusOff();leave();},0)});
+  q.addEventListener("keydown",e=>{if(e.key==="Escape")leave();});
+  document.querySelector(".gs-dim")&&document.querySelector(".gs-dim").addEventListener("click",leave);
+  if(vv){vv.addEventListener("resize",place);vv.addEventListener("scroll",place);}addEventListener("resize",()=>{if(up&&!mq.matches)leave();place();});})();
 
 
 
@@ -1981,7 +2006,7 @@ document.querySelectorAll(".fab[data-i]").forEach(a=>a.insertAdjacentHTML("after
 
 /* Thanh tìm kiếm dính dưới logo khi lướt xuống, nhỏ lại và đổi xanh */
 (()=>{const g=$("gs"),bx=g&&g.querySelector(".gs-box"),mhd=$("minihead");if(!bx)return;const sp=document.createElement("div");sp.className="gs-ph";bx.after(sp);let tk=0;
-const up=()=>{tk=0;const was=g.classList.contains("pin"),top=(mhd&&mhd.classList.contains("show")?mhd.getBoundingClientRect().bottom:0)+8,r=(was?sp:bx).getBoundingClientRect(),pin=r.top<top;
+const up=()=>{tk=0;if(g.dataset.fly)return;const was=g.classList.contains("pin"),top=(mhd&&mhd.classList.contains("show")?mhd.getBoundingClientRect().bottom:0)+8,r=(was?sp:bx).getBoundingClientRect(),pin=r.top<top;
 if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",top+"px");g.style.setProperty("--gsl",r.left+"px");g.style.setProperty("--gsw",r.width+"px");g.classList.toggle("pin",pin);g.style.setProperty("--gp",pin?Math.min(1,(top-sp.getBoundingClientRect().top)/160).toFixed(3):0);if(pin)g.style.setProperty("--gsh",bx.offsetHeight+"px");};
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
