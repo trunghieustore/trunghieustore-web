@@ -52,6 +52,8 @@
   ]
 }
 </script>
+<script>/* Chiều cao đầu trang tính 1 lần theo màn hình (chỉ đổi khi xoay máy): trình duyệt trong Facebook/Zalo/TikTok co giãn thanh công cụ khi lướt làm svh đổi theo, khiến cả trang nhảy giật */
+(function(){var d=document.documentElement,w=0;function f(){if(innerWidth===w)return;w=innerWidth;d.style.setProperty("--hv",(innerHeight/100)+"px")}f();addEventListener("resize",f);addEventListener("orientationchange",function(){w=0;setTimeout(f,300)})})();</script>
 <script>/* Ghi lượt vào và lượt bấm (không lưu thông tin cá nhân) */
 (function(){var sid,no=false;try{no=localStorage.getItem("thno")==="1"||/[?&]qt=1/.test(location.search);sid=localStorage.getItem("thsid");if(!sid){sid=Math.random().toString(36).slice(2,12);localStorage.setItem("thsid",sid)}}catch(e){sid="x"+Math.random().toString(36).slice(2,10)}
 var mob=0;try{mob=matchMedia("(pointer:coarse)").matches?1:0}catch(e){}
@@ -98,16 +100,16 @@ button{font-family:inherit}
 .center{text-align:center}
 
 /* ---------- HERO ---------- */
-.hero{position:relative;background:var(--hero);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));height:260svh}
+.hero{position:relative;background:var(--hero);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));height:calc(var(--hv,1svh)*260)}
 .hero.static{height:auto}
-.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(120% 70% at 50% 35%,#2a1300 0%,var(--hero) 62%);text-align:center;perspective:1200px}
-.hero.static .stage{position:relative;height:auto;min-height:100svh}
+.stage{position:sticky;top:0;height:calc(var(--hv,1svh)*100);overflow:hidden;background:radial-gradient(120% 70% at 50% 35%,#2a1300 0%,var(--hero) 62%);text-align:center;perspective:1200px}
+.hero.static .stage{position:relative;height:auto;min-height:calc(var(--hv,1svh)*100)}
 .hero .stars{position:absolute;inset:0;background-image:radial-gradient(#3a2a1e 1px,transparent 1.5px);background-size:24px 24px;opacity:.5;
   -webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
 .hero .halo{position:absolute;left:50%;top:38%;width:min(90vw,620px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
   background:radial-gradient(circle,rgba(255,106,0,.38),rgba(255,106,0,.1) 45%,transparent 70%);filter:blur(10px)}
-.phone-wrap{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;justify-content:center;padding-top:6svh;will-change:transform;transform:translateY(var(--py,0px))}
-.pbox{position:relative;width:min(clamp(230px,62vw,380px),calc(88svh / 2.03));max-width:92%}
+.phone-wrap{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;justify-content:center;padding-top:calc(var(--hv,1svh)*6);will-change:transform;transform:translateY(var(--py,0px))}
+.pbox{position:relative;width:min(clamp(230px,62vw,380px),calc(calc(var(--hv,1svh)*88) / 2.03));max-width:92%}
 .phone{display:block;width:100%;filter:drop-shadow(0 40px 70px rgba(0,0,0,.75))}
 .brandline{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;width:100%;will-change:transform;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .brandtag{text-shadow:0 2px 12px #000;margin:.6rem auto 0;max-width:44ch;color:#b8c4d4;font-size:clamp(.95rem,2.6vw,1.15rem)}
@@ -118,7 +120,7 @@ button{font-family:inherit}
 
 .logo{margin:0;display:grid;justify-items:center;gap:clamp(10px,2vw,18px)}
 .lg-mark-w{display:block;will-change:transform}
-.lg-mark{display:block;width:clamp(120px,min(34vw,22svh),230px);height:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.85))}
+.lg-mark{display:block;width:clamp(120px,min(34vw,calc(var(--hv,1svh)*22)),230px);height:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.85))}
 .lg-text-w{position:relative;display:block;width:min(100%,660px);will-change:transform}
 .lg-text{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.9))}
 .lg-shine{position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;
@@ -1969,17 +1971,17 @@ function measureLogo(){const bt=$("brandline").style.transform,mt=lgMark.style.t
   const c=r=>({x:r.left+r.width/2,y:r.top+r.height/2-st.top,w:r.width,h:r.height}),m=c(r1),t=c(r2),fm=c(f1),ft=c(f2);fm.y+=st.top;ft.y+=st.top;
   const G0x=(Math.min(r1.left,r2.left)+Math.max(r1.right,r2.right))/2,G0y=(r1.top+r2.bottom)/2-st.top,G1x=(Math.min(f1.left,f2.left)+Math.max(f1.right,f2.right))/2,G1y=(Math.min(f1.top,f2.top)+Math.max(f1.bottom,f2.bottom))/2;
   /* tìm lúc điện thoại trôi lên chạm đáy logo: logo đứng yên tới lúc đó rồi mới thu vào viên đen */
-  const vh=innerHeight,ph=pw.firstElementChild.getBoundingClientRect().height||vh,tp=vh*.06,sY=vh*.66-tp,eY=Math.max(0,(vh-ph)/2-tp),lb=r2.bottom-st.top;let p0=.5;
+  const vh=stg.offsetHeight||innerHeight,ph=pw.firstElementChild.getBoundingClientRect().height||vh,tp=vh*.06,sY=vh*.66-tp,eY=Math.max(0,(vh-ph)/2-tp),lb=r2.bottom-st.top;let p0=.5;
   for(let i=0;i<=400;i++){const pp=i/400,k=Math.min(1,Math.max(0,(pp-.3)/.7)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;if(tp+sY+(eY-sY)*e<=lb-e*vh*.04+6){p0=pp;break;}}
   const p1=Math.min(.97,p0+.3);
   geo={p0,p1,m,t,fm,ft,G0x,G0y,G1x,G1y,sM:f1.width/r1.width,sT:f2.width/r2.width,bt:mr.top,bb:mr.bottom};}
 addEventListener("resize",()=>{geo=null;});addEventListener("load",()=>{geo=null;req&&req();});
-const prog=$("progress"),hero=document.querySelector(".hero"),pw=$("phoneWrap"),bl=$("brandline"),marquees=[...document.querySelectorAll("[data-marquee]")];
+const prog=$("progress"),hero=document.querySelector(".hero"),stg=document.querySelector(".hero .stage"),pw=$("phoneWrap"),bl=$("brandline"),marquees=[...document.querySelectorAll("[data-marquee]")];
 let mx=0,my=0,tx=0,ty=0,ticking=false,ps=0;
 function frame(){
   ticking=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
   prog.style.setProperty("--p",h>0?y/h:0);
-  const hh=hero.offsetHeight,vh=innerHeight,run=Math.max(1,hh-vh);
+  const hh=hero.offsetHeight,vh=stg.offsetHeight||innerHeight,run=Math.max(1,hh-vh);
   if(!motionOK){mh.classList.toggle("show",y>run+vh*.3);return;}
   const pt=Math.min(1,Math.max(0,y/run));ps+=(pt-ps)*.085;if(Math.abs(pt-ps)<.0006)ps=pt;
   if(!geo&&motionOK)measureLogo();const docked=geo?ps>=geo.p1:ps>=.88;if(docked){dropEl.style.opacity=0;}mh.classList.toggle("show",docked);lgEl.style.visibility=docked?"hidden":"";if(docked)mh.style.setProperty("--mb",1);
