@@ -147,6 +147,19 @@ function statsBody(R, n, tab) {
 <small>${dot([p.os, p.br])}${p.os || p.br ? '<br>' : ''}${dot([p.city, p.isp])} <span class="sid">${esc(p.ip || '')}</span></small>
 <div class="kh2"><span>Vào ${nm(p.v)} lần</span>${p.lh ? `<span class="or">Gọi/Zalo/Đường ${nm(p.lh)}</span>` : ''}</div>${p.xem ? `<div class="kh3">Đã xem: ${esc(uniq(p.xem))}</div>` : ''}</div>`).join('') || '<p class="note">Chưa có khách</p>';
 
+  const PC = ['#ff7a1a', '#4c9dff', '#3ecf8e', '#b07cff', '#ffd23f', '#ff5d8f', '#6b6b75'];
+  const pie = (title, rows, empty) => {
+    rows = rows.filter((r) => r.c > 0);
+    if (!rows.length) return `<div class="pie"><h2>${title}</h2><p class="note">${empty || 'Chưa có dữ liệu.'}</p></div>`;
+    let a = rows.slice(0, 6);
+    if (rows.length > 6) { a = rows.slice(0, 5); a.push({ l: 'Khác', c: rows.slice(5).reduce((x, r) => x + r.c, 0) }); }
+    const sum = a.reduce((x, r) => x + r.c, 0) || 1;
+    let acc = 0;
+    const seg = a.map((r, i) => { const s0 = acc; acc += (r.c / sum) * 360; return `${PC[i]} ${s0.toFixed(1)}deg ${acc.toFixed(1)}deg`; }).join(',');
+    const leg = a.map((r, i) => `<li><i style="background:${PC[i]}"></i><span>${esc(r.l)}</span><b>${Math.round((r.c / sum) * 100)}%</b><small>${nm(r.c)}</small></li>`).join('');
+    return `<div class="pie"><h2>${title}</h2><div class="pw"><div class="pc" style="background:conic-gradient(${seg})"><em>${nm(sum)}</em></div><ul>${leg}</ul></div></div>`;
+  };
+  const act = [{ l: 'Bấm gọi', c: +T.goi || 0 }, { l: 'Bấm Zalo', c: +T.zalo || 0 }, { l: 'Bấm chỉ đường', c: +T.map || 0 }, { l: 'Facebook/TikTok', c: +T.mxh || 0 }];
   return `<div class="tk">
 <nav class="tabs">${tabs}</nav>
 <section class="cards">
@@ -154,7 +167,15 @@ ${card('Lượt vào web', T.v)}${card('Khách (máy khác nhau)', T.k)}
 ${card('Bấm gọi', T.goi, 'hot')}${card('Bấm Zalo', T.zalo, 'hot')}${card('Bấm chỉ đường', T.map, 'hot')}${card('Bấm Facebook/TikTok', T.mxh)}
 ${card('Lượt xem giá sửa', T.gia)}${card('Lượt xem giá thu', T.thu)}
 </section>
-<p class="note">📱 Điện thoại ${nm(mob)} · 💻 Máy tính ${nm(pc)} lượt vào.</p>
+<div class="pies">
+${pie('Điện thoại hay máy tính', [{ l: '📱 Điện thoại', c: mob }, { l: '💻 Máy tính', c: pc }])}
+${pie('Khách liên hệ bằng gì', act, 'Chưa có ai bấm gọi/Zalo/chỉ đường.')}
+${pie('Khách vào từ đâu', ref)}
+${pie('Khách dùng máy gì', devs)}
+${pie('Mở web bằng', brs)}
+${pie('Khách ở đâu', cities)}
+${pie('Nhà mạng', isps)}
+</div>
 <h2>Theo ngày</h2>
 <div class="scroll"><table class="days"><tr><th>Ngày</th><th>Lượt vào</th><th>Khách</th><th>Gọi</th><th>Zalo</th><th>Đường</th><th>Xem giá</th></tr>${dayRows}</table></div>
 <h2>Giờ khách hay vào</h2><div class="hours">${hourBars}</div>
@@ -162,11 +183,6 @@ ${card('Lượt xem giá sửa', T.gia)}${card('Lượt xem giá thu', T.thu)}
 <div><h2>Giá sửa được xem nhiều</h2>${list(gia, 'Chưa có ai xem giá sửa.')}</div>
 <div><h2>Máy khách muốn bán</h2>${list(thu, 'Chưa có ai xem giá thu.')}</div>
 <div><h2>Khách gõ tìm</h2>${list(tim, 'Chưa có ai tìm kiếm.')}</div>
-<div><h2>Khách vào từ đâu</h2>${list(ref, 'Chưa có dữ liệu.')}</div>
-<div><h2>Khách ở đâu</h2>${list(cities, 'Chưa có dữ liệu.')}</div>
-<div><h2>Nhà mạng</h2>${list(isps, 'Chưa có dữ liệu.')}</div>
-<div><h2>Khách dùng máy gì</h2>${list(devs, 'Chưa có dữ liệu.')}</div>
-<div><h2>Mở web bằng</h2>${list(brs, 'Chưa có dữ liệu.')}</div>
 </div>
 <h2>Từng khách</h2>
 <p class="note">Mỗi ô là một máy khách (mã 4 ký tự). Vị trí đoán theo IP nên chỉ đúng tới tỉnh/thành, có khi lệch (nhất là mạng 4G).</p>
@@ -193,6 +209,9 @@ const STATS_CSS = `
 .tk .kh small{display:block;color:var(--mu);margin-top:2px}.tk .kh2{display:flex;gap:12px;margin-top:5px;font-weight:600}.tk .kh3{margin-top:4px;color:var(--tx);opacity:.85;font-size:13px}
 .tk .evs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 11px}.tk .ev{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.tk .ev:last-child{border:0}.tk .ev time{color:var(--mu);font-size:12px;white-space:nowrap;width:76px;flex:none;padding-top:1px}.tk .ev>div{flex:1;min-width:0;overflow-wrap:anywhere}.tk .ev small{display:block;color:var(--mu)}
 .tk .t-goi b,.tk .t-zalo b,.tk .t-map b{color:var(--or)}
+.tk .pies{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;margin-top:10px}.tk .pie{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 12px 12px}.tk .pie h2{margin:10px 0 8px}
+.tk .pw{display:flex;gap:14px;align-items:center}.tk .pc{flex:none;width:112px;height:112px;border-radius:50%;position:relative;display:grid;place-items:center}.tk .pc:after{content:"";position:absolute;inset:26px;border-radius:50%;background:var(--card)}.tk .pc em{position:relative;z-index:1;font-style:normal;font-weight:700;font-size:15px}
+.tk .pw ul{list-style:none;margin:0;padding:0;flex:1;min-width:0;font-size:13px}.tk .pw li{display:flex;gap:6px;align-items:center;padding:3px 0;border:0}.tk .pw li i{flex:none;width:10px;height:10px;border-radius:3px}.tk .pw li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk .pw li b{font-size:13px}.tk .pw li small{color:var(--mu);min-width:24px;text-align:right}
 `;
 
 async function stats(url, env) {
