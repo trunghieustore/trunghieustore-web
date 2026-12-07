@@ -78,17 +78,14 @@ async function sha(s) {
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const html = (body, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
-async function stats(url, env) {
-  const k = url.searchParams.get('k') || '';
-  if ((await sha(k)) !== KEY_HASH) return html(page('Thống kê', '<p class="note">Link không đúng. Dùng đúng link thống kê tiệm đã được gửi.</p>'), 403);
-  if (!env.DB) return html(page('Thống kê', '<p class="note">Chưa nối kho dữ liệu (biến DB) trong Cloudflare Pages.</p>'));
-  await init(env.DB);
-  const n = [1, 7, 30, 90].includes(+url.searchParams.get('n')) ? +url.searchParams.get('n') : 7;
+// Đọc số liệu thống kê n ngày gần nhất
+async function statsData(db, n) {
+  await init(db);
   const now = Date.now(), from = day(now - (n - 1) * 864e5);
-  const db = env.DB;
   const q = (sql, ...a) => db.prepare(sql).bind(...a);
   const sums = `SUM(t='view') v, COUNT(DISTINCT CASE WHEN t='view' THEN s END) k, SUM(t='goi') goi, SUM(t='zalo') zalo, SUM(t='map') map, SUM(t IN('fb','tiktok')) mxh, SUM(t='gia') gia, SUM(t='thu') thu`;
   const top = (t) => q(`SELECT l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=? AND t=? AND l<>'' GROUP BY 1 ORDER BY c DESC LIMIT 25`, from, t);
+  const grp = (col, lim) => q(`SELECT COALESCE(NULLIF(${col},''),'Không rõ') l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=? AND t='view' GROUP BY 1 ORDER BY c DESC LIMIT ${lim}`, from);
   const [tot, byDay, gia, thu, tim, ref, dev, hours, recent, cities, isps, devs, brs, people] = (await db.batch([
     q(`SELECT ${sums} FROM ev WHERE d>=?`, from),
     q(`SELECT d, ${sums} FROM ev WHERE d>=? GROUP BY d ORDER BY d DESC`, from),
@@ -97,33 +94,60 @@ async function stats(url, env) {
     q(`SELECT m, COUNT(*) c FROM ev WHERE d>=? AND t='view' GROUP BY m`, from),
     q(`SELECT CAST(((ts+${H})/3600000)%24 AS INT) h, COUNT(*) c FROM ev WHERE d>=? AND t='view' GROUP BY h`, from),
     q(`SELECT ts, s, t, l, r, m, ip, city, isp, dev, os, br FROM ev WHERE d>=? ORDER BY id DESC LIMIT 150`, from),
-    q(`SELECT COALESCE(NULLIF(city,''),'Không rõ') l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=? AND t='view' GROUP BY 1 ORDER BY c DESC LIMIT 15`, from),
-    q(`SELECT COALESCE(NULLIF(isp,''),'Không rõ') l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=? AND t='view' GROUP BY 1 ORDER BY c DESC LIMIT 10`, from),
-    q(`SELECT COALESCE(NULLIF(dev,''),'Không rõ') l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=? AND t='view' GROUP BY 1 ORDER BY c DESC LIMIT 15`, from),
-    q(`SELECT COALESCE(NULLIF(br,''),'Không rõ') l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=? AND t='view' GROUP BY 1 ORDER BY c DESC LIMIT 10`, from),
+    grp('city', 15), grp('isp', 10), grp('dev', 15), grp('br', 10),
     q(`SELECT s, MAX(ip) ip, MAX(city) city, MAX(isp) isp, MAX(dev) dev, MAX(os) os, MAX(br) br, MIN(ts) a, MAX(ts) z, SUM(t='view') v, SUM(t IN('goi','zalo','map')) lh, GROUP_CONCAT(CASE WHEN t IN('gia','thu') THEN l END, ' | ') xem FROM ev WHERE d>=? GROUP BY s ORDER BY z DESC LIMIT 60`, from),
   ])).map((r) => r.results);
   // dọn dữ liệu quá 400 ngày
   try { await q('DELETE FROM ev WHERE d<?', day(now - 400 * 864e5)).run(); } catch {}
+  return { tot, byDay, gia, thu, tim, ref, dev, hours, recent, cities, isps, devs, brs, people };
+}
 
+// Số liệu mẫu cho bản xem thử (nhánh thử không đọc dữ liệu khách thật)
+function statsDemo(n) {
+  let x = 7;
+  const rnd = (a, b) => { x = (x * 9301 + 49297) % 233280; return a + Math.floor((x / 233280) * (b - a + 1)); };
+  const now = Date.now(), days = Math.min(n, 30);
+  const byDay = Array.from({ length: days }, (_, i) => { const v = rnd(15, 60); return { d: day(now - i * 864e5), v, k: Math.round(v * 0.7), goi: rnd(0, 4), zalo: rnd(0, 5), map: rnd(0, 3), mxh: rnd(0, 2), gia: rnd(10, 40), thu: rnd(0, 8) }; });
+  const S = (k) => byDay.reduce((a, r) => a + r[k], 0);
+  const tot = [{ v: S('v'), k: S('k'), goi: S('goi'), zalo: S('zalo'), map: S('map'), mxh: S('mxh'), gia: S('gia'), thu: S('thu') }];
+  const L = (a) => a.map((l, i) => ({ l, c: Math.max(1, Math.round(tot[0].v / (i + 2) / 2)), u: Math.max(1, Math.round(tot[0].k / (i + 2) / 2)) }));
+  const DEV = ['iPhone', 'iPhone', 'Samsung SM-A556E', 'OPPO CPH2591', 'Máy tính Windows', 'iPad'], CITY = ['TP.HCM', 'TP.HCM', 'Bình Dương', 'Long An', 'Đồng Nai', 'Lâm Đồng'];
+  const ISPS = ['Viettel', 'VNPT / Vinaphone', 'FPT', 'Mobifone'], BRS = ['Facebook', 'Safari', 'Zalo', 'Chrome', 'TikTok'];
+  const XEM = ['iPhone 13 Pro Max · Màn hình', 'iPhone 11 · Pin', 'iPhone 12 · Face ID', 'Samsung A55 · Màn hình', 'iPhone 14 Pro · Kính lưng'];
+  const TT = ['view', 'gia', 'view', 'zalo', 'gia', 'tim', 'goi', 'thu', 'map', 'view'];
+  const recent = Array.from({ length: 30 }, (_, i) => { const t = TT[i % TT.length], j = rnd(0, 5); return { ts: now - i * 23 * 6e4, s: 'demo' + (i % 9), t, l: t === 'tim' ? 'ip 11 pin' : t === 'thu' ? 'iPhone 12 Pro' : XEM[i % 5], r: ['Facebook', '', 'Google', 'TikTok'][i % 4], m: j === 4 ? 0 : 1, ip: '113.161.' + rnd(1, 254) + '.' + rnd(1, 254), city: CITY[j], isp: ISPS[i % 4], dev: DEV[j], os: '', br: BRS[i % 5] }; });
+  const people = Array.from({ length: 9 }, (_, i) => { const j = rnd(0, 5); return { s: 'demo' + i, ip: '14.231.' + rnd(1, 254) + '.' + rnd(1, 254), city: CITY[j], isp: ISPS[i % 4], dev: DEV[j], os: j < 2 ? 'iOS 18.1' : 'Android 14', br: BRS[i % 5], z: now - i * 47 * 6e4, v: rnd(1, 5), lh: i % 3 ? 0 : rnd(1, 2), xem: XEM.slice(i % 3, (i % 3) + 2).join(' | ') }; });
+  return {
+    tot, byDay, gia: L(XEM), thu: L(['iPhone 12 Pro', 'iPhone 11', 'iPhone 13']), tim: L(['ip 11 pin', 'thay man 12 pro max', 'face id']), ref: L(['Facebook', 'Gõ thẳng / lưu sẵn', 'Google', 'TikTok']).map(({ l, c }) => ({ l, c })),
+    dev: [{ m: 1, c: Math.round(tot[0].v * 0.85) }, { m: 0, c: Math.round(tot[0].v * 0.15) }], hours: Array.from({ length: 24 }, (_, h) => ({ h, c: h < 7 ? rnd(0, 2) : rnd(3, h > 18 ? 20 : 12) })),
+    recent, cities: L(['TP.HCM', 'Bình Dương', 'Long An', 'Lâm Đồng']), isps: L(ISPS), devs: L(['iPhone', 'Samsung SM-A556E', 'OPPO CPH2591', 'Máy tính Windows']), brs: L(BRS), people,
+  };
+}
+
+// Dựng phần thân trang thống kê. tab(v) trả link cho nút chọn khoảng ngày; null = nút bấm (dùng trong trang quản trị)
+function statsBody(R, n, tab) {
+  const { tot, byDay, gia, thu, tim, ref, dev, hours, recent, cities, isps, devs, brs, people } = R;
   const T = tot[0] || {};
   const nm = (x) => Number(x || 0).toLocaleString('vi-VN');
   const card = (lab, v, cls = '') => `<div class="card ${cls}"><b>${nm(v)}</b><span>${lab}</span></div>`;
-  const tabs = [[1, 'Hôm nay'], [7, '7 ngày'], [30, '30 ngày'], [90, '90 ngày']].map(([v, l]) => `<a href="?k=${esc(k)}&n=${v}" class="${v === n ? 'on' : ''}">${l}</a>`).join('');
+  const tabs = [[1, 'Hôm nay'], [7, '7 ngày'], [30, '30 ngày'], [90, '90 ngày']].map(([v, l]) => tab ? `<a href="${tab(v)}" class="${v === n ? 'on' : ''}">${l}</a>` : `<button type="button" data-n="${v}" class="${v === n ? 'on' : ''}">${l}</button>`).join('');
   const maxV = Math.max(1, ...byDay.map((r) => r.v || 0));
   const dd = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
-  const dayRows = byDay.map((r) => `<tr><td>${dd(r.d)}</td><td class="bar"><i style="width:${Math.round(((r.v || 0) / maxV) * 100)}%"></i><em>${nm(r.v)}</em></td><td>${nm(r.k)}</td><td>${nm(r.goi)}</td><td>${nm(r.zalo)}</td><td>${nm(r.map)}</td><td>${nm(r.gia)}</td></tr>`).join('') || '<tr><td colspan="7" class="note">Chưa có dữ liệu</td></tr>';
+  const dayRows = byDay.map((r) => `<tr><td>${dd(r.d)}</td><td class="vb"><i style="width:${Math.round(((r.v || 0) / maxV) * 100)}%"></i><em>${nm(r.v)}</em></td><td>${nm(r.k)}</td><td>${nm(r.goi)}</td><td>${nm(r.zalo)}</td><td>${nm(r.map)}</td><td>${nm(r.gia)}</td></tr>`).join('') || '<tr><td colspan="7" class="note">Chưa có dữ liệu</td></tr>';
   const list = (rows, empty) => rows.length ? `<ol>${rows.map((r) => `<li><span>${esc(r.l)}</span><b>${nm(r.c)}</b>${r.u != null ? `<small>${nm(r.u)} khách</small>` : ''}</li>`).join('')}</ol>` : `<p class="note">${empty}</p>`;
   const mob = dev.find((r) => r.m === 1)?.c || 0, pc = dev.find((r) => r.m === 0)?.c || 0;
   const hc = Array.from({ length: 24 }, (_, h) => hours.find((r) => r.h === h)?.c || 0), hm = Math.max(1, ...hc);
   const hourBars = hc.map((c, h) => `<div title="${h}h: ${c} lượt"><i style="height:${Math.round((c / hm) * 100)}%"></i><span>${h % 3 ? '' : h}</span></div>`).join('');
   const LBL = { view: 'Vào web', goi: '📞 Bấm gọi', zalo: '💬 Bấm Zalo', map: '📍 Chỉ đường', fb: 'Facebook', tiktok: 'TikTok', gia: 'Xem giá sửa', thu: 'Xem giá thu', tim: '🔎 Tìm', chep: 'Chép câu hỏi giá' };
   const tm = (ts) => { const x = new Date(ts + H); return `${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')} ${String(x.getUTCDate()).padStart(2, '0')}/${String(x.getUTCMonth() + 1).padStart(2, '0')}`; };
-  const recentRows = recent.map((r) => `<tr class="t-${r.t}"><td>${tm(r.ts)}</td><td>${LBL[r.t] || r.t}</td><td>${esc(r.t === 'view' ? (r.r || 'Gõ thẳng') : r.l)}</td><td>${r.m ? '📱' : '💻'} ${esc(r.dev || '')}</td><td>${esc(r.city || '')}</td><td>${esc(r.isp || '')}</td><td class="sid">${esc(r.ip || '')}</td><td class="sid">${esc(r.s.slice(0, 4))}</td></tr>`).join('') || '<tr><td colspan="8" class="note">Chưa có lượt nào</td></tr>';
+  const dot = (a) => a.filter(Boolean).map(esc).join(' · ');
+  const recentRows = recent.map((r) => `<div class="ev t-${r.t}"><time>${tm(r.ts)}</time><div><b>${LBL[r.t] || esc(r.t)}</b> ${esc(r.t === 'view' ? 'từ ' + (r.r || 'gõ thẳng') : r.l)}<small>${r.m ? '📱' : '💻'} ${dot([r.dev, r.city, r.isp])} <span class="sid">${esc(r.s.slice(0, 4))}</span></small></div></div>`).join('') || '<p class="note">Chưa có lượt nào</p>';
   const uniq = (x) => [...new Set(String(x || '').split(' | ').filter(Boolean))].slice(0, 6).join(', ');
-  const peopleRows = people.map((p) => `<tr><td class="sid">${esc(p.s.slice(0, 4))}</td><td>${tm(p.z)}</td><td>${esc(p.dev || '')}<br><small>${esc([p.os, p.br].filter(Boolean).join(' · '))}</small></td><td>${esc(p.city || '')}<br><small>${esc(p.isp || '')}</small></td><td class="sid">${esc(p.ip || '')}</td><td>${nm(p.v)}</td><td>${p.lh ? `<b class="or">${nm(p.lh)}</b>` : '0'}</td><td class="wrap">${esc(uniq(p.xem))}</td></tr>`).join('') || '<tr><td colspan="8" class="note">Chưa có khách</td></tr>';
+  const peopleRows = people.map((p) => `<div class="kh"><div class="kh1"><span class="sid">${esc(p.s.slice(0, 4))}</span><b>${esc(p.dev || 'Không rõ máy')}</b><time>${tm(p.z)}</time></div>
+<small>${dot([p.os, p.br])}${p.os || p.br ? '<br>' : ''}${dot([p.city, p.isp])} <span class="sid">${esc(p.ip || '')}</span></small>
+<div class="kh2"><span>Vào ${nm(p.v)} lần</span>${p.lh ? `<span class="or">Gọi/Zalo/Đường ${nm(p.lh)}</span>` : ''}</div>${p.xem ? `<div class="kh3">Đã xem: ${esc(uniq(p.xem))}</div>` : ''}</div>`).join('') || '<p class="note">Chưa có khách</p>';
 
-  const body = `
+  return `<div class="tk">
 <nav class="tabs">${tabs}</nav>
 <section class="cards">
 ${card('Lượt vào web', T.v)}${card('Khách (máy khác nhau)', T.k)}
@@ -139,35 +163,51 @@ ${card('Lượt xem giá sửa', T.gia)}${card('Lượt xem giá thu', T.thu)}
 <div><h2>Máy khách muốn bán</h2>${list(thu, 'Chưa có ai xem giá thu.')}</div>
 <div><h2>Khách gõ tìm</h2>${list(tim, 'Chưa có ai tìm kiếm.')}</div>
 <div><h2>Khách vào từ đâu</h2>${list(ref, 'Chưa có dữ liệu.')}</div>
-</div>
-<div class="grid">
 <div><h2>Khách ở đâu</h2>${list(cities, 'Chưa có dữ liệu.')}</div>
 <div><h2>Nhà mạng</h2>${list(isps, 'Chưa có dữ liệu.')}</div>
 <div><h2>Khách dùng máy gì</h2>${list(devs, 'Chưa có dữ liệu.')}</div>
 <div><h2>Mở web bằng</h2>${list(brs, 'Chưa có dữ liệu.')}</div>
 </div>
 <h2>Từng khách</h2>
-<p class="note">Mỗi dòng là một máy khách (mã 4 ký tự). Vị trí đoán theo IP nên chỉ đúng tới tỉnh/thành, có khi lệch (nhất là mạng 4G).</p>
-<div class="scroll"><table class="recent"><tr><th>Mã</th><th>Lần cuối</th><th>Máy</th><th>Khu vực · mạng</th><th>IP</th><th>Lượt vào</th><th>Gọi/Zalo/Đường</th><th>Đã xem</th></tr>${peopleRows}</table></div>
+<p class="note">Mỗi ô là một máy khách (mã 4 ký tự). Vị trí đoán theo IP nên chỉ đúng tới tỉnh/thành, có khi lệch (nhất là mạng 4G).</p>
+<div class="khs">${peopleRows}</div>
 <h2>Hoạt động gần đây</h2>
-<div class="scroll"><table class="recent"><tr><th>Giờ</th><th>Việc</th><th>Chi tiết</th><th>Máy</th><th>Khu vực</th><th>Mạng</th><th>IP</th><th>Mã</th></tr>${recentRows}</table></div>
+<div class="evs">${recentRows}</div>
 <p class="note">Máy đang mở trang này sẽ không bị tính vào thống kê. Giờ theo giờ Việt Nam.</p>
-<script>try{localStorage.setItem("thno","1")}catch(e){}</script>`;
+</div>`;
+}
+
+// CSS thống kê, gói trong .tk để dùng chung cho /thong-ke và trang quản trị
+const STATS_CSS = `
+.tk{--card:#17171a;--line:#2a2a2f;--tx:#f2f2f3;--mu:#9a9aa3;--or:#ff7a1a}
+.tk h2{font-size:15px;margin:20px 0 8px;color:var(--or)}
+.tk .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tk .tabs a,.tk .tabs button{font:inherit;cursor:pointer;background:none;color:var(--tx);text-decoration:none;padding:7px 14px;border:1px solid var(--line);border-radius:99px}.tk .tabs .on{background:var(--or);border-color:var(--or);color:#000;font-weight:600}
+.tk .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.tk .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.tk .card b{display:block;font-size:24px}.tk .card span{color:var(--mu);font-size:12.5px}.tk .card.hot b{color:var(--or)}
+.tk .note{color:var(--mu);font-size:13px}.tk .scroll{overflow-x:auto}.tk table{border-collapse:collapse;width:100%;font-size:13.5px}.tk td,.tk th{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.tk th{color:var(--mu);font-weight:500}
+.tk .vb{position:relative;min-width:100px}.tk .vb i{position:absolute;left:0;top:6px;bottom:6px;background:#ff7a1a33;border-radius:4px}.tk .vb em{position:relative;font-style:normal}
+.tk .hours{display:flex;gap:2px;height:110px;align-items:flex-end;background:var(--card);border-radius:12px;padding:8px 8px 20px}.tk .hours div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.tk .hours i{background:var(--or);border-radius:3px 3px 0 0;min-height:1px}.tk .hours span{position:absolute;bottom:-17px;font-size:11px;color:var(--mu)}
+.tk .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 20px}.tk ol{margin:0;padding-left:22px}.tk li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}.tk li span{flex:1;min-width:0;overflow-wrap:anywhere}.tk li small{color:var(--mu);white-space:nowrap}
+.tk .or{color:var(--or)}.tk .sid{color:var(--mu);font-family:monospace;font-size:12px}
+.tk .khs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.tk .kh{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:13.5px}
+.tk .kh1{display:flex;gap:8px;align-items:baseline}.tk .kh1 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk .kh1 time{color:var(--mu);font-size:12px;white-space:nowrap}
+.tk .kh small{display:block;color:var(--mu);margin-top:2px}.tk .kh2{display:flex;gap:12px;margin-top:5px;font-weight:600}.tk .kh3{margin-top:4px;color:var(--tx);opacity:.85;font-size:13px}
+.tk .evs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 11px}.tk .ev{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.tk .ev:last-child{border:0}.tk .ev time{color:var(--mu);font-size:12px;white-space:nowrap;width:76px;flex:none;padding-top:1px}.tk .ev>div{flex:1;min-width:0;overflow-wrap:anywhere}.tk .ev small{display:block;color:var(--mu)}
+.tk .t-goi b,.tk .t-zalo b,.tk .t-map b{color:var(--or)}
+`;
+
+async function stats(url, env) {
+  const k = url.searchParams.get('k') || '';
+  if ((await sha(k)) !== KEY_HASH) return html(page('Thống kê', '<p class="note">Link không đúng. Dùng đúng link thống kê tiệm đã được gửi.</p>'), 403);
+  if (!env.DB) return html(page('Thống kê', '<p class="note">Chưa nối kho dữ liệu (biến DB) trong Cloudflare Pages.</p>'));
+  const n = [1, 7, 30, 90].includes(+url.searchParams.get('n')) ? +url.searchParams.get('n') : 7;
+  const body = statsBody(await statsData(env.DB, n), n, (v) => `?k=${esc(k)}&n=${v}`) + '<script>try{localStorage.setItem("thno","1")}catch(e){}</script>';
   return html(page('Thống kê khách – TrungHieuStore', body));
 }
 
 function page(title, body) {
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><style>
-:root{--bg:#0b0b0c;--card:#17171a;--line:#2a2a2f;--tx:#f2f2f3;--mu:#9a9aa3;--or:#ff7a1a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:1000px;margin:auto}
-h1{font-size:20px;margin:4px 0 12px}h1 span{color:var(--or)}h2{font-size:16px;margin:22px 0 8px;color:var(--or)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs a{color:var(--tx);text-decoration:none;padding:7px 14px;border:1px solid var(--line);border-radius:99px}.tabs a.on{background:var(--or);border-color:var(--or);color:#000;font-weight:600}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.card b{display:block;font-size:26px}.card span{color:var(--mu);font-size:13px}.card.hot b{color:var(--or)}
-.note{color:var(--mu);font-size:13px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mu);font-weight:500}
-.bar{position:relative;min-width:120px}.bar i{position:absolute;left:0;top:6px;bottom:6px;background:#ff7a1a33;border-radius:4px}.bar em{position:relative;font-style:normal}
-.hours{display:flex;gap:2px;height:110px;align-items:flex-end;background:var(--card);border-radius:12px;padding:8px 8px 20px}.hours div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.hours i{background:var(--or);border-radius:3px 3px 0 0;min-height:1px}.hours span{position:absolute;bottom:-17px;font-size:11px;color:var(--mu)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 20px}ol{margin:0;padding-left:22px}li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}li span{flex:1}li small{color:var(--mu)}
-.recent td:nth-child(3),.recent td.wrap{white-space:normal;min-width:160px}.recent small{color:var(--mu)}.or{color:var(--or)}.sid{color:var(--mu);font-family:monospace}.t-goi td:nth-child(2),.t-zalo td:nth-child(2),.t-map td:nth-child(2){color:var(--or);font-weight:600}
+*{box-sizing:border-box}body{margin:0;background:#0b0b0c;color:#f2f2f3;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:1000px;margin:auto}
+h1{font-size:20px;margin:4px 0 12px}h1 span{color:#ff7a1a}.note{color:#9a9aa3;font-size:13px}${STATS_CSS}
 </style></head><body><h1><span>TrungHieuStore</span> · Thống kê khách vào web</h1>${body}</body></html>`;
 }
 
@@ -238,6 +278,11 @@ async function api(request, env, ns) {
     if (n.length < 6 || n.length > 60) return J({ ok: false, err: 'Mật khẩu mới phải từ 6 ký tự' }, 400);
     await db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('pw',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(await sha('apple49:' + n)).run();
     return J({ ok: true });
+  }
+  if (b.act === 'thong-ke') {
+    const n = [1, 7, 30, 90].includes(+b.n) ? +b.n : 7;
+    const R = ns ? statsDemo(n) : await statsData(db, n);
+    return J({ ok: true, html: statsBody(R, n, null), css: STATS_CSS, mau: !!ns });
   }
   if (b.act === 'lich-su') return J({ ok: true, ls: (await db.prepare(`SELECT ts,k,cu,moi FROM gia_ls${ns} ORDER BY id DESC LIMIT 300`).all()).results });
   if (b.act === 'web') {
