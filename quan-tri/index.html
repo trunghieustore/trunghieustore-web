@@ -295,13 +295,8 @@ function secGia(){
   const tabs=D.brands.map(b=>[b.b,b.n]).concat([["fid","Face ID"],["thu","Thu mua"],["da","Giá đã sửa"+(nO?" ("+nO+")":"")]]);
   if(!tabs.some(t=>t[0]===ui.b))ui.b="iphone";
   $("#sub").innerHTML=`<div class="chips" id="tb">${tabs.map(([k,n],i)=>(i===D.brands.length?'<span class="sep"></span>':"")+`<button data-b="${k}" aria-pressed="${k===ui.b}">${esc(n)}</button>`).join("")}</div>
-  <div class="chips sv" id="sv"></div>
-  <div class="tools"><input id="q" type="search" placeholder="Tìm máy, gõ tắt được: 14 prm pin, ss a55 man…" value="${esc(ui.q)}"><button class="hb" id="hb">Cách ghi giá</button></div>
-  <div class="help${ui.help?" on":""}" id="help">Bấm vào ô để sửa, như Excel. Ô đang sửa được tô sáng cả hàng (máy) và cột (linh kiện) cho đỡ nhầm. Gõ <code>1tr2</code> = 1.200.000đ, <code>1tr25</code> = 1.250.000đ, <code>700k</code> hoặc <code>700</code> = 700.000đ. Xoá trống = “Liên hệ”, <code>het</code> = “Tạm hết hàng”, <code>0</code> = “Miễn phí”. Enter xuống ô dưới, Tab sang phải. Giá gạch web tự tính.
-  <div class="legend"><span><i style="background:#4a2a0c"></i>Vừa sửa, chưa lưu</span><span><i style="background:#163626"></i>Đã sửa (khác giá gốc)</span><span><i style="background:repeating-linear-gradient(135deg,#111114 0 3px,#2a2a30 3px 6px)"></i>Máy không có mục này</span></div></div>`;
+  <div class="chips sv" id="sv"></div>`;
   $("#tb").onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.b=b.dataset.b;ui.q="";secGia();};
-  $("#hb").onclick=()=>{ui.help=!ui.help;$("#help").classList.toggle("on",ui.help);};
-  const qi=$("#q");qi.oninput=()=>{ui.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(gBody,200);};
   const w=$("#main");
   onEv(w,"focusin",e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;setTimeout(()=>i.select(),0);info(i);cross(i);});
   w.oninput=e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;const v=parse(i.value),td=i.parentNode,k=i.dataset.k;
@@ -323,7 +318,7 @@ function gBody(){const w=$("#main"),Q=qParse(ui.q),q=Q.t,sv=$("#sv");
   if(ui.s!=="all"&&!svs.includes(ui.s))ui.s="all";
   const sOn=Q.s&&svs.includes(Q.s)?Q.s:ui.s;
   sv.innerHTML=[["all","Tất cả mục"]].concat(svs.map(s=>[s,SVL[s]])).map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===sOn}">${n}</button>`).join("");
-  sv.onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.s=b.dataset.s;if(Q.s){ui.q=q;$("#q").value=q;}gBody();};
+  sv.onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.s=b.dataset.s;gBody();};
   const cols=columns(br,sOn==="all"?svs:[sOn]);
   const groups=[];for(const c of cols){const g=groups[groups.length-1];if(g&&g.s===c.s)g.n++;else groups.push({s:c.s,n:1});}
   let rows="",last=null,shown=0;
