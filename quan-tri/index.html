@@ -222,7 +222,7 @@ async function start(){
   render();}
 
 /* ---------- Khung chung ---------- */
-const SECS=[["gia","Bảng giá"],["ten","Tên & mô tả"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["banner","Banner"],["trang","Sửa trang"],["ls","Đã sửa & lịch sử"]];
+const SECS=[["gia","Bảng giá"],["tk","Thống kê khách"],["ten","Tên & mô tả"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["banner","Banner"],["trang","Sửa trang"],["ls","Đã sửa & lịch sử"]];
 const cntP=()=>Object.keys(P).length;
 const dirtyW=()=>JSON.stringify(WD)!==JSON.stringify(WS);
 function render(){
@@ -237,7 +237,7 @@ function render(){
   $("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.sec=b.dataset.sec;render();};
   $("#undo").onclick=()=>{P={};WD=clone(WS);toast("Đã bỏ các thay đổi chưa lưu");render();};
   $("#save").onclick=save;$("#cmpb").onclick=soSanh;
-  ({gia:secGia,ten:secTen,tiem:secTiem,mau:secMau,anh:secAnh,banner:secBanner,trang:secTrang,ls:secLs})[ui.sec]();
+  ({gia:secGia,ten:secTen,tiem:secTiem,mau:secMau,anh:secAnh,banner:secBanner,trang:secTrang,tk:secTk,ls:secLs})[ui.sec]();
   barSync();}
 function barSync(){const n=cntP(),w=dirtyW(),a=document.activeElement;
   $("#save").disabled=!(n||w);$("#undo").style.display=n||w?"":"none";$("#cmpb").style.display=n||w?"":"none";
@@ -641,6 +641,18 @@ function dsChg(){const W=WD,it=[];
   m.querySelector("#cl").onclick=()=>{m.remove();secTrang();};
   m.onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;WD[b.dataset.t].splice(+b.dataset.i,1);if(!WD[b.dataset.t].length)delete WD[b.dataset.t];m.remove();barSync();dsChg();};}
 const tx=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent.slice(0,50);};
+
+/* ================= THỐNG KÊ KHÁCH ================= */
+function secTk(){$("#sub").innerHTML="";try{localStorage.setItem("thno","1")}catch(e){}
+  $("#main").innerHTML=`<div class="pg"><div class="loading"><i></i>Đang tải thống kê…</div></div>`;loadTk(ui.tn||7);}
+async function loadTk(n){ui.tn=n;const tb=document.querySelector(".tk .tabs");if(tb)tb.style.opacity=".5";
+  try{const j=await api({act:"thong-ke",n});if(ui.sec!=="tk")return;const sc=$("#main").scrollTop;
+    $("#main").innerHTML=`<style>${j.css}</style><div class="pg">${j.mau?`<div class="thu" style="margin-bottom:10px">Bản xem thử: đây là số liệu mẫu để xem cách trình bày. Lên web thật sẽ hiện khách thật.</div>`:""}<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><h2 style="flex:1;margin:0">Thống kê khách vào web</h2><button class="btn sec sm" id="tkr">↻ Làm mới</button></div>${j.html}</div>`;
+    $("#main").scrollTop=sc;
+    $("#main").querySelector(".tk .tabs").onclick=e=>{const b=e.target.closest("[data-n]");if(b)loadTk(+b.dataset.n);};
+    $("#tkr").onclick=()=>{loadTk(n);toast("Đã cập nhật số mới nhất");};}
+  catch(e){if(ui.sec!=="tk")return;if(e.code===403){localStorage.removeItem("qtpw");return loginView("Mật khẩu đã đổi, đăng nhập lại.");}
+    $("#main").innerHTML=`<div class="pg"><div class="loading">Chưa tải được thống kê: ${esc(e.message)}<br><br><button class="btn sec" id="tkr">Thử lại</button></div></div>`;$("#tkr").onclick=()=>loadTk(n);}}
 
 /* ================= 7. ĐÃ SỬA & LỊCH SỬ ================= */
 function secLs(){$("#sub").innerHTML="";
