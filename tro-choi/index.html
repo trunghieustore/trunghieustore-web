@@ -141,7 +141,7 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
   <p class="sub">Mini game nghề sửa điện thoại, <b>điều khiển bằng ngón tay</b> qua camera trước. Cày cấp từ Thợ học việc lên Huyền thoại Apple49!</p>
   <div class="box rankBox"><div class="ic" id="mRkIc">🔧</div><div style="flex:1"><small>Cấp bậc của bạn</small><b id="mRk">Học việc</b><div class="big"><i id="mXp"></i></div><small id="mXpT"></small></div></div>
   <div class="stats"><div><b id="mBest">0</b><small>Điểm cao nhất</small></div><div><b id="mCoin">0</b><small>Xu 🪙</small></div><div><b id="mFixed">0</b><small>Máy đã sửa</small></div></div>
-  <div class="mode new"><div class="mh"><span class="mi">🏙</span><div><b>Thợ Sửa 3D <span class="tag">MỚI NHẤT</span></b><small>Đi lại trong khu phố 3D làm nhiệm vụ: giao máy cho khách, nhặt linh kiện, bắt máy dựng. <b>Di chuyển bằng tay</b>: đưa tay lên để đi, sang trái/phải để rẽ, bật ngón để nhảy. Đã xong: <b id="m3Done">0</b> nhiệm vụ</small></div></div>
+  <div class="mode new"><div class="mh"><span class="mi">🏙</span><div><b>Thợ Sửa 3D <span class="tag">MỚI NHẤT</span></b><small>Đi lại trong khu phố 3D làm nhiệm vụ: giao máy cho khách, nhặt linh kiện, bắt máy dựng. <b>Điều khiển bằng tay</b>: 👆 gõ ngón liên tục như bấm phím = đi, tay yên = dừng · 👋 vẩy trái/phải = quay · ✊ nắm tay rồi vẩy lên = nhảy. Đã xong: <b id="m3Done">0</b> nhiệm vụ</small></div></div>
     <button class="btn main" id="b3dCam">📷 Chơi bằng camera (x1.5 KN)</button>
     <button class="btn" id="b3dTouch">👆 Chơi bằng cần ảo / phím</button></div>
   <div class="mode new"><div class="mh"><span class="mi">🦸</span><div><b>Thợ Sửa Bay <span class="tag">MỚI</span></b><small>Camera ở trên, game ở dưới. <b>Dây con rối</b> nối ngón tay với thợ sửa: thợ sửa <b>chạy liên tục dưới đất</b>, chỉ cần <b>chụm rồi bật mở ngón cái + trỏ để nhảy</b>, càng chạy càng nhanh, làm nhiệm vụ nhận iPhone tới 18 Pro Max. Kỷ lục: <b id="mRunBest">0</b> m</small></div></div>
@@ -539,7 +539,7 @@ function openTest() {
   $('chk').innerHTML = TOOLS.map(t => `<div data-k="${t.k}"><span>${t.g}</span>${t.n}</div>`).join('');
   if (!$('testRunHint').dataset.run) $('testRunHint').dataset.run = $('testRunHint').innerHTML;
   $('testRunHint').hidden = nextGame === 'fall';
-  if (nextGame === '3d') $('testRunHint').innerHTML = '🏙 <b>Thợ Sửa 3D:</b> giữ bàn tay ở <b>giữa khung</b>: <b>đưa lên = đi tới</b>, hạ xuống = dừng/lùi, <b>sang trái/phải = rẽ</b>. Chụm rồi bật mở ngón cái + trỏ = nhảy.';
+  if (nextGame === '3d') $('testRunHint').innerHTML = '🏙 <b>Thợ Sửa 3D:</b> 👆 <b>gõ các ngón tay liên tục như bấm bàn phím = ĐI</b> (gõ nhanh = chạy nhanh), để tay yên = dừng. 👋 <b>Vẩy tay sang trái/phải = quay</b> góc nhìn theo hướng đó. ✊ <b>Nắm tay rồi vẩy lên = NHẢY</b>.';
   else if (nextGame === 'run') $('testRunHint').innerHTML = $('testRunHint').dataset.run || $('testRunHint').innerHTML;
   tested.clear(); show('sTest');
 }
@@ -981,6 +981,6 @@ function loop(now) {
 requestAnimationFrame(t => { lastT = t; loop(t); });
 </script>
 <script src="chay.js?v=9"></script>
-<script src="3d.js?v=2"></script>
+<script src="3d.js?v=3"></script>
 </body>
 </html>

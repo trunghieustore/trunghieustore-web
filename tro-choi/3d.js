@@ -121,11 +121,12 @@
     }
     // cây + đèn đường dọc vỉa hè
     const trunk = M(0x7c4a21), leaf = M(0x2f8a3e), pole = M(0x444444), lamp = new T.MeshBasicMaterial({color:0xffe9a8});
+    const trees = [];
     for (let k = -2; k <= 2; k++) for (let d = -66; d <= 66; d += 22) {
       for (const [x, z] of [[k * ROAD + 5.2, d + 7], [d + 7, k * ROAD - 5.2]]) {
         if (Math.random() < .5) {
           const t1 = new T.Mesh(new T.CylinderGeometry(.18, .25, 2, 6), trunk); t1.position.set(x, 1, z); scene.add(t1);
-          const t2 = new T.Mesh(new T.ConeGeometry(1.3, 2.8, 7), leaf); t2.position.set(x, 3.2, z); scene.add(t2);
+          const t2 = new T.Mesh(new T.ConeGeometry(1.3, 2.8, 7), leaf); t2.position.set(x, 3.2, z); scene.add(t2); trees.push({x, z, m:[t1, t2]});
         } else {
           const p1 = new T.Mesh(new T.CylinderGeometry(.08, .1, 4, 6), pole); p1.position.set(x, 2, z); scene.add(p1);
           const p2 = new T.Mesh(new T.SphereGeometry(.3, 8, 6), lamp); p2.position.set(x, 4.1, z); scene.add(p2);
@@ -154,7 +155,7 @@
       return {...n, g, ex, sp};
     });
     const cam = new T.PerspectiveCamera(62, 1, .1, 200);
-    return {scene, cam, boxes, spots, marker, arrow, hero, carry, npcs, items:[], foes:[]};
+    return {scene, cam, trees, boxes, spots, marker, arrow, hero, carry, npcs, items:[], foes:[]};
   }
   // Anh thợ sửa: mũ cam "49", áo cam, tạp dề nâu, balo đồ nghề
   function makeHero() {
@@ -192,7 +193,7 @@
     }
     const r = Q.renderer;
     Object.assign(Q, {on:true, paused:false, mode, t:0, x:-14, z:-9, y:0, vy:0, yaw:0, speed:0, jumps:0, walk:0,
-      done:0, coins:0, xp:0, parts:0, ctl:{turn:0, fwd:0}, joy:null, pMin:null, handT:0, ctlIdx:-1, jumpFx:0,
+      done:0, coins:0, xp:0, parts:0, ctl:{turn:0, fwd:0}, joy:null, ctlIdx:-1, jumpFx:0, yawPend:0, G:newG(),
       pr:Math.min(devicePixelRatio || 1, 1.5), slow:0, fr:0, prizes:[]});
     r.setPixelRatio(Q.pr);
     running = false; lastGame = '3d';
@@ -337,11 +338,72 @@
     const sc = Math.max(L.camW / vw, L.camH / vh), sw = L.camW / sc, sh = L.camH / sc, sx = (vw - sw) / 2, sy = (vh - sh) / 2;
     return p => [L.camX + L.camW - (p.x * vw - sx) * sc, (p.y * vh - sy) * sc];
   }
-  // Cần lái bằng tay: vùng giữa camera
-  const JC = {x:.5, y:.55, rx:.17, ry:.14};
-  function pinchOpen(lm) {
-    const vw = video.videoWidth || 640, vh = video.videoHeight || 480, d = (a, b) => Math.hypot((a.x - b.x) * vw, (a.y - b.y) * vh);
-    return clamp((d(lm[4], lm[8]) / (d(lm[0], lm[9]) || 1) - .22) / .7, 0, 1);
+  /* ---------------- Cử chỉ tay ----------------
+     👆 gõ ngón liên tục (như bấm phím) = đi tới, tay đứng yên = dừng
+     👋 vẩy sang trái/phải = quay 90° (góc nhìn quay theo)
+     ✊ nắm tay rồi vẩy lên = nhảy                                   */
+  const GS = [1, .78, .6]; // hệ số ngưỡng theo độ nhạy (Vừa / Nhạy / Rất nhạy)
+  const TIPS = [[8, 5], [12, 9], [16, 13], [20, 17]];
+  function newG() {
+    let sv = 0; try { sv = Math.max(0, Math.min(2, +localStorage.getItem('th_sens') || 0)); } catch (e) {}
+    return {sens:sv, lm:null, t:0, s:0, hist:[], vec:null, act:0, nf:.5, walk:0, fistT:-9, cool:0, jcool:0, lastDir:0, lastSwT:-9, flash:null, flashT:0, trail:[]};
+  }
+  function gestureCtl(h) {
+    const G = Q.G, lm = h.lm;
+    if (lm === G.lm) return; // chưa có khung camera mới
+    const now = performance.now() / 1000, fdt = G.t ? clamp(now - G.t, .008, .2) : .033;
+    G.lm = lm; G.t = now;
+    const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+    const P = i => ({x:(1 - lm[i].x) * vw, y:lm[i].y * vh, z:lm[i].z * vw}); // soi gương như màn hình
+    const w = P(0), m5 = P(5), m9 = P(9), m17 = P(17);
+    const ps = Math.hypot(w.x - m9.x, w.y - m9.y) || 1;
+    G.s = G.s ? G.s + (ps - G.s) * .25 : ps;
+    const s = G.s, k = GS[G.sens] || 1;
+    const c = {t:now, x:(w.x + m5.x + m9.x + m17.x) / 4, y:(w.y + m5.y + m9.y + m17.y) / 4};
+    G.palmPt = c;
+    G.trail.push(c); while (G.trail.length && now - G.trail[0].t > .35) G.trail.shift();
+    G.hist.push(c); while (G.hist.length > 1 && now - G.hist[0].t > .28) G.hist.shift();
+    const o = G.hist[0], dx = (c.x - o.x) / s, dy = (c.y - o.y) / s;
+    const prev = G.trail.length > 1 ? G.trail[G.trail.length - 2] : c, pv = Math.hypot(c.x - prev.x, c.y - prev.y) / s / fdt;
+    // ✊ nắm tay (4 ngón gập)
+    const f = h.f || [1, 1, 1, 1, 1], fist = !f[1] && !f[2] && !f[3] && !f[4];
+    if (fist) G.fistT = now;
+    G.fist = fist;
+    // ✊ + vẩy lên = nhảy
+    if (now > G.jcool && now - G.fistT < .55 && -dy > .85 * k && -dy > Math.abs(dx) * 1.2) {
+      jump(); G.jcool = now + .45; G.cool = Math.max(G.cool, now + .3); G.hist = [c]; G.flash = '⤒ NHẢY'; G.flashT = now;
+    }
+    // 👋 vẩy trái / phải = quay
+    else if (now > G.cool && Math.abs(dx) > 1.05 * k && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      const dir = Math.sign(dx);
+      if (dir === -G.lastDir && now - G.lastSwT < 1.1) { G.hist = [c]; } // tay đưa về chỗ cũ: bỏ qua
+      else {
+        Q.yawPend += -dir * Math.PI / 2; G.lastDir = dir; G.lastSwT = now; G.cool = now + .38; G.hist = [c];
+        G.flash = dir < 0 ? '⟲ QUẸO TRÁI' : 'QUẸO PHẢI ⟳'; G.flashT = now; sfx('step');
+      }
+    }
+    // 👆 gõ ngón = đi: đo cử động riêng của từng ngón so với gốc ngón (bỏ phần cả bàn tay xoay/dời)
+    const v = TIPS.map(([t, m]) => { const a = P(t), b = P(m); return [(a.x - b.x) / s, (a.y - b.y) / s, (a.z - b.z) / s * .6]; });
+    if (G.vec) {
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) v[i][j] = G.vec[i][j] + (v[i][j] - G.vec[i][j]) * .4; // lọc rung
+      const d = v.map((x, i) => x.map((y, j) => y - G.vec[i][j]));
+      const mean = [0, 1, 2].map(j => (d[0][j] + d[1][j] + d[2][j] + d[3][j]) / 4);
+      let act = 0; for (const x of d) act += Math.hypot(x[0] - mean[0] * .6, x[1] - mean[1] * .6, x[2] - mean[2] * .6);
+      let rate = act / fdt;
+      if (pv > 2.2) rate *= .15; // đang vẩy cả tay: không tính là gõ ngón
+      if (now - G.fistT < .3) rate = 0; // đang nắm tay để nhảy
+      G.act += (rate - G.act) * (1 - Math.exp(-fdt * 6));
+      // nền nhiễu tự thích nghi theo bàn tay/camera của từng người
+      // 1 giây đầu khi tay vào khung: dò nhanh độ rung của camera; sau đó chỉ nâng nền khi gần mức rung
+      if (G.calT == null) G.calT = now;
+      G.cal = now - G.calT < 1;
+      if (G.cal) G.nf += (G.act - G.nf) * (1 - Math.exp(-fdt * 4));
+      else if (G.act < G.nf) G.nf += (G.act - G.nf) * (1 - Math.exp(-fdt * 3));
+      else if (G.act < G.nf * 1.3 + .15) G.nf += (G.act - G.nf) * (1 - Math.exp(-fdt * .5));
+      const e = G.cal ? 0 : G.act - G.nf * 1.15 - .25 * k;
+      G.walk = clamp(e / (2 * k), 0, 1);
+    }
+    G.vec = v;
   }
   function jump() { if (!Q || Q.jumps >= 2) return; Q.vy = Q.jumps ? 7 : 8.5; Q.jumps++; Q.jumpFx = .3; sfx('step'); }
 
@@ -370,16 +432,9 @@
     if (Q.mode === 'cam') {
       const hs = HAND.hands || [];
       if (hs.length) {
-        const h = hs[hs.length - 1], lm = h.lm; Q.ctlIdx = hs.length - 1;
-        const px = 1 - (lm[0].x + lm[5].x + lm[9].x + lm[17].x) / 4, py = (lm[0].y + lm[5].y + lm[9].y + lm[17].y) / 4;
-        Q.palm = {x:px, y:py};
-        const dz = v => Math.abs(v) < .2 ? 0 : (v - Math.sign(v) * .2) / .8;
-        turn = dz(clamp((px - JC.x) / JC.rx, -1, 1)); fwd = dz(clamp((JC.y - py) / JC.ry, -1, 1));
-        const t = pinchOpen(lm); Q.handT = t;
-        if (Q.pMin == null) Q.pMin = t;
-        if (t < Q.pMin) Q.pMin = t; else Q.pMin += (t - Q.pMin) * (1 - Math.exp(-dt * 2.5));
-        if (t - Q.pMin > .4 && t > .5) { jump(); Q.pMin = t; }
-      } else { Q.ctlIdx = -1; Q.palm = null; }
+        const h = hs[hs.length - 1]; Q.ctlIdx = hs.length - 1;
+        gestureCtl(h); fwd = Q.G.walk;
+      } else { Q.ctlIdx = -1; Q.G.walk = 0; Q.G.act *= .9; Q.G.lm = null; Q.G.vec = null; Q.G.calT = null; Q.G.hist = []; Q.G.trail = []; Q.G.palmPt = null; }
     } else if (Q.joy) {
       const jb = joyBase(), dx = (Q.joy.x - Q.joy.x0) / jb.r, dy = (Q.joy.y0 - Q.joy.y) / jb.r;
       turn = clamp(dx, -1, 1); fwd = clamp(dy, -1, 1);
@@ -389,6 +444,7 @@
     Q.ctl = {turn, fwd};
     // di chuyển kiểu xe tăng: rẽ + đi tới/lùi
     Q.yaw -= turn * 2.4 * dt;
+    { const st = Q.yawPend * (1 - Math.exp(-dt * 7)); Q.yaw += st; Q.yawPend -= st; }
     const target = fwd > 0 ? fwd * 8.5 : fwd * 3;
     Q.speed += (target - Q.speed) * (1 - Math.exp(-dt * 8));
     Q.x += Math.sin(Q.yaw) * Q.speed * dt; Q.z += Math.cos(Q.yaw) * Q.speed * dt;
@@ -426,9 +482,19 @@
     hero.body.position.y = Q.y > .05 ? 0 : Math.abs(Math.sin(Q.walk)) * .08 * Math.min(1, Math.abs(Q.speed) / 4);
     // camera theo sau lưng
     const fx = Math.sin(Q.yaw), fz = Math.cos(Q.yaw), cam = w.cam, k = 1 - Math.exp(-(Q.dtc || .016) * 6);
-    const want = {x:Q.x - fx * 7.5, y:Q.y + 4.6, z:Q.z - fz * 7.5};
+    // kéo camera lại gần khi sau lưng có nhà, để không bị che
+    let D = 7.5;
+    for (let d = 1; d <= 7.5; d += .5) if (blocked(Q.x - fx * d, Q.z - fz * d, .5)) { D = Math.max(1.8, d - .7); break; }
+    const want = {x:Q.x - fx * D, y:Q.y + 4.6 + (7.5 - D) * .35, z:Q.z - fz * D};
     if (!Q.camInit) { cam.position.set(want.x, want.y, want.z); Q.camInit = true; }
-    cam.position.x += (want.x - cam.position.x) * .12; cam.position.y += (want.y - cam.position.y) * .12; cam.position.z += (want.z - cam.position.z) * .12;
+    const cl = D < 7.5 ? .3 : .12;
+    cam.position.x += (want.x - cam.position.x) * cl; cam.position.y += (want.y - cam.position.y) * cl; cam.position.z += (want.z - cam.position.z) * cl;
+    // ẩn cây nằm giữa camera và nhân vật
+    { const ax = cam.position.x, az = cam.position.z, bx = Q.x - ax, bz = Q.z - az, L2 = bx * bx + bz * bz || 1;
+      for (const tr of w.trees) {
+        const u = clamp(((tr.x - ax) * bx + (tr.z - az) * bz) / L2, 0, 1), ex = ax + bx * u - tr.x, ez = az + bz * u - tr.z;
+        const vis = ex * ex + ez * ez > 2.6 || u > .97; if (tr.m[1].visible !== vis) tr.m[0].visible = tr.m[1].visible = vis;
+      } }
     cam.lookAt(Q.x + fx * 3, Q.y + 1.6, Q.z + fz * 3);
     // mục tiêu + mũi tên
     const tg = Q.m && !Q.m.finished ? missionTarget() : null;
@@ -462,27 +528,37 @@
       ctx.fillStyle = '#fff'; for (const p of pts) { ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, 7); ctx.fill(); }
       h.pts = pts;
     }
-    // cần lái: vòng giữa + chấm lòng bàn tay
-    const c = P({x:1 - JC.x, y:JC.y}), rx = Math.abs(P({x:1 - JC.x - JC.rx, y:JC.y})[0] - c[0]), ry = Math.abs(P({x:.5, y:JC.y + JC.ry})[1] - c[1]);
-    ctx.strokeStyle = 'rgba(255,176,32,.85)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
-    ctx.beginPath(); ctx.ellipse(c[0], c[1], rx, ry, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(255,176,32,.15)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], rx * .2, ry * .2, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#ffb020'; ctx.font = F(900, 13); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('▲ ĐI TỚI', c[0], c[1] - ry - 12); ctx.fillText('▼ dừng / lùi', c[0], c[1] + ry + 12);
-    ctx.fillText('◀ rẽ', c[0] - rx - 22, c[1]); ctx.fillText('rẽ ▶', c[0] + rx + 22, c[1]);
-    if (Q.palm) {
-      const p = P({x:1 - Q.palm.x, y:Q.palm.y});
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
-      ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke();
+    const G = Q.G, now = performance.now() / 1000;
+    const M = p => P({x:1 - p.x / (video.videoWidth || 640), y:p.y / (video.videoHeight || 480)});
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // vệt lòng bàn tay (thấy rõ cú vẩy)
+    if (G.trail.length > 1) {
+      ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,176,32,.9)'; ctx.lineWidth = 6; ctx.beginPath();
+      G.trail.forEach((p, i) => { const q = M(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.lineCap = 'butt';
+    }
+    if (G.palmPt) {
+      const q = M(G.palmPt); ctx.fillStyle = G.fist ? '#ef4444' : '#ff7a1a'; ctx.beginPath(); ctx.arc(q[0], q[1], 10, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+      if (G.fist) { ctx.fillStyle = '#fff'; ctx.font = F(900, 13); ctx.fillText('✊ vẩy lên = NHẢY', q[0], q[1] - 24); }
     } else {
       ctx.fillStyle = 'rgba(22,19,17,.82)'; rr(W / 2 - 140, L.camH / 2 - 22, 280, 44, 14); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = F(800, 14); ctx.fillText('✋ Đưa bàn tay vào giữa khung', W / 2, L.camH / 2);
+      ctx.fillStyle = '#fff'; ctx.font = F(800, 14); ctx.fillText('✋ Đưa bàn tay vào khung', W / 2, L.camH / 2);
     }
-    // nhảy: vạch ngón cái ↔ trỏ
-    const ch = Q.ctlIdx >= 0 && hs[Q.ctlIdx];
-    if (ch && ch.pts) { const a = ch.pts[4], b = ch.pts[8]; ctx.lineCap = 'round'; ctx.strokeStyle = Q.jumpFx > 0 ? '#22c55e' : '#ffb020'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.lineCap = 'butt'; }
-    ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(L.camX + 8, 8 + (SAt()), 230, 22, 11); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = F(800, 11); ctx.textAlign = 'left'; ctx.fillText('🔴 TRỰC TIẾP · bật mở 🤏 = NHẢY', L.camX + 16, 19 + SAt());
+    // chữ báo cú vẩy / nhảy
+    if (G.flash && now - G.flashT < .7) {
+      ctx.globalAlpha = 1 - (now - G.flashT) / .7;
+      ctx.fillStyle = 'rgba(255,122,26,.92)'; rr(W / 2 - 110, L.camH * .32 - 26, 220, 52, 16); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = F(900, 24); ctx.fillText(G.flash, W / 2, L.camH * .32); ctx.globalAlpha = 1;
+    }
+    // thước "gõ ngón = đi"
+    const bw = Math.min(260, L.camW - 40), bx = W / 2 - bw / 2, by = L.camH - 40;
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(bx - 8, by - 22, bw + 16, 40, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(bx, by + 4, bw, 8, 4); ctx.fill();
+    ctx.fillStyle = G.walk > .05 ? '#22c55e' : '#94a3b8'; rr(bx, by + 4, Math.max(8, bw * G.walk), 8, 4); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = F(800, 12);
+    ctx.fillText(G.cal ? '✋ Giữ tay yên 1 giây để dò tay…' : G.walk > .05 ? '👆 ĐANG ĐI · gõ nhanh = chạy nhanh' : '👆 Gõ ngón liên tục để ĐI · tay yên = dừng', W / 2, by - 8);
+    const lb = '🔴 👆 gõ ngón = đi · 👋 vẩy = quay · ✊+vẩy lên = nhảy'; ctx.font = F(800, 11); ctx.fillStyle = 'rgba(0,0,0,.5)'; rr(L.camX + 8, 8 + (SAt()), ctx.measureText(lb).width + 18, 22, 11); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(lb, L.camX + 16, 19 + SAt());
     const g = ctx.createLinearGradient(0, L.camH, 0, L.gy); g.addColorStop(0, '#e05a00'); g.addColorStop(1, '#7c2d12');
     ctx.fillStyle = g; ctx.fillRect(0, L.camH, W, L.gy - L.camH);
   }
