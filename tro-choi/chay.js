@@ -120,14 +120,15 @@
          coins:0, parts:0, phones:0, bosses:0, newModels:[], ents:[], bul:[], fx:[], cd:{shoot:0, shield:0, blast:0, magnet:0},
          shieldT:0, magnetT:0, spawnT:1.2, phoneT:5, nextBoss:450, boss:null, y:null, ty:null, vyAnim:0, shake:0,
          smash:0, lastHit:0, gotPrizes:[], touchY:null, kb:{up:0, down:0}, autoShoot: mode !== 'cam', tip:0, tipT:0};
-    running = false; lastGame = 'run';
+    running = false; lastGame = 'run'; hideRunVid();
     show(null); $('hud').hidden = true; $('tools').hidden = true; $('camBox').style.display = 'none';
     R.L = lay(); R.y = R.ty = R.L.ground - R.L.cs * .9;
     toast(mode === 'cam' ? '🤏 Mở ngón cái + trỏ để bay, chụm lại để chạy' : '👆 Kéo ngón tay lên/xuống để bay', 2600);
   }
+  function hideRunVid() { const rv = $('runVid'); rv.style.display = 'none'; rv.dataset.box = ''; }
   function endRun() {
     if (!R || !R.on) return;
-    R.on = false;
+    R.on = false; hideRunVid();
     const m = Math.floor(R.dist / 50);
     const xp = Math.round((m * .5 + R.parts * 2 + R.phones * 15 + R.bosses * 150) * (R.mode === 'cam' ? 1.5 : 1));
     const coins = Math.round(R.coins * (1 + .2 * upg('sign')));
@@ -151,7 +152,13 @@
 
   runHook = {
     on: () => !!(R && R.on),
-    frame(dt) { if (!R.paused) update(dt); draw(); },
+    frame(dt) {
+      if (!R.paused) update(dt);
+      // máy vẽ không kịp (dưới ~45 hình/giây trong 1,5 giây) → giảm độ nét canvas một nấc
+      R.slow = (R.slow || 0) * .97 + (dt > 1 / 45 ? 1 : 0) * .03; R.fr = (R.fr || 0) + 1;
+      if (R.fr > 90 && R.slow > .5 && DPR_CAP > 1.25) { DPR_CAP = Math.max(1.25, Math.min(DPR, DPR_CAP) - .25); resize(); EMO.clear(); R.fr = 0; R.slow = 0; }
+      draw();
+    },
     resume() { R.paused = false; },
     quit() { endRun(); },
     again() { startRun(R ? R.mode : 'touch'); },
@@ -486,7 +493,8 @@
     if (e.t === 'phone') {
       const w = e.r * 1.1, h = e.r * 2, c = BRAND_COL[e.ph.b] || '#fff';
       ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(Math.sin(R.t * 3 + e.ph2) * .15);
-      ctx.shadowColor = c; ctx.shadowBlur = 16; ctx.fillStyle = e.ph.c; rr(-w / 2, -h / 2, w, h, w * .2); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = c; ctx.globalAlpha = .35; rr(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, w * .25); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = e.ph.c; rr(-w / 2, -h / 2, w, h, w * .2); ctx.fill();
       ctx.fillStyle = '#0b0b0d'; rr(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, w * .15); ctx.fill();
       ctx.fillStyle = c; ctx.font = F(900, Math.max(8, w * .26)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e.ph.b, 0, -h * .06);
       ctx.restore();
@@ -587,20 +595,20 @@
     const L = R.L; if (!L.cam) return null;
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, L.camH);
     const M = camMap();
-    if (video.readyState >= 2) {
-      ctx.save(); ctx.beginPath(); ctx.rect(L.camX, 0, L.camW, L.camH); ctx.clip();
-      ctx.translate(L.camX + L.camW, 0); ctx.scale(-1, 1);
-      ctx.drawImage(video, M.sx, M.sy, M.sw, M.sh, 0, 0, L.camW, L.camH);
-      ctx.restore();
-    }
+    // hình camera do trình duyệt tự vẽ (thẻ video nằm dưới canvas) → không phải chép ảnh mỗi khung
+    const rv = $('runVid');
+    if (rv.srcObject !== video.srcObject) { rv.srcObject = video.srcObject; rv.play().catch(() => {}); }
+    const box = `${L.camX}|${L.camW}|${L.camH}`;
+    if (rv.dataset.box !== box) { rv.dataset.box = box; Object.assign(rv.style, {left:L.camX + 'px', width:L.camW + 'px', height:L.camH + 'px', display:'block'}); }
+    ctx.clearRect(L.camX, 0, L.camW, L.camH);
     const hs = HAND.hands || [];
     for (const h of hs) {
       // khung xương tay kiểu video: nét xanh ngọc mảnh có phát sáng, khớp chấm trắng
       const pts = h.lm.map(M.P);
-      ctx.save(); ctx.shadowColor = 'rgba(110,255,215,.9)'; ctx.shadowBlur = 6;
-      ctx.strokeStyle = 'rgba(120,255,220,.95)'; ctx.lineWidth = 1.6; ctx.beginPath();
-      for (const [a, b] of BONES2) { ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); } ctx.stroke();
-      ctx.restore();
+      // phát sáng = nét mờ to + nét rõ mảnh (rẻ hơn shadowBlur nhiều)
+      ctx.beginPath(); for (const [a, b] of BONES2) { ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); }
+      ctx.strokeStyle = 'rgba(110,255,215,.28)'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.strokeStyle = 'rgba(120,255,220,.95)'; ctx.lineWidth = 1.6; ctx.stroke();
       pts.forEach((p, i) => {
         const tip = [4, 8, 12, 16, 20].indexOf(i);
         ctx.fillStyle = tip >= 0 && h.f[tip] ? '#b9ffe9' : 'rgba(255,255,255,.9)';
@@ -636,8 +644,9 @@
       const ch = R.ctlIdx >= 0 && hs[R.ctlIdx];
       if (ch && ch.pts) {
         const a = ch.pts[4], b = ch.pts[8];
-        ctx.save(); ctx.shadowColor = '#ff7a1a'; ctx.shadowBlur = 10; ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+        ctx.strokeStyle = 'rgba(255,122,26,.35)'; ctx.lineWidth = 10; ctx.stroke();
+        ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
       }
       const gx = L.camX + L.camW - 22, gy0 = L.camH * .2, gy1 = L.camH * .78;
       ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(gx - 9, gy0 - 6, 18, gy1 - gy0 + 12, 9); ctx.fill();
