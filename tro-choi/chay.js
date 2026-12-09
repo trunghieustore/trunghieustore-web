@@ -51,7 +51,7 @@
   /* ---------------- Bố cục ---------------- */
   function lay() {
     const cam = R.mode === 'cam';
-    const camH = cam ? Math.round(H * (W > H ? .44 : .4)) : 0;
+    const camH = cam ? Math.round(H * (W > H ? .48 : .5)) : 0; // nửa trên = camera trước trực tiếp
     const camW = cam ? Math.min(W, Math.round(camH * 16 / 9)) : 0;
     const gy = cam ? camH + 6 : 0, gh = H - gy, hudY = cam ? gy : SA.t;
     const cs = clamp(Math.min(gh * .12, W * .11), 26, 64);                 // cỡ nhân vật
@@ -521,21 +521,29 @@
       ctx.translate(L.camX + L.camW, 0); ctx.scale(-1, 1);
       ctx.drawImage(video, M.sx, M.sy, M.sw, M.sh, 0, 0, L.camW, L.camH);
       ctx.restore();
-      ctx.fillStyle = 'rgba(10,9,8,.18)'; ctx.fillRect(L.camX, 0, L.camW, L.camH);
     }
     const hs = HAND.hands || [];
     for (const h of hs) {
+      // khung xương tay kiểu video: nét xanh ngọc mảnh có phát sáng, khớp chấm trắng
       const pts = h.lm.map(M.P);
-      ctx.strokeStyle = 'rgba(120,255,220,.9)'; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.save(); ctx.shadowColor = 'rgba(110,255,215,.9)'; ctx.shadowBlur = 6;
+      ctx.strokeStyle = 'rgba(120,255,220,.95)'; ctx.lineWidth = 1.6; ctx.beginPath();
       for (const [a, b] of BONES2) { ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); } ctx.stroke();
-      pts.forEach((p, i) => { ctx.fillStyle = [4, 8, 12, 16, 20].includes(i) ? (h.f[[4, 8, 12, 16, 20].indexOf(i)] ? '#22c55e' : '#ff5a5f') : '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], [4, 8, 12, 16, 20].includes(i) ? 4.5 : 2.5, 0, 7); ctx.fill(); });
-      // nhãn cử chỉ cạnh cổ tay
-      if (h.g) { const p = pts[0]; ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(p[0] - 46, p[1] + 6, 92, 24, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = F(800, 12); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(TOOL[h.g].g + ' ' + ({'1':'Bắn ốc','T':'Khiên','R':'Máy khò','5':'Xòe tay','4':'Nam châm','F':'Nắm tay','2':'2 ngón','3':'3 ngón'}[h.g] || ''), p[0], p[1] + 18); }
+      ctx.restore();
+      pts.forEach((p, i) => {
+        const tip = [4, 8, 12, 16, 20].indexOf(i);
+        ctx.fillStyle = tip >= 0 && h.f[tip] ? '#b9ffe9' : 'rgba(255,255,255,.9)';
+        ctx.beginPath(); ctx.arc(p[0], p[1], tip >= 0 ? 3.2 : 2.2, 0, 7); ctx.fill();
+      });
       h.pts = pts;
     }
     // chữ trên camera
-    ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(L.camX + 8, 8 + SA.t, 196, 24, 12); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = F(800, 12); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('📷 Camera trước · đối chiếu tay', L.camX + 18, 20 + SA.t);
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(L.camX + 8, 8 + SA.t, 150, 22, 11); ctx.fill();
+    ctx.fillStyle = Math.floor(R.t * 2) % 2 ? '#ff3b30' : '#a11'; ctx.beginPath(); ctx.arc(L.camX + 20, 19 + SA.t, 4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = F(800, 11); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('TRỰC TIẾP · Camera trước', L.camX + 30, 19 + SA.t);
+    // cử chỉ đang nhận (góc phải dưới camera, gọn)
+    const gl = hs.map(h => h.g ? TOOL[h.g].g : '·').join('  ');
+    if (hs.length) { ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(L.camX + L.camW - 84, L.camH - 32, 76, 24, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = F(800, 14); ctx.textAlign = 'center'; ctx.fillText(gl, L.camX + L.camW - 46, L.camH - 20); }
     if (!hs.length) {
       ctx.fillStyle = 'rgba(22,19,17,.82)'; rr(W / 2 - 140, L.camH / 2 - 22, 280, 44, 14); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = F(800, 14); ctx.textAlign = 'center'; ctx.fillText('✋ Giơ 1 hoặc 2 tay vào khung', W / 2, L.camH / 2);
@@ -557,22 +565,22 @@
     ctx.fillStyle = g; ctx.fillRect(0, L.camH, W, L.gy - L.camH);
     return hs;
   }
-  // Dây con rối: từ đầu ngón cái, trỏ, giữa xuống đầu và 2 tay thợ sửa
+  // Dây điều khiển kiểu video: đường thẳng mảnh từ đầu ngón cái, trỏ, giữa của mỗi tay thả thẳng xuống thợ sửa
   function drawStrings(hs) {
     if (!hs || !hs.length) return;
-    const cp = charPoints(), targets = [cp.lh, cp.head, cp.rh];
-    ctx.lineWidth = 1.3;
+    const cp = charPoints(), s = R.L.cs;
+    const left = [cp.lh, cp.head, [cp.body[0] - s * .2, cp.body[1] - s * .2]], right = [cp.head, cp.rh, [cp.body[0] + s * .15, cp.body[1] + s * .1]];
     hs.forEach((h, hi) => {
       if (!h.pts) return;
+      const tg = hs.length === 1 ? [cp.lh, cp.head, cp.rh] : (hi === 0 ? left : right);
       [4, 8, 12].forEach((tip, i) => {
-        const a = h.pts[tip], b = hs.length === 1 ? targets[i] : (hi === 0 ? [targets[0], targets[1], targets[1]][i] : [targets[1], targets[2], targets[2]][i]);
-        ctx.strokeStyle = 'rgba(255,245,225,.75)';
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 12, b[0], b[1]); ctx.stroke();
-        ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.arc(a[0], a[1], 3, 0, 7); ctx.fill();
+        const a = h.pts[tip], b = tg[i];
+        ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(a[0], a[1], 2.6, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(b[0], b[1], 1.8, 0, 7); ctx.fill();
       });
     });
-    // tay cầm con rối (thanh gỗ) trên đầu nhân vật
-    ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cp.head[0] - R.L.cs * .5, cp.head[1] - R.L.cs * .55); ctx.lineTo(cp.head[0] + R.L.cs * .5, cp.head[1] - R.L.cs * .55); ctx.stroke();
   }
   function drawHud() {
     const L = R.L, y0 = L.hudY + 8, m = Math.floor(R.dist / 50);
