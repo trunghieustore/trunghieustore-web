@@ -97,6 +97,11 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
 .col div small{display:block;color:var(--muted);font-weight:700;font-size:11px}
 .col div.no{opacity:.35}
 .col h3{grid-column:1/-1;margin:8px 0 0;font-size:14px;color:var(--accent)}
+.mode{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:10px}
+.mode.new{border-color:#7a3d10;background:linear-gradient(160deg,#2a1608,#161311 60%)}
+.mode .mh{display:flex;gap:10px;align-items:flex-start}.mode .mi{font-size:32px;line-height:1}
+.mode .mh>div>b{font-size:16px}.mode small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:2px}
+.mode .btn{margin-top:8px}
 .tag{display:inline-block;background:#2a1a0e;color:var(--accent);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
 .err{color:var(--bad);font-size:13px;text-align:center;margin-top:8px;font-weight:700}
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(0,0,0,.25);border-top-color:#1a0b00;animation:sp 0.8s linear infinite}
@@ -128,12 +133,16 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
 <section class="scr show" id="sMenu"><div class="card">
   <div class="logo"><img src="/logo-mark.png" alt="">TrungHieuStore · Mini game</div>
   <h1>Thợ Sửa <span>Siêu Tốc</span></h1>
-  <p class="sub">Điện thoại hỏng rơi xuống bàn: đưa tay tới máy, <b>giơ đúng số ngón</b> để sửa trước khi khách bỏ về!</p>
+  <p class="sub">Mini game nghề sửa điện thoại, <b>điều khiển bằng ngón tay</b> qua camera trước. Cày cấp từ Thợ học việc lên Huyền thoại Apple49!</p>
   <div class="box rankBox"><div class="ic" id="mRkIc">🔧</div><div style="flex:1"><small>Cấp bậc của bạn</small><b id="mRk">Học việc</b><div class="big"><i id="mXp"></i></div><small id="mXpT"></small></div></div>
   <div class="stats"><div><b id="mBest">0</b><small>Điểm cao nhất</small></div><div><b id="mCoin">0</b><small>Xu 🪙</small></div><div><b id="mFixed">0</b><small>Máy đã sửa</small></div></div>
-  <button class="btn main" id="bCam">📷 Chơi bằng camera (x1.5 kinh nghiệm)</button>
+  <div class="mode new"><div class="mh"><span class="mi">🦸</span><div><b>Thợ Sửa Bay <span class="tag">MỚI</span></b><small>Camera ở trên, game ở dưới. <b>Dây con rối</b> nối ngón tay với thợ sửa: nâng/hạ tay để bay, giơ cử chỉ để tung chiêu, đánh Trùm Hàng Dựng. Kỷ lục: <b id="mRunBest">0</b> m</small></div></div>
+    <button class="btn main" id="bRunCam">📷 Chơi bằng camera, 2 tay (x1.5 KN)</button>
+    <button class="btn" id="bRunTouch">👆 Chơi bằng cảm ứng / chuột</button></div>
+  <div class="mode"><div class="mh"><span class="mi">📱</span><div><b>Sửa Máy Rơi</b><small>Máy hỏng rơi xuống bàn: đưa tay tới máy, giơ đúng số ngón để sửa trước khi khách bỏ về.</small></div></div>
+    <button class="btn main" id="bCam">📷 Chơi bằng camera (x1.5 kinh nghiệm)</button>
+    <button class="btn" id="bTouch">👆 Chơi bằng cảm ứng / chuột</button></div>
   <div class="err" id="camErr" hidden></div>
-  <button class="btn" id="bTouch">👆 Chơi bằng cảm ứng / chuột</button>
   <div class="row"><button class="btn" id="bHow">📖 Cách chơi</button><button class="btn" id="bShop">🛠 Nâng cấp</button></div>
   <div class="row"><button class="btn" id="bRanks">🏆 Cấp bậc</button><button class="btn" id="bCol">📚 Bộ sưu tập</button></div>
   <p class="note">Camera chỉ xử lý ngay trên máy bạn để nhận diện ngón tay, không ghi hình và không gửi đi đâu.</p>
@@ -150,7 +159,9 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
     4. Máy rơi chạm đáy = khách bỏ về, mất 1 ❤️. Hết tim là hết ca.<br>
     5. Máy gắn nhãn <b style="color:var(--bad)">⚠ Máy dựng</b>: <b>nắm tay ✊</b> để từ chối, đừng sửa!
   </div>
-  <div class="gest" style="margin-top:10px" id="howG"></div>
+  <div class="box" style="font-size:14px;line-height:1.55"><b>🦸 Thợ Sửa Bay:</b> camera ở nửa trên, dây con rối nối ngón tay với thợ sửa. <b>Nâng/hạ tay</b> để bay, nhặt linh kiện và máy khách, né búa 🔨, vũng nước 💧, pin phồng, cáp sạc rối. Kỹ năng: ☝️ bắn ốc · 👍 khiên kính cường lực · 🤘 máy khò · 🖐🖐 xòe 2 tay = nam châm. Mỗi 450–550 m có <b>Trùm Hàng Dựng</b>.</div>
+  <p class="sub" style="margin:12px 0 0"><b>📱 Sửa Máy Rơi</b> – các cử chỉ đồ nghề:</p>
+  <div class="gest" style="margin-top:8px" id="howG"></div>
   <p class="note">Không có camera? Chơi bằng cảm ứng: chạm vào máy rồi bấm đồ nghề ở dưới. Bàn phím: phím 1–5, T (👍), R (🤘), F (✊).</p>
   <button class="btn main" data-back>Đã hiểu</button>
 </div></section>
@@ -333,7 +344,7 @@ function rankHTML(prefix) {
   $(prefix + 'XpT').textContent = nx ? `${fmt(S.xp)} / ${fmt(nx.xp)} KN · còn ${fmt(nx.xp - S.xp)} để lên ${nx.n}` : `${fmt(S.xp)} KN · cấp tối đa!`;
 }
 function refreshMenu() {
-  rankHTML('m'); $('mBest').textContent = fmt(S.best); $('mCoin').textContent = fmt(S.coin); $('mFixed').textContent = fmt(S.fixed);
+  rankHTML('m'); $('mBest').textContent = fmt(S.best); $('mRunBest').textContent = fmt(S.runBest || 0); $('mCoin').textContent = fmt(S.coin); $('mFixed').textContent = fmt(S.fixed);
 }
 refreshMenu();
 
@@ -386,11 +397,13 @@ function sfx(type) {
 }
 
 /* =================== NHẬN DIỆN TAY =================== */
-const HAND = {on:false, seen:false, x:.5, y:.5, raw:null, gest:null, stable:null, cnt:0, fingers:[0,0,0,0,0], lm:null};
+const HAND = {hands:[], hst:[], on:false, seen:false, x:.5, y:.5, raw:null, gest:null, stable:null, cnt:0, fingers:[0,0,0,0,0], lm:null};
 let landmarker = null, video = $('vid'), lastVT = -1;
 const MP_VER = '0.10.22-rc.20250304';
-async function startCamera() {
-  const btn = $('bCam'), err = $('camErr'); err.hidden = true;
+let nextGame = 'fall', lastGame = 'fall';
+async function startCamera(which) {
+  nextGame = which === 'run' ? 'run' : 'fall';
+  const btn = $(nextGame === 'run' ? 'bRunCam' : 'bCam'), err = $('camErr'), btnTxt = btn.textContent; err.hidden = true;
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Đang tải bộ nhận diện tay...';
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
@@ -399,16 +412,16 @@ async function startCamera() {
     if (!landmarker) {
       const mp = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
       const fs = await mp.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
-      const opts = d => ({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate:d}, runningMode:'VIDEO', numHands:1, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
+      const opts = d => ({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate:d}, runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
       try { landmarker = await mp.HandLandmarker.createFromOptions(fs, opts('GPU')); }
       catch (e) { landmarker = await mp.HandLandmarker.createFromOptions(fs, opts('CPU')); }
     }
     HAND.on = true;
-    btn.disabled = false; btn.textContent = '📷 Chơi bằng camera (x1.5 kinh nghiệm)';
+    btn.disabled = false; btn.textContent = btnTxt;
     openTest();
   } catch (e) {
     console.warn('camera/hand', e);
-    btn.disabled = false; btn.textContent = '📷 Chơi bằng camera (x1.5 kinh nghiệm)';
+    btn.disabled = false; btn.textContent = btnTxt;
     err.hidden = false;
     err.textContent = (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) ? 'Bạn chưa cho phép dùng camera. Bấm vào biểu tượng ổ khoá/camera trên thanh địa chỉ để cho phép rồi thử lại.'
       : (e && e.message === 'nocam') ? 'Trình duyệt này không mở được camera. Hãy mở bằng Chrome/Safari (không phải trong Zalo/Facebook) hoặc chơi bằng cảm ứng.'
@@ -441,7 +454,18 @@ function trackHand(now) {
   if (!HAND.on || !landmarker || video.readyState < 2 || video.currentTime === lastVT) return;
   lastVT = video.currentTime;
   let res; try { res = landmarker.detectForVideo(video, now); } catch (e) { return; }
-  const L = res && res.landmarks && res.landmarks[0];
+  // Mọi bàn tay thấy được (tối đa 2), xếp trái → phải theo hình soi gương, mỗi tay có cử chỉ ổn định riêng
+  const all = (res && res.landmarks) || [];
+  const hs = all.map(l => ({lm:l, x:1 - l[9].x})).sort((a, b) => a.x - b.x);
+  HAND.hands = hs.map((h, i) => {
+    const st = HAND.hst[i] || (HAND.hst[i] = {raw:null, cnt:0, stable:null});
+    h.f = fingerStates(h.lm); const g = gestureOf(h.f);
+    if (g === st.raw) st.cnt++; else { st.raw = g; st.cnt = 1; }
+    if (st.cnt >= 3) st.stable = g;
+    h.g = st.stable; return h;
+  });
+  for (let i = hs.length; i < 2; i++) HAND.hst[i] = {raw:null, cnt:0, stable:null};
+  const L = all[0];
   HAND.lm = L || null;
   if (!L) { HAND.seen = false; HAND.raw = null; HAND.stable = null; HAND.cnt = 0; return; }
   HAND.seen = true;
@@ -466,7 +490,7 @@ function openTest() {
 function camToGame() {
   camBox.classList.remove('inl'); document.body.appendChild(camBox); camBox.style.display = 'block';
 }
-$('bGo').onclick = () => { camToGame(); startGame('cam'); };
+$('bGo').onclick = () => { camToGame(); if (nextGame === 'run') { camBox.style.display = 'none'; startRun('cam'); } else startGame('cam'); };
 $('bTestBack').onclick = () => { camToGame(); stopCam(); refreshMenu(); show('sMenu'); };
 // Bấm nút ⤢ để đổi cỡ cửa sổ camera: vừa → to → nhỏ
 const CAM_SZ = ['', 'l', 's'];
@@ -498,6 +522,7 @@ function drawHandPreview() {
 
 /* =================== GAME =================== */
 let G = null, running = false, lastT = 0;
+let runHook = null; // chế độ Thợ Sửa Bay (chay.js) gắn vào đây
 const CUR = {x:.5, y:.5};      // con trỏ (0..1)
 let touchSel = null;            // máy đang chọn ở chế độ cảm ứng
 
@@ -645,6 +670,7 @@ function endGame() {
   save();
   const after = rankOf(S.xp);
   $('hud').hidden = true; $('tools').hidden = true; $('camBox').style.display = 'none';
+  lastGame = 'fall'; endLabels(['Điểm', 'Máy sửa xong', 'Combo dài nhất']);
   $('eTitle').textContent = newBest && G.score > 0 ? '🎉 Kỷ lục mới!' : 'Hết ca làm!';
   $('eScore').textContent = fmt(G.score); $('eFix').textContent = G.fixed; $('eCombo').textContent = G.maxCombo;
   $('eXp').textContent = '+' + fmt(xpGain); $('eCoin').textContent = '+' + fmt(G.coins); $('eBest').textContent = fmt(S.best);
@@ -654,20 +680,21 @@ function endGame() {
   $('eUp').innerHTML = up;
   rankHTML('e'); show('sEnd');
 }
+function endLabels(l) { ['eScore', 'eFix', 'eCombo'].forEach((id, i) => { $(id).nextElementSibling.textContent = l[i]; }); }
 function pauseGame() { if (!running) return; running = false; show('sPause'); }
 $('hPause').onclick = pauseGame;
-$('bResume').onclick = () => { show(null); running = true; lastT = performance.now(); };
-$('bQuit').onclick = () => endGame();
-$('bAgain').onclick = () => startGame(G ? G.mode : 'touch');
+$('bResume').onclick = () => { show(null); lastT = performance.now(); if (runHook && runHook.on()) runHook.resume(); else running = true; };
+$('bQuit').onclick = () => { if (runHook && runHook.on()) runHook.quit(); else endGame(); };
+$('bAgain').onclick = () => { if (lastGame === 'run') runHook.again(); else startGame(G ? G.mode : 'touch'); };
 $('bHome').onclick = () => { stopCam(); refreshMenu(); show('sMenu'); };
 $('bShare').onclick = async () => {
   const R = RANKS[rankOf(S.xp)];
-  const text = `Mình vừa sửa ${G.fixed} máy, được ${fmt(G.score)} điểm, cấp "${R.n}" trong game Thợ Sửa Siêu Tốc của TrungHieuStore! Giơ ngón tay để chơi thử:`;
+  const text = lastGame === 'run' ? runHook.shareText(R) : `Mình vừa sửa ${G.fixed} máy, được ${fmt(G.score)} điểm, cấp "${R.n}" trong game Thợ Sửa Siêu Tốc của TrungHieuStore! Giơ ngón tay để chơi thử:`;
   const url = 'https://apple49.id.vn/tro-choi/';
   try { if (navigator.share) { await navigator.share({title:'Thợ Sửa Siêu Tốc', text, url}); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); toast('Đã chép, dán gửi bạn bè nhé!'); } catch (e) {}
 };
-$('bCam').onclick = startCamera;
+$('bCam').onclick = () => startCamera('fall');
 $('bTouch').onclick = () => { stopCam(); startGame('touch'); };
 function stopCam() {
   HAND.on = false; HAND.seen = false; HAND.lm = null; $('camBox').style.display = 'none';
@@ -887,11 +914,13 @@ function render() {
 function loop(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   trackHand(now);
-  if (running && G) update(dt);
-  render(); drawHandPreview();
+  if (runHook && runHook.on()) runHook.frame(dt);
+  else { if (running && G) update(dt); render(); }
+  drawHandPreview();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(t => { lastT = t; loop(t); });
 </script>
+<script src="chay.js?v=1"></script>
 </body>
 </html>
