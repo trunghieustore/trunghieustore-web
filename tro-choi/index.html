@@ -139,9 +139,10 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
   <p class="sub">Mini game nghề sửa điện thoại, <b>điều khiển bằng ngón tay</b> qua camera trước. Cày cấp từ Thợ học việc lên Huyền thoại Apple49!</p>
   <div class="box rankBox"><div class="ic" id="mRkIc">🔧</div><div style="flex:1"><small>Cấp bậc của bạn</small><b id="mRk">Học việc</b><div class="big"><i id="mXp"></i></div><small id="mXpT"></small></div></div>
   <div class="stats"><div><b id="mBest">0</b><small>Điểm cao nhất</small></div><div><b id="mCoin">0</b><small>Xu 🪙</small></div><div><b id="mFixed">0</b><small>Máy đã sửa</small></div></div>
-  <div class="mode new"><div class="mh"><span class="mi">🦸</span><div><b>Thợ Sửa Bay <span class="tag">MỚI</span></b><small>Camera ở trên, game ở dưới. <b>Dây con rối</b> nối ngón tay với thợ sửa: nâng/hạ tay để bay, giơ cử chỉ để tung chiêu, đánh Trùm Hàng Dựng. Kỷ lục: <b id="mRunBest">0</b> m</small></div></div>
+  <div class="mode new"><div class="mh"><span class="mi">🦸</span><div><b>Thợ Sửa Bay <span class="tag">MỚI</span></b><small>Camera ở trên, game ở dưới. <b>Dây con rối</b> nối ngón tay với thợ sửa: chỉ cần <b>mở / chụm ngón cái + trỏ</b> để bay lên xuống, càng chạy càng nhanh, làm nhiệm vụ nhận iPhone tới 18 Pro Max. Kỷ lục: <b id="mRunBest">0</b> m</small></div></div>
     <button class="btn main" id="bRunCam">📷 Chơi bằng camera, 2 tay (x1.5 KN)</button>
-    <button class="btn" id="bRunTouch">👆 Chơi bằng cảm ứng / chuột</button></div>
+    <button class="btn" id="bRunTouch">👆 Chơi bằng cảm ứng / chuột</button>
+    <button class="btn gold" id="bTu">🎁 Nhiệm vụ &amp; tủ máy <span id="mMis" style="font-weight:700"></span></button></div>
   <div class="mode"><div class="mh"><span class="mi">📱</span><div><b>Sửa Máy Rơi</b><small>Máy hỏng rơi xuống bàn: đưa tay tới máy, giơ đúng số ngón để sửa trước khi khách bỏ về.</small></div></div>
     <button class="btn main" id="bCam">📷 Chơi bằng camera (x1.5 kinh nghiệm)</button>
     <button class="btn" id="bTouch">👆 Chơi bằng cảm ứng / chuột</button></div>
@@ -162,7 +163,7 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
     4. Máy rơi chạm đáy = khách bỏ về, mất 1 ❤️. Hết tim là hết ca.<br>
     5. Máy gắn nhãn <b style="color:var(--bad)">⚠ Máy dựng</b>: <b>nắm tay ✊</b> để từ chối, đừng sửa!
   </div>
-  <div class="box" style="font-size:14px;line-height:1.55"><b>🦸 Thợ Sửa Bay:</b> camera ở nửa trên, dây con rối nối ngón tay với thợ sửa. <b>Nâng/hạ tay</b> để bay, nhặt linh kiện và máy khách, né búa 🔨, vũng nước 💧, pin phồng, cáp sạc rối. Kỹ năng: ☝️ bắn ốc · 👍 khiên kính cường lực · 🤘 máy khò · 🖐🖐 xòe 2 tay = nam châm. Mỗi 450–550 m có <b>Trùm Hàng Dựng</b>.</div>
+  <div class="box" style="font-size:14px;line-height:1.55"><b>🦸 Thợ Sửa Bay:</b> camera ở nửa trên, dây con rối nối ngón tay với thợ sửa. <b>Mở / chụm ngón cái + ngón trỏ</b> để bay, nhặt linh kiện và máy khách, né búa 🔨, vũng nước 💧, pin phồng, cáp sạc rối. Tự bắn ốc; tay còn lại: 👍 khiên · 🤘 máy khò · 🖐 nam châm (hoặc chạm nút). Mỗi 450–550 m có <b>Trùm Hàng Dựng</b>.</div>
   <p class="sub" style="margin:12px 0 0"><b>📱 Sửa Máy Rơi</b> – các cử chỉ đồ nghề:</p>
   <div class="gest" style="margin-top:8px" id="howG"></div>
   <p class="note">Không có camera? Chơi bằng cảm ứng: chạm vào máy rồi bấm đồ nghề ở dưới. Bàn phím: phím 1–5, T (👍), R (🤘), F (✊).</p>
@@ -183,6 +184,13 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
   <button class="btn main" data-back>Đóng</button>
 </div></section>
 
+<!-- Nhiệm vụ & tủ máy (Thợ Sửa Bay) -->
+<section class="scr" id="sTu"><div class="card">
+  <h2>🎁 Nhiệm vụ &amp; tủ máy</h2><p class="sub">Làm xong nhiệm vụ trong 1 lượt chạy là nhận máy + xu. Máy đời thấp tới cao, đích cuối là <b>iPhone 18 Pro Max</b>!</p>
+  <div class="list" id="tuList"></div>
+  <button class="btn main" data-back>Đóng</button>
+</div></section>
+
 <!-- Bộ sưu tập -->
 <section class="scr" id="sCol"><div class="card">
   <h2>📚 Bộ sưu tập máy</h2><p class="sub" id="colSub"></p>
@@ -196,6 +204,7 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
   <p class="sub" style="margin-bottom:0">Nhìn cửa sổ camera để đối chiếu: ngón nào <b style="color:var(--ok)">xanh</b> là máy thấy đang giơ. Thử lần lượt các cử chỉ dưới đây.</p>
   <div id="testSlot"></div>
   <div class="chk" id="chk"></div>
+  <p class="box" id="testRunHint" hidden style="font-size:14px;line-height:1.5;margin-bottom:0">🦸 <b>Thợ Sửa Bay:</b> để yên bàn tay, chỉ cần <b>mở ngón cái + ngón trỏ ra = bay lên</b>, <b>chụm lại = chạy dưới đất</b>. Thợ sửa tự bắn ốc. Tay còn lại (nếu có): 👍 khiên · 🤘 máy khò · 🖐 nam châm.</p>
   <div class="sensRow"></div>
   <button class="btn main" id="bGo">▶ Bắt đầu ca làm</button>
   <button class="btn" id="bTestBack">← Quay lại</button>
@@ -490,6 +499,7 @@ const camBox = $('camBox'), tested = new Set();
 function openTest() {
   $('testSlot').appendChild(camBox); camBox.classList.add('inl'); camBox.style.display = 'block';
   $('chk').innerHTML = TOOLS.map(t => `<div data-k="${t.k}"><span>${t.g}</span>${t.n}</div>`).join('');
+  $('testRunHint').hidden = nextGame !== 'run';
   tested.clear(); show('sTest');
 }
 function camToGame() {
@@ -926,6 +936,6 @@ function loop(now) {
 }
 requestAnimationFrame(t => { lastT = t; loop(t); });
 </script>
-<script src="chay.js?v=3"></script>
+<script src="chay.js?v=5"></script>
 </body>
 </html>

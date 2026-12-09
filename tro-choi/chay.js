@@ -11,17 +11,57 @@
     {k:'shoot',  ic:'🔩', n:'Bắn ốc',   g:'☝️',   cd:.26},
     {k:'shield', ic:'🛡️', n:'Khiên',    g:'👍',   cd:9,  dur:3.5},
     {k:'blast',  ic:'🔥', n:'Máy khò',  g:'🤘',   cd:5},
-    {k:'magnet', ic:'🧲', n:'Nam châm', g:'🖐🖐', cd:13, dur:5},
+    {k:'magnet', ic:'🧲', n:'Nam châm', g:'🖐', cd:13, dur:5},
   ];
   const PARTS = ['🔋', '📱', '🔩', '💾', '🔌', '📷'];
   const SIGNS = ['SỬA ĐT', 'ÉP KÍNH', 'THAY PIN', 'APPLE49', 'PHỤ KIỆN', 'THU MUA', 'SỬA MAIN', 'FACE ID'];
-  const TIPS = ['☝️ giơ ngón trỏ để bắn ốc', '👍 ngón cái = khiên kính cường lực', '🤘 trỏ + út = máy khò phá vật cản', '🖐🖐 xòe 2 tay = nam châm hút linh kiện', 'Nâng tay lên để bay, hạ tay để xuống'];
+  const TIPS = ['🤏 Mở ngón cái + trỏ = bay, chụm lại = chạy', 'Thợ sửa tự bắn ốc khi có vật cản', 'Tay còn lại: 👍 khiên · 🤘 máy khò · 🖐 nam châm', 'Hoặc chạm nút chiêu ở góc dưới', 'Càng chạy lâu càng nhanh!'];
   let R = null; // trạng thái lượt chơi
+  // Thang nhiệm vụ: làm xong trong 1 lượt chạy → nhận máy, lên dần tới iPhone 18 Pro Max
+  // k: dist = chạy được m · coin = nhặt xu · smash = phá vật cản · clean = chạy m không bị trúng · boss = hạ trùm
+  const MIS = [
+    {k:'dist',  n:200,  t:'Chạy được 200 m',              p:'iPhone 6s'},
+    {k:'coin',  n:20,   t:'Nhặt 20 xu',                   p:'iPhone 7'},
+    {k:'smash', n:5,    t:'Phá 5 vật cản',                p:'iPhone 8 Plus'},
+    {k:'dist',  n:400,  t:'Chạy được 400 m',              p:'iPhone X'},
+    {k:'clean', n:250,  t:'Chạy 250 m không bị trúng',    p:'iPhone XR'},
+    {k:'boss',  n:1,    t:'Hạ 1 Trùm Hàng Dựng',          p:'iPhone 11'},
+    {k:'coin',  n:60,   t:'Nhặt 60 xu',                   p:'iPhone 12'},
+    {k:'dist',  n:800,  t:'Chạy được 800 m',              p:'iPhone 13'},
+    {k:'smash', n:25,   t:'Phá 25 vật cản',               p:'iPhone 14 Pro'},
+    {k:'clean', n:500,  t:'Chạy 500 m không bị trúng',    p:'iPhone 15 Pro Max'},
+    {k:'boss',  n:2,    t:'Hạ 2 Trùm trong 1 lượt',       p:'iPhone 16 Pro Max'},
+    {k:'dist',  n:1500, t:'Chạy được 1.500 m',            p:'iPhone 17 Pro Max'},
+    {k:'dist',  n:2500, t:'Chạy được 2.500 m',            p:'iPhone 18 Pro Max'},
+  ];
+  window.RUN_MIS = MIS;
+  const misNow = () => MIS[S.mis || 0] || null;
+  function misVal(M) {
+    const m = Math.floor(R.dist / 50);
+    return M.k === 'dist' ? m : M.k === 'coin' ? R.coins : M.k === 'smash' ? R.smash : M.k === 'boss' ? R.bosses : Math.floor((R.dist - R.lastHit) / 50);
+  }
+  function checkMission() {
+    const M = misNow(); if (!M || misVal(M) < M.n) return;
+    const i = S.mis || 0, bonus = 30 + i * 20;
+    S.mis = i + 1; S.tu = (S.tu || []).concat(M.p); S.coin += bonus; save();
+    R.gotPrizes.push(M.p);
+    toast(`🎁 Nhiệm vụ xong! Nhận ${M.p} (+${bonus}🪙)`, 2600); sfx('up');
+    fxText(R.L.cx + R.L.cs * 2, R.y - R.L.cs * 1.6, '🎁 ' + M.p, '#ffd23f'); burst(R.L.cx, R.y, '#ffd23f', 24);
+    // nhiệm vụ "không bị trúng" mới tính lại từ bây giờ
+    R.lastHit = R.dist;
+  }
   // Độ nhạy bay: quãng tay cần di chuyển (tính theo chiều cao khung camera)
-  const SENS = [{n:'Vừa', span:.4}, {n:'Nhạy', span:.27}, {n:'Rất nhạy', span:.17}];
-  const BAND_C = .45; // giữa vùng điều khiển (hơi cao hơn giữa khung, tay đỡ mỏi)
+  // Điều khiển bằng độ mở ngón cái ↔ ngón trỏ (so với cỡ bàn tay): span = độ mở cần để bay cao hết cỡ
+  const SENS = [{n:'Vừa', span:1}, {n:'Nhạy', span:.7}, {n:'Rất nhạy', span:.45}];
+  const PINCH0 = .22; // chụm hẳn (dưới mức này = chạy dưới đất)
   let sens = 1; try { const v = localStorage.getItem('th_sens'); if (v !== null) sens = Math.max(0, Math.min(2, +v || 0)); } catch (e) {}
-  const band = () => [BAND_C - SENS[sens].span / 2, BAND_C + SENS[sens].span / 2];
+  // độ mở 0..1 của 1 bàn tay: khoảng cách đầu ngón cái - đầu ngón trỏ chia cho cỡ lòng bàn tay
+  function pinchOpen(lm) {
+    const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+    const d = (a, b) => Math.hypot((a.x - b.x) * vw, (a.y - b.y) * vh);
+    const o = d(lm[4], lm[8]) / (d(lm[0], lm[9]) || 1);
+    return clamp((o - PINCH0) / SENS[sens].span, 0, 1);
+  }
   // Ô chọn độ nhạy (màn thử tay + màn tạm dừng)
   function sensUI() {
     document.querySelectorAll('.sensRow').forEach(row => {
@@ -68,7 +108,8 @@
     const gy = cam ? camH + 6 : 0, gh = H - gy, hudY = cam ? gy : SA.t;
     const cs = clamp(Math.min(gh * .12, W * .11), 26, 64);                 // cỡ nhân vật
     const ground = gy + gh * .82;
-    const top = gy + (cam ? 70 : 76 + SA.t) + cs;              // chừa chỗ cho bảng điểm
+    // vùng bay gọn: chỉ ~45% chiều cao game phía trên mặt đất (đỡ phải nâng hạ tay nhiều)
+    const top = Math.max(gy + (cam ? 96 : 102 + SA.t) + cs * .6, ground - gh * .45);
     return {hudY, cam, camH, camW, camX:(W - camW) / 2, gy, gh, cs, ground, top, cx: Math.min(W * .22, 260), sc: clamp(Math.min(gh, W) / 480, .6, 1.4)};
   }
 
@@ -78,11 +119,11 @@
     R = {on:true, paused:false, mode, rank:r, t:0, dist:0, lives:5 + upg('heart'), maxLives:5 + upg('heart'), inv:0,
          coins:0, parts:0, phones:0, bosses:0, newModels:[], ents:[], bul:[], fx:[], cd:{shoot:0, shield:0, blast:0, magnet:0},
          shieldT:0, magnetT:0, spawnT:1.2, phoneT:5, nextBoss:450, boss:null, y:null, ty:null, vyAnim:0, shake:0,
-         touchY:null, kb:{up:0, down:0}, autoShoot: mode !== 'cam', tip:0, tipT:0};
+         smash:0, lastHit:0, gotPrizes:[], touchY:null, kb:{up:0, down:0}, autoShoot: mode !== 'cam', tip:0, tipT:0};
     running = false; lastGame = 'run';
     show(null); $('hud').hidden = true; $('tools').hidden = true; $('camBox').style.display = 'none';
     R.L = lay(); R.y = R.ty = R.L.ground - R.L.cs * .9;
-    toast(mode === 'cam' ? '✋ Giơ tay lên: dây con rối sẽ nối vào thợ sửa!' : '👆 Kéo ngón tay lên/xuống để bay', 2600);
+    toast(mode === 'cam' ? '🤏 Mở ngón cái + trỏ để bay, chụm lại để chạy' : '👆 Kéo ngón tay lên/xuống để bay', 2600);
   }
   function endRun() {
     if (!R || !R.on) return;
@@ -101,6 +142,7 @@
     $('eXp').textContent = '+' + fmt(xp); $('eCoin').textContent = '+' + fmt(coins); $('eBest').textContent = fmt(S.runBest || 0) + ' m';
     let up = '';
     if (after > before) { up = `<div class="up">${RANKS[after].ic}</div><p class="sub"><b style="color:var(--gold)">LÊN CẤP: ${RANKS[after].n}!</b><br>${RANKS[after].u}</p>`; setTimeout(() => sfx('up'), 300); }
+    if (R.gotPrizes.length) up += `<div class="up">🎁</div><p class="sub"><b style="color:var(--gold)">Nhận thưởng: ${R.gotPrizes.join(', ')}</b></p>`;
     if (R.newModels.length) up += `<p class="sub">📚 Mẫu máy mới: <b>${R.newModels.slice(0, 4).join(', ')}${R.newModels.length > 4 ? '…' : ''}</b></p>`;
     $('eUp').innerHTML = up;
     rankHTML('e'); show('sEnd');
@@ -118,6 +160,17 @@
   };
   window.startRun = startRun;
   sensUI();
+  // Menu: phần thưởng kế tiếp + màn tủ máy
+  function misMenu() {
+    const i = S.mis || 0, M = MIS[i];
+    $('mMis').textContent = M ? `· tiếp: ${M.p} (${i}/${MIS.length})` : '· đã đủ 👑';
+  }
+  const _refresh = refreshMenu; refreshMenu = function () { _refresh(); misMenu(); }; misMenu();
+  $('bTu').onclick = () => {
+    const i = S.mis || 0;
+    $('tuList').innerHTML = MIS.map((M, k) => `<div class="it ${k === i ? 'cur' : k > i ? 'lock' : ''}"><div class="ic">${k < i ? '📱' : k === i ? '🎯' : '🔒'}</div><div class="tx"><b>${M.p}${k === MIS.length - 1 ? ' 👑' : ''}</b><small>${k < i ? '✅ Đã nhận' : (k === i ? 'Đang làm: ' : '') + M.t + ' · +' + (30 + k * 20) + '🪙'}</small></div></div>`).join('');
+    backTo = 'sMenu'; show('sTu');
+  };
   $('bRunCam').onclick = () => startCamera('run');
   $('bRunTouch').onclick = () => { stopCam(); startRun('touch'); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) pauseRun(); });
@@ -206,7 +259,7 @@
   function hurt(src) {
     if (R.inv > 0) return;
     if (R.shieldT > 0) { R.shieldT = Math.max(0, R.shieldT - .8); sfx('step'); return; }
-    R.lives--; R.inv = 1.4; R.shake = .35; sfx('miss');
+    R.lastHit = R.dist; R.lives--; R.inv = 1.4; R.shake = .35; sfx('miss');
     fxText(R.L.cx, R.y - R.L.cs * 1.5, src || 'Ui da!', '#ff5a5f');
     if (R.lives <= 0) setTimeout(endRun, 350);
   }
@@ -234,22 +287,24 @@
     R.shieldT = Math.max(0, R.shieldT - dt); R.magnetT = Math.max(0, R.magnetT - dt);
     for (const k in R.cd) R.cd[k] = Math.max(0, R.cd[k] - dt);
     const m = R.dist / 50;
-    const speed = (230 + Math.min(260, m * .22) + R.rank * 14) * L.sc;
+    // càng chạy lâu càng nhanh: +5,5 px/s mỗi giây, tối đa ~3,5 lần lúc đầu
+    const speed = Math.min(760, 215 + R.t * 5.5 + R.rank * 8) * L.sc;
+    R.speedX = speed / L.sc / 215;
     R.speed = speed; R.dist += speed * dt / L.sc;
     // điều khiển độ cao
     const lo = L.top, hi = L.ground - L.cs * .9;
     if (R.mode === 'cam') {
       const g = gesturesNow();
       if (g.hs.length) {
-        // con trỏ = khớp gốc ngón trỏ + ngón giữa (không nhảy khi đổi cử chỉ); quãng ngắn theo độ nhạy
-        const py = g.hs.reduce((s, h) => s + (h.lm[5].y + h.lm[9].y) / 2, 0) / g.hs.length, [b0, b1] = band();
-        R.handT = clamp((py - b0) / (b1 - b0), 0, 1); R.handPy = py;
-        R.ty = lo + R.handT * (hi - lo);
-        if (g.has('1')) use('shoot');
-        if (g.has('T')) use('shield');
-        if (g.has('R')) use('blast');
-        if (g.two5 || g.has('4')) use('magnet');
-      }
+        // tay điều khiển = tay bên phải màn hình (hoặc tay duy nhất): chỉ cần chụm / mở ngón cái + ngón trỏ
+        const ctl = g.hs[g.hs.length - 1], t = pinchOpen(ctl.lm);
+        R.handT = R.handT == null ? t : R.handT + (t - R.handT) * (1 - Math.exp(-dt * 14)); // lọc rung
+        R.ctlIdx = g.hs.length - 1;
+        R.ty = hi - R.handT * (hi - lo);
+        // tay còn lại (nếu có) tung chiêu
+        if (g.hs.length > 1) { const o = g.hs[0].g; if (o === 'T') use('shield'); if (o === 'R') use('blast'); if (o === '5' || o === '4') use('magnet'); }
+      } else R.ctlIdx = -1;
+      if (R.boss || R.ents.some(e => e.hp && e.x < W && e.x > L.cx)) use('shoot'); // tự bắn ốc
     } else {
       if (R.touchY != null) R.ty = clamp(R.touchY, lo, hi);
       if (R.autoShoot && (R.boss || R.ents.some(e => e.hp && e.x < W && e.x > L.cx))) use('shoot');
@@ -264,7 +319,8 @@
     // sinh vật thể
     const bossOn = !!R.boss;
     R.spawnT -= dt;
-    if (R.spawnT <= 0) { spawnPattern(); R.spawnT = (bossOn ? 2.6 : clamp(1.7 - R.rank * .07 - m / 2500, .75, 1.7)) * rnd(.8, 1.2); }
+    if (R.spawnT <= 0) { spawnPattern(); R.spawnT = (bossOn ? 2.4 : clamp(1.6 - R.t / 90 - R.rank * .04, .55, 1.6)) * rnd(.8, 1.2); }
+    checkMission();
     R.phoneT -= dt; if (R.phoneT <= 0) { spawnPhone(); R.phoneT = rnd(5, 9); if (R.lives < R.maxLives && Math.random() < .25) R.ents.push({t:'heart', x:W + 80, y:rnd(L.top, hi), r:L.cs * .35}); }
     if (!R.boss && m >= R.nextBoss) spawnBoss();
     const cx = L.cx, cy = R.y, cr = L.cs * .55;
@@ -284,7 +340,7 @@
       else hit = Math.hypot(e.x - cx, e.y - cy) < e.r + cr;
       if (hit && !e.dead) {
         if (good) { e.dead = 1; collect(e); }
-        else if (R.shieldT > 0 && e.t !== 'cable' && e.t !== 'puddle') { e.dead = 1; burst(e.x, e.y, '#8fd3ff'); R.coins += 1; sfx('ok'); }
+        else if (R.shieldT > 0 && e.t !== 'cable' && e.t !== 'puddle') { e.dead = 1; R.smash++; burst(e.x, e.y, '#8fd3ff'); R.coins += 1; sfx('ok'); }
         else if (!e.hitOnce) { e.hitOnce = 1; hurt(e.t === 'puddle' ? 'Vô nước 💧' : e.t === 'swell' ? 'Pin phồng nổ 💥' : e.t === 'fake' ? 'Dính máy dựng ⚠' : e.t === 'cable' ? 'Vướng cáp 🔌' : 'Trúng búa 🔨'); if (e.t === 'swell' || e.t === 'hammer') { e.dead = 1; burst(e.x, e.y, '#ff5a5f'); } }
       }
     }
@@ -296,9 +352,9 @@
         if (e.dead || !e.bad || e.t === 'puddle') continue;
         if (e.t === 'cable') { if (b.blast && Math.abs(e.x - b.x) < b.r) { e.dead = 1; burst(e.x, e.y + e.gap / 2, '#ffb020'); } continue; }
         if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) {
-          if (b.blast) { e.dead = 1; R.coins += 2; burst(e.x, e.y, '#ffb020'); continue; }
+          if (b.blast) { e.dead = 1; R.smash++; R.coins += 2; burst(e.x, e.y, '#ffb020'); continue; }
           e.hp = (e.hp || 1) - 1; b.dead = 1; burst(e.x, e.y, '#ddd', 5);
-          if (e.hp <= 0) { e.dead = 1; R.coins += e.t === 'fake' ? 4 : 2; fxText(e.x, e.y - L.cs * .6, e.t === 'fake' ? '+4🪙' : '+2🪙', '#ffb020'); burst(e.x, e.y, '#ff7a1a'); sfx('ok'); }
+          if (e.hp <= 0) { e.dead = 1; R.smash++; R.coins += e.t === 'fake' ? 4 : 2; fxText(e.x, e.y - L.cs * .6, e.t === 'fake' ? '+4🪙' : '+2🪙', '#ffb020'); burst(e.x, e.y, '#ff7a1a'); sfx('ok'); }
           break;
         }
       }
@@ -456,7 +512,7 @@
     ctx.fillStyle = '#fff'; ctx.font = F(900, w * .13); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('HÀNG DỰNG', 0, h * .3);
     ctx.restore();
     // thanh máu
-    const bw = Math.min(W * .5, 300), bx = W / 2 - bw / 2, by = L.hudY + 66;
+    const bw = Math.min(W * .5, 300), bx = W / 2 - bw / 2, by = L.hudY + 96;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx - 4, by - 4, bw + 8, 22, 8); ctx.fill();
     ctx.fillStyle = '#5a0f12'; rr(bx, by, bw, 14, 6); ctx.fill();
     ctx.fillStyle = '#ff5a5f'; rr(bx, by, bw * Math.max(0, B.hp / B.max), 14, 6); ctx.fill();
@@ -567,23 +623,28 @@
       const sideW = L.camX - 24;
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ff7a1a'; ctx.font = F(900, 22); ctx.fillText('THỢ SỬA BAY', 16, 34, sideW);
-      ctx.fillStyle = '#a69d94'; ctx.font = F(700, 12); ctx.fillText('Nâng / hạ tay để bay lên xuống', 16, 58, sideW);
-      SKILLS.forEach((k, i) => { const yy = 92 + i * Math.min(46, (L.camH - 110) / 4); emo(k.g.length > 2 ? '🖐' : k.g, 22, 30, yy); ctx.fillStyle = '#fff'; ctx.font = F(800, 14); ctx.fillText(k.n, 52, yy - 7, sideW - 40); ctx.fillStyle = '#a69d94'; ctx.font = F(700, 11); ctx.fillText({shoot:'Giơ ngón trỏ', shield:'Giơ ngón cái', blast:'Ngón trỏ + út', magnet:'Xòe cả 2 tay (hoặc 4 ngón)'}[k.k], 52, yy + 9, sideW - 40); });
+      ctx.fillStyle = '#a69d94'; ctx.font = F(700, 12); ctx.fillText('Tay phải: mở / chụm ngón cái + trỏ để bay', 16, 58, sideW);
+      SKILLS.forEach((k, i) => { const yy = 92 + i * Math.min(46, (L.camH - 110) / 4); emo(k.g.length > 2 ? '🖐' : k.g, 22, 30, yy); ctx.fillStyle = '#fff'; ctx.font = F(800, 14); ctx.fillText(k.n, 52, yy - 7, sideW - 40); ctx.fillStyle = '#a69d94'; ctx.font = F(700, 11); ctx.fillText({shoot:'Tự động', shield:'Tay trái: giơ ngón cái', blast:'Tay trái: trỏ + út', magnet:'Tay trái: xòe tay'}[k.k], 52, yy + 9, sideW - 40); });
       const RK = RANKS[rankOf(S.xp)], rx = L.camX + L.camW + 16;
       ctx.fillStyle = '#a69d94'; ctx.font = F(700, 12); ctx.fillText('Cấp bậc', rx, 34);
       emo(RK.ic, 26, rx + 14, 64); ctx.fillStyle = '#fff'; ctx.font = F(900, 16); ctx.fillText(RK.n, rx + 34, 64, sideW - 40);
       ctx.fillStyle = '#a69d94'; ctx.font = F(700, 12); ctx.fillText(`Kỷ lục bay: ${fmt(S.runBest || 0)} m`, rx, 96, sideW); ctx.fillText(`Xu: ${fmt(S.coin)} 🪙`, rx, 116, sideW);
       ctx.fillText('TrungHieuStore · apple49.id.vn', rx, L.camH - 20, sideW);
     }
-    // vùng điều khiển bay: 2 vạch ngang trên camera + chấm vị trí tay hiện tại
+    // điều khiển bằng ngón tay: vạch cam nối đầu ngón cái ↔ ngón trỏ + cột đo độ mở bên phải
     {
-      const [b0, b1] = band(), y0 = M.P({x:.5, y:b0})[1], y1 = M.P({x:.5, y:b1})[1], xr = L.camX + L.camW - 14;
-      ctx.save(); ctx.setLineDash([7, 6]); ctx.strokeStyle = 'rgba(255,176,32,.75)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(L.camX, y0); ctx.lineTo(L.camX + L.camW, y0); ctx.moveTo(L.camX, y1); ctx.lineTo(L.camX + L.camW, y1); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = 'rgba(255,176,32,.18)'; rr(xr - 6, y0, 12, y1 - y0, 6); ctx.fill();
-      ctx.fillStyle = '#ffb020'; ctx.font = F(800, 11); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-      ctx.fillText('▲ bay cao', xr - 12, y0 - 3); ctx.textBaseline = 'top'; ctx.fillText('▼ chạm đất', xr - 12, y1 + 3);
-      if (hs.length && R.handPy != null) { const yy = M.P({x:.5, y:clamp(R.handPy, b0 - .05, b1 + .05)})[1]; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(xr, yy, 6, 0, 7); ctx.fill(); ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 2; ctx.stroke(); }
+      const ch = R.ctlIdx >= 0 && hs[R.ctlIdx];
+      if (ch && ch.pts) {
+        const a = ch.pts[4], b = ch.pts[8];
+        ctx.save(); ctx.shadowColor = '#ff7a1a'; ctx.shadowBlur = 10; ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore();
+      }
+      const gx = L.camX + L.camW - 22, gy0 = L.camH * .2, gy1 = L.camH * .78;
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(gx - 9, gy0 - 6, 18, gy1 - gy0 + 12, 9); ctx.fill();
+      const tt = R.handT == null ? 0 : R.handT;
+      ctx.fillStyle = '#ffb020'; rr(gx - 5, gy1 - (gy1 - gy0) * tt, 10, (gy1 - gy0) * tt, 5); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = F(800, 11); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText('mở ✋ bay', gx - 14, gy0 + 4); ctx.fillText('chụm 🤏 chạy', gx - 14, gy1 - 4);
     }
     // dải ngăn cách
     const g = ctx.createLinearGradient(0, L.camH, 0, L.gy); g.addColorStop(0, '#e05a00'); g.addColorStop(1, '#7c2d12');
@@ -618,10 +679,19 @@
     ctx.fillStyle = 'rgba(22,19,17,.75)'; rr(x, y0, bw, 24, 12); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillText(bag, x + 10, y0 + 12);
     // hàng 2: mét · kỷ lục · trùm
-    const line2 = `🏃 ${fmt(m)} m   ·   Kỷ lục ${fmt(S.runBest || 0)} m` + (R.boss ? '' : `   ·   👾 Trùm sau ${Math.max(0, R.nextBoss - m)} m`);
+    const line2 = `🏃 ${fmt(m)} m  ·  ⚡ x${R.speedX.toFixed(1)}  ·  Kỷ lục ${fmt(S.runBest || 0)} m` + (R.boss ? '' : `   ·   👾 Trùm sau ${Math.max(0, R.nextBoss - m)} m`);
     ctx.font = F(800, 12); const lw = Math.min(W - 70, ctx.measureText(line2).width + 20);
     ctx.fillStyle = 'rgba(22,19,17,.6)'; rr(8, y0 + 30, lw, 22, 11); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillText(line2, 18, y0 + 41, lw - 20);
+    // hàng 3: nhiệm vụ hiện tại → phần thưởng
+    const M = misNow(), mw = Math.min(W - 16, 420);
+    ctx.fillStyle = 'rgba(22,19,17,.78)'; rr(8, y0 + 58, mw, 26, 13); ctx.fill();
+    if (M) {
+      const v = Math.min(M.n, misVal(M));
+      ctx.fillStyle = 'rgba(255,210,63,.35)'; rr(8, y0 + 58, mw * v / M.n, 26, 13); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = F(800, 12);
+      ctx.fillText(`🎯 ${M.t}  ${fmt(v)}/${fmt(M.n)}  →  🎁 ${M.p}`, 18, y0 + 71, mw - 20);
+    } else { ctx.fillStyle = '#ffd23f'; ctx.font = F(800, 12); ctx.fillText('👑 Đã nhận đủ tới iPhone 18 Pro Max!', 18, y0 + 71, mw - 20); }
     // nút tạm dừng
     const pb = pauseBtn(); ctx.fillStyle = 'rgba(22,19,17,.75)'; rr(pb.x, pb.y, pb.s, pb.s, 12); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillRect(pb.x + 13, pb.y + 11, 4, 16); ctx.fillRect(pb.x + 21, pb.y + 11, 4, 16);
@@ -632,7 +702,7 @@
       ctx.fillStyle = active ? 'rgba(255,122,26,.9)' : 'rgba(22,19,17,.82)'; rr(b.x, b.y, b.s, b.s, 14); ctx.fill();
       ctx.strokeStyle = cd > 0 ? '#3a322b' : '#ff7a1a'; ctx.lineWidth = 2; ctx.stroke();
       emo(sk.ic, b.s * .42, b.x + b.s / 2, b.y + b.s * .4);
-      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = F(800, Math.max(9, b.s * .2)); ctx.fillText(R.mode === 'cam' ? sk.g : sk.n, b.x + b.s / 2, b.y + b.s * .82);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = F(800, Math.max(9, b.s * .2)); ctx.fillText(R.mode === 'cam' ? (sk.k === 'shoot' ? 'tự bắn' : sk.g) : sk.n, b.x + b.s / 2, b.y + b.s * .82);
       if (cd > 0 && full > 1) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.moveTo(b.x + b.s / 2, b.y + b.s / 2); ctx.arc(b.x + b.s / 2, b.y + b.s / 2, b.s * .6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cd / full); ctx.closePath(); ctx.save(); rr(b.x, b.y, b.s, b.s, 14); ctx.clip(); ctx.fill(); ctx.restore(); ctx.fillStyle = '#fff'; ctx.font = F(900, b.s * .28); ctx.fillText(Math.ceil(cd), b.x + b.s / 2, b.y + b.s * .45); }
     }
     // gợi ý
