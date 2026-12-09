@@ -15,7 +15,7 @@
   ];
   const PARTS = ['🔋', '📱', '🔩', '💾', '🔌', '📷'];
   const SIGNS = ['SỬA ĐT', 'ÉP KÍNH', 'THAY PIN', 'APPLE49', 'PHỤ KIỆN', 'THU MUA', 'SỬA MAIN', 'FACE ID'];
-  const TIPS = ['🤏 Mở ngón cái + trỏ = bay, chụm lại = chạy', 'Thợ sửa tự bắn ốc khi có vật cản', 'Tay còn lại: 👍 khiên · 🤘 máy khò · 🖐 nam châm', 'Hoặc chạm nút chiêu ở góc dưới', 'Càng chạy lâu càng nhanh!'];
+  const TIPS = ['🤏 Chụm rồi bật mở ngón cái + trỏ = NHẢY (2 lần = nhảy đôi)', 'Vật cản THẤP: nhảy qua · vật cản CAO: đứng yên chạy dưới', 'Thợ sửa tự bắn ốc khi có vật cản', 'Tay còn lại: 👍 khiên · 🤘 máy khò · 🖐 nam châm', 'Hoặc chạm nút chiêu ở góc dưới', 'Càng chạy lâu càng nhanh!'];
   let R = null; // trạng thái lượt chơi
   // Thang nhiệm vụ: làm xong trong 1 lượt chạy → nhận máy, lên dần tới iPhone 18 Pro Max
   // k: dist = chạy được m · coin = nhặt xu · smash = phá vật cản · clean = chạy m không bị trúng · boss = hạ trùm
@@ -123,7 +123,7 @@
     running = false; lastGame = 'run'; hideRunVid();
     show(null); $('hud').hidden = true; $('tools').hidden = true; $('camBox').style.display = 'none';
     R.L = lay(); R.y = R.ty = R.L.ground - R.L.cs * .9;
-    toast(mode === 'cam' ? '🤏 Mở ngón cái + trỏ để bay, chụm lại để chạy' : '👆 Kéo ngón tay lên/xuống để bay', 2600);
+    toast(mode === 'cam' ? '🤏 Chụm rồi bật mở ngón cái + trỏ để NHẢY' : '👆 Chạm màn hình để nhảy (chạm 2 lần = nhảy đôi)', 2600);
   }
   function hideRunVid() { const rv = $('runVid'); rv.style.display = 'none'; rv.dataset.box = ''; }
   function endRun() {
@@ -194,16 +194,15 @@
     const x = e.clientX, y = e.clientY, pb = pauseBtn();
     if (x >= pb.x && x <= pb.x + pb.s && y >= pb.y && y <= pb.y + pb.s) { pauseRun(); return; }
     for (const b of skillBtns()) if (x >= b.x && x <= b.x + b.s && y >= b.y && y <= b.y + b.s) { use(b.k.k); return; }
-    if (R.mode !== 'cam') { R.touchY = y; R.dragging = true; }
+    jump();
   });
   cv.addEventListener('pointermove', e => { if (R && R.on && R.dragging) R.touchY = e.clientY; });
   addEventListener('pointerup', () => { if (R) R.dragging = false; });
   addEventListener('keydown', e => {
     if (!R || !R.on) return;
     const k = e.key.toLowerCase();
-    if (k === 'arrowup' || k === 'w') R.kb.up = 1;
-    if (k === 'arrowdown' || k === 's') R.kb.down = 1;
-    if (k === '1' || k === ' ') use('shoot');
+    if (k === 'arrowup' || k === 'w' || k === ' ') { e.preventDefault(); jump(); }
+    if (k === '1') use('shoot');
     if (k === 't') use('shield');
     if (k === 'r') use('blast');
     if (k === 'm' || k === '5') use('magnet');
@@ -211,6 +210,10 @@
   });
   addEventListener('keyup', e => { if (!R) return; const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w') R.kb.up = 0; if (k === 'arrowdown' || k === 's') R.kb.down = 0; });
 
+  function jump() {
+    if (!R || !R.on || R.paused || (R.jumps || 0) >= 2) return;
+    R.vy = -16.5 * R.L.cs * (R.jumps ? .85 : 1); R.jumps = (R.jumps || 0) + 1; R.jumpFx = .25; sfx('step');
+  }
   function use(k) {
     if (!R || R.cd[k] > 0) return false;
     const L = R.L, sk = SKILLS.find(s => s.k === k);
@@ -224,37 +227,38 @@
   }
 
   /* ---------------- Sinh vật thể ---------------- */
+  // Chạy dưới đất: vật cản THẤP (nhảy qua) hoặc CAO ngang đầu khi nhảy (đứng yên chạy luồn dưới)
   function spawnPattern() {
-    const L = R.L, x0 = W + 40, lv = R.rank + R.dist / 50 / 600;
-    const y0 = rnd(L.top, L.ground - L.cs * .6);
+    const L = R.L, x0 = W + 40, lv = R.rank + R.dist / 50 / 600, G = L.ground, cs = L.cs;
+    const LOW = G - cs * .45, HIGH = G - cs * 2.5;
     const roll = Math.random();
-    if (roll < .42) {
-      // hàng linh kiện: thẳng, vòng cung, sóng
-      const n = 5 + Math.floor(Math.random() * 4), shape = Math.floor(Math.random() * 3), e = PARTS[Math.floor(Math.random() * PARTS.length)];
+    if (roll < .4) {
+      // hàng linh kiện: sát đất (chạy là ăn), vòng cung (nhảy), trên cao (nhảy)
+      const n = 5 + Math.floor(Math.random() * 3), shape = Math.floor(Math.random() * 3), e = PARTS[Math.floor(Math.random() * PARTS.length)];
       for (let i = 0; i < n; i++) {
-        const dy = shape === 0 ? 0 : shape === 1 ? -Math.sin(i / (n - 1) * Math.PI) * L.cs * 1.6 : Math.sin(i * .9) * L.cs * .7;
-        R.ents.push({t:'part', e, x:x0 + i * L.cs * .95, y:clamp(y0 + dy, L.top, L.ground - L.cs * .4), r:L.cs * .32});
+        const y = shape === 0 ? G - cs * .8 : shape === 1 ? G - cs * .9 - Math.sin(i / (n - 1) * Math.PI) * cs * 2.4 : G - cs * 3;
+        R.ents.push({t:'part', e, x:x0 + i * cs * .95, y, r:cs * .32});
       }
     } else {
-      const opts = ['hammer', 'puddle'];
-      if (R.rank >= 0) opts.push('fake');
+      const opts = ['hammer', 'puddle', 'fake'];
       if (R.rank >= 1 || R.dist > 50 * 250) opts.push('swell');
-      if (R.rank >= 2) opts.push('cable');
-      const t = opts[Math.floor(Math.random() * opts.length)];
-      if (t === 'hammer') R.ents.push({t, x:x0, y:y0, r:L.cs * .38, vx:rnd(120, 220) * L.sc, rot:0, hp:1, bad:1});
-      if (t === 'puddle') R.ents.push({t, x:x0, y:L.ground + L.cs * .05, r:L.cs * .7, bad:1, ground:1});
-      if (t === 'fake') { const fly = Math.random() < .5; R.ents.push({t, x:x0, y:fly ? y0 : L.ground - L.cs * .75, r:L.cs * .55, hp:2 + Math.floor(lv / 3), bad:1, fly, ph:Math.random() * 6}); }
-      if (t === 'swell') R.ents.push({t, x:x0, y:y0, r:L.cs * .45, hp:1, bad:1, ph:Math.random() * 6});
-      if (t === 'cable') { const gapY = rnd(L.top + L.cs, L.ground - L.cs * 1.5); R.ents.push({t, x:x0, y:gapY, r:L.cs * .3, gap:L.cs * 2.6, bad:1, w:L.cs * .35}); }
-      // thêm vài linh kiện thưởng sau vật cản
-      if (Math.random() < .6) for (let i = 0; i < 3; i++) R.ents.push({t:'part', e:'🪙', x:x0 + L.cs * (2 + i * .9), y:y0, r:L.cs * .3, coin:1});
+      if (R.rank >= 1 || R.dist > 50 * 150) opts.push('cable');
+      const t = opts[Math.floor(Math.random() * opts.length)], high = Math.random() < .35;
+      let low = true;
+      if (t === 'hammer') { low = !high; R.ents.push({t, x:x0, y:high ? HIGH : LOW, r:cs * .38, vx:rnd(60, 140) * L.sc, rot:0, hp:1, bad:1}); }
+      if (t === 'puddle') R.ents.push({t, x:x0, y:G + cs * .05, r:cs * .7, bad:1, ground:1});
+      if (t === 'fake') { low = !high; R.ents.push({t, x:x0, y:high ? HIGH : G - cs * .75, r:cs * .55, hp:2 + Math.floor(lv / 3), bad:1, fly:high, ph:Math.random() * 6}); }
+      if (t === 'swell') { low = !high; R.ents.push({t, x:x0, y:high ? HIGH : LOW, r:cs * .42, hp:1, bad:1, ph:Math.random() * 6}); }
+      if (t === 'cable') R.ents.push({t, x:x0, y:G - cs * .32, r:cs * .45, bad:1});
+      // xu thưởng: vòng cung phía trên vật thấp (nhảy qua là ăn), hoặc hàng sát đất dưới vật cao
+      if (Math.random() < .7) for (let i = 0; i < 4; i++) R.ents.push({t:'part', e:'🪙', x:x0 + (i - 1.5) * cs * .9, y:low ? G - cs * (2.2 + Math.sin((i + .5) / 4 * Math.PI) * .9) : G - cs * .8, r:cs * .3, coin:1});
     }
   }
   function spawnPhone() {
     const L = R.L, P = PHONES.filter(p => p.r <= R.rank);
     const wsum = P.reduce((s, p) => s + [6, 4, 2.2, 1][p.t], 0); let x = Math.random() * wsum, ph = P[0];
     for (const p of P) { x -= [6, 4, 2.2, 1][p.t]; if (x <= 0) { ph = p; break; } }
-    R.ents.push({t:'phone', ph, x:W + 40, y:rnd(L.top, L.ground - L.cs), r:L.cs * .5, ph2:Math.random() * 6});
+    R.ents.push({t:'phone', ph, x:W + 40, y:L.ground - L.cs * (Math.random() < .5 ? .9 : 3), r:L.cs * .5, ph2:Math.random() * 6});
   }
   function spawnBoss() {
     const L = R.L, hp = 24 + R.rank * 6 + R.bosses * 12;
@@ -295,38 +299,37 @@
     for (const k in R.cd) R.cd[k] = Math.max(0, R.cd[k] - dt);
     const m = R.dist / 50;
     // càng chạy lâu càng nhanh: +5,5 px/s mỗi giây, tối đa ~3,5 lần lúc đầu
-    const speed = Math.min(760, 215 + R.t * 5.5 + R.rank * 8) * L.sc;
+    const speed = Math.min(640, 215 + R.t * 5 + R.rank * 8) * L.sc;
     R.speedX = speed / L.sc / 215;
     R.speed = speed; R.dist += speed * dt / L.sc;
-    // điều khiển độ cao
+    // chạy dưới đất, cử động ngón tay (chụm rồi bật mở ngón cái + trỏ) = nhảy; trên không bật thêm = nhảy đôi
     const lo = L.top, hi = L.ground - L.cs * .9;
     if (R.mode === 'cam') {
       const g = gesturesNow();
       if (g.hs.length) {
-        // tay điều khiển = tay bên phải màn hình (hoặc tay duy nhất): chỉ cần chụm / mở ngón cái + ngón trỏ
         const ctl = g.hs[g.hs.length - 1], t = pinchOpen(ctl.lm);
-        R.handT = R.handT == null ? t : R.handT + (t - R.handT) * (1 - Math.exp(-dt * 14)); // lọc rung
-        R.ctlIdx = g.hs.length - 1;
-        R.ty = hi - R.handT * (hi - lo);
-        // tay còn lại (nếu có) tung chiêu
+        R.handT = t; R.ctlIdx = g.hs.length - 1;
+        // phát hiện "bật mở": độ mở tăng nhanh so với mức thấp nhất gần đây
+        if (R.pMin == null) R.pMin = t;
+        if (t < R.pMin) R.pMin = t; else R.pMin += (t - R.pMin) * (1 - Math.exp(-dt * 2.5));
+        if (t - R.pMin > .4 && t > .5) { jump(); R.pMin = t; }
         if (g.hs.length > 1) { const o = g.hs[0].g; if (o === 'T') use('shield'); if (o === 'R') use('blast'); if (o === '5' || o === '4') use('magnet'); }
       } else R.ctlIdx = -1;
-      if (R.boss || R.ents.some(e => e.hp && e.x < W && e.x > L.cx)) use('shoot'); // tự bắn ốc
-    } else {
-      if (R.touchY != null) R.ty = clamp(R.touchY, lo, hi);
-      if (R.autoShoot && (R.boss || R.ents.some(e => e.hp && e.x < W && e.x > L.cx))) use('shoot');
     }
-    if (R.kb.up) R.ty = clamp(R.ty - 520 * L.sc * dt, lo, hi);
-    if (R.kb.down) R.ty = clamp(R.ty + 520 * L.sc * dt, lo, hi);
-    R.ty = clamp(R.ty, lo, hi);
-    const py = R.y; R.y += (R.ty - R.y) * (1 - Math.exp(-dt * (R.mode === 'cam' ? 20 : 12))); R.vyAnim = (R.y - py) / Math.max(dt, 1e-3);
+    if (R.boss || R.ents.some(e => e.hp && e.x < W && e.x > L.cx)) use('shoot'); // tự bắn ốc
+    // trọng lực
+    const GRAV = 48 * L.cs;
+    R.vy = (R.vy || 0) + GRAV * dt; R.y += R.vy * dt;
+    if (R.y >= hi) { R.y = hi; R.vy = 0; R.jumps = 0; }
+    R.vyAnim = R.vy;
     R.flying = R.y < hi - L.cs * .25;
+    R.jumpFx = Math.max(0, (R.jumpFx || 0) - dt);
     // gợi ý
     R.tipT -= dt; if (R.tipT <= 0) { R.tip = (R.tip + 1) % TIPS.length; R.tipT = 6; }
     // sinh vật thể
     const bossOn = !!R.boss;
     R.spawnT -= dt;
-    if (R.spawnT <= 0) { spawnPattern(); R.spawnT = (bossOn ? 2.4 : clamp(1.6 - R.t / 90 - R.rank * .04, .55, 1.6)) * rnd(.8, 1.2); }
+    if (R.spawnT <= 0) { spawnPattern(); R.spawnT = (bossOn ? 2.4 : clamp(1.6 - R.t / 100 - R.rank * .03, .8, 1.6)) * rnd(.8, 1.2); }
     checkMission();
     R.phoneT -= dt; if (R.phoneT <= 0) { spawnPhone(); R.phoneT = rnd(5, 9); if (R.lives < R.maxLives && Math.random() < .25) R.ents.push({t:'heart', x:W + 80, y:rnd(L.top, hi), r:L.cs * .35}); }
     if (!R.boss && m >= R.nextBoss) spawnBoss();
@@ -342,12 +345,11 @@
       if (good && R.magnetT > 0 && e.x < W + 20) { const dx = cx - e.x, dy = cy - e.y, d = Math.hypot(dx, dy) || 1; e.x += dx / d * 700 * L.sc * dt; e.y += dy / d * 700 * L.sc * dt; }
       // va chạm
       let hit;
-      if (e.t === 'cable') hit = Math.abs(e.x - cx) < e.w / 2 + cr * .7 && Math.abs(cy - (e.y + e.gap / 2)) > e.gap / 2 - cr * .6;
-      else if (e.t === 'puddle') hit = !R.flying && Math.abs(e.x - cx) < e.r + cr * .3;
+      if (e.t === 'puddle') hit = R.y > hi - L.cs * .3 && Math.abs(e.x - cx) < e.r + cr * .3;
       else hit = Math.hypot(e.x - cx, e.y - cy) < e.r + cr;
       if (hit && !e.dead) {
         if (good) { e.dead = 1; collect(e); }
-        else if (R.shieldT > 0 && e.t !== 'cable' && e.t !== 'puddle') { e.dead = 1; R.smash++; burst(e.x, e.y, '#8fd3ff'); R.coins += 1; sfx('ok'); }
+        else if (R.shieldT > 0 && e.t !== 'puddle') { e.dead = 1; R.smash++; burst(e.x, e.y, '#8fd3ff'); R.coins += 1; sfx('ok'); }
         else if (!e.hitOnce) { e.hitOnce = 1; hurt(e.t === 'puddle' ? 'Vô nước 💧' : e.t === 'swell' ? 'Pin phồng nổ 💥' : e.t === 'fake' ? 'Dính máy dựng ⚠' : e.t === 'cable' ? 'Vướng cáp 🔌' : 'Trúng búa 🔨'); if (e.t === 'swell' || e.t === 'hammer') { e.dead = 1; burst(e.x, e.y, '#ff5a5f'); } }
       }
     }
@@ -357,7 +359,7 @@
       if (b.blast) { b.t += dt; b.r += dt * 40; if (b.t > b.life) b.dead = 1; }
       for (const e of R.ents) {
         if (e.dead || !e.bad || e.t === 'puddle') continue;
-        if (e.t === 'cable') { if (b.blast && Math.abs(e.x - b.x) < b.r) { e.dead = 1; burst(e.x, e.y + e.gap / 2, '#ffb020'); } continue; }
+        if (e.t === 'cable') { if (b.blast && Math.abs(e.x - b.x) < b.r) { e.dead = 1; R.smash++; burst(e.x, e.y, '#ffb020'); } continue; }
         if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) {
           if (b.blast) { e.dead = 1; R.smash++; R.coins += 2; burst(e.x, e.y, '#ffb020'); continue; }
           e.hp = (e.hp || 1) - 1; b.dead = 1; burst(e.x, e.y, '#ddd', 5);
@@ -482,11 +484,10 @@
       badTag('PIN PHỒNG', e.x, e.y + e.r * 1.6); return;
     }
     if (e.t === 'cable') {
-      ctx.strokeStyle = '#f5f5f5'; ctx.lineWidth = e.w * .45; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(e.x, R.L.top - R.L.cs); ctx.bezierCurveTo(e.x + 20, e.y - 40, e.x - 20, e.y - 10, e.x, e.y); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(e.x, e.y + e.gap); ctx.bezierCurveTo(e.x - 20, e.y + e.gap + 30, e.x + 20, R.L.ground - 30, e.x, R.L.ground); ctx.stroke();
-      emo('🔌', R.L.cs * .6, e.x, e.y + 4); emo('🔌', R.L.cs * .6, e.x, e.y + e.gap - 4, Math.PI); ctx.lineCap = 'butt';
-      badTag('CÁP RỐI', e.x, e.y - R.L.cs * .45); return;
+      ctx.strokeStyle = '#f1f1f1'; ctx.lineWidth = Math.max(3, R.L.cs * .09);
+      for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(e.x + (k - 1.5) * e.r * .35, e.y + Math.sin(k * 2) * 3, e.r * .55, e.r * .4, k * .7, 0, 7); ctx.stroke(); }
+      emo('🔌', R.L.cs * .55, e.x + e.r * .7, e.y - e.r * .3, -.5);
+      badTag('CÁP RỐI', e.x, e.y - e.r - R.L.cs * .45); return;
     }
     if (e.t === 'fake') {
       const w = e.r * 1.2, h = e.r * 2;
@@ -544,10 +545,10 @@
     const L = R.L, x = L.cx, y = R.y, s = L.cs, t = R.t;
     if (R.inv > 0 && Math.floor(R.inv * 12) % 2) return;
     ctx.save(); ctx.translate(x, y);
-    const tilt = clamp(R.vyAnim / 2000, -.3, .3) + (R.flying ? .12 : 0); ctx.rotate(tilt);
+    const tilt = clamp(R.vy / (60 * s), -.25, .25); ctx.rotate(tilt);
     // balo + lửa
     ctx.fillStyle = '#7c2d12'; rr(-s * .62, -s * .42, s * .3, s * .7, 6); ctx.fill();
-    if (R.flying) { const fl = s * (.35 + Math.random() * .25); ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.moveTo(-s * .6, s * .28); ctx.lineTo(-s * .47, s * .28 + fl); ctx.lineTo(-s * .34, s * .28); ctx.fill(); ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.moveTo(-s * .55, s * .28); ctx.lineTo(-s * .47, s * .28 + fl * .55); ctx.lineTo(-s * .39, s * .28); ctx.fill(); }
+    if (R.jumpFx > 0) { const fl = s * (.35 + Math.random() * .25); ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.moveTo(-s * .6, s * .28); ctx.lineTo(-s * .47, s * .28 + fl); ctx.lineTo(-s * .34, s * .28); ctx.fill(); ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.moveTo(-s * .55, s * .28); ctx.lineTo(-s * .47, s * .28 + fl * .55); ctx.lineTo(-s * .39, s * .28); ctx.fill(); }
     // chân
     ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = s * .16; ctx.lineCap = 'round';
     const run = R.flying ? 0 : Math.sin(t * 16), legY = s * .35;
@@ -640,7 +641,7 @@
       const sideW = L.camX - 24;
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ff7a1a'; ctx.font = F(900, 22); ctx.fillText('THỢ SỬA BAY', 16, 34, sideW);
-      ctx.fillStyle = '#a69d94'; ctx.font = F(700, 12); ctx.fillText('Tay phải: mở / chụm ngón cái + trỏ để bay', 16, 58, sideW);
+      ctx.fillStyle = '#a69d94'; ctx.font = F(700, 12); ctx.fillText('Chụm rồi bật mở ngón cái + trỏ = nhảy', 16, 58, sideW);
       SKILLS.forEach((k, i) => { const yy = 92 + i * Math.min(46, (L.camH - 110) / 4); emo(k.g.length > 2 ? '🖐' : k.g, 22, 30, yy); ctx.fillStyle = '#fff'; ctx.font = F(800, 14); ctx.fillText(k.n, 52, yy - 7, sideW - 40); ctx.fillStyle = '#a69d94'; ctx.font = F(700, 11); ctx.fillText({shoot:'Tự động', shield:'Tay trái: giơ ngón cái', blast:'Tay trái: trỏ + út', magnet:'Tay trái: xòe tay'}[k.k], 52, yy + 9, sideW - 40); });
       const RK = RANKS[rankOf(S.xp)], rx = L.camX + L.camW + 16;
       ctx.fillStyle = '#a69d94'; ctx.font = F(700, 12); ctx.fillText('Cấp bậc', rx, 34);
@@ -662,7 +663,8 @@
       const tt = R.handT == null ? 0 : R.handT;
       ctx.fillStyle = '#ffb020'; rr(gx - 5, gy1 - (gy1 - gy0) * tt, 10, (gy1 - gy0) * tt, 5); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = F(800, 11); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-      ctx.fillText('mở ✋ bay', gx - 14, gy0 + 4); ctx.fillText('chụm 🤏 chạy', gx - 14, gy1 - 4);
+      ctx.fillText('mở 👌', gx - 14, gy0 + 4); ctx.fillText('chụm 🤏', gx - 14, gy1 - 4);
+      ctx.font = F(900, 13); ctx.fillStyle = R.jumpFx > 0 ? '#22c55e' : '#ffb020'; ctx.fillText(R.jumpFx > 0 ? 'NHẢY!' : 'bật mở = nhảy', gx - 14, (gy0 + gy1) / 2);
     }
     // dải ngăn cách
     const g = ctx.createLinearGradient(0, L.camH, 0, L.gy); g.addColorStop(0, '#e05a00'); g.addColorStop(1, '#7c2d12');
@@ -725,7 +727,7 @@
     }
     // gợi ý
     const sb = skillBtns()[0], tw = sb.x - 18;
-    if (tw > 120) { ctx.textAlign = 'left'; ctx.font = F(700, Math.min(13, tw / 22)); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText('💡 ' + TIPS[R.tip], 12, sb.y + sb.s / 2, tw); }
+    if (tw > 260) { ctx.textAlign = 'left'; ctx.font = F(700, 13); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText('💡 ' + TIPS[R.tip], 12, sb.y + sb.s / 2, tw); }
   }
   function drawFx() {
     for (const f of R.fx) {
