@@ -58,6 +58,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #fingers i.on{background:rgba(20,90,45,.85);color:#c8ffd9}
 @media (max-width:600px){#camBox:not(.l):not(.inl) #fingers{gap:2px}#camBox:not(.l):not(.inl) #fingers i{font-size:8px;padding:1px 3px}}
 #camBox.s #fingers i{font-size:0;width:8px;height:8px;padding:0;border-radius:50%;background:#ff5a5f}#camBox.s #fingers i.on{background:var(--ok)}
+.sensRow{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--muted)}
+.sensRow button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 6px;font-weight:800;font-size:13px}
+.sensRow button.on{background:var(--accent);color:#1a0b00;border-color:transparent}
 .chk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .chk div{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:5px 2px;text-align:center;font-size:11px;font-weight:700;color:var(--muted);transition:.15s}
 .chk div span{display:block;font-size:22px}
@@ -193,6 +196,7 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
   <p class="sub" style="margin-bottom:0">Nhìn cửa sổ camera để đối chiếu: ngón nào <b style="color:var(--ok)">xanh</b> là máy thấy đang giơ. Thử lần lượt các cử chỉ dưới đây.</p>
   <div id="testSlot"></div>
   <div class="chk" id="chk"></div>
+  <div class="sensRow"></div>
   <button class="btn main" id="bGo">▶ Bắt đầu ca làm</button>
   <button class="btn" id="bTestBack">← Quay lại</button>
 </div></section>
@@ -200,6 +204,7 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
 <!-- Tạm dừng -->
 <section class="scr" id="sPause"><div class="card">
   <h2>⏸ Tạm nghỉ uống cà phê</h2>
+  <div class="sensRow"></div>
   <button class="btn main" id="bResume">▶ Làm tiếp</button>
   <button class="btn" id="bQuit">Kết thúc ca</button>
 </div></section>
@@ -921,6 +926,6 @@ function loop(now) {
 }
 requestAnimationFrame(t => { lastT = t; loop(t); });
 </script>
-<script src="chay.js?v=2"></script>
+<script src="chay.js?v=3"></script>
 </body>
 </html>

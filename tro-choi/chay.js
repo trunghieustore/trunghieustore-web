@@ -17,6 +17,18 @@
   const SIGNS = ['SỬA ĐT', 'ÉP KÍNH', 'THAY PIN', 'APPLE49', 'PHỤ KIỆN', 'THU MUA', 'SỬA MAIN', 'FACE ID'];
   const TIPS = ['☝️ giơ ngón trỏ để bắn ốc', '👍 ngón cái = khiên kính cường lực', '🤘 trỏ + út = máy khò phá vật cản', '🖐🖐 xòe 2 tay = nam châm hút linh kiện', 'Nâng tay lên để bay, hạ tay để xuống'];
   let R = null; // trạng thái lượt chơi
+  // Độ nhạy bay: quãng tay cần di chuyển (tính theo chiều cao khung camera)
+  const SENS = [{n:'Vừa', span:.4}, {n:'Nhạy', span:.27}, {n:'Rất nhạy', span:.17}];
+  const BAND_C = .45; // giữa vùng điều khiển (hơi cao hơn giữa khung, tay đỡ mỏi)
+  let sens = 1; try { const v = localStorage.getItem('th_sens'); if (v !== null) sens = Math.max(0, Math.min(2, +v || 0)); } catch (e) {}
+  const band = () => [BAND_C - SENS[sens].span / 2, BAND_C + SENS[sens].span / 2];
+  // Ô chọn độ nhạy (màn thử tay + màn tạm dừng)
+  function sensUI() {
+    document.querySelectorAll('.sensRow').forEach(row => {
+      row.innerHTML = '<span>Độ nhạy bay:</span>' + SENS.map((o, i) => `<button type="button" data-s="${i}" class="${i === sens ? 'on' : ''}">${o.n}</button>`).join('');
+      row.querySelectorAll('button').forEach(b => b.onclick = () => { sens = +b.dataset.s; try { localStorage.setItem('th_sens', sens); } catch (e) {} sensUI(); });
+    });
+  }
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -105,6 +117,7 @@
     shareText: RK => `Mình vừa bay ${fmt(Math.floor(R.dist / 50))} m, hạ ${R.bosses} Trùm Hàng Dựng, cấp "${RK.n}" trong game Thợ Sửa Bay của TrungHieuStore! Điều khiển bằng 2 tay qua camera, chơi thử:`,
   };
   window.startRun = startRun;
+  sensUI();
   $('bRunCam').onclick = () => startCamera('run');
   $('bRunTouch').onclick = () => { stopCam(); startRun('touch'); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) pauseRun(); });
@@ -228,8 +241,10 @@
     if (R.mode === 'cam') {
       const g = gesturesNow();
       if (g.hs.length) {
-        const py = g.hs.reduce((s, h) => s + (h.lm[0].y + h.lm[9].y) / 2, 0) / g.hs.length;
-        R.ty = lo + clamp((py - .2) / .55, 0, 1) * (hi - lo);
+        // con trỏ = khớp gốc ngón trỏ + ngón giữa (không nhảy khi đổi cử chỉ); quãng ngắn theo độ nhạy
+        const py = g.hs.reduce((s, h) => s + (h.lm[5].y + h.lm[9].y) / 2, 0) / g.hs.length, [b0, b1] = band();
+        R.handT = clamp((py - b0) / (b1 - b0), 0, 1); R.handPy = py;
+        R.ty = lo + R.handT * (hi - lo);
         if (g.has('1')) use('shoot');
         if (g.has('T')) use('shield');
         if (g.has('R')) use('blast');
@@ -242,7 +257,7 @@
     if (R.kb.up) R.ty = clamp(R.ty - 520 * L.sc * dt, lo, hi);
     if (R.kb.down) R.ty = clamp(R.ty + 520 * L.sc * dt, lo, hi);
     R.ty = clamp(R.ty, lo, hi);
-    const py = R.y; R.y += (R.ty - R.y) * (1 - Math.exp(-dt * 9)); R.vyAnim = (R.y - py) / Math.max(dt, 1e-3);
+    const py = R.y; R.y += (R.ty - R.y) * (1 - Math.exp(-dt * (R.mode === 'cam' ? 20 : 12))); R.vyAnim = (R.y - py) / Math.max(dt, 1e-3);
     R.flying = R.y < hi - L.cs * .25;
     // gợi ý
     R.tipT -= dt; if (R.tipT <= 0) { R.tip = (R.tip + 1) % TIPS.length; R.tipT = 6; }
@@ -559,6 +574,16 @@
       emo(RK.ic, 26, rx + 14, 64); ctx.fillStyle = '#fff'; ctx.font = F(900, 16); ctx.fillText(RK.n, rx + 34, 64, sideW - 40);
       ctx.fillStyle = '#a69d94'; ctx.font = F(700, 12); ctx.fillText(`Kỷ lục bay: ${fmt(S.runBest || 0)} m`, rx, 96, sideW); ctx.fillText(`Xu: ${fmt(S.coin)} 🪙`, rx, 116, sideW);
       ctx.fillText('TrungHieuStore · apple49.id.vn', rx, L.camH - 20, sideW);
+    }
+    // vùng điều khiển bay: 2 vạch ngang trên camera + chấm vị trí tay hiện tại
+    {
+      const [b0, b1] = band(), y0 = M.P({x:.5, y:b0})[1], y1 = M.P({x:.5, y:b1})[1], xr = L.camX + L.camW - 14;
+      ctx.save(); ctx.setLineDash([7, 6]); ctx.strokeStyle = 'rgba(255,176,32,.75)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(L.camX, y0); ctx.lineTo(L.camX + L.camW, y0); ctx.moveTo(L.camX, y1); ctx.lineTo(L.camX + L.camW, y1); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = 'rgba(255,176,32,.18)'; rr(xr - 6, y0, 12, y1 - y0, 6); ctx.fill();
+      ctx.fillStyle = '#ffb020'; ctx.font = F(800, 11); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.fillText('▲ bay cao', xr - 12, y0 - 3); ctx.textBaseline = 'top'; ctx.fillText('▼ chạm đất', xr - 12, y1 + 3);
+      if (hs.length && R.handPy != null) { const yy = M.P({x:.5, y:clamp(R.handPy, b0 - .05, b1 + .05)})[1]; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(xr, yy, 6, 0, 7); ctx.fill(); ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 2; ctx.stroke(); }
     }
     // dải ngăn cách
     const g = ctx.createLinearGradient(0, L.camH, 0, L.gy); g.addColorStop(0, '#e05a00'); g.addColorStop(1, '#7c2d12');
