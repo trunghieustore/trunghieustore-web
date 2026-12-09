@@ -145,6 +145,9 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
     <button class="btn main" id="bRunCam">📷 Chơi bằng camera, 2 tay (x1.5 KN)</button>
     <button class="btn" id="bRunTouch">👆 Chơi bằng cảm ứng / chuột</button>
     <button class="btn gold" id="bTu">🎁 Nhiệm vụ &amp; tủ máy <span id="mMis" style="font-weight:700"></span></button></div>
+  <div class="mode new"><div class="mh"><span class="mi">🏙</span><div><b>Thợ Sửa 3D <span class="tag">MỚI</span></b><small>Đi lại trong khu phố 3D làm nhiệm vụ: giao máy cho khách, nhặt linh kiện, bắt máy dựng. <b>Di chuyển bằng tay</b>: đưa tay lên để đi, sang trái/phải để rẽ, bật ngón để nhảy. Đã xong: <b id="m3Done">0</b> nhiệm vụ</small></div></div>
+    <button class="btn main" id="b3dCam">📷 Chơi bằng camera (x1.5 KN)</button>
+    <button class="btn" id="b3dTouch">👆 Chơi bằng cần ảo / phím</button></div>
   <div class="mode"><div class="mh"><span class="mi">📱</span><div><b>Sửa Máy Rơi</b><small>Máy hỏng rơi xuống bàn: đưa tay tới máy, giơ đúng số ngón để sửa trước khi khách bỏ về.</small></div></div>
     <button class="btn main" id="bCam">📷 Chơi bằng camera (x1.5 kinh nghiệm)</button>
     <button class="btn" id="bTouch">👆 Chơi bằng cảm ứng / chuột</button></div>
@@ -361,7 +364,7 @@ function rankHTML(prefix) {
   $(prefix + 'XpT').textContent = nx ? `${fmt(S.xp)} / ${fmt(nx.xp)} KN · còn ${fmt(nx.xp - S.xp)} để lên ${nx.n}` : `${fmt(S.xp)} KN · cấp tối đa!`;
 }
 function refreshMenu() {
-  rankHTML('m'); $('mBest').textContent = fmt(S.best); $('mRunBest').textContent = fmt(S.runBest || 0); $('mCoin').textContent = fmt(S.coin); $('mFixed').textContent = fmt(S.fixed);
+  rankHTML('m'); $('mBest').textContent = fmt(S.best); $('mRunBest').textContent = fmt(S.runBest || 0); $('m3Done').textContent = S.m3 || 0; $('mCoin').textContent = fmt(S.coin); $('mFixed').textContent = fmt(S.fixed);
 }
 refreshMenu();
 
@@ -419,8 +422,8 @@ let landmarker = null, video = $('vid'), lastVT = -1;
 const MP_VER = '1.3.0';
 let nextGame = 'fall', lastGame = 'fall';
 async function startCamera(which) {
-  nextGame = which === 'run' ? 'run' : 'fall';
-  const btn = $(nextGame === 'run' ? 'bRunCam' : 'bCam'), err = $('camErr'), btnTxt = btn.textContent; err.hidden = true;
+  nextGame = which === 'run' || which === '3d' ? which : 'fall';
+  const btn = $({run:'bRunCam', '3d':'b3dCam', fall:'bCam'}[nextGame]), err = $('camErr'), btnTxt = btn.textContent; err.hidden = true;
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Đang tải bộ nhận diện tay...';
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
@@ -534,13 +537,16 @@ const camBox = $('camBox'), tested = new Set();
 function openTest() {
   $('testSlot').appendChild(camBox); camBox.classList.add('inl'); camBox.style.display = 'block';
   $('chk').innerHTML = TOOLS.map(t => `<div data-k="${t.k}"><span>${t.g}</span>${t.n}</div>`).join('');
-  $('testRunHint').hidden = nextGame !== 'run';
+  if (!$('testRunHint').dataset.run) $('testRunHint').dataset.run = $('testRunHint').innerHTML;
+  $('testRunHint').hidden = nextGame === 'fall';
+  if (nextGame === '3d') $('testRunHint').innerHTML = '🏙 <b>Thợ Sửa 3D:</b> giữ bàn tay ở <b>giữa khung</b>: <b>đưa lên = đi tới</b>, hạ xuống = dừng/lùi, <b>sang trái/phải = rẽ</b>. Chụm rồi bật mở ngón cái + trỏ = nhảy.';
+  else if (nextGame === 'run') $('testRunHint').innerHTML = $('testRunHint').dataset.run || $('testRunHint').innerHTML;
   tested.clear(); show('sTest');
 }
 function camToGame() {
   camBox.classList.remove('inl'); document.body.appendChild(camBox); camBox.style.display = 'block';
 }
-$('bGo').onclick = () => { camToGame(); if (nextGame === 'run') { camBox.style.display = 'none'; startRun('cam'); } else startGame('cam'); };
+$('bGo').onclick = () => { camToGame(); if (nextGame === 'run') { camBox.style.display = 'none'; startRun('cam'); } else if (nextGame === '3d') { camBox.style.display = 'none'; start3D('cam'); } else startGame('cam'); };
 $('bTestBack').onclick = () => { camToGame(); stopCam(); refreshMenu(); show('sMenu'); };
 // Bấm nút ⤢ để đổi cỡ cửa sổ camera: vừa → to → nhỏ
 const CAM_SZ = ['', 'l', 's'];
@@ -573,6 +579,7 @@ function drawHandPreview() {
 /* =================== GAME =================== */
 let G = null, running = false, lastT = 0;
 let runHook = null; // chế độ Thợ Sửa Bay (chay.js) gắn vào đây
+let w3Hook = null;  // chế độ Thợ Sửa 3D (3d.js) gắn vào đây
 const CUR = {x:.5, y:.5};      // con trỏ (0..1)
 let touchSel = null;            // máy đang chọn ở chế độ cảm ứng
 
@@ -730,16 +737,16 @@ function endGame() {
   $('eUp').innerHTML = up;
   rankHTML('e'); show('sEnd');
 }
-function endLabels(l) { ['eScore', 'eFix', 'eCombo'].forEach((id, i) => { $(id).nextElementSibling.textContent = l[i]; }); }
+function endLabels(l) { ['eScore', 'eFix', 'eCombo', 'eBest'].forEach((id, i) => { $(id).nextElementSibling.textContent = l[i] || 'Kỷ lục'; }); }
 function pauseGame() { if (!running) return; running = false; show('sPause'); }
 $('hPause').onclick = pauseGame;
-$('bResume').onclick = () => { show(null); lastT = performance.now(); if (runHook && runHook.on()) runHook.resume(); else running = true; };
-$('bQuit').onclick = () => { if (runHook && runHook.on()) runHook.quit(); else endGame(); };
-$('bAgain').onclick = () => { if (lastGame === 'run') runHook.again(); else startGame(G ? G.mode : 'touch'); };
+$('bResume').onclick = () => { show(null); lastT = performance.now(); if (runHook && runHook.on()) runHook.resume(); else if (w3Hook && w3Hook.on()) w3Hook.resume(); else running = true; };
+$('bQuit').onclick = () => { if (runHook && runHook.on()) runHook.quit(); else if (w3Hook && w3Hook.on()) w3Hook.quit(); else endGame(); };
+$('bAgain').onclick = () => { if (lastGame === 'run') runHook.again(); else if (lastGame === '3d') w3Hook.again(); else startGame(G ? G.mode : 'touch'); };
 $('bHome').onclick = () => { stopCam(); refreshMenu(); show('sMenu'); };
 $('bShare').onclick = async () => {
   const R = RANKS[rankOf(S.xp)];
-  const text = lastGame === 'run' ? runHook.shareText(R) : `Mình vừa sửa ${G.fixed} máy, được ${fmt(G.score)} điểm, cấp "${R.n}" trong game Thợ Sửa Siêu Tốc của TrungHieuStore! Giơ ngón tay để chơi thử:`;
+  const text = lastGame === 'run' ? runHook.shareText(R) : lastGame === '3d' ? w3Hook.shareText(R) : `Mình vừa sửa ${G.fixed} máy, được ${fmt(G.score)} điểm, cấp "${R.n}" trong game Thợ Sửa Siêu Tốc của TrungHieuStore! Giơ ngón tay để chơi thử:`;
   const url = 'https://apple49.id.vn/tro-choi/';
   try { if (navigator.share) { await navigator.share({title:'Thợ Sửa Siêu Tốc', text, url}); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); toast('Đã chép, dán gửi bạn bè nhé!'); } catch (e) {}
@@ -966,6 +973,7 @@ function loop(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   trackHand(now);
   if (runHook && runHook.on()) runHook.frame(dt);
+  else if (w3Hook && w3Hook.on()) w3Hook.frame(dt);
   else { if (running && G) update(dt); render(); }
   drawHandPreview();
   requestAnimationFrame(loop);
@@ -973,5 +981,6 @@ function loop(now) {
 requestAnimationFrame(t => { lastT = t; loop(t); });
 </script>
 <script src="chay.js?v=8"></script>
+<script src="3d.js?v=1"></script>
 </body>
 </html>
