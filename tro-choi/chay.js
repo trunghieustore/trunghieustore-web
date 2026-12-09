@@ -267,10 +267,10 @@
     if (R.inv > 0) return;
     if (R.shieldT > 0) { R.shieldT = Math.max(0, R.shieldT - .8); sfx('step'); return; }
     R.lastHit = R.dist; R.lives--; R.inv = 1.4; R.shake = .35; sfx('miss');
-    fxText(R.L.cx, R.y - R.L.cs * 1.5, src || 'Ui da!', '#ff5a5f');
+    fxText(R.L.cx + R.L.cs * 1.2, R.y - R.L.cs * 1.5, src || 'Ui da!', '#ff5a5f', clamp(R.L.cs * .5, 20, 30));
     if (R.lives <= 0) setTimeout(endRun, 350);
   }
-  function fxText(x, y, text, col) { R.fx.push({x, y, text, col, t:0, life:1.1, vy:-50}); }
+  function fxText(x, y, text, col, size) { R.fx.push({x, y, text, col, size, t:0, life:1.1, vy:-50}); }
   function burst(x, y, col, n) { for (let i = 0; i < (n || 14); i++) { const a = Math.random() * 6.28, s = rnd(80, 300); R.fx.push({x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s - 60, t:0, life:.7, col, dot:1, r:rnd(2, 5)}); } }
   function collect(e) {
     const L = R.L;
@@ -460,24 +460,33 @@
     }
     ctx.restore();
   }
+  // Nhãn chữ to nền đỏ cho vật gây hại (dễ nhìn khi chạy nhanh)
+  function badTag(text, x, y) {
+    const fs = clamp(R.L.cs * .38, 14, 24);
+    ctx.font = F(900, fs); const w = ctx.measureText(text).width + fs * 1.1, h = fs * 1.5;
+    ctx.fillStyle = '#e11d48'; rr(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + 1);
+  }
   function drawEnt(e) {
     const L = R.L, s = e.r * 2;
     if (e.t === 'part') { if (!e.coin) { ctx.fillStyle = 'rgba(255,255,255,.85)'; rr(e.x - e.r, e.y - e.r, s, s, e.r * .4); ctx.fill(); } emo(e.e, s * .78, e.x, e.y); return; }
     if (e.t === 'heart') { emo('❤️', s, e.x, e.y + Math.sin(R.t * 4) * 3); return; }
-    if (e.t === 'hammer') { emo('🔨', s * 1.1, e.x, e.y, e.rot); return; }
-    if (e.t === 'shot') { emo(e.e, s * 1.05, e.x, e.y, R.t * 6); return; }
-    if (e.t === 'puddle') { ctx.fillStyle = 'rgba(80,160,255,.75)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, e.r, e.r * .22, 0, 0, 7); ctx.fill(); emo('💧', L.cs * .5, e.x, e.y - L.cs * .45 + Math.sin(R.t * 5) * 3); return; }
+    if (e.t === 'hammer') { emo('🔨', s * 1.3, e.x, e.y, e.rot); badTag('BÚA', e.x, e.y + e.r + L.cs * .45); return; }
+    if (e.t === 'shot') { emo(e.e, s * 1.2, e.x, e.y, R.t * 6); badTag(e.e === '🦠' ? 'VIRUS' : 'PIN NỔ', e.x, e.y + e.r + L.cs * .4); return; }
+    if (e.t === 'puddle') { ctx.fillStyle = 'rgba(80,160,255,.8)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, e.r * 1.1, e.r * .26, 0, 0, 7); ctx.fill(); emo('💧', L.cs * .65, e.x, e.y - L.cs * .55 + Math.sin(R.t * 5) * 3); badTag('VŨNG NƯỚC', e.x, e.y - L.cs * 1.25); return; }
     if (e.t === 'swell') {
       ctx.strokeStyle = `rgba(255,90,95,${.5 + .5 * Math.sin(R.t * 10)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 1.05, 0, 7); ctx.stroke();
       ctx.save(); ctx.translate(e.x, e.y); ctx.scale(1.15 + Math.sin(R.t * 8) * .06, .9); ctx.fillStyle = '#5d6b78'; rr(-e.r * .6, -e.r * .8, e.r * 1.2, e.r * 1.6, e.r * .4); ctx.fill(); ctx.restore();
       ctx.fillStyle = '#ffd23f'; ctx.font = F(900, e.r * .7); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⚡', e.x, e.y);
-      ctx.fillStyle = '#fff'; ctx.font = F(800, Math.max(9, e.r * .38)); ctx.fillText('PIN PHỒNG', e.x, e.y + e.r * 1.35); return;
+      badTag('PIN PHỒNG', e.x, e.y + e.r * 1.6); return;
     }
     if (e.t === 'cable') {
       ctx.strokeStyle = '#f5f5f5'; ctx.lineWidth = e.w * .45; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(e.x, R.L.top - R.L.cs); ctx.bezierCurveTo(e.x + 20, e.y - 40, e.x - 20, e.y - 10, e.x, e.y); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(e.x, e.y + e.gap); ctx.bezierCurveTo(e.x - 20, e.y + e.gap + 30, e.x + 20, R.L.ground - 30, e.x, R.L.ground); ctx.stroke();
-      emo('🔌', R.L.cs * .6, e.x, e.y + 4); emo('🔌', R.L.cs * .6, e.x, e.y + e.gap - 4, Math.PI); ctx.lineCap = 'butt'; return;
+      emo('🔌', R.L.cs * .6, e.x, e.y + 4); emo('🔌', R.L.cs * .6, e.x, e.y + e.gap - 4, Math.PI); ctx.lineCap = 'butt';
+      badTag('CÁP RỐI', e.x, e.y - R.L.cs * .45); return;
     }
     if (e.t === 'fake') {
       const w = e.r * 1.2, h = e.r * 2;
@@ -488,7 +497,7 @@
       ctx.fillStyle = '#ff5a5f'; ctx.beginPath(); ctx.arc(-w * .17, -h * .04, 3, 0, 7); ctx.arc(w * .17, -h * .04, 3, 0, 7); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = F(900, Math.max(8, w * .2)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⚠ DỰNG', 0, h * .22);
       if (e.fly) emo('🪰', w * .5, w * .55, -h * .45);
-      ctx.restore(); return;
+      ctx.restore(); badTag('MÁY DỰNG', e.x, e.y + h / 2 + R.L.cs * .4); return;
     }
     if (e.t === 'phone') {
       const w = e.r * 1.1, h = e.r * 2, c = BRAND_COL[e.ph.b] || '#fff';
@@ -722,7 +731,7 @@
     for (const f of R.fx) {
       ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
       if (f.dot) { ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
-      else { ctx.font = F(900, 17); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 4; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); }
+      else { ctx.font = F(900, f.size || 17); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 4; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); }
     }
     ctx.globalAlpha = 1;
   }
