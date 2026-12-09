@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Thợ Sửa Siêu Tốc - Game điều khiển bằng ngón tay | TrungHieuStore</title>
+<meta name="description" content="Mini game miễn phí của TrungHieuStore: bật camera, giơ ngón tay để sửa iPhone, Samsung, OPPO, vivo, Xiaomi đang rơi. Cày cấp từ Thợ học việc lên Huyền thoại Apple49.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://apple49.id.vn/tro-choi/">
+<link rel="icon" href="/logo-mark.png">
+<link rel="apple-touch-icon" href="/logo-mark.png">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="TrungHieuStore">
+<meta property="og:url" content="https://apple49.id.vn/tro-choi/">
+<meta property="og:title" content="Thợ Sửa Siêu Tốc - Giơ ngón tay sửa điện thoại | TrungHieuStore">
+<meta property="og:description" content="Bật camera, giơ ngón tay để sửa iPhone, Samsung, OPPO, vivo đang rơi. Cày cấp lên Huyền thoại Apple49!">
+<meta property="og:image" content="https://apple49.id.vn/logo-full.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&display=swap">
+<script>/* Ghi lượt vào trang (giống các trang khác, không lưu thông tin cá nhân) */
+(function(){try{if(!/apple49\.id\.vn$/.test(location.hostname)||localStorage.getItem("thno")==="1")return;var sid=localStorage.getItem("thsid");if(!sid){sid=Math.random().toString(36).slice(2,12);localStorage.setItem("thsid",sid)}var m=0;try{m=matchMedia("(pointer:coarse)").matches?1:0}catch(e){}var r="";try{var h=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,""):"";r=h===location.hostname?"":h}catch(e){}var d=JSON.stringify({t:"view",l:"",s:sid,r:r,m:m});if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/e",d)))fetch("/api/e",{method:"POST",body:d,keepalive:true})}catch(e){}})();</script>
+<style>
+:root{--bg:#0a0908;--panel:#161311;--line:#2c2621;--ink:#f3eee9;--muted:#a69d94;--accent:#ff7a1a;--gold:#ffb020;--ok:#22c55e;--bad:#ff5a5f;--blue:#3b82f6;
+  --f:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f);overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#runVid{position:fixed;left:0;top:0;width:0;height:0;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
+/* HUD */
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:5}
+.hud .pill{background:rgba(22,19,17,.82);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap;backdrop-filter:blur(6px)}
+.hud .grow{flex:1}
+.hud .rk{gap:8px}
+.hud .rk small{font-weight:700;color:var(--muted);font-size:11px}
+.xpbar{width:70px;height:6px;border-radius:9px;background:#2c2621;overflow:hidden}.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold))}
+#hPause{pointer-events:auto;width:36px;height:36px;justify-content:center;padding:0}
+/* Thanh đồ nghề */
+.tools{position:fixed;left:0;right:0;bottom:0;padding:6px 6px calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:5px;z-index:5;pointer-events:none}
+.tool{pointer-events:auto;flex:0 1 74px;min-width:0;background:rgba(22,19,17,.86);border:2px solid var(--line);border-radius:14px;padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .12s,border-color .12s,background .12s}
+.tool .g{font-size:22px;line-height:1.1}.tool .n{font-size:10px;font-weight:700;color:var(--muted);text-align:center;line-height:1.15}
+.tool.on{border-color:var(--accent);background:#3a1d08;transform:translateY(-6px)}.tool.on .n{color:var(--ink)}
+.tool.need{box-shadow:0 0 0 2px var(--gold) inset}
+/* Ô camera */
+/* Cửa sổ camera trước (soi gương) để đối chiếu tay */
+#camBox{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 54px);width:min(44vw,210px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:2px solid var(--accent);background:#000;z-index:4;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5);touch-action:none}
+#camBox.s{width:min(28vw,120px)}#camBox.l{width:min(72vw,420px)}
+#camBox.inl{position:relative;right:auto;top:auto;width:100%;display:block;margin-top:8px}
+#camBox video,#camBox canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#camBox .lbl{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;font-size:13px;font-weight:900;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.75));text-shadow:0 1px 3px #000}
+#camBox.s .lbl{font-size:10px;padding-top:8px}
+#camSz{position:absolute;right:5px;top:5px;width:28px;height:28px;border-radius:9px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:900;padding:0;line-height:1}
+#camBox.inl #camSz{display:none}
+#fingers{position:absolute;left:5px;top:5px;display:flex;gap:3px}
+#fingers i{font-style:normal;font-size:10px;font-weight:800;padding:2px 5px;border-radius:7px;background:rgba(60,20,20,.75);color:#ffb3b3}
+#fingers i.on{background:rgba(20,90,45,.85);color:#c8ffd9}
+@media (max-width:600px){#camBox:not(.l):not(.inl) #fingers{gap:2px}#camBox:not(.l):not(.inl) #fingers i{font-size:8px;padding:1px 3px}}
+#camBox.s #fingers i{font-size:0;width:8px;height:8px;padding:0;border-radius:50%;background:#ff5a5f}#camBox.s #fingers i.on{background:var(--ok)}
+.sensRow{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--muted)}
+.sensRow button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 6px;font-weight:800;font-size:13px}
+.sensRow button.on{background:var(--accent);color:#1a0b00;border-color:transparent}
+.chk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.chk div{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:5px 2px;text-align:center;font-size:11px;font-weight:700;color:var(--muted);transition:.15s}
+.chk div span{display:block;font-size:22px}
+.chk div.now{border-color:var(--accent);color:var(--ink);transform:scale(1.06)}
+.chk div.ok{border-color:var(--ok);color:var(--ink)}
+/* Màn che */
+.scr{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);background:radial-gradient(1200px 600px at 50% -10%,#3a1d08 0%,rgba(10,9,8,.96) 55%);overflow-y:auto;touch-action:pan-y}
+.scr.show{display:flex}
+.card{width:100%;max-width:520px;margin:auto}
+.logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px;color:var(--muted);font-weight:700;font-size:13px}.logo img{width:28px;height:28px;border-radius:8px}
+h1{font-size:clamp(30px,8vw,46px);line-height:1.02;margin:4px 0 6px;text-align:center;font-weight:900;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
+.sub{color:var(--muted);text-align:center;margin:0 0 14px;font-size:14px;line-height:1.5}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:14px 16px;font-weight:800;font-size:16px;background:var(--panel);border:1px solid var(--line);margin-top:9px;text-decoration:none;color:var(--ink)}
+.btn.main{background:var(--accent);color:#1a0b00;border-color:transparent;font-size:18px;padding:16px}
+.btn.gold{background:var(--gold);color:#1a1000;border-color:transparent}
+.row{display:flex;gap:9px}.row .btn{flex:1}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px}
+.rankBox{display:flex;align-items:center;gap:12px}
+.rankBox .ic{font-size:38px;line-height:1}
+.rankBox b{display:block;font-size:18px}.rankBox small{color:var(--muted);font-size:12px;font-weight:700}
+.big{height:10px;border-radius:9px;background:#2c2621;overflow:hidden;margin-top:6px}.big i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold))}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 4px}.stats b{display:block;font-size:20px}.stats small{color:var(--muted);font-size:11px;font-weight:700}
+.note{color:var(--muted);font-size:12px;text-align:center;margin-top:10px;line-height:1.45}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.it{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.it .ic{font-size:26px;width:34px;text-align:center}.it .tx{flex:1;min-width:0}.it b{display:block;font-size:15px}.it small{color:var(--muted);font-size:12px;display:block;line-height:1.35}
+.it.lock{opacity:.45}.it.cur{border-color:var(--accent);background:#2a1a0e}
+.it button{border:0;border-radius:12px;padding:9px 12px;font-weight:800;background:var(--gold);color:#1a1000;white-space:nowrap}
+.it button:disabled{background:#2c2621;color:var(--muted)}
+.gest{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.gest div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;gap:8px;align-items:center;font-size:13px}.gest span{font-size:26px}
+.col{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.col div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 5px;text-align:center;font-size:12px;font-weight:700;line-height:1.25}
+.col div small{display:block;color:var(--muted);font-weight:700;font-size:11px}
+.col div.no{opacity:.35}
+.col h3{grid-column:1/-1;margin:8px 0 0;font-size:14px;color:var(--accent)}
+.mode{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:10px}
+.mode.new{border-color:#7a3d10;background:linear-gradient(160deg,#2a1608,#161311 60%)}
+.mode .mh{display:flex;gap:10px;align-items:flex-start}.mode .mi{font-size:32px;line-height:1}
+.mode .mh>div>b{font-size:16px}.mode small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:2px}
+.mode .btn{margin-top:8px}
+.tag{display:inline-block;background:#2a1a0e;color:var(--accent);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.err{color:var(--bad);font-size:13px;text-align:center;margin-top:8px;font-weight:700}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(0,0,0,.25);border-top-color:#1a0b00;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--accent);color:#1a0b00;font-weight:900;padding:8px 16px;border-radius:999px;z-index:6;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;font-size:15px}
+.toast.show{opacity:1}
+.up{font-size:44px;text-align:center;animation:pop .7s ease}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.shop{background:linear-gradient(135deg,#2a1a0e,#161311);border:1px solid #5a3412;border-radius:18px;padding:12px 14px;margin-top:12px;text-align:center}
+.shop b{display:block;font-size:15px}.shop small{color:var(--muted);font-size:12px}
+@media (min-width:900px){#camBox{width:300px}#camBox.s{width:170px}#camBox.l{width:460px}.tool{flex-basis:92px}.tool .g{font-size:28px}.tool .n{font-size:12px}}
+</style>
+</head>
+<body>
+<video id="runVid" playsinline muted aria-hidden="true"></video>
+<canvas id="cv" aria-label="Màn chơi"></canvas>
+
+<div class="hud" id="hud" hidden>
+  <div class="pill rk"><span id="hRkIc">🔧</span><span><span id="hRk">Học việc</span><div class="xpbar"><i id="hXp"></i></div></span></div>
+  <div class="grow"></div>
+  <div class="pill">⭐ <span id="hScore">0</span></div>
+  <div class="pill" id="hLives">❤️❤️❤️</div>
+  <button class="pill" id="hPause" aria-label="Tạm dừng">⏸</button>
+</div>
+<div id="camBox"><video id="vid" playsinline muted></video><canvas id="hand"></canvas><span class="lbl" id="camLbl">Camera</span><div id="fingers"><i>Cái</i><i>Trỏ</i><i>Giữa</i><i>Áp út</i><i>Út</i></div><button id="camSz" type="button" aria-label="Đổi cỡ cửa sổ camera">⤢</button></div>
+<div class="tools" id="tools" hidden></div>
+<div class="toast" id="toast"></div>
+
+<!-- Màn chính -->
+<section class="scr show" id="sMenu"><div class="card">
+  <div class="logo"><img src="/logo-mark.png" alt="">TrungHieuStore · Mini game</div>
+  <h1>Thợ Sửa <span>Siêu Tốc</span></h1>
+  <p class="sub">Mini game nghề sửa điện thoại, <b>điều khiển bằng ngón tay</b> qua camera trước. Cày cấp từ Thợ học việc lên Huyền thoại Apple49!</p>
+  <div class="box rankBox"><div class="ic" id="mRkIc">🔧</div><div style="flex:1"><small>Cấp bậc của bạn</small><b id="mRk">Học việc</b><div class="big"><i id="mXp"></i></div><small id="mXpT"></small></div></div>
+  <div class="stats"><div><b id="mBest">0</b><small>Điểm cao nhất</small></div><div><b id="mCoin">0</b><small>Xu 🪙</small></div><div><b id="mFixed">0</b><small>Máy đã sửa</small></div></div>
+  <div class="mode new"><div class="mh"><span class="mi">🏙</span><div><b>Thợ Sửa 3D <span class="tag">MỚI NHẤT</span></b><small>Đi lại trong khu phố 3D làm nhiệm vụ: giao máy cho khách, nhặt linh kiện, bắt máy dựng. <b>Điều khiển bằng tay</b>: 👆 gõ ngón liên tục như bấm phím = đi, tay yên = dừng · 👋 vẩy trái/phải = quay · ✊ nắm tay rồi vẩy lên = nhảy. Đã xong: <b id="m3Done">0</b> nhiệm vụ</small></div></div>
+    <button class="btn main" id="b3dCam">📷 Chơi bằng camera (x1.5 KN)</button>
+    <button class="btn" id="b3dTouch">👆 Chơi bằng cần ảo / phím</button></div>
+  <div class="mode new"><div class="mh"><span class="mi">🦸</span><div><b>Thợ Sửa Bay <span class="tag">MỚI</span></b><small>Camera ở trên, game ở dưới. <b>Dây con rối</b> nối ngón tay với thợ sửa: thợ sửa <b>chạy liên tục dưới đất</b>, chỉ cần <b>chụm rồi bật mở ngón cái + trỏ để nhảy</b>, càng chạy càng nhanh, làm nhiệm vụ nhận iPhone tới 18 Pro Max. Kỷ lục: <b id="mRunBest">0</b> m</small></div></div>
+    <button class="btn main" id="bRunCam">📷 Chơi bằng camera, 2 tay (x1.5 KN)</button>
+    <button class="btn" id="bRunTouch">👆 Chơi bằng cảm ứng / chuột</button>
+    <button class="btn gold" id="bTu">🎁 Nhiệm vụ &amp; tủ máy <span id="mMis" style="font-weight:700"></span></button></div>
+  <div class="mode"><div class="mh"><span class="mi">📱</span><div><b>Sửa Máy Rơi</b><small>Máy hỏng rơi xuống bàn: đưa tay tới máy, giơ đúng số ngón để sửa trước khi khách bỏ về.</small></div></div>
+    <button class="btn main" id="bCam">📷 Chơi bằng camera (x1.5 kinh nghiệm)</button>
+    <button class="btn" id="bTouch">👆 Chơi bằng cảm ứng / chuột</button></div>
+  <div class="err" id="camErr" hidden></div>
+  <div class="row"><button class="btn" id="bHow">📖 Cách chơi</button><button class="btn" id="bShop">🛠 Nâng cấp</button></div>
+  <div class="row"><button class="btn" id="bRanks">🏆 Cấp bậc</button><button class="btn" id="bCol">📚 Bộ sưu tập</button></div>
+  <p class="note">Camera chỉ xử lý ngay trên máy bạn để nhận diện ngón tay, không ghi hình và không gửi đi đâu.</p>
+  <a class="btn" href="/">← Về trang sửa điện thoại TrungHieuStore</a>
+</div></section>
+
+<!-- Cách chơi -->
+<section class="scr" id="sHow"><div class="card">
+  <h2>📖 Cách chơi</h2>
+  <div class="box" style="font-size:14px;line-height:1.55">
+    1. Đặt máy cho camera trước thấy rõ bàn tay (cách 40–70cm, đủ sáng).<br>
+    2. <b>Lòng bàn tay</b> là con trỏ: di tay tới chiếc máy đang rơi.<br>
+    3. Nhìn bong bóng lỗi trên máy rồi <b>giơ đúng cử chỉ</b> và giữ chút xíu cho thanh sửa đầy.<br>
+    4. Máy rơi chạm đáy = khách bỏ về, mất 1 ❤️. Hết tim là hết ca.<br>
+    5. Máy gắn nhãn <b style="color:var(--bad)">⚠ Máy dựng</b>: <b>nắm tay ✊</b> để từ chối, đừng sửa!
+  </div>
+  <div class="box" style="font-size:14px;line-height:1.55"><b>🦸 Thợ Sửa Bay:</b> camera ở nửa trên, dây con rối nối ngón tay với thợ sửa. thợ sửa chạy dưới đất; <b>chụm rồi bật mở ngón cái + ngón trỏ</b> để nhảy (2 lần = nhảy đôi). Vật cản thấp thì nhảy qua, vật cản cao thì chạy luồn dưới. Nhặt linh kiện và máy khách, né búa 🔨, vũng nước 💧, pin phồng, cáp sạc rối, máy dựng. Tự bắn ốc; tay còn lại: 👍 khiên · 🤘 máy khò · 🖐 nam châm (hoặc chạm nút). Mỗi 450–550 m có <b>Trùm Hàng Dựng</b>.</div>
+  <p class="sub" style="margin:12px 0 0"><b>📱 Sửa Máy Rơi</b> – các cử chỉ đồ nghề:</p>
+  <div class="gest" style="margin-top:8px" id="howG"></div>
+  <p class="note">Không có camera? Chơi bằng cảm ứng: chạm vào máy rồi bấm đồ nghề ở dưới. Bàn phím: phím 1–5, T (👍), R (🤘), F (✊).</p>
+  <button class="btn main" data-back>Đã hiểu</button>
+</div></section>
+
+<!-- Nâng cấp -->
+<section class="scr" id="sShop"><div class="card">
+  <h2>🛠 Nâng cấp tiệm</h2><p class="sub">Xu hiện có: <b id="shCoin">0</b> 🪙</p>
+  <div class="list" id="shList"></div>
+  <button class="btn main" data-back>Xong</button>
+</div></section>
+
+<!-- Cấp bậc -->
+<section class="scr" id="sRanks"><div class="card">
+  <h2>🏆 Cấp bậc thợ</h2><p class="sub">Sửa càng nhiều càng lên cấp. Cấp cao mở thêm hãng máy, lỗi khó và máy hiếm.</p>
+  <div class="list" id="rkList"></div>
+  <button class="btn main" data-back>Đóng</button>
+</div></section>
+
+<!-- Nhiệm vụ & tủ máy (Thợ Sửa Bay) -->
+<section class="scr" id="sTu"><div class="card">
+  <h2>🎁 Nhiệm vụ &amp; tủ máy</h2><p class="sub">Làm xong nhiệm vụ trong 1 lượt chạy là nhận máy + xu. Máy đời thấp tới cao, đích cuối là <b>iPhone 18 Pro Max</b>!</p>
+  <div class="list" id="tuList"></div>
+  <button class="btn main" data-back>Đóng</button>
+</div></section>
+
+<!-- Bộ sưu tập -->
+<section class="scr" id="sCol"><div class="card">
+  <h2>📚 Bộ sưu tập máy</h2><p class="sub" id="colSub"></p>
+  <div class="col" id="colList"></div>
+  <button class="btn main" data-back>Đóng</button>
+</div></section>
+
+<!-- Thử tay trước khi chơi -->
+<section class="scr" id="sTest"><div class="card">
+  <h2>✋ Thử tay trước khi vào ca</h2>
+  <p class="sub" style="margin-bottom:0">Nhìn cửa sổ camera để đối chiếu: ngón nào <b style="color:var(--ok)">xanh</b> là máy thấy đang giơ. Thử lần lượt các cử chỉ dưới đây.</p>
+  <div id="testSlot"></div>
+  <div class="chk" id="chk"></div>
+  <p class="box" id="testRunHint" hidden style="font-size:14px;line-height:1.5;margin-bottom:0">🦸 <b>Thợ Sửa Bay:</b> thợ sửa tự chạy, bạn chỉ cần <b>chụm ngón cái + ngón trỏ rồi bật mở ra = NHẢY</b> (bật thêm lần nữa trên không = nhảy đôi). Thợ sửa tự bắn ốc. Tay còn lại (nếu có): 👍 khiên · 🤘 máy khò · 🖐 nam châm.</p>
+  <div class="sensRow"></div>
+  <button class="btn main" id="bGo">▶ Bắt đầu ca làm</button>
+  <button class="btn" id="bTestBack">← Quay lại</button>
+</div></section>
+
+<!-- Tạm dừng -->
+<section class="scr" id="sPause"><div class="card">
+  <h2>⏸ Tạm nghỉ uống cà phê</h2>
+  <div class="sensRow"></div>
+  <button class="btn main" id="bResume">▶ Làm tiếp</button>
+  <button class="btn" id="bQuit">Kết thúc ca</button>
+</div></section>
+
+<!-- Kết thúc ca -->
+<section class="scr" id="sEnd"><div class="card">
+  <h2 id="eTitle">Hết ca làm!</h2>
+  <div id="eUp"></div>
+  <div class="stats"><div><b id="eScore">0</b><small>Điểm</small></div><div><b id="eFix">0</b><small>Máy sửa xong</small></div><div><b id="eCombo">0</b><small>Combo dài nhất</small></div></div>
+  <div class="stats"><div><b id="eXp">0</b><small>Kinh nghiệm</small></div><div><b id="eCoin">0</b><small>Xu 🪙</small></div><div><b id="eBest">0</b><small>Kỷ lục</small></div></div>
+  <div class="box rankBox"><div class="ic" id="eRkIc">🔧</div><div style="flex:1"><small>Cấp bậc</small><b id="eRk"></b><div class="big"><i id="eXpB"></i></div><small id="eXpT"></small></div></div>
+  <button class="btn main" id="bAgain">🔁 Làm ca nữa</button>
+  <div class="row"><button class="btn" id="bShare">📣 Khoe điểm</button><button class="btn" id="bHome">🏠 Menu</button></div>
+  <div class="shop"><b>📱 Máy thật bị hỏng thì sao?</b><small>TrungHieuStore sửa thật: màn hình, pin, Face ID, main · 32/9D Phan Văn Đối, Bà Điểm, Hóc Môn</small>
+    <div class="row"><a class="btn gold" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Nhắn Zalo</a><a class="btn" href="/">Xem bảng giá</a></div></div>
+</div></section>
+
+<script>
+'use strict';
+/* =================== DỮ LIỆU =================== */
+// Cử chỉ (đồ nghề). key = mã cử chỉ nhận diện được
+const TOOLS = [
+  {k:'1', g:'☝️', n:'Tua vít',    key:'1'},
+  {k:'2', g:'✌️', n:'Pin mới',    key:'2'},
+  {k:'3', g:'🤟', n:'Chân sạc',   key:'3', alt:'3 ngón'},
+  {k:'4', g:'🖖', n:'Camera',     key:'4', alt:'4 ngón'},
+  {k:'5', g:'🖐️', n:'Màn hình',   key:'5'},
+  {k:'T', g:'👍', n:'Face ID',    key:'t'},
+  {k:'R', g:'🤘', n:'Máy khò',    key:'r'},
+  {k:'F', g:'✊', n:'Từ chối',    key:'f'},
+];
+const TOOL = Object.fromEntries(TOOLS.map(t => [t.k, t]));
+const GDESC = {'1':'Giơ 1 ngón trỏ','2':'Giơ 2 ngón (trỏ + giữa)','3':'Giơ 3 ngón (trỏ, giữa, áp út)','4':'Giơ 4 ngón, gập ngón cái','5':'Xòe cả bàn tay','T':'Chỉ giơ ngón cái','R':'Giơ ngón trỏ + ngón út','F':'Nắm tay lại'};
+
+// Lỗi máy: steps = chuỗi cử chỉ cần làm
+const FAULTS = {
+  btn:    {ic:'🔘', n:'Kẹt nút nguồn', steps:['1'], r:0, pay:1},
+  bat:    {ic:'🔋', n:'Chai pin',      steps:['2'], r:0, pay:1},
+  scr:    {ic:'💥', n:'Vỡ màn hình',   steps:['5'], r:0, pay:1.3},
+  chg:    {ic:'🔌', n:'Hỏng chân sạc', steps:['3'], r:1, pay:1.1},
+  cam:    {ic:'📷', n:'Mờ camera',     steps:['4'], r:2, pay:1.2},
+  face:   {ic:'🙂', n:'Mất Face ID',   steps:['T'], r:3, pay:1.8, apple:true},
+  water:  {ic:'💧', n:'Vô nước',       steps:['1','R','2'], r:3, pay:2.2},
+  main:   {ic:'⚡', n:'Chết main',     steps:['1','R','1','5'], r:4, pay:3},
+};
+// Mẫu máy: tier 0 phổ thông · 1 tầm trung · 2 cao cấp · 3 hiếm
+// shape: notch | island | punch | drop | flip | fold | brick
+const PHONES = [
+  // Apple
+  {b:'Apple', m:'iPhone 11', t:0, s:'notch', c:'#e9d8f2', r:0},
+  {b:'Apple', m:'iPhone 12', t:0, s:'notch', c:'#2b5fa8', r:0},
+  {b:'Apple', m:'iPhone 13', t:1, s:'notch', c:'#f4c9cf', r:0},
+  {b:'Apple', m:'iPhone 14 Pro', t:1, s:'island', c:'#4b3f5c', r:1},
+  {b:'Apple', m:'iPhone 15 Pro Max', t:2, s:'island', c:'#8d8a83', r:2},
+  {b:'Apple', m:'iPhone 16 Pro', t:2, s:'island', c:'#c7b39a', r:3},
+  {b:'Apple', m:'iPhone Air', t:2, s:'island', c:'#dfe6ee', r:4},
+  {b:'Apple', m:'iPhone 17 Pro Max', t:3, s:'island', c:'#e8742b', r:5},
+  // Samsung
+  {b:'Samsung', m:'Galaxy A06', t:0, s:'drop', c:'#3d3f45', r:0},
+  {b:'Samsung', m:'Galaxy A16', t:0, s:'punch', c:'#a7c4e0', r:0},
+  {b:'Samsung', m:'Galaxy A56', t:1, s:'punch', c:'#c9d6a8', r:1},
+  {b:'Samsung', m:'Galaxy S24 Ultra', t:2, s:'punch', c:'#5b5f66', r:2, sq:1},
+  {b:'Samsung', m:'Galaxy Z Flip7', t:2, s:'flip', c:'#2f4f7a', r:3},
+  {b:'Samsung', m:'Galaxy S26 Ultra', t:2, s:'punch', c:'#1f2430', r:4, sq:1},
+  {b:'Samsung', m:'Galaxy Z Fold7', t:3, s:'fold', c:'#20262e', r:5},
+  // OPPO
+  {b:'OPPO', m:'OPPO A3', t:0, s:'drop', c:'#6fa7a0', r:0},
+  {b:'OPPO', m:'OPPO A79', t:0, s:'punch', c:'#7a5fa8', r:0},
+  {b:'OPPO', m:'OPPO Reno13', t:1, s:'punch', c:'#b9a7e6', r:1},
+  {b:'OPPO', m:'OPPO Find X9 Pro', t:2, s:'punch', c:'#c9c2b6', r:4},
+  {b:'OPPO', m:'OPPO Find N5', t:3, s:'fold', c:'#2c2a33', r:6},
+  // vivo
+  {b:'vivo', m:'vivo Y19s', t:0, s:'drop', c:'#5aa0d8', r:0},
+  {b:'vivo', m:'vivo Y29', t:0, s:'punch', c:'#d0d6dc', r:0},
+  {b:'vivo', m:'vivo V50', t:1, s:'punch', c:'#e8b7c8', r:1},
+  {b:'vivo', m:'vivo X200 Pro', t:2, s:'punch', c:'#33476b', r:3},
+  {b:'vivo', m:'vivo X300 Pro', t:3, s:'punch', c:'#8a6a3e', r:6},
+  // Xiaomi
+  {b:'Xiaomi', m:'Redmi 14C', t:0, s:'drop', c:'#4a6b8a', r:1},
+  {b:'Xiaomi', m:'Redmi Note 14', t:0, s:'punch', c:'#7ab0a0', r:1},
+  {b:'Xiaomi', m:'Xiaomi 15 Ultra', t:2, s:'punch', c:'#e6e1d6', r:4},
+  // realme
+  {b:'realme', m:'realme C67', t:0, s:'punch', c:'#e0c341', r:2},
+  {b:'realme', m:'realme 14 Pro', t:1, s:'punch', c:'#d7d9dc', r:3},
+  // Google
+  {b:'Google', m:'Pixel 9 Pro', t:2, s:'punch', c:'#e8ddd0', r:5},
+  // Nokia (máy vui)
+  {b:'Nokia', m:'Nokia 1280 "cục gạch"', t:1, s:'brick', c:'#2b3a55', r:2, fun:1},
+];
+const BRAND_COL = {Apple:'#f3eee9', Samsung:'#7aa7ff', OPPO:'#2bd49a', vivo:'#5aa0ff', Xiaomi:'#ff7a1a', realme:'#ffd23f', Google:'#ffffff', Nokia:'#8fd3ff'};
+
+const RANKS = [
+  {n:'Thợ học việc',        ic:'🔧', xp:0,     u:'Sửa màn, pin, nút nguồn · iPhone, Samsung, OPPO, vivo'},
+  {n:'Thợ phụ',             ic:'🪛', xp:400,   u:'Mở lỗi chân sạc · thêm Xiaomi, iPhone 14 Pro'},
+  {n:'Thợ ép kính',         ic:'🔍', xp:1200,  u:'Mở lỗi camera · xuất hiện ⚠ máy dựng · thêm realme, Nokia'},
+  {n:'Thợ chính',           ic:'🧰', xp:2600,  u:'Mở Face ID 👍, máy vô nước nhiều bước · Z Flip, máy nhiều lỗi'},
+  {n:'Kỹ thuật viên',       ic:'🔬', xp:5000,  u:'Mở lỗi chết main 4 bước · Galaxy S26 Ultra, Find X9 Pro'},
+  {n:'Chuyên gia Face ID',  ic:'🤖', xp:8500,  u:'Máy hiếm iPhone 17 Pro Max, Z Fold7, Pixel · máy rơi nhanh hơn'},
+  {n:'Phù thủy main',       ic:'🧙', xp:13500, u:'OPPO Find N5, vivo X300 Pro · ẩn gợi ý cử chỉ trên máy'},
+  {n:'Trùm tiệm',           ic:'👑', xp:20000, u:'Khách VIP xuất hiện nhiều hơn · tốc độ cao'},
+  {n:'Đại sư phụ',          ic:'🐉', xp:30000, u:'Tốc độ tối đa, nhiều máy cùng lúc'},
+  {n:'Huyền thoại Apple49', ic:'🏆', xp:45000, u:'Đỉnh cao nghề sửa. Chụp màn hình gửi tiệm nhận quà nhỏ!'},
+];
+const UPG = [
+  {k:'tool',  ic:'🛠', n:'Đồ nghề xịn',       d:'Sửa nhanh hơn 15% mỗi cấp',            cost:[200,600,1500]},
+  {k:'heart', ic:'❤️', n:'Thêm ghế chờ',      d:'+1 tim (khách chờ được thêm 1 lần)',    cost:[500,1800]},
+  {k:'sign',  ic:'🪧', n:'Biển hiệu sáng đèn', d:'+20% xu mỗi cấp',                      cost:[300,900,2200]},
+  {k:'tea',   ic:'🧋', n:'Trà sữa cho khách',  d:'Máy rơi chậm hơn 8% mỗi cấp',          cost:[250,800,1800]},
+];
+const QUOTES = ['"Em chỉ làm rơi nhẹ thôi à"','"Máy em chưa sửa ở đâu hết"','"Sửa lẹ giùm, chiều em đi đám cưới"','"Nó tự nhiên vậy đó anh"','"Bé nhà em làm rớt vô xô nước"','"Pin còn 100% mà sập nguồn"','"Có cần để lại mật khẩu không anh?"','"Máy này hồi mua 30 triệu á"'];
+
+/* =================== LƯU TIẾN ĐỘ =================== */
+const SAVE_KEY = 'th_game_v1';
+let S = {xp:0, coin:0, best:0, fixed:0, upg:{}, col:{}};
+try { Object.assign(S, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} };
+const rankOf = xp => { let r = 0; for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i].xp) r = i; return r; };
+const upg = k => S.upg[k] || 0;
+const fmt = n => Math.round(n).toLocaleString('vi-VN');
+
+/* =================== DOM =================== */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+let DPR_CAP = 2; // Thợ Sửa Bay tự hạ xuống khi máy vẽ không kịp
+function resize() {
+  DPR = Math.min(DPR_CAP, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('show', s.id === id)); }
+let backTo = 'sMenu';
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { show(backTo); refreshMenu(); });
+let toastT;
+function toast(t, ms) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), ms || 1300); }
+
+function rankHTML(prefix) {
+  const r = rankOf(S.xp), R = RANKS[r], nx = RANKS[r + 1];
+  $(prefix + 'RkIc').textContent = R.ic; $(prefix + 'Rk').textContent = `Cấp ${r + 1} · ${R.n}`;
+  const p = nx ? (S.xp - R.xp) / (nx.xp - R.xp) : 1;
+  $(prefix === 'e' ? 'eXpB' : prefix + 'Xp').style.width = (p * 100).toFixed(1) + '%';
+  $(prefix + 'XpT').textContent = nx ? `${fmt(S.xp)} / ${fmt(nx.xp)} KN · còn ${fmt(nx.xp - S.xp)} để lên ${nx.n}` : `${fmt(S.xp)} KN · cấp tối đa!`;
+}
+function refreshMenu() {
+  rankHTML('m'); $('mBest').textContent = fmt(S.best); $('mRunBest').textContent = fmt(S.runBest || 0); $('m3Done').textContent = S.m3 || 0; $('mCoin').textContent = fmt(S.coin); $('mFixed').textContent = fmt(S.fixed);
+}
+refreshMenu();
+
+// Cách chơi
+$('howG').innerHTML = TOOLS.map(t => `<div><span>${t.g}</span><div><b>${t.n}</b><br><small style="color:var(--muted)">${GDESC[t.k]}</small></div></div>`).join('');
+$('bHow').onclick = () => { backTo = 'sMenu'; show('sHow'); };
+// Nâng cấp
+function drawShop() {
+  $('shCoin').textContent = fmt(S.coin);
+  $('shList').innerHTML = UPG.map(u => {
+    const lv = upg(u.k), max = lv >= u.cost.length, c = u.cost[lv];
+    return `<div class="it"><div class="ic">${u.ic}</div><div class="tx"><b>${u.n} <span class="tag">${lv}/${u.cost.length}</span></b><small>${u.d}</small></div><button data-u="${u.k}" ${max || S.coin < c ? 'disabled' : ''}>${max ? 'Tối đa' : fmt(c) + ' 🪙'}</button></div>`;
+  }).join('');
+  $('shList').querySelectorAll('button[data-u]').forEach(b => b.onclick = () => {
+    const u = UPG.find(x => x.k === b.dataset.u), lv = upg(u.k), c = u.cost[lv];
+    if (c == null || S.coin < c) return;
+    S.coin -= c; S.upg[u.k] = lv + 1; save(); sfx('up'); drawShop();
+  });
+}
+$('bShop').onclick = () => { backTo = 'sMenu'; drawShop(); show('sShop'); };
+// Cấp bậc
+$('bRanks').onclick = () => {
+  const r = rankOf(S.xp);
+  $('rkList').innerHTML = RANKS.map((R, i) => `<div class="it ${i === r ? 'cur' : i > r ? 'lock' : ''}"><div class="ic">${i > r ? '🔒' : R.ic}</div><div class="tx"><b>Cấp ${i + 1} · ${R.n}</b><small>${fmt(R.xp)} KN · ${R.u}</small></div></div>`).join('');
+  backTo = 'sMenu'; show('sRanks');
+};
+// Bộ sưu tập
+$('bCol').onclick = () => {
+  const brands = [...new Set(PHONES.map(p => p.b))]; let have = 0;
+  $('colList').innerHTML = brands.map(b => `<h3>${b}</h3>` + PHONES.filter(p => p.b === b).map(p => {
+    const n = S.col[p.m] || 0; if (n) have++;
+    return `<div class="${n ? '' : 'no'}">${n ? '📱' : '❔'}<br>${n ? p.m : '???'}<small>${n ? 'Đã sửa ' + n : 'Mở ở cấp ' + (p.r + 1)}</small></div>`;
+  }).join('')).join('');
+  $('colSub').textContent = `Đã sửa ${have}/${PHONES.length} mẫu máy. Sửa đủ để thành nhà sưu tập!`;
+  backTo = 'sMenu'; show('sCol');
+};
+
+/* =================== ÂM THANH =================== */
+let AC = null, muted = false;
+function sfx(type) {
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    const P = {ok:[660, 990, .12, 'triangle'], done:[880, 1320, .18, 'triangle'], bad:[200, 120, .2, 'sawtooth'], miss:[300, 90, .35, 'square'], up:[520, 1560, .4, 'triangle'], step:[520, 620, .06, 'sine']}[type] || [440, 440, .1, 'sine'];
+    o.type = P[3]; o.frequency.setValueAtTime(P[0], t); o.frequency.exponentialRampToValueAtTime(P[1], t + P[2]);
+    g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + P[2] + .05);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + P[2] + .06);
+  } catch (e) {}
+}
+
+/* =================== NHẬN DIỆN TAY =================== */
+const HAND = {hands:[], hst:[], on:false, seen:false, x:.5, y:.5, raw:null, gest:null, stable:null, cnt:0, fingers:[0,0,0,0,0], lm:null};
+let landmarker = null, video = $('vid'), lastVT = -1;
+const MP_VER = '1.3.0';
+let nextGame = 'fall', lastGame = 'fall';
+async function startCamera(which) {
+  nextGame = which === 'run' || which === '3d' ? which : 'fall';
+  const btn = $({run:'bRunCam', '3d':'b3dCam', fall:'bCam'}[nextGame]), err = $('camErr'), btnTxt = btn.textContent; err.hidden = true;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Đang tải bộ nhận diện tay...';
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:60}}, audio:false});
+    video.srcObject = stream; await video.play();
+    // ưu tiên nhận diện ở luồng chạy nền (không làm giật hình); máy không hỗ trợ thì chạy như cũ
+    if (!landmarker && !handWorker) { try { handWorker = await startHandWorker(); } catch (e) { console.warn('worker', e); } }
+    if (!landmarker && !handWorker) {
+      const mp = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
+      const fs = await mp.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
+      const opts = d => ({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate:d}, runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
+      try { landmarker = await mp.HandLandmarker.createFromOptions(fs, opts('GPU')); }
+      catch (e) { landmarker = await mp.HandLandmarker.createFromOptions(fs, opts('CPU')); }
+    }
+    HAND.on = true;
+    btn.disabled = false; btn.textContent = btnTxt;
+    openTest();
+  } catch (e) {
+    console.warn('camera/hand', e);
+    btn.disabled = false; btn.textContent = btnTxt;
+    err.hidden = false;
+    err.textContent = (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) ? 'Bạn chưa cho phép dùng camera. Bấm vào biểu tượng ổ khoá/camera trên thanh địa chỉ để cho phép rồi thử lại.'
+      : (e && e.message === 'nocam') ? 'Trình duyệt này không mở được camera. Hãy mở bằng Chrome/Safari (không phải trong Zalo/Facebook) hoặc chơi bằng cảm ứng.'
+      : 'Không tải được bộ nhận diện tay (mạng yếu hoặc máy chưa hỗ trợ). Thử lại hoặc chơi bằng cảm ứng.';
+  }
+}
+const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// Ngón nào đang duỗi: [cái, trỏ, giữa, áp út, út]
+function fingerStates(L) {
+  const w = L[0], palm = D(L[0], L[9]) || 1e-3, f = [0,0,0,0,0];
+  [[8,6,5],[12,10,9],[16,14,13],[20,18,17]].forEach(([tip, pip, mcp], i) => {
+    f[i + 1] = (D(L[tip], w) > D(L[pip], w) * 1.12 && D(L[tip], L[mcp]) > palm * .45) ? 1 : 0;
+  });
+  // Ngón cái: đầu ngón xa gốc ngón trỏ và xa lòng bàn tay
+  const tipOut = D(L[4], L[5]) > D(L[3], L[5]) * 1.05 && D(L[4], L[9]) > palm * .72 && D(L[4], L[17]) > D(L[2], L[17]) * 1.05;
+  f[0] = tipOut ? 1 : 0;
+  return f;
+}
+function gestureOf(f) {
+  const [t, i, m, r, p] = f, n = i + m + r + p;
+  if (n === 0) return t ? 'T' : 'F';
+  if (i && !m && !r && p) return 'R';
+  if (n === 4) return t ? '5' : '4';
+  if (i && m && r && !p) return '3';
+  if (i && m && !r && !p) return t ? '3' : '2';
+  if (i && !m && !r && !p) return t ? '1' : '1';
+  return null;
+}
+let handWorker = null, hwBusy = false, hwT = 0;
+function startHandWorker() {
+  return new Promise((ok, bad) => {
+    if (typeof Worker === 'undefined' || typeof createImageBitmap === 'undefined') return bad(new Error('no worker'));
+    let w; try { w = new Worker('tay-worker.js?v=2'); } catch (e) { return bad(e); }
+    const to = setTimeout(() => { w.terminate(); bad(new Error('timeout')); }, 30000);
+    w.onerror = e => { clearTimeout(to); w.terminate(); bad(e); };
+    w.onmessage = e => {
+      const d = e.data;
+      if (d.type === 'ready') { clearTimeout(to); w.onmessage = ev => { if (ev.data.type === 'res') { hwBusy = false; if (HAND.on) processHands(ev.data.landmarks); } }; ok(w); }
+      else if (d.type === 'error') { clearTimeout(to); w.terminate(); bad(new Error(d.msg)); }
+    };
+    w.postMessage({type:'init', base:`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`, model:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'});
+  });
+}
+let bmpOpt = true;
+function trackHand(now) {
+  // nguồn hình: thẻ video đang hiện trên màn (Safari có thể ngừng cập nhật thẻ video bị ẩn)
+  const rv = $('runVid'), src = rv.style.display === 'block' && rv.readyState >= 2 ? rv : video;
+  if (!HAND.on || src.readyState < 2 || src.currentTime === lastVT) return;
+  if (handWorker) {
+    if (hwBusy && now - hwT < 500) return;      // đang xử lý khung trước → bỏ qua, không chờ
+    lastVT = src.currentTime; hwBusy = true; hwT = now;
+    // thu nhỏ ảnh trước khi gửi (nhận diện chỉ cần ~480px), toạ độ trả về vẫn theo tỉ lệ 0..1
+    const vw = src.videoWidth || 640, vh = src.videoHeight || 480, sc = Math.min(1, 480 / Math.max(vw, vh));
+    const p = bmpOpt ? createImageBitmap(src, {resizeWidth:Math.round(vw * sc), resizeHeight:Math.round(vh * sc), resizeQuality:'low'}) : createImageBitmap(src);
+    p.then(bmp => handWorker.postMessage({type:'frame', bmp, t:now}, [bmp])).catch(() => { if (bmpOpt) bmpOpt = false; hwBusy = false; });
+    return;
+  }
+  if (!landmarker) return;
+  lastVT = src.currentTime;
+  let res; try { res = landmarker.detectForVideo(src, now); } catch (e) { return; }
+  processHands((res && res.landmarks) || []);
+}
+function processHands(all) {
+  // Mọi bàn tay thấy được (tối đa 2), xếp trái → phải theo hình soi gương, mỗi tay có cử chỉ ổn định riêng
+  const hs = all.map(l => ({lm:l, x:1 - l[9].x})).sort((a, b) => a.x - b.x);
+  HAND.hands = hs.map((h, i) => {
+    const st = HAND.hst[i] || (HAND.hst[i] = {raw:null, cnt:0, stable:null});
+    h.f = fingerStates(h.lm); const g = gestureOf(h.f);
+    if (g === st.raw) st.cnt++; else { st.raw = g; st.cnt = 1; }
+    if (st.cnt >= 3) st.stable = g;
+    h.g = st.stable; return h;
+  });
+  for (let i = hs.length; i < 2; i++) HAND.hst[i] = {raw:null, cnt:0, stable:null};
+  const L = all[0];
+  HAND.lm = L || null;
+  if (!L) { HAND.seen = false; HAND.raw = null; HAND.stable = null; HAND.cnt = 0; return; }
+  HAND.seen = true;
+  // Tâm lòng bàn tay -> con trỏ (soi gương), vùng giữa 70% camera phủ cả màn
+  const cx = (L[0].x + L[5].x + L[9].x + L[13].x + L[17].x) / 5, cy = (L[0].y + L[5].y + L[9].y + L[13].y + L[17].y) / 5;
+  const mx = 1 - cx;
+  HAND.tx = Math.min(1, Math.max(0, (mx - .15) / .7)); HAND.ty = Math.min(1, Math.max(0, (cy - .12) / .66));
+  HAND.fingers = fingerStates(L);
+  const g = gestureOf(HAND.fingers);
+  if (g === HAND.raw) HAND.cnt++; else { HAND.raw = g; HAND.cnt = 1; }
+  if (HAND.cnt >= 3) HAND.stable = g;
+}
+const hc = $('hand'), hx = hc.getContext('2d');
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
+// Màn thử tay: cửa sổ camera to ở giữa + bảng cử chỉ sáng lên khi nhận ra
+const camBox = $('camBox'), tested = new Set();
+function openTest() {
+  $('testSlot').appendChild(camBox); camBox.classList.add('inl'); camBox.style.display = 'block';
+  $('chk').innerHTML = TOOLS.map(t => `<div data-k="${t.k}"><span>${t.g}</span>${t.n}</div>`).join('');
+  if (!$('testRunHint').dataset.run) $('testRunHint').dataset.run = $('testRunHint').innerHTML;
+  $('testRunHint').hidden = nextGame === 'fall';
+  if (nextGame === '3d') $('testRunHint').innerHTML = '🏙 <b>Thợ Sửa 3D:</b> 👆 <b>gõ các ngón tay liên tục như bấm bàn phím = ĐI</b> (gõ nhanh = chạy nhanh), để tay yên = dừng. 👋 <b>Vẩy tay sang trái/phải = quay</b> góc nhìn theo hướng đó. ✊ <b>Nắm tay rồi vẩy lên = NHẢY</b>.';
+  else if (nextGame === 'run') $('testRunHint').innerHTML = $('testRunHint').dataset.run || $('testRunHint').innerHTML;
+  tested.clear(); show('sTest');
+}
+function camToGame() {
+  camBox.classList.remove('inl'); document.body.appendChild(camBox); camBox.style.display = 'block';
+}
+$('bGo').onclick = () => { camToGame(); if (nextGame === 'run') { camBox.style.display = 'none'; startRun('cam'); } else if (nextGame === '3d') { camBox.style.display = 'none'; start3D('cam'); } else startGame('cam'); };
+$('bTestBack').onclick = () => { camToGame(); stopCam(); refreshMenu(); show('sMenu'); };
+// Bấm nút ⤢ để đổi cỡ cửa sổ camera: vừa → to → nhỏ
+const CAM_SZ = ['', 'l', 's'];
+let camSz = 0; try { camSz = +localStorage.getItem('th_cam_sz') || 0; } catch (e) {}
+function applyCamSz() { camBox.classList.remove('s', 'l'); if (CAM_SZ[camSz]) camBox.classList.add(CAM_SZ[camSz]); }
+applyCamSz();
+$('camSz').onpointerdown = e => { e.stopPropagation(); e.preventDefault(); camSz = (camSz + 1) % 3; applyCamSz(); try { localStorage.setItem('th_cam_sz', camSz); } catch (e) {} };
+function drawHandPreview() {
+  if (!HAND.on || camBox.style.display === 'none') return;
+  const w = hc.clientWidth, h = hc.clientHeight;
+  if (hc.width !== w * 2 || hc.height !== h * 2) { hc.width = w * 2; hc.height = h * 2; }
+  hx.setTransform(2, 0, 0, 2, 0, 0); hx.clearRect(0, 0, w, h);
+  // ảnh camera bị cắt theo object-fit:cover -> quy đổi toạ độ
+  const vw = video.videoWidth || 640, vh = video.videoHeight || 480, sc = Math.max(w / vw, h / vh), ox = (w - vw * sc) / 2, oy = (h - vh * sc) / 2;
+  const P = p => [p.x * vw * sc + ox, p.y * vh * sc + oy];
+  const L = HAND.lm;
+  if (L) {
+    hx.strokeStyle = '#ff7a1a'; hx.lineWidth = 2; hx.beginPath();
+    BONES.forEach(([a, b]) => { const A = P(L[a]), B = P(L[b]); hx.moveTo(A[0], A[1]); hx.lineTo(B[0], B[1]); }); hx.stroke();
+    [4,8,12,16,20].forEach((k, i) => { const A = P(L[k]); hx.fillStyle = HAND.fingers[i] ? '#22c55e' : '#ff5a5f'; hx.beginPath(); hx.arc(A[0], A[1], 3.5, 0, 7); hx.fill(); });
+  }
+  const fi = $('fingers').children; for (let i = 0; i < 5; i++) fi[i].className = HAND.fingers[i] && L ? 'on' : '';
+  $('camLbl').textContent = L ? (HAND.stable ? TOOL[HAND.stable].g + ' ' + TOOL[HAND.stable].n : 'Chưa rõ cử chỉ…') : '✋ Đưa tay vào khung';
+  if ($('sTest').classList.contains('show')) {
+    if (L && HAND.stable) tested.add(HAND.stable);
+    $('chk').querySelectorAll('div').forEach(d => { d.classList.toggle('now', !!L && d.dataset.k === HAND.stable); d.classList.toggle('ok', tested.has(d.dataset.k)); });
+  }
+}
+
+/* =================== GAME =================== */
+let G = null, running = false, lastT = 0;
+let runHook = null; // chế độ Thợ Sửa Bay (chay.js) gắn vào đây
+let w3Hook = null;  // chế độ Thợ Sửa 3D (3d.js) gắn vào đây
+const CUR = {x:.5, y:.5};      // con trỏ (0..1)
+let touchSel = null;            // máy đang chọn ở chế độ cảm ứng
+
+function buildTools() {
+  $('tools').innerHTML = TOOLS.map(t => `<button class="tool" data-k="${t.k}"><span class="g">${t.g}</span><span class="n">${t.n}</span></button>`).join('');
+  $('tools').querySelectorAll('.tool').forEach(b => b.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); applyTool(b.dataset.k, true); });
+}
+buildTools();
+
+function startGame(mode) {
+  const r = rankOf(S.xp);
+  G = {mode, rank:r, t:0, score:0, coins:0, xp:0, combo:0, maxCombo:0, fixed:0, lives:3 + upg('heart'), maxLives:3 + upg('heart'),
+       phones:[], fx:[], spawnIn:.6, wrongT:0, shake:0, quote:null, quoteT:4, rankStart:r, newModels:[]};
+  touchSel = null; CUR.x = .5; CUR.y = .5;
+  show(null); $('hud').hidden = false; $('tools').hidden = false;
+  $('camBox').style.display = mode === 'cam' ? 'block' : 'none';
+  updHud(); running = true; lastT = performance.now();
+  toast(mode === 'cam' ? '✋ Đưa tay vào camera và bắt đầu sửa!' : '👆 Bấm đồ nghề ở dưới (chạm máy để chọn máy khác)', 2600);
+}
+function pool() {
+  return PHONES.filter(p => p.r <= G.rank);
+}
+function faultPool(ph) {
+  return Object.entries(FAULTS).filter(([k, f]) => f.r <= G.rank && (!f.apple || ph.b === 'Apple'));
+}
+function diff() {
+  // độ khó tăng theo cấp và thời gian trong ca
+  const lv = G.rank + G.t / 40;
+  return {
+    speed: (.055 + lv * .012) * (1 - .08 * upg('tea')),            // màn hình/giây
+    gap: Math.max(.75, 2.6 - lv * .22),                              // giây giữa 2 máy
+    max: Math.min(6, 2 + Math.floor(lv / 1.5)),
+    multi: G.rank >= 3 ? Math.min(.45, .1 + lv * .04) : 0,
+  };
+}
+function spawn() {
+  const d = diff(), P = pool();
+  // máy hiếm ít ra hơn
+  const wsum = P.reduce((s, p) => s + [6, 4, 2.2, 1][p.t], 0);
+  let x = Math.random() * wsum, ph = P[0];
+  for (const p of P) { x -= [6, 4, 2.2, 1][p.t]; if (x <= 0) { ph = p; break; } }
+  const fp = faultPool(ph);
+  let steps = [], faults = [];
+  const pick = () => fp[Math.floor(Math.random() * fp.length)];
+  const f1 = pick(); faults.push(f1[1]); steps = steps.concat(f1[1].steps);
+  if (Math.random() < d.multi) { const f2 = pick(); if (f2[0] !== f1[0] && f2[1].steps.length === 1) { faults.push(f2[1]); steps = steps.concat(f2[1].steps); } }
+  const fake = G.rank >= 2 && !ph.fun && Math.random() < .09;
+  const vip = !fake && Math.random() < (G.rank >= 7 ? .1 : .04);
+  const sz = phoneSize(ph);
+  // chọn cột không trùng máy đang ở trên cao
+  let px, tries = 0;
+  do { px = .1 + Math.random() * .8; tries++; } while (tries < 12 && G.phones.some(o => Math.abs(o.x - px) * W < sz.w * 1.2 && o.y < .35));
+  G.phones.push({ph, faults, steps: fake ? ['F'] : steps, step:0, prog:0, fake, vip, x:px, y:-sz.h / H / 2 - .02, vy:d.speed * (ph.fun ? .8 : 1) * (.85 + Math.random() * .3), rot:(Math.random() - .5) * .3, vr:(Math.random() - .5) * .4, w:sz.w, h:sz.h, hit:0, wob:0});
+}
+function phoneSize(ph) {
+  const base = Math.min(W * .17, H * .13, 96);
+  if (ph.s === 'fold') return {w:base * 1.35, h:base * 1.8};
+  if (ph.s === 'flip') return {w:base * .95, h:base * 1.55};
+  if (ph.s === 'brick') return {w:base * .75, h:base * 1.6};
+  return {w:base, h:base * 2};
+}
+function targetPhone() {
+  if (G.mode !== 'cam') {
+    if (touchSel && G.phones.includes(touchSel)) return touchSel;
+    // chưa chọn: tự nhắm máy sắp rơi chạm bàn nhất
+    let low = null; for (const p of G.phones) if (p.y > -.02 && (!low || p.y > low.y)) low = p; return low;
+  }
+  if (!HAND.seen) return null;
+  const cx = CUR.x * W, cy = CUR.y * H; let best = null, bd = 1e9;
+  for (const p of G.phones) {
+    const dx = Math.abs(p.x * W - cx) - p.w / 2, dy = Math.abs(p.y * H - cy) - p.h / 2;
+    const d = Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2;
+    if (d < bd && d < (Math.min(W, H) * .09) ** 2) { bd = d; best = p; }
+  }
+  return best;
+}
+function fixTime(p) { return (p.fake ? .45 : .38) * Math.pow(.85, upg('tool')); }
+
+// Áp dụng đồ nghề (chế độ cảm ứng: sửa ngay; camera: giữ cử chỉ)
+function applyTool(k, instant) {
+  if (!running || !G) return;
+  flashTool(k);
+  const p = targetPhone();
+  if (!p) { if (G.mode !== 'cam') toast('Chạm vào 1 máy trước đã'); return; }
+  if (instant) { if (p.steps[p.step] === k) stepDone(p); else wrong(p); }
+}
+function flashTool(k) {
+  document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+}
+function stepDone(p) {
+  p.step++; p.prog = 0; p.hit = .25; p.grace = .7; G.wrongT = 0;
+  if (p.step >= p.steps.length) return repaired(p);
+  sfx('step'); addFx(p.x * W, p.y * H - p.h / 2, '✔', '#22c55e', 18);
+}
+function repaired(p) {
+  G.phones.splice(G.phones.indexOf(p), 1); if (touchSel === p) touchSel = null;
+  G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
+  const mult = 1 + Math.min(G.combo - 1, 20) * .1;
+  if (p.fake) {
+    const pts = Math.round(120 * mult);
+    G.score += pts; G.xp += 25; G.coins += 8;
+    addFx(p.x * W, p.y * H, '🚫 Từ chối đúng! +' + pts, '#ffb020', 18); sfx('done'); burst(p.x * W, p.y * H, '#ffb020');
+    updHud(); return;
+  }
+  const pay = p.faults.reduce((s, f) => s + f.pay, 0), tierM = [1, 1.4, 2, 3][p.ph.t] * (p.vip ? 3 : 1);
+  const pts = Math.round(100 * pay * tierM * mult);
+  G.score += pts; G.fixed++;
+  G.xp += Math.round(15 * pay * tierM);
+  G.coins += Math.round(4 * pay * tierM * (1 + .2 * upg('sign')));
+  if (!S.col[p.ph.m]) G.newModels.push(p.ph.m);
+  S.col[p.ph.m] = (S.col[p.ph.m] || 0) + 1;
+  addFx(p.x * W, p.y * H, (p.vip ? '👑 VIP ' : '') + '+' + fmt(pts), p.vip ? '#ffb020' : '#22c55e', 22);
+  if (G.combo > 1 && G.combo % 5 === 0) toast(`🔥 Combo x${G.combo}!`);
+  sfx('done'); burst(p.x * W, p.y * H, BRAND_COL[p.ph.b] || '#fff');
+  updHud();
+}
+function wrong(p) {
+  if (G.combo >= 3) toast('Sai đồ nghề! Mất combo 😵'); else toast('Sai đồ nghề!');
+  G.combo = 0; p.wob = .4; G.shake = .2; sfx('bad');
+  if (p.fake) { /* sửa máy dựng = lỗ */ }
+  updHud();
+}
+function lose(p) {
+  G.phones.splice(G.phones.indexOf(p), 1); if (touchSel === p) touchSel = null;
+  if (p.fake) { addFx(p.x * W, H - 90, 'Máy dựng đi rồi 👋', '#a69d94', 15); return; }
+  G.lives--; G.combo = 0; G.shake = .35; sfx('miss');
+  addFx(p.x * W, H - 100, 'Khách bỏ về 😤', '#ff5a5f', 18);
+  updHud();
+  if (G.lives <= 0) endGame();
+}
+function updHud() {
+  if (!G) return;
+  $('hScore').textContent = fmt(G.score) + (G.combo > 1 ? ` · x${G.combo}` : '');
+  $('hLives').textContent = '❤️'.repeat(Math.max(0, G.lives)) + '🖤'.repeat(Math.max(0, G.maxLives - G.lives));
+  const xp = S.xp + G.xp * (G.mode === 'cam' ? 1.5 : 1), r = rankOf(xp), R = RANKS[r], nx = RANKS[r + 1];
+  $('hRkIc').textContent = R.ic; $('hRk').textContent = R.n;
+  $('hXp').style.width = (nx ? (xp - R.xp) / (nx.xp - R.xp) * 100 : 100) + '%';
+}
+function endGame() {
+  running = false;
+  const xpGain = Math.round(G.xp * (G.mode === 'cam' ? 1.5 : 1));
+  const before = rankOf(S.xp);
+  S.xp += xpGain; S.coin += G.coins; S.fixed += G.fixed;
+  const newBest = G.score > S.best; if (newBest) S.best = G.score;
+  save();
+  const after = rankOf(S.xp);
+  $('hud').hidden = true; $('tools').hidden = true; $('camBox').style.display = 'none';
+  lastGame = 'fall'; endLabels(['Điểm', 'Máy sửa xong', 'Combo dài nhất']);
+  $('eTitle').textContent = newBest && G.score > 0 ? '🎉 Kỷ lục mới!' : 'Hết ca làm!';
+  $('eScore').textContent = fmt(G.score); $('eFix').textContent = G.fixed; $('eCombo').textContent = G.maxCombo;
+  $('eXp').textContent = '+' + fmt(xpGain); $('eCoin').textContent = '+' + fmt(G.coins); $('eBest').textContent = fmt(S.best);
+  let up = '';
+  if (after > before) { up = `<div class="up">${RANKS[after].ic}</div><p class="sub"><b style="color:var(--gold)">LÊN CẤP: ${RANKS[after].n}!</b><br>${RANKS[after].u}</p>`; setTimeout(() => sfx('up'), 300); }
+  if (G.newModels.length) up += `<p class="sub">📚 Mẫu máy mới: <b>${G.newModels.slice(0, 4).join(', ')}${G.newModels.length > 4 ? '…' : ''}</b></p>`;
+  $('eUp').innerHTML = up;
+  rankHTML('e'); show('sEnd');
+}
+function endLabels(l) { ['eScore', 'eFix', 'eCombo', 'eBest'].forEach((id, i) => { $(id).nextElementSibling.textContent = l[i] || 'Kỷ lục'; }); }
+function pauseGame() { if (!running) return; running = false; show('sPause'); }
+$('hPause').onclick = pauseGame;
+$('bResume').onclick = () => { show(null); lastT = performance.now(); if (runHook && runHook.on()) runHook.resume(); else if (w3Hook && w3Hook.on()) w3Hook.resume(); else running = true; };
+$('bQuit').onclick = () => { if (runHook && runHook.on()) runHook.quit(); else if (w3Hook && w3Hook.on()) w3Hook.quit(); else endGame(); };
+$('bAgain').onclick = () => { if (lastGame === 'run') runHook.again(); else if (lastGame === '3d') w3Hook.again(); else startGame(G ? G.mode : 'touch'); };
+$('bHome').onclick = () => { stopCam(); refreshMenu(); show('sMenu'); };
+$('bShare').onclick = async () => {
+  const R = RANKS[rankOf(S.xp)];
+  const text = lastGame === 'run' ? runHook.shareText(R) : lastGame === '3d' ? w3Hook.shareText(R) : `Mình vừa sửa ${G.fixed} máy, được ${fmt(G.score)} điểm, cấp "${R.n}" trong game Thợ Sửa Siêu Tốc của TrungHieuStore! Giơ ngón tay để chơi thử:`;
+  const url = 'https://apple49.id.vn/tro-choi/';
+  try { if (navigator.share) { await navigator.share({title:'Thợ Sửa Siêu Tốc', text, url}); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Đã chép, dán gửi bạn bè nhé!'); } catch (e) {}
+};
+$('bCam').onclick = () => startCamera('fall');
+$('bTouch').onclick = () => { stopCam(); startGame('touch'); };
+function stopCam() {
+  HAND.on = false; HAND.seen = false; HAND.lm = null; $('camBox').style.display = 'none';
+  const s = video.srcObject; if (s) { s.getTracks().forEach(t => t.stop()); video.srcObject = null; }
+  const rv = $('runVid'); rv.srcObject = null; rv.style.display = 'none'; rv.dataset.box = '';
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+
+// Cảm ứng / chuột
+cv.addEventListener('pointerdown', e => {
+  if (!running || !G) return;
+  if (G.mode === 'cam') return;
+  CUR.x = e.clientX / W; CUR.y = e.clientY / H;
+  let best = null, bd = 1e9;
+  for (const p of G.phones) {
+    const d = Math.hypot(p.x * W - e.clientX, p.y * H - e.clientY);
+    if (d < Math.max(p.w, p.h) * .8 && d < bd) { bd = d; best = p; }
+  }
+  touchSel = best;
+});
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' || e.key === 'p') { running ? pauseGame() : null; return; }
+  const t = TOOLS.find(t => t.key === e.key.toLowerCase());
+  if (!t || !running || !G) return;
+  if (G.mode === 'cam') { HAND.kb = t.k; HAND.kbT = .5; return; } // thử nghiệm trên máy tính
+  applyTool(t.k, true);
+});
+
+/* --------- Hiệu ứng --------- */
+function addFx(x, y, text, col, size) { G.fx.push({x, y, text, col, size, t:0, life:1.1, vy:-60}); }
+function burst(x, y, col) { for (let i = 0; i < 16; i++) { const a = Math.random() * 6.28, s = 80 + Math.random() * 220; G.fx.push({x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s - 80, t:0, life:.7, col, dot:1, r:2 + Math.random() * 3}); } }
+
+/* --------- Vòng lặp --------- */
+function update(dt) {
+  G.t += dt;
+  const d = diff();
+  // con trỏ
+  if (G.mode === 'cam' && HAND.seen) {
+    const k = 1 - Math.exp(-dt * 16); CUR.x += (HAND.tx - CUR.x) * k; CUR.y += (HAND.ty - CUR.y) * k;
+  }
+  // sinh máy
+  G.spawnIn -= dt;
+  if (G.spawnIn <= 0 && G.phones.length < d.max) { spawn(); G.spawnIn = d.gap * (.8 + Math.random() * .4); }
+  // câu nói của khách
+  G.quoteT -= dt; if (G.quoteT <= 0) { G.quote = {t:QUOTES[Math.floor(Math.random() * QUOTES.length)], life:3.2}; G.quoteT = 9 + Math.random() * 8; }
+  if (G.quote) { G.quote.life -= dt; if (G.quote.life <= 0) G.quote = null; }
+  // cử chỉ hiện tại
+  let gest = G.mode === 'cam' ? HAND.stable : null;
+  if (HAND.kbT > 0) { HAND.kbT -= dt; gest = HAND.kb; }
+  if (G.mode === 'cam') flashTool(gest);
+  const tp = targetPhone();
+  for (const p of G.phones.slice()) {
+    p.y += p.vy * dt; p.rot += p.vr * dt * .2; p.grace = (p.grace || 0) - dt; p.hit = Math.max(0, p.hit - dt); p.wob = Math.max(0, p.wob - dt);
+    if (G.mode === 'cam') {
+      if (p === tp && gest && gest === p.steps[p.step]) {
+        p.prog += dt / fixTime(p);
+        p.vy *= Math.pow(.5, dt); // máy chậm lại khi đang sửa
+        if (p.prog >= 1) { stepDone(p); continue; }
+      } else p.prog = Math.max(0, p.prog - dt * 2);
+      // giữ sai cử chỉ quá lâu = sai đồ nghề (có 0,7 giây chuyển tay sau mỗi bước)
+      if (p === tp && gest && gest !== 'F' && gest !== p.steps[p.step] && !(p.grace > 0)) {
+        G.wrongT += dt; if (G.wrongT > .7) { G.wrongT = 0; wrong(p); }
+      }
+    }
+    if (p.y * H + p.h * .25 > H - toolsH() - 6) lose(p); // máy chạm bàn
+    if (!running) return;
+  }
+  if (!tp || !gest || (tp && gest === tp.steps[tp.step])) G.wrongT = Math.max(0, G.wrongT - dt);
+  if (G.mode === 'cam') document.querySelectorAll('.tool').forEach(b => b.classList.toggle('need', !!tp && b.dataset.k === tp.steps[tp.step]));
+  else document.querySelectorAll('.tool').forEach(b => b.classList.toggle('need', !!tp && G.rank < 6 && b.dataset.k === tp.steps[tp.step]));
+  G.shake = Math.max(0, G.shake - dt);
+  for (const f of G.fx) { f.t += dt; if (f.dot) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 500 * dt; } else f.y += f.vy * dt; }
+  G.fx = G.fx.filter(f => f.t < f.life);
+}
+let _th = 0, _thT = 0;
+function toolsH() { const n = performance.now(); if (n - _thT > 500) { _thT = n; _th = $('tools').offsetHeight || 70; } return _th; }
+
+/* --------- Vẽ --------- */
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function drawBg() {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120e0b'); g.addColorStop(1, '#1d140d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // bàn làm việc (thảm cao su xanh)
+  const th = toolsH(), by = H - th - 6;
+  ctx.fillStyle = '#0f3d36'; ctx.fillRect(0, by, W, th + 6);
+  ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 22) { ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(x, H); ctx.stroke(); }
+  ctx.fillStyle = '#ff5a5f'; ctx.globalAlpha = .55; ctx.fillRect(0, by - 3, W, 3); ctx.globalAlpha = 1;
+  // chữ chìm
+  ctx.fillStyle = 'rgba(255,122,26,.05)'; ctx.font = `900 ${Math.min(W, H) * .16}px ${getComputedStyle(document.body).fontFamily}`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('APPLE49', W / 2, H * .45);
+}
+function drawPhone(p, sel) {
+  const {ph} = p, w = p.w, h = p.h, cx = p.x * W, cy = p.y * H;
+  ctx.save(); ctx.translate(cx + (p.wob ? Math.sin(p.wob * 60) * 5 : 0), cy); ctx.rotate(p.rot);
+  if (p.hit) ctx.scale(1 + p.hit * .4, 1 + p.hit * .4);
+  // bóng
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-w / 2 + 4, -h / 2 + 6, w, h, w * .16); ctx.fill();
+  // khung
+  const rad = ph.s === 'brick' ? w * .22 : ph.sq ? w * .06 : w * .16;
+  if (sel) { ctx.shadowColor = '#ff7a1a'; ctx.shadowBlur = 24; }
+  ctx.fillStyle = p.vip ? '#ffb020' : ph.c; rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); ctx.shadowBlur = 0;
+  const bz = w * .05;
+  if (ph.s === 'brick') {
+    // màn nhỏ + bàn phím
+    ctx.fillStyle = '#9fb88a'; rr(-w / 2 + w * .14, -h / 2 + h * .12, w * .72, h * .3, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { rr(-w * .3 + c * w * .22, h * .05 + r * h * .095, w * .17, h * .065, 3); ctx.fill(); }
+    ctx.fillStyle = '#1b2a1b'; ctx.font = `800 ${w * .13}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('NOKIA', 0, -h / 2 + h * .27);
+  } else {
+    ctx.fillStyle = '#0b0b0d'; rr(-w / 2 + bz, -h / 2 + bz, w - bz * 2, h - bz * 2, rad * .8); ctx.fill();
+    // màn sáng nhẹ
+    const sg = ctx.createLinearGradient(0, -h / 2, 0, h / 2); sg.addColorStop(0, '#1b2436'); sg.addColorStop(1, '#0b0b0d');
+    ctx.fillStyle = sg; rr(-w / 2 + bz * 1.6, -h / 2 + bz * 1.6, w - bz * 3.2, h - bz * 3.2, rad * .7); ctx.fill();
+    // tai thỏ / đảo / lỗ
+    ctx.fillStyle = '#000';
+    const top = -h / 2 + bz * 1.6;
+    if (ph.s === 'notch') { rr(-w * .2, top - 1, w * .4, h * .045, 6); ctx.fill(); }
+    else if (ph.s === 'island') { rr(-w * .16, top + h * .02, w * .32, h * .04, 9); ctx.fill(); }
+    else if (ph.s === 'drop') { ctx.beginPath(); ctx.arc(0, top + h * .012, w * .05, 0, 7); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(0, top + h * .035, w * .04, 0, 7); ctx.fill(); }
+    if (ph.s === 'flip' || ph.s === 'fold') { ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.beginPath(); if (ph.s === 'flip') { ctx.moveTo(-w / 2 + bz, 0); ctx.lineTo(w / 2 - bz, 0); } else { ctx.moveTo(0, -h / 2 + bz); ctx.lineTo(0, h / 2 - bz); } ctx.stroke(); }
+    // vết nứt nếu vỡ màn
+    if (p.faults.some(f => f === FAULTS.scr) && !p.steps.slice(0, p.step).includes('5')) {
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.2; ctx.beginPath();
+      const ox = w * .12, oy = h * .08;
+      for (let i = 0; i < 6; i++) { const a = i * 1.05 + .3; ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(a) * w * .45, oy + Math.sin(a) * w * .5); }
+      ctx.stroke();
+    }
+    // tên máy
+    ctx.fillStyle = BRAND_COL[ph.b] || '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `800 ${Math.max(9, w * .14)}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.fillText(ph.b, 0, -h * .14);
+    ctx.fillStyle = '#e8e3dc'; ctx.font = `700 ${Math.max(8, w * .1)}px ${getComputedStyle(document.body).fontFamily}`;
+    wrapText(ph.m.replace(/^(Galaxy |OPPO |vivo |Xiaomi |realme )/, ph.b === 'Samsung' ? 'Galaxy ' : ''), 0, -h * .02, w * .8, w * .12);
+  }
+  if (p.fake) {
+    ctx.fillStyle = '#ff5a5f'; rr(-w * .48, h * .18, w * .96, h * .14, 6); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.max(9, w * .13)}px ${getComputedStyle(document.body).fontFamily}`; ctx.fillText('⚠ MÁY DỰNG', 0, h * .25);
+  }
+  if (p.vip) { ctx.font = `${w * .35}px serif`; ctx.fillText('👑', 0, -h / 2 - w * .05); }
+  ctx.restore();
+  // bong bóng lỗi
+  const need = p.steps[p.step], f = p.fake ? {ic:'⚠', n:'Từ chối'} : faultOfStep(p);
+  const bw = Math.max(64, w * 1.05), bh = 34, bx = cx - bw / 2, byy = cy - h / 2 - bh - 10;
+  ctx.fillStyle = sel ? '#ff7a1a' : 'rgba(22,19,17,.92)'; rr(bx, byy, bw, bh, 12); ctx.fill();
+  ctx.strokeStyle = sel ? '#ffd2ad' : '#3a322b'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 6, byy + bh); ctx.lineTo(cx + 6, byy + bh); ctx.lineTo(cx, byy + bh + 7); ctx.closePath(); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '19px sans-serif';
+  const hint = G.rank < 6 || p.fake;
+  ctx.fillText(f.ic + (hint ? ' ' + TOOL[need].g : ' ?'), cx, byy + bh / 2 + 1);
+  // các bước (nhiều lỗi)
+  if (p.steps.length > 1) {
+    const n = p.steps.length, dw = 8, gap = 4, sx = cx - (n * dw + (n - 1) * gap) / 2;
+    for (let i = 0; i < n; i++) { ctx.fillStyle = i < p.step ? '#22c55e' : i === p.step ? '#ffb020' : '#3a322b'; rr(sx + i * (dw + gap), byy - 10, dw, 5, 3); ctx.fill(); }
+  }
+  // thanh tiến độ sửa
+  if (p.prog > 0) {
+    ctx.fillStyle = '#2c2621'; rr(cx - w / 2, cy + h / 2 + 6, w, 7, 4); ctx.fill();
+    ctx.fillStyle = '#22c55e'; rr(cx - w / 2, cy + h / 2 + 6, w * Math.min(1, p.prog), 7, 4); ctx.fill();
+  }
+}
+function faultOfStep(p) {
+  // tìm lỗi chứa bước hiện tại
+  let i = 0;
+  for (const f of p.faults) { if (p.step < i + f.steps.length) return f; i += f.steps.length; }
+  return p.faults[0];
+}
+function wrapText(t, x, y, maxW, lh) {
+  const words = t.split(' '); let line = '', lines = [];
+  for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
+  lines.push(line); lines = lines.slice(0, 3);
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh));
+}
+function drawCursor() {
+  if (G.mode !== 'cam') return;
+  const x = CUR.x * W, y = CUR.y * H;
+  if (!HAND.seen) {
+    ctx.fillStyle = 'rgba(22,19,17,.85)'; rr(W / 2 - 130, H * .42, 260, 46, 14); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 15px ${getComputedStyle(document.body).fontFamily}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('✋ Đưa bàn tay vào khung camera', W / 2, H * .42 + 23); return;
+  }
+  const g = HAND.stable, R = Math.min(W, H) * .045;
+  ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,122,26,.18)'; ctx.fill();
+  ctx.font = `${R * 1.1}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(g ? TOOL[g].g : '✋', x, y + 1);
+}
+function drawFx() {
+  for (const f of G.fx) {
+    const a = 1 - f.t / f.life; ctx.globalAlpha = Math.max(0, a);
+    if (f.dot) { ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+    else { ctx.fillStyle = f.col; ctx.font = `900 ${f.size}px ${getComputedStyle(document.body).fontFamily}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 4; ctx.strokeText(f.text, f.x, f.y); ctx.fillText(f.text, f.x, f.y); }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawQuote() {
+  if (!G.quote) return;
+  ctx.globalAlpha = Math.min(1, G.quote.life * 2);
+  const t = '🧑 Khách: ' + G.quote.t, fs = Math.min(15, W / 28);
+  ctx.font = `700 ${fs}px ${getComputedStyle(document.body).fontFamily}`;
+  const tw = Math.min(W - 20, ctx.measureText(t).width + 24), y = H - toolsH() - 44;
+  ctx.fillStyle = 'rgba(22,19,17,.85)'; rr(W / 2 - tw / 2, y, tw, 30, 15); ctx.fill();
+  ctx.fillStyle = '#d9d2ca'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, W / 2, y + 15, W - 30);
+  ctx.globalAlpha = 1;
+}
+function render() {
+  ctx.save();
+  if (G && G.shake) ctx.translate((Math.random() - .5) * 12 * G.shake / .35, (Math.random() - .5) * 12 * G.shake / .35);
+  drawBg();
+  if (G) {
+    const tp = targetPhone();
+    for (const p of G.phones) drawPhone(p, p === tp);
+    drawFx(); drawQuote(); drawCursor();
+  }
+  ctx.restore();
+}
+function loop(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  trackHand(now);
+  if (runHook && runHook.on()) runHook.frame(dt);
+  else if (w3Hook && w3Hook.on()) w3Hook.frame(dt);
+  else { if (running && G) update(dt); render(); }
+  drawHandPreview();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(t => { lastT = t; loop(t); });
+</script>
+<script src="chay.js?v=9"></script>
+<script src="3d.js?v=3"></script>
+</body>
+</html>
