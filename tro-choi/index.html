@@ -141,13 +141,13 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
   <p class="sub">Mini game nghề sửa điện thoại, <b>điều khiển bằng ngón tay</b> qua camera trước. Cày cấp từ Thợ học việc lên Huyền thoại Apple49!</p>
   <div class="box rankBox"><div class="ic" id="mRkIc">🔧</div><div style="flex:1"><small>Cấp bậc của bạn</small><b id="mRk">Học việc</b><div class="big"><i id="mXp"></i></div><small id="mXpT"></small></div></div>
   <div class="stats"><div><b id="mBest">0</b><small>Điểm cao nhất</small></div><div><b id="mCoin">0</b><small>Xu 🪙</small></div><div><b id="mFixed">0</b><small>Máy đã sửa</small></div></div>
+  <div class="mode new"><div class="mh"><span class="mi">🏙</span><div><b>Thợ Sửa 3D <span class="tag">MỚI NHẤT</span></b><small>Đi lại trong khu phố 3D làm nhiệm vụ: giao máy cho khách, nhặt linh kiện, bắt máy dựng. <b>Di chuyển bằng tay</b>: đưa tay lên để đi, sang trái/phải để rẽ, bật ngón để nhảy. Đã xong: <b id="m3Done">0</b> nhiệm vụ</small></div></div>
+    <button class="btn main" id="b3dCam">📷 Chơi bằng camera (x1.5 KN)</button>
+    <button class="btn" id="b3dTouch">👆 Chơi bằng cần ảo / phím</button></div>
   <div class="mode new"><div class="mh"><span class="mi">🦸</span><div><b>Thợ Sửa Bay <span class="tag">MỚI</span></b><small>Camera ở trên, game ở dưới. <b>Dây con rối</b> nối ngón tay với thợ sửa: thợ sửa <b>chạy liên tục dưới đất</b>, chỉ cần <b>chụm rồi bật mở ngón cái + trỏ để nhảy</b>, càng chạy càng nhanh, làm nhiệm vụ nhận iPhone tới 18 Pro Max. Kỷ lục: <b id="mRunBest">0</b> m</small></div></div>
     <button class="btn main" id="bRunCam">📷 Chơi bằng camera, 2 tay (x1.5 KN)</button>
     <button class="btn" id="bRunTouch">👆 Chơi bằng cảm ứng / chuột</button>
     <button class="btn gold" id="bTu">🎁 Nhiệm vụ &amp; tủ máy <span id="mMis" style="font-weight:700"></span></button></div>
-  <div class="mode new"><div class="mh"><span class="mi">🏙</span><div><b>Thợ Sửa 3D <span class="tag">MỚI</span></b><small>Đi lại trong khu phố 3D làm nhiệm vụ: giao máy cho khách, nhặt linh kiện, bắt máy dựng. <b>Di chuyển bằng tay</b>: đưa tay lên để đi, sang trái/phải để rẽ, bật ngón để nhảy. Đã xong: <b id="m3Done">0</b> nhiệm vụ</small></div></div>
-    <button class="btn main" id="b3dCam">📷 Chơi bằng camera (x1.5 KN)</button>
-    <button class="btn" id="b3dTouch">👆 Chơi bằng cần ảo / phím</button></div>
   <div class="mode"><div class="mh"><span class="mi">📱</span><div><b>Sửa Máy Rơi</b><small>Máy hỏng rơi xuống bàn: đưa tay tới máy, giơ đúng số ngón để sửa trước khi khách bỏ về.</small></div></div>
     <button class="btn main" id="bCam">📷 Chơi bằng camera (x1.5 kinh nghiệm)</button>
     <button class="btn" id="bTouch">👆 Chơi bằng cảm ứng / chuột</button></div>
@@ -980,7 +980,7 @@ function loop(now) {
 }
 requestAnimationFrame(t => { lastT = t; loop(t); });
 </script>
-<script src="chay.js?v=8"></script>
-<script src="3d.js?v=1"></script>
+<script src="chay.js?v=9"></script>
+<script src="3d.js?v=2"></script>
 </body>
 </html>
