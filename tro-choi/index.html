@@ -44,11 +44,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tool.on{border-color:var(--accent);background:#3a1d08;transform:translateY(-6px)}.tool.on .n{color:var(--ink)}
 .tool.need{box-shadow:0 0 0 2px var(--gold) inset}
 /* Ô camera */
-#camBox{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 54px);width:112px;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#000;z-index:4;display:none;opacity:.9;pointer-events:none}
+/* Cửa sổ camera trước (soi gương) để đối chiếu tay */
+#camBox{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 54px);width:min(44vw,210px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:2px solid var(--accent);background:#000;z-index:4;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5);touch-action:none}
+#camBox.s{width:min(28vw,120px)}#camBox.l{width:min(72vw,420px)}
+#camBox.inl{position:relative;right:auto;top:auto;width:100%;display:block;margin-top:8px}
 #camBox video,#camBox canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-#camBox video{opacity:.55}
-#camBox .lbl{position:absolute;left:6px;bottom:4px;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000;transform:none}
-#fingers{position:absolute;right:5px;bottom:5px;display:flex;gap:3px}#fingers i{width:7px;height:7px;border-radius:50%;background:#444}#fingers i.on{background:var(--ok)}
+#camBox .lbl{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;font-size:13px;font-weight:900;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.75));text-shadow:0 1px 3px #000}
+#camBox.s .lbl{font-size:10px;padding-top:8px}
+#camSz{position:absolute;right:5px;top:5px;width:28px;height:28px;border-radius:9px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:900;padding:0;line-height:1}
+#camBox.inl #camSz{display:none}
+#fingers{position:absolute;left:5px;top:5px;display:flex;gap:3px}
+#fingers i{font-style:normal;font-size:10px;font-weight:800;padding:2px 5px;border-radius:7px;background:rgba(60,20,20,.75);color:#ffb3b3}
+#fingers i.on{background:rgba(20,90,45,.85);color:#c8ffd9}
+@media (max-width:600px){#camBox:not(.l):not(.inl) #fingers{gap:2px}#camBox:not(.l):not(.inl) #fingers i{font-size:8px;padding:1px 3px}}
+#camBox.s #fingers i{font-size:0;width:8px;height:8px;padding:0;border-radius:50%;background:#ff5a5f}#camBox.s #fingers i.on{background:var(--ok)}
+.chk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.chk div{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:5px 2px;text-align:center;font-size:11px;font-weight:700;color:var(--muted);transition:.15s}
+.chk div span{display:block;font-size:22px}
+.chk div.now{border-color:var(--accent);color:var(--ink);transform:scale(1.06)}
+.chk div.ok{border-color:var(--ok);color:var(--ink)}
 /* Màn che */
 .scr{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);background:radial-gradient(1200px 600px at 50% -10%,#3a1d08 0%,rgba(10,9,8,.96) 55%);overflow-y:auto;touch-action:pan-y}
 .scr.show{display:flex}
@@ -93,7 +107,7 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
 @keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
 .shop{background:linear-gradient(135deg,#2a1a0e,#161311);border:1px solid #5a3412;border-radius:18px;padding:12px 14px;margin-top:12px;text-align:center}
 .shop b{display:block;font-size:15px}.shop small{color:var(--muted);font-size:12px}
-@media (min-width:900px){#camBox{width:220px}.tool{flex-basis:92px}.tool .g{font-size:28px}.tool .n{font-size:12px}}
+@media (min-width:900px){#camBox{width:300px}#camBox.s{width:170px}#camBox.l{width:460px}.tool{flex-basis:92px}.tool .g{font-size:28px}.tool .n{font-size:12px}}
 </style>
 </head>
 <body>
@@ -106,7 +120,7 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
   <div class="pill" id="hLives">❤️❤️❤️</div>
   <button class="pill" id="hPause" aria-label="Tạm dừng">⏸</button>
 </div>
-<div id="camBox"><video id="vid" playsinline muted></video><canvas id="hand"></canvas><span class="lbl" id="camLbl">Camera</span><div id="fingers"><i></i><i></i><i></i><i></i><i></i></div></div>
+<div id="camBox"><video id="vid" playsinline muted></video><canvas id="hand"></canvas><span class="lbl" id="camLbl">Camera</span><div id="fingers"><i>Cái</i><i>Trỏ</i><i>Giữa</i><i>Áp út</i><i>Út</i></div><button id="camSz" type="button" aria-label="Đổi cỡ cửa sổ camera">⤢</button></div>
 <div class="tools" id="tools" hidden></div>
 <div class="toast" id="toast"></div>
 
@@ -160,6 +174,16 @@ h2{font-size:22px;margin:0 0 10px;text-align:center;font-weight:900}
   <h2>📚 Bộ sưu tập máy</h2><p class="sub" id="colSub"></p>
   <div class="col" id="colList"></div>
   <button class="btn main" data-back>Đóng</button>
+</div></section>
+
+<!-- Thử tay trước khi chơi -->
+<section class="scr" id="sTest"><div class="card">
+  <h2>✋ Thử tay trước khi vào ca</h2>
+  <p class="sub" style="margin-bottom:0">Nhìn cửa sổ camera để đối chiếu: ngón nào <b style="color:var(--ok)">xanh</b> là máy thấy đang giơ. Thử lần lượt các cử chỉ dưới đây.</p>
+  <div id="testSlot"></div>
+  <div class="chk" id="chk"></div>
+  <button class="btn main" id="bGo">▶ Bắt đầu ca làm</button>
+  <button class="btn" id="bTestBack">← Quay lại</button>
 </div></section>
 
 <!-- Tạm dừng -->
@@ -379,9 +403,9 @@ async function startCamera() {
       try { landmarker = await mp.HandLandmarker.createFromOptions(fs, opts('GPU')); }
       catch (e) { landmarker = await mp.HandLandmarker.createFromOptions(fs, opts('CPU')); }
     }
-    HAND.on = true; $('camBox').style.display = 'block';
+    HAND.on = true;
     btn.disabled = false; btn.textContent = '📷 Chơi bằng camera (x1.5 kinh nghiệm)';
-    startGame('cam');
+    openTest();
   } catch (e) {
     console.warn('camera/hand', e);
     btn.disabled = false; btn.textContent = '📷 Chơi bằng camera (x1.5 kinh nghiệm)';
@@ -432,10 +456,28 @@ function trackHand(now) {
 }
 const hc = $('hand'), hx = hc.getContext('2d');
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
+// Màn thử tay: cửa sổ camera to ở giữa + bảng cử chỉ sáng lên khi nhận ra
+const camBox = $('camBox'), tested = new Set();
+function openTest() {
+  $('testSlot').appendChild(camBox); camBox.classList.add('inl'); camBox.style.display = 'block';
+  $('chk').innerHTML = TOOLS.map(t => `<div data-k="${t.k}"><span>${t.g}</span>${t.n}</div>`).join('');
+  tested.clear(); show('sTest');
+}
+function camToGame() {
+  camBox.classList.remove('inl'); document.body.appendChild(camBox); camBox.style.display = 'block';
+}
+$('bGo').onclick = () => { camToGame(); startGame('cam'); };
+$('bTestBack').onclick = () => { camToGame(); stopCam(); refreshMenu(); show('sMenu'); };
+// Bấm nút ⤢ để đổi cỡ cửa sổ camera: vừa → to → nhỏ
+const CAM_SZ = ['', 'l', 's'];
+let camSz = 0; try { camSz = +localStorage.getItem('th_cam_sz') || 0; } catch (e) {}
+function applyCamSz() { camBox.classList.remove('s', 'l'); if (CAM_SZ[camSz]) camBox.classList.add(CAM_SZ[camSz]); }
+applyCamSz();
+$('camSz').onpointerdown = e => { e.stopPropagation(); e.preventDefault(); camSz = (camSz + 1) % 3; applyCamSz(); try { localStorage.setItem('th_cam_sz', camSz); } catch (e) {} };
 function drawHandPreview() {
   if (!HAND.on) return;
   const w = hc.clientWidth, h = hc.clientHeight;
-  if (hc.width !== w * 2) { hc.width = w * 2; hc.height = h * 2; }
+  if (hc.width !== w * 2 || hc.height !== h * 2) { hc.width = w * 2; hc.height = h * 2; }
   hx.setTransform(2, 0, 0, 2, 0, 0); hx.clearRect(0, 0, w, h);
   // ảnh camera bị cắt theo object-fit:cover -> quy đổi toạ độ
   const vw = video.videoWidth || 640, vh = video.videoHeight || 480, sc = Math.max(w / vw, h / vh), ox = (w - vw * sc) / 2, oy = (h - vh * sc) / 2;
@@ -447,7 +489,11 @@ function drawHandPreview() {
     [4,8,12,16,20].forEach((k, i) => { const A = P(L[k]); hx.fillStyle = HAND.fingers[i] ? '#22c55e' : '#ff5a5f'; hx.beginPath(); hx.arc(A[0], A[1], 3.5, 0, 7); hx.fill(); });
   }
   const fi = $('fingers').children; for (let i = 0; i < 5; i++) fi[i].className = HAND.fingers[i] && L ? 'on' : '';
-  $('camLbl').textContent = L ? (HAND.stable ? TOOL[HAND.stable].g + ' ' + TOOL[HAND.stable].n : '…') : '✋ Đưa tay vào';
+  $('camLbl').textContent = L ? (HAND.stable ? TOOL[HAND.stable].g + ' ' + TOOL[HAND.stable].n : 'Chưa rõ cử chỉ…') : '✋ Đưa tay vào khung';
+  if ($('sTest').classList.contains('show')) {
+    if (L && HAND.stable) tested.add(HAND.stable);
+    $('chk').querySelectorAll('div').forEach(d => { d.classList.toggle('now', !!L && d.dataset.k === HAND.stable); d.classList.toggle('ok', tested.has(d.dataset.k)); });
+  }
 }
 
 /* =================== GAME =================== */
@@ -467,7 +513,7 @@ function startGame(mode) {
        phones:[], fx:[], spawnIn:.6, wrongT:0, shake:0, quote:null, quoteT:4, rankStart:r, newModels:[]};
   touchSel = null; CUR.x = .5; CUR.y = .5;
   show(null); $('hud').hidden = false; $('tools').hidden = false;
-  if (mode !== 'cam') $('camBox').style.display = 'none';
+  $('camBox').style.display = mode === 'cam' ? 'block' : 'none';
   updHud(); running = true; lastT = performance.now();
   toast(mode === 'cam' ? '✋ Đưa tay vào camera và bắt đầu sửa!' : '👆 Bấm đồ nghề ở dưới (chạm máy để chọn máy khác)', 2600);
 }
