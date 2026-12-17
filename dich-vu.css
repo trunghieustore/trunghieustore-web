@@ -149,3 +149,15 @@ table.pt{width:100%;border-collapse:collapse;font-size:15px}
 .d-call{background:var(--call);color:#fff}
 @media (min-width:900px){.dock{left:auto;right:16px;bottom:16px;width:470px;border-radius:20px;border:1px solid var(--line)}body{padding-bottom:30px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Trang riêng từng đời iPhone */
+.pt tbody th a.ml{color:inherit;text-decoration:none;border-bottom:1px dashed color-mix(in srgb,var(--accent) 60%,transparent)}
+.mjump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.mjump a{text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-weight:600;font-size:14px}
+.mg .faults small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
+.mg .faults b{color:var(--accent);font-weight:800;text-align:right;white-space:nowrap}
+.mg .faults b s{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.mg .faults b.na{color:var(--muted);font-weight:600}
+.mlink{margin:10px 0 0;text-align:right}.mlink a{color:var(--accent);font-weight:600;text-decoration:none;font-size:14.5px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mgrid a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.mgrid a img{width:56px;height:56px;object-fit:contain}.mgrid a span{font-weight:700;font-size:14.5px}.mgrid a small{color:var(--accent);font-weight:700}
