@@ -44,7 +44,7 @@ async function extract() {
       for (const s of services('ipad', m)) if (!skip2.includes(s)) o.s[s] = T('ipad', m, s);
       out.ipad.push(o);
     }
-    for (const b of ['samsung']) {
+    for (const b of ['samsung', 'vivo', 'xiaomi', 'oppo', 'realme', 'tablet']) {
       out.and[b] = { n: BR[b].n, ser: {} };
       for (const [ser, list] of Object.entries(BR[b].series))
         out.and[b].ser[ser] = list.filter((m) => !m.other).map((m) => {
@@ -119,6 +119,11 @@ const NAV = [
   ['thay-chan-sac-iphone', 'Thay chân sạc'],
   ['sua-ipad', 'Sửa iPad'],
   ['sua-samsung', 'Sửa Samsung'],
+  ['sua-xiaomi', 'Sửa Xiaomi, Redmi'],
+  ['sua-oppo', 'Sửa OPPO'],
+  ['sua-vivo', 'Sửa Vivo'],
+  ['sua-realme', 'Sửa Realme'],
+  ['sua-tablet', 'Sửa máy tính bảng'],
   ['thu-mua-iphone-cu', 'Thu mua iPhone cũ'],
 ];
 
@@ -652,6 +657,32 @@ function buildModels(d) {
     const pg = PAGES.find((p) => p.slug === slug);
     pg.main += sec(h, grid(list), 'chon-may');
   }
+  /* Các hãng Android còn lại + máy tính bảng: trang chung từng hãng + trang riêng từng máy */
+  const BRANDS = {
+    xiaomi: ['Xiaomi, Redmi', 'Xiaomi, Redmi, POCO', 'Sửa điện thoại Xiaomi'],
+    oppo: ['OPPO', 'OPPO Find, Reno, A, F', 'Sửa điện thoại OPPO'],
+    vivo: ['Vivo', 'Vivo X, V, Y, S', 'Sửa điện thoại Vivo'],
+    realme: ['Realme', 'Realme số, GT, C, Note', 'Sửa điện thoại Realme'],
+    tablet: ['máy tính bảng', 'Samsung Tab, Xiaomi Pad, Lenovo, OPPO Pad, Huawei', 'Sửa máy tính bảng'],
+  };
+  for (const [b, [nm, lines, type]] of Object.entries(BRANDS)) {
+    const o = d.and[b]; if (!o) continue;
+    const base = `sua-${b}`, parentName = `Sửa ${nm}`;
+    const secs = Object.entries(o.ser).map(([ser, list]) => [ser, list.map((m) => one(m, { kind: b, base, parentName, type, alias: b === 'tablet' ? null : (n) => [`${o.n} ${n}`.replace(/^(\w+) \1 /i, '$1 ')] })).filter(Boolean)]).filter(([, l]) => l.length);
+    const all = secs.flatMap(([, l]) => l).filter((h) => h.from);
+    PAGES.push({
+      slug: base, crumb: parentName, service: `Sửa ${nm}`, serviceType: type,
+      title: `Sửa ${nm} tại Hóc Môn: bảng giá thay màn, pin, chân sạc từng máy | TrungHieuStore`,
+      desc: `Bảng giá sửa ${nm} (${lines}) tại Bà Điểm, Hóc Môn: thay màn, thay pin, ép kính, camera, chân sạc, loa, vào nước, sửa main, thu mua máy cũ. Kiểm tra miễn phí. Gọi/Zalo ${TEL_SHOW}.`,
+      kick: lines, h1: `Sửa ${nm} tại Hóc Môn`,
+      lead: `Bấm vào máy ${nm} của bạn để xem đủ giá: màn hình, pin, ép kính, camera, chân sạc, loa, vào nước, main và giá thu mua. Kiểm tra miễn phí, báo giá trước khi sửa.`,
+      from: all.length ? Math.min(...all.map((h) => h.from)) : null,
+      chips: ['Kiểm tra miễn phí', 'Pin bảo hành 12 tháng', 'Tặng kính cường lực', 'Mở cửa 7:30–22:00'],
+      hero: (secs[0] && secs[0][1].find((h) => h.img) || {}).img || 'logo-full.png', heroAlt: `Sửa ${nm}`, offers: all.map((h) => h.from),
+      main: secs.map(([ser, l]) => sec(`${esc(/^Dòng|^Realme|^Redmi|^Xiaomi|^Samsung|^OPPO|^Lenovo|^Huawei/.test(ser) ? ser : nm + ' ' + ser)}`, grid(l))).join(''),
+      faq: [[`Sửa ${nm} ở Hóc Môn ở đâu?`, `TrungHieuStore ở ${ADDR}, sửa đủ các dòng ${lines}. Kiểm tra miễn phí, báo giá trước khi sửa. Gọi/Zalo ${TEL_SHOW}.`]],
+    });
+  }
 }
 const grid = (list) => `<div class="mgrid">${list.map((h) => `<a href="${h.url}">${h.img ? `<img src="${esc(img(h.img))}" alt="${esc(h.n)}" width="56" height="56" loading="lazy" decoding="async">` : ''}<span>${esc(h.n)}</span>${h.from ? `<small>từ ${gk(h.from)}</small>` : '<small>Xem giá</small>'}</a>`).join('')}</div>`;
 
@@ -660,7 +691,7 @@ const grid = (list) => `<div class="mgrid">${list.map((h) => `<a href="${h.url}"
   const d = await extract();
   for (const m of d.ip) if (!/18/.test(m.n)) MURL[m.n] = `/sua-iphone/${mslug(m.n)}/`;
   for (const m of d.ipad) MURL[m.n] = `/sua-ipad/${mslug(m.n)}/`;
-  for (const m of Object.values(d.and.samsung.ser).flat()) MURL[m.n] = `/sua-samsung/${mslug(m.n)}/`;
+  for (const [b, o] of Object.entries(d.and)) for (const m of Object.values(o.ser).flat()) MURL[m.n] = `/sua-${b}/${mslug(m.n)}/`;
   build(d);
   buildModels(d);
   for (const p of PAGES) {
