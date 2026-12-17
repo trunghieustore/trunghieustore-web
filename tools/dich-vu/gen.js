@@ -32,15 +32,16 @@ async function extract() {
     const out = { ip: [], ipad: [], and: {}, fid: FID, fidcols: FID_COLS, buy: BUY };
     const T = (b, m, s) => types0(b, m, s).map((t) => ({ n: t.n, p: t.p, bh: t.bh, t: t.t, from: !!t.from, na: t.na || null, old: t.p ? oldP(t.p, m.n + t.n) : null }));
     const skip = ['khac', 'nuoc', 'loa'];
+    const skip2 = ['khac']; // trang riêng từng máy: lấy đủ dịch vụ
     for (const [ser, list] of Object.entries(BR.iphone.series)) for (const m of list) {
       if (!m.n || /Duo/.test(m.n)) continue;
       const o = { n: m.n, ser, fid: m.fid, lcd: m.lcd, s: {}, img: devImg('iphone', m), ecu: ECU[m.n] ?? null };
-      for (const s of services('iphone', m)) if (!skip.includes(s)) o.s[s] = T('iphone', m, s);
+      for (const s of services('iphone', m)) if (!skip2.includes(s)) o.s[s] = T('iphone', m, s);
       out.ip.push(o);
     }
     for (const [ser, list] of Object.entries(BR.ipad.series)) for (const m of list) {
       const o = { n: m.n, ser, fid: m.fid, s: {}, img: devImg('ipad', m) };
-      for (const s of services('ipad', m)) if (!skip.includes(s)) o.s[s] = T('ipad', m, s);
+      for (const s of services('ipad', m)) if (!skip2.includes(s)) o.s[s] = T('ipad', m, s);
       out.ipad.push(o);
     }
     for (const b of ['samsung']) {
@@ -48,7 +49,7 @@ async function extract() {
       for (const [ser, list] of Object.entries(BR[b].series))
         out.and[b].ser[ser] = list.filter((m) => !m.other).map((m) => {
           const o = { n: m.n, s: {}, img: devImg(b, m) };
-          for (const s of ['man', 'pin', 'sac']) o.s[s] = T(b, m, s);
+          for (const s of services(b, m)) if (!skip2.includes(s)) o.s[s] = T(b, m, s);
           return o;
         });
     }
@@ -564,79 +565,102 @@ function aliases(n) {
 }
 function buildModels(d) {
   const G = d.fid, cols = d.fidcols;
-  const li = (name, t, extra = '') => {
+  const gb = (v) => (v >= 1024 ? v / 1024 + 'TB' : v + 'GB');
+  const li = (name, t) => {
     if (!t) return '';
-    const price = t.p == null ? `<b class="na">${esc(t.na || 'Liên hệ')}</b>` : `<b>${t.from ? 'từ ' : ''}${vnd(t.p)}đ${t.old && t.old > t.p ? `<s>${vnd(t.old)}đ</s>` : ''}</b>`;
-    return `<li><span>${esc(name)}${t.bh ? `<small>Bảo hành ${esc(t.bh)}${extra}</small>` : ''}</span>${price}</li>`;
+    const price = t.p == null ? `<b class="na">${esc(t.na || 'Liên hệ')}</b>` : t.p === 0 ? '<b>Miễn phí</b>' : `<b>${t.from ? 'từ ' : ''}${vnd(t.p)}đ${t.old && t.old > t.p ? `<s>${vnd(t.old)}đ</s>` : ''}</b>`;
+    const bh = t.bh && !/Không áp dụng/.test(t.bh) ? (/^\d/.test(t.bh) ? `Bảo hành ${t.bh}` : t.bh) : '';
+    return `<li><span>${esc(name)}${bh ? `<small>${esc(bh)}</small>` : ''}</span>${price}</li>`;
   };
-  const list = d.ip.filter((m) => MURL[m.n]);
-  const hub = [];
-  for (const m of list) {
-    const n = m.n, S = m.s, groups = [], faq = [], offers = [];
-    const add = (key, h2, items, link, q) => {
-      const its = items.filter(Boolean).filter((x) => x[1]);
+  const one = (m, cfg) => {
+    const n = m.n, S = m.s, groups = [], faq = [], offers = [], svc = [];
+    const add = (key, h2, items, link, q, label) => {
+      const its = items.filter((x) => x && x[1]);
       if (!its.length) return;
-      its.forEach(([, t]) => t.p != null && offers.push(t.p));
-      const priced = its.filter(([, t]) => t.p != null);
-      groups.push(`<section class="wrap blk mg" id="${key}"><h2>${h2} ${esc(n)}</h2><ul class="faults">${its.map(([nm, t]) => li(nm, t)).join('')}</ul>${link ? `<p class="mlink"><a href="/${link[0]}/">${esc(link[1])} →</a></p>` : ''}</section>`);
+      const priced = its.filter(([, t]) => t.p != null && t.p > 0);
+      if (key !== 'thu-mua') priced.forEach(([, t]) => offers.push(t.p));
+      groups.push({ id: key, h: h2, html: `<section class="wrap blk mg" id="${key}"><h2>${h2} ${esc(n)}</h2><ul class="faults">${its.map(([nm, t]) => li(nm, t)).join('')}</ul>${link ? `<p class="mlink"><a href="${link[0]}">${esc(link[1])} →</a></p>` : ''}</section>` });
+      if (label) svc.push(label);
       if (q && priced.length) {
         const lo = Math.min(...priced.map(([, t]) => t.p)), hi = Math.max(...priced.map(([, t]) => t.p));
         faq.push([`${q} ${n} giá bao nhiêu?`, `${q} ${n} tại TrungHieuStore (Bà Điểm, Hóc Môn) ${lo === hi ? `giá ${vnd(lo)}đ` : `từ ${vnd(lo)}đ đến ${vnd(hi)}đ`}: ${priced.map(([nm, t]) => `${nm.replace(/ \(.*\)/, '')} ${gk(t.p)}`).join(', ')}. Giá tham khảo, kiểm tra máy miễn phí. Gọi/Zalo ${TEL_SHOW}.`]);
       }
     };
-    const pick = (arr, re) => find(arr, re);
-    if (S.man) add('man', 'Thay màn hình', S.man.map((t) => [t.n, t]), ['thay-man-hinh-iphone', 'Giá thay màn các đời iPhone khác'], 'Thay màn hình');
-    if (G[m.fid]) {
-      const f = G[m.fid][1].map((v, i) => [cols[i], v == null ? { p: null, na: 'Liên hệ', bh: '3 tháng' } : { p: v, old: oldP(v, G[m.fid][0] + cols[i]), bh: '3 tháng' }]);
-      add('face-id', 'Sửa Face ID', f.map(([c, t]) => [`Sửa ${c.replace(/^Lỗi/, "lỗi")}`, t]), ['sua-face-id-iphone', 'Giá sửa Face ID các đời khác'], 'Sửa Face ID');
+    const L = (slug, txt) => [`/${slug}/`, txt];
+    const ip = cfg.kind === 'iphone';
+    const rows = (k) => (S[k] || []).map((t) => [t.n, t.p == null && /chính hãng/.test(t.n) ? { ...t, na: 'Tạm hết hàng' } : t]);
+    add('man', 'Thay màn hình', rows('man'), ip ? L('thay-man-hinh-iphone', 'Giá thay màn các đời iPhone khác') : null, 'Thay màn hình', 'thay màn');
+    if (m.fid && G[m.fid]) {
+      const f = G[m.fid][1].map((v, i) => [`Sửa ${cols[i].replace(/^Lỗi/, 'lỗi')}`, v == null ? { p: null, na: 'Liên hệ', bh: '3 tháng' } : { p: v, old: oldP(v, G[m.fid][0] + cols[i]), bh: '3 tháng' }]);
+      add('face-id', 'Sửa Face ID', f, L('sua-face-id-iphone', 'Giá sửa Face ID các đời khác'), 'Sửa Face ID', 'sửa Face ID');
     }
-    if (S.pin) add('pin', 'Thay pin', S.pin.map((t) => [t.n, t.p == null && /chính hãng/.test(t.n) ? { ...t, na: 'Tạm hết hàng' } : t]), ['thay-pin-iphone', 'Giá thay pin các đời khác'], 'Thay pin');
-    if (S.epkinh) add('ep-kinh', 'Ép kính, ép cảm ứng', S.epkinh.map((t) => [t.n, t]), ['ep-kinh-iphone', 'Giá ép kính các đời khác'], 'Ép kính');
-    if (S.cam) add('camera', 'Sửa camera', S.cam.map((t) => [t.n, t]), ['sua-camera-iphone', 'Giá sửa camera các đời khác'], 'Sửa camera');
-    if (S.lung) add('kinh-lung', 'Thay kính lưng', S.lung.map((t) => [t.n, t]), ['thay-kinh-lung-iphone', 'Giá thay kính lưng các đời khác'], 'Thay kính lưng');
-    if (S.sac) add('chan-sac', 'Thay chân sạc', S.sac.map((t) => [t.n, t]), ['thay-chan-sac-iphone', 'Giá thay chân sạc các đời khác'], 'Thay chân sạc');
-    if (S.main) add('main', 'Sửa main', S.main.map((t) => [t.n, t]), ['sua-main-iphone', 'Giá sửa main các đời khác'], 'Sửa main');
-    if (!offers.length) continue;
-    const from = Math.min(...offers);
-    const al = aliases(n);
-    const has = (k) => groups.some((g) => g.includes(`id="${k}"`));
-    const svcList = [has('man') && 'thay màn', has('face-id') && 'sửa Face ID', has('pin') && 'thay pin', has('ep-kinh') && 'ép kính', has('camera') && 'camera', has('kinh-lung') && 'kính lưng', has('chan-sac') && 'chân sạc', has('main') && 'sửa main'].filter(Boolean);
-    const jump = `<nav class="wrap mjump" aria-label="Chọn dịch vụ">${groups.map((g) => { const id = g.match(/id="([^"]+)"/)[1]; const h = g.match(/<h2>(.*?) iPhone/)[1]; return `<a href="#${id}">${h}</a>`; }).join('')}</nav>`;
-    faq.push([`Sửa ${n} ở đâu tại Hóc Môn?`, `TrungHieuStore ở ${ADDR}, mở cửa 7:30 đến 22:00 tất cả các ngày. Chuyên sâu iPhone: màn, pin, Face ID, camera, main. Kiểm tra miễn phí, tặng kính cường lực khi sửa.`]);
+    add('pin', 'Thay pin', rows('pin'), ip ? L('thay-pin-iphone', 'Giá thay pin các đời khác') : null, 'Thay pin', 'thay pin');
+    add('ep-kinh', 'Ép kính, ép cảm ứng', rows('epkinh').concat(rows('camung')), ip ? L('ep-kinh-iphone', 'Giá ép kính các đời khác') : null, 'Ép kính', 'ép kính');
+    add('camera', 'Sửa camera', rows('cam'), ip ? L('sua-camera-iphone', 'Giá sửa camera các đời khác') : null, 'Sửa camera', 'camera');
+    add('kinh-lung', 'Thay kính lưng', rows('lung'), ip ? L('thay-kinh-lung-iphone', 'Giá thay kính lưng các đời khác') : null, 'Thay kính lưng', 'kính lưng');
+    add('chan-sac', 'Thay chân sạc', rows('sac'), ip ? L('thay-chan-sac-iphone', 'Giá thay chân sạc các đời khác') : null, 'Thay chân sạc', 'chân sạc');
+    add('loa', 'Sửa loa, mic, rung', rows('loa'), null, 'Sửa loa', 'loa, mic');
+    add('vao-nuoc', 'Sửa máy vào nước', rows('nuoc'), null, 'Sửa máy vào nước', 'vào nước');
+    add('main', 'Sửa main', rows('main'), ip ? L('sua-main-iphone', 'Giá sửa main các đời khác') : null, 'Sửa main', 'sửa main');
+    const bu = d.buy[n];
+    if (bu) {
+      const [p0, g] = bu, a0 = Math.max(100, r50(p0 * 0.94)), b0 = r50(p0);
+      const its = g.slice(0, 4).map((x, i) => { const k = Math.pow(1.1, i); return [`Bản ${gb(x)}`, { p: r50(b0 * k), from: false, na: null, bh: '', lo: r50(a0 * k) }]; });
+      groups.push({ id: 'thu-mua', h: 'Thu mua', html: `<section class="wrap blk mg" id="thu-mua"><h2>Thu mua ${esc(n)} cũ</h2><ul class="faults">${its.map(([nm, t]) => `<li><span>${esc(nm)}</span><b>${vnd(t.lo)} – ${vnd(t.p)}đ</b></li>`).join('')}</ul><p class="ptxt" style="margin-top:10px">Giá thu tham khảo cho máy đẹp, zin chưa sửa. Máy trầy, pin dưới 85%, đã thay màn hay lỗi Face ID thì trừ theo tình trạng. Thu cả máy lỗi, vỡ, xác máy. Gửi ảnh máy qua Zalo ${TEL_SHOW} để định giá nhanh, trả tiền ngay.</p>${ip ? '<p class="mlink"><a href="/thu-mua-iphone-cu/">Giá thu các đời iPhone khác →</a></p>' : ''}</section>` });
+      svc.push('thu mua máy cũ');
+      faq.push([`Thu mua ${n} cũ giá bao nhiêu?`, `TrungHieuStore thu ${n} máy đẹp bản ${gb(g[0])} khoảng ${vnd(a0)}đ đến ${vnd(b0)}đ, bản dung lượng cao hơn cộng thêm khoảng 10%. Thu cả máy lỗi, vỡ. Định giá qua Zalo ${TEL_SHOW}.`]);
+    }
+    if (!offers.length && !bu) return null;
+    const from = offers.length ? Math.min(...offers) : null;
+    const al = cfg.alias ? cfg.alias(n) : [];
+    const jump = `<nav class="wrap mjump" aria-label="Chọn dịch vụ">${groups.map((g) => `<a href="#${g.id}">${g.h}</a>`).join('')}</nav>`;
+    faq.push([`Sửa ${n} ở đâu tại Hóc Môn?`, `TrungHieuStore ở ${ADDR}, mở cửa 7:30 đến 22:00 tất cả các ngày. Kiểm tra miễn phí, báo giá trước khi sửa, tặng kính cường lực khi sửa.`]);
+    const url = `${cfg.base}/${mslug(n)}`;
     PAGES.push({
-      slug: `sua-iphone/${mslug(n)}`, parent: ['sua-iphone', 'Sửa iPhone'], crumb: n,
-      service: `Sửa ${n}`, serviceType: 'Sửa điện thoại iPhone',
-      title: `Bảng giá sửa ${n}: ${svcList.slice(0, 3).join(', ')} | TrungHieuStore Hóc Môn`,
-      desc: `Giá sửa ${n} (${al[0]}) tại Bà Điểm, Hóc Môn: ${svcList.join(', ')}. Giá từ ${vnd(from)}đ, kiểm tra miễn phí, tặng cường lực. Gọi/Zalo ${TEL_SHOW}.`,
-      kick: `${n} · còn gọi ${al.slice(0, 2).join(', ')}`,
+      slug: url, parent: [cfg.base, cfg.parentName], crumb: n,
+      service: `Sửa ${n}`, serviceType: cfg.type,
+      title: `Bảng giá sửa ${n}: ${svc.slice(0, 3).join(', ')} | TrungHieuStore Hóc Môn`,
+      desc: `Giá sửa ${n}${al[0] ? ` (${al[0]})` : ''} tại Bà Điểm, Hóc Môn: ${svc.join(', ')}.${from ? ` Giá từ ${vnd(from)}đ,` : ''} kiểm tra miễn phí, tặng cường lực. Gọi/Zalo ${TEL_SHOW}.`,
+      kick: al.length ? `${n} · còn gọi ${al.slice(0, 2).join(', ')}` : `${n} · Hóc Môn, Bà Điểm`,
       h1: `Bảng giá sửa ${esc(n)} tại Hóc Môn`,
-      lead: `Tất cả giá sửa ${esc(n)} ở một chỗ: ${svcList.join(', ')}. Giá dưới đây là giá tham khảo tại TrungHieuStore, Bà Điểm, Hóc Môn. Mang máy tới để kiểm tra miễn phí và báo đúng giá trước khi sửa.`,
+      lead: `Tất cả giá ${esc(n)} ở một chỗ: ${svc.join(', ')}. Đây là giá tham khảo tại TrungHieuStore, Bà Điểm, Hóc Môn. Mang máy tới để kiểm tra miễn phí và báo đúng giá trước khi sửa.`,
       from, chips: ['Kiểm tra miễn phí', 'Báo giá trước khi sửa', 'Tặng kính cường lực', 'Mở cửa 7:30–22:00'],
       hero: m.img || 'logo-full.png', heroAlt: n, offers,
-      main: jump + groups.join(''),
-      faq,
+      main: jump + groups.map((g) => g.html).join(''), faq,
     });
-    hub.push({ n, img: m.img, from, url: MURL[n] });
-  }
-  /* trang chung: chọn đời iPhone */
+    return { n, img: m.img, from, url: `/${url}/` };
+  };
+  /* iPhone */
+  const hub = d.ip.filter((m) => MURL[m.n]).map((m) => one(m, { kind: 'iphone', base: 'sua-iphone', parentName: 'Sửa iPhone', type: 'Sửa điện thoại iPhone', alias: aliases })).filter(Boolean);
   PAGES.push({
     slug: 'sua-iphone', crumb: 'Sửa iPhone', service: 'Sửa iPhone tất cả các đời', serviceType: 'Sửa điện thoại iPhone',
     title: 'Sửa iPhone tại Hóc Môn: bảng giá từng đời máy | TrungHieuStore',
-    desc: `Bảng giá sửa iPhone theo từng đời, từ iPhone 6 đến 17 Pro Max, tại Bà Điểm, Hóc Môn: thay màn, thay pin, sửa Face ID, ép kính, camera, chân sạc, sửa main. Gọi/Zalo ${TEL_SHOW}.`,
+    desc: `Bảng giá sửa iPhone theo từng đời, từ iPhone 6 đến 17 Pro Max, tại Bà Điểm, Hóc Môn: thay màn, thay pin, sửa Face ID, ép kính, camera, chân sạc, loa, vào nước, sửa main, thu mua máy cũ. Gọi/Zalo ${TEL_SHOW}.`,
     kick: 'Chuyên sâu Apple · Hóc Môn, Bà Điểm',
     h1: 'Sửa iPhone tại Hóc Môn: chọn đời máy để xem giá',
-    lead: 'Bấm vào đời iPhone của bạn để xem toàn bộ giá sửa của máy đó: màn hình, pin, Face ID, ép kính, camera, kính lưng, chân sạc, main.',
-    from: Math.min(...hub.map((h) => h.from)), chips: ['Kiểm tra miễn phí', 'Sửa lấy liền', 'Tặng kính cường lực', 'Mở cửa 7:30–22:00'],
-    hero: 'ph/g16p-deserttitanium.webp', heroAlt: 'Sửa iPhone tại Hóc Môn', offers: hub.map((h) => h.from),
-    main: sec('Chọn đời iPhone', `<div class="mgrid">${hub.map((h) => `<a href="${h.url}">${h.img ? `<img src="${esc(img(h.img))}" alt="${esc(h.n)}" width="56" height="56" loading="lazy" decoding="async">` : ''}<span>${esc(h.n)}</span><small>từ ${gk(h.from)}</small></a>`).join('')}</div>`, 'chon-may'),
+    lead: 'Bấm vào đời iPhone của bạn để xem toàn bộ giá của máy đó: màn hình, pin, Face ID, ép kính, camera, kính lưng, chân sạc, loa, vào nước, main và giá thu mua máy cũ.',
+    from: Math.min(...hub.filter((h) => h.from).map((h) => h.from)), chips: ['Kiểm tra miễn phí', 'Sửa lấy liền', 'Tặng kính cường lực', 'Mở cửa 7:30–22:00'],
+    hero: 'ph/g16p-deserttitanium.webp', heroAlt: 'Sửa iPhone tại Hóc Môn', offers: hub.filter((h) => h.from).map((h) => h.from),
+    main: sec('Chọn đời iPhone', grid(hub), 'chon-may'),
     faq: [['Sửa iPhone ở Hóc Môn chỗ nào uy tín?', `TrungHieuStore ở ${ADDR}, chuyên sâu iPhone (main, Face ID, camera), kiểm tra miễn phí, báo giá trước khi sửa, bảo hành rõ ràng. Gọi/Zalo ${TEL_SHOW}.`]],
   });
+  /* iPad: trang riêng nằm dưới /sua-ipad/ */
+  const pads = d.ipad.map((m) => one(m, { kind: 'ipad', base: 'sua-ipad', parentName: 'Sửa iPad', type: 'Sửa máy tính bảng iPad' })).filter(Boolean);
+  /* Samsung: trang riêng nằm dưới /sua-samsung/ */
+  const sams = Object.values(d.and.samsung.ser).flat().map((m) => one(m, { kind: 'samsung', base: 'sua-samsung', parentName: 'Sửa Samsung', type: 'Sửa điện thoại Samsung', alias: (n) => [`Samsung ${short(n)}`, `SS ${short(n)}`] })).filter(Boolean);
+  for (const [slug, list, h] of [['sua-ipad', pads, 'Chọn đời iPad để xem đủ giá'], ['sua-samsung', sams, 'Chọn máy Samsung để xem đủ giá']]) {
+    const pg = PAGES.find((p) => p.slug === slug);
+    pg.main += sec(h, grid(list), 'chon-may');
+  }
 }
+const grid = (list) => `<div class="mgrid">${list.map((h) => `<a href="${h.url}">${h.img ? `<img src="${esc(img(h.img))}" alt="${esc(h.n)}" width="56" height="56" loading="lazy" decoding="async">` : ''}<span>${esc(h.n)}</span>${h.from ? `<small>từ ${gk(h.from)}</small>` : '<small>Xem giá</small>'}</a>`).join('')}</div>`;
 
 /* ---------- 5. Ghi file ---------- */
 (async () => {
   const d = await extract();
   for (const m of d.ip) if (!/18/.test(m.n)) MURL[m.n] = `/sua-iphone/${mslug(m.n)}/`;
+  for (const m of d.ipad) MURL[m.n] = `/sua-ipad/${mslug(m.n)}/`;
+  for (const m of Object.values(d.and.samsung.ser).flat()) MURL[m.n] = `/sua-samsung/${mslug(m.n)}/`;
   build(d);
   buildModels(d);
   for (const p of PAGES) {
