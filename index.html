@@ -791,6 +791,21 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup:has(#gsRes:not([hidden])) .gs-chips{opacity:0;pointer-events:none}
 .gs .gs-h,.gs .gs-chips{transition:opacity .45s ease}
 .gs.gsup .gs-h{opacity:0}
+/* ===== Điện thoại: lướt xuống là máy bể tự tháo rời từng lớp, thay kính + pin rồi ráp lại. Chỉ đổi transform/opacity cho khỏi khựng ===== */
+.hero.static.fixer .stage{overflow:visible;padding-bottom:0}
+.hero.static.fixer .halo{display:none}
+.fixer .phone-wrap{display:block;height:calc(var(--hv,1svh)*290);will-change:auto}
+.fx-pin{--ft:calc(env(safe-area-inset-top,0px) + 50px);position:sticky;top:var(--ft);height:calc(var(--hv,1svh)*100 - var(--ft));overflow:hidden;background:radial-gradient(closest-side at 50% 52%,rgba(255,106,0,.3),rgba(255,106,0,.09) 55%,transparent);perspective:1500px;perspective-origin:50% 45%}
+.fixer .pbox{margin:6px auto 0;transform-style:preserve-3d;will-change:transform}
+.fixer .pbox::before{content:"";display:block;padding-top:203.33%}
+.fixer .pbox>.phone{position:absolute;width:0;height:0;overflow:hidden;filter:none;animation:none}
+.fx-l{position:absolute;inset:0;will-change:transform}
+.fx-l>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.fx-dim{position:absolute;left:4.667%;top:2.295%;width:90.667%;height:95.41%;border-radius:14.7%/6.87%;background:#000}
+.fx-cap{position:absolute;left:0;right:0;top:14px;padding:0 16px;opacity:0;pointer-events:none;will-change:transform,opacity;z-index:3}
+.fx-cap b{display:block;font-size:clamp(1.3rem,6.2vw,1.75rem);line-height:1.2;font-weight:800;color:#fff}
+.fx-cap span{display:block;margin-top:4px;font-size:.95rem;color:#ffb27a}
+.fx-skip{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,140,60,.6);background:#1a0b00;color:#fff;font:700 .92rem var(--f-body);cursor:pointer;white-space:nowrap}
 </style>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
@@ -1980,7 +1995,7 @@ cm='<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 4h6l1.6 2.2H20a2 2 0 012 2V
 sc.innerHTML=`<div class="ls-date">${dt}</div><div class="ls-clk">10:07</div><div class="ls-list">`+
  N.map((n,i)=>`<div class="ls-n" style="--i:${i}"><img src="logo-mark.png" alt=""><div><b>${n[0]}<small>${n[1]}</small></b><p>${n[2]}</p></div></div>`).reverse().join("")+
  `</div><i class="ls-btn" style="left:17.6%">${fl}</i><i class="ls-btn" style="left:82.4%">${cm}</i>`;
-if(heroLite&&box)setTimeout(()=>box.classList.add("on"),600);})();
+if(!motionOK&&box)setTimeout(()=>box.classList.add("on"),600);})();
 
 const lgMark=$("lgMark"),lgText=$("lgText"),mh=$("minihead");
 const lgEl=$("logo"),mhMark=mh.querySelector("img"),mhText=mh.querySelector(".mt"),dropEl=document.createElement("div"),dropW=document.createElement("div");dropEl.className="drop";dropW.className="dropw";dropW.setAttribute("aria-hidden","true");dropW.append(dropEl);$("brandline").before(dropW);
@@ -2043,6 +2058,48 @@ function frame(){
 }
 function req(){if(!ticking){ticking=true;requestAnimationFrame(frame);}}
 if(heroLite)hero.classList.add("static");
+/* Lướt tới đâu máy tháo ra / ráp lại tới đó. Khung ghim bằng sticky nên trang vẫn trôi mượt, JS chỉ tua mấy animation đang dừng */
+if(heroLite&&motionOK&&Element.prototype.animate)(()=>{const sc=$("pscreen"),S=(h)=>`<svg viewBox="0 0 300 610" aria-hidden="true">${h}</svg>`,
+  L=(h)=>{const d=document.createElement("div");d.className="fx-l";d.innerHTML=h;pbox.append(d);return d;},rr=(x,y,w,h,r,f,m="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${m}/>`;
+  hero.classList.add("fixer");pbox.classList.remove("on");
+  const pin=document.createElement("div");pin.className="fx-pin";pw.append(pin);pin.append(pbox);
+  const btn=[[-3,130,34],[-3,180,54],[-3,244,54],[298,190,80]].map(b=>rr(b[0],b[1],5,b[2],2,"#7b8594")).join("");
+  const scr=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#aab3bf"/><path d="M${x-2.5} ${y}h5M${x} ${y-2.5}v5" stroke="#3a414c" stroke-width="1.2"/>`;
+  const chip=(x,y,w,h,t)=>rr(x,y,w,h,3,"#15181d",'stroke="#59626e"')+(t?`<text x="${x+w/2}" y="${y+h/2+3.5}" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#c9d1db">${t}</text>`:"");
+  const batt=(c,t,u)=>rr(24,196,140,300,12,"#17191d",`stroke="${c}" stroke-width="3"`)+rr(74,184,40,14,4,"#c9862f")+`<text x="94" y="335" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="${c}">${t}</text><text x="94" y="362" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#e8ecf1">${u}</text>`;
+  const frame=L(S(btn+rr(1,1,298,608,52,"url(#frame)")+rr(8,8,284,594,46,"#1d2127")+`<circle cx="150" cy="330" r="82" fill="none" stroke="#a8642c" stroke-width="13"/><circle cx="150" cy="330" r="58" fill="none" stroke="#7d4a20" stroke-width="7"/>`+[[30,34],[270,34],[30,576],[270,576]].map(q=>scr(...q)).join("")));
+  const board=L(S(`<path d="M176 60h92a8 8 0 018 8v420a8 8 0 01-8 8h-84a8 8 0 01-8-8z" fill="#0d5a45" stroke="#1f9a78" stroke-width="2"/>`+chip(192,190,68,58,"CPU")+chip(192,262,40,34,"IC")+chip(240,262,22,34)+chip(192,310,68,44,"ROM")+chip(192,370,30,30)+chip(230,370,30,30)+`<path d="M188 420h76M188 432h50M188 444h64M188 456h40" stroke="#e0a848" stroke-width="3"/>`+scr(188,74)+scr(264,482)
+    +rr(24,40,140,136,26,"#2b3038",'stroke="#8d97a5" stroke-width="2"')+[[62,78],[62,138],[124,108]].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="25" fill="#0a0c10" stroke="#97a1ae" stroke-width="3"/><circle cx="${q[0]}" cy="${q[1]}" r="12" fill="#1b2f55"/><circle cx="${q[0]-4}" cy="${q[1]-4}" r="4" fill="#7fa6e8"/>`).join("")
+    +rr(24,516,110,54,10,"#3a414c",'stroke="#8d97a5"')+rr(148,524,128,40,10,"#2b3038",'stroke="#8d97a5"')+`<path d="M160 536h104M160 544h104M160 552h104" stroke="#59626e" stroke-width="3" stroke-dasharray="4 4"/>`));
+  const b0=L(S(batt("#ff4d3d","71%","PIN CHAI"))),b1=L(S(batt("#35d07f","100%","PIN MỚI")));
+  const disp=L(S(rr(6,6,288,598,47,"#05070a")+rr(14,14,272,582,40,"url(#wall)")+rr(14,14,272,582,40,"url(#blob)")+rr(108,28,84,25,12.5,"#000")+`<circle cx="176" cy="40.5" r="5" fill="#0f1a2c"/><text x="40" y="45" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">Viettel</text>`+rr(236,35,22,11,3,"none",'stroke="#fff" stroke-width="1.4"')+rr(238,37,16,7,1.5,"#fff")+rr(100,578,100,5,2.5,"#fff")));
+  disp.append(sc);const dim=document.createElement("div");dim.className="fx-dim";disp.append(dim);
+  /* vết nứt toả ra từ một điểm va, số giả ngẫu nhiên cố định nên lần nào cũng giống nhau */
+  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,cx=205,cy=205,rays=[];
+  for(let i=0;i<15;i++){const an=i/15*6.283+rnd()*.3,P=[[cx,cy]];for(let r=26;r<560;r+=30+rnd()*50){const a2=an+(rnd()-.5)*.26;P.push([cx+Math.cos(a2)*r,cy+Math.sin(a2)*r]);}rays.push(P);}
+  let ck=rays.map(P=>"M"+P.map(q=>q.map(v=>v.toFixed(0)).join(" ")).join("L")).join("");
+  for(let k=1;k<5;k++)rays.forEach((P,i)=>{const Q=rays[(i+1)%15];if(P[k]&&Q[k]&&rnd()<.92-k*.13)ck+=`M${P[k].map(Math.round).join(" ")}L${Q[k].map(Math.round).join(" ")}`;});
+  const gl=(e)=>`<clipPath id="fxc"><rect x="8" y="8" width="284" height="594" rx="46"/></clipPath>`+rr(7,7,286,596,46,"#cfe4ff",`fill-opacity=".07" stroke="#dcebff" stroke-opacity=".55" stroke-width="1.5"`)+rr(8,8,284,594,46,"url(#gloss)")+e;
+  const g0=L(S(gl(`<g clip-path="url(#fxc)" fill="none" stroke-linejoin="round"><path d="${ck}" stroke="#000" stroke-opacity=".55" stroke-width="2.6"/><path d="${ck}" stroke="#fff" stroke-opacity=".88" stroke-width="1.1"/><circle cx="${cx}" cy="${cy}" r="11" fill="#fff" fill-opacity=".55"/></g>`))),g1=L(S(gl("")));
+  const cap=[["Máy bể màn, chai pin?","Kiểm tra miễn phí"],["Tháo máy trước mặt bạn","Từng lớp, rõ từng linh kiện"],["Thay kính mới, pin mới","Báo giá trước khi sửa"],["Ráp lại, đóng ron","Kín như lúc xuất xưởng"],["Sửa xong ✓","Lấy liền 30–45 phút"]].map(c=>{const d=document.createElement("div");d.className="fx-cap";d.innerHTML=`<b>${c[0]}</b><span>${c[1]}</span>`;pin.append(d);return d;});
+  const sk=document.createElement("button");sk.type="button";sk.className="fx-skip";sk.textContent="Xem giá ngay ↓";sk.tabIndex=-1;sk.onclick=()=>$("gs").scrollIntoView({behavior:"smooth",block:"center"});pin.append(sk);
+  const an=[],A=(el,k)=>{const a=el.animate(k.map(([offset,o])=>({offset,easing:"cubic-bezier(.45,0,.3,1)",...o})),{duration:1000,fill:"both"});a.pause();an.push(a);},
+    T=(x,y,z,r=0)=>({transform:`translate3d(${x}%,${y}%,${z}px) rotate(${r}deg)`}),R=(y,s,x,z)=>({transform:`translateY(${y}px) scale(${s}) rotateX(${x}deg) rotateZ(${z}deg)`}),O=(o)=>({opacity:o});
+  A(pbox,[[0,R(0,1,0,0)],[.1,R(62,.86,0,0)],[.36,R(118,.7,54,-36)],[.64,R(118,.7,54,-22)],[.86,R(62,.86,0,0)],[1,R(62,.86,0,0)]]);
+  const Z=(el,z0,z1,a,b,c,d)=>A(el,[[0,T(0,0,z0)],[a,T(0,0,z0)],[b,T(0,0,z1)],[c,T(0,0,z1)],[d,T(0,0,z0)],[1,T(0,0,z0)]]);
+  Z(board,.4,75,.2,.4,.62,.76);
+  A(b0,[[0,{...T(0,0,.8),...O(1)}],[.18,{...T(0,0,.8),...O(1)}],[.4,{...T(0,0,140),...O(1)}],[.45,{...T(0,0,140),...O(1)}],[.55,{...T(-90,0,140,-12),...O(0)}],[1,{...T(-90,0,140,-12),...O(0)}]]);
+  A(b1,[[0,{...T(90,0,140,12),...O(0)}],[.48,{...T(90,0,140,12),...O(0)}],[.58,{...T(0,0,140),...O(1)}],[.64,{...T(0,0,140),...O(1)}],[.78,{...T(0,0,.8),...O(1)}],[1,{...T(0,0,.8),...O(1)}]]);
+  Z(disp,1.2,235,.15,.38,.66,.81);
+  A(g0,[[0,{...T(0,0,1.8),...O(1)}],[.12,{...T(0,0,1.8),...O(1)}],[.36,{...T(0,0,310),...O(1)}],[.42,{...T(0,0,310),...O(1)}],[.52,{...T(-110,-10,340,-25),...O(0)}],[1,{...T(-110,-10,340,-25),...O(0)}]]);
+  A(g1,[[0,{...T(110,0,340,18),...O(0)}],[.46,{...T(110,0,340,18),...O(0)}],[.56,{...T(0,0,310),...O(1)}],[.68,{...T(0,0,310),...O(1)}],[.84,{...T(0,0,1.8),...O(1)}],[1,{...T(0,0,1.8),...O(1)}]]);
+  A(dim,[[0,O(.5)],[.85,O(.5)],[.9,O(0)],[1,O(0)]]);
+  [[.05,.2],[.24,.41],[.46,.62],[.67,.82],[.87,2]].forEach(([a,b],i)=>{const h={opacity:0,transform:"translateY(14px)"},v={opacity:1,transform:"none"};A(cap[i],b>1?[[0,h],[a,h],[a+.04,v],[1,v]]:[[0,h],[a,h],[a+.04,v],[b,v],[b+.03,{opacity:0,transform:"translateY(-14px)"}],[1,{opacity:0,transform:"translateY(-14px)"}]]);});
+  let top=0,run=1,cur=-1,raf=0;
+  const meas=()=>{top=pw.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(pin).top)||0);run=Math.max(1,pw.offsetHeight-pin.offsetHeight);go();},
+    step=()=>{raf=0;const t=Math.min(1,Math.max(0,(scrollY-top)/run));if(t===cur)return;cur=cur<0?t:cur+(t-cur)*.28;if(Math.abs(t-cur)<.0008)cur=t;an.forEach(a=>{a.currentTime=cur*1000;});pbox.classList.toggle("on",cur>.86);if(cur!==t)go();},
+    go=()=>{if(!raf)raf=requestAnimationFrame(step);};
+  addEventListener("scroll",go,{passive:true});addEventListener("resize",meas);addEventListener("load",meas);meas();})();
 addEventListener("scroll",req,{passive:true});addEventListener("resize",req);
 hero.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;req();});
 hero.addEventListener("pointerleave",()=>{mx=my=0;req();});
