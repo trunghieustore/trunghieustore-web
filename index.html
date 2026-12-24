@@ -115,7 +115,7 @@ button{font-family:inherit}
 .pbox>img{opacity:0}
 .brandline{position:absolute;left:0;right:0;top:calc(var(--hv,1svh)*11);z-index:3;width:100%;will-change:transform,opacity;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* Điện thoại, máy tính bảng: mỗi lần vuốt dừng ở một cảnh; tới màn dịch vụ dừng một nhịp rồi mới thả cho lướt tiếp */
-html.snap{scroll-snap-type:y proximity}
+html.snap{scroll-snap-type:y mandatory}
 .snp{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
 .hero.static .snp{display:none}
 .scap{position:absolute;left:0;right:0;top:calc(var(--hv,1svh)*13);z-index:2;pointer-events:none}
@@ -823,6 +823,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   <div class="scap" id="scap" aria-hidden="true"><p>Mở màn hình<small>Làm trước mặt khách</small></p><p>Nhấc pin cũ ra<small>Làm trong 20–30 phút</small></p><p>Đưa pin mới vào<small>Pin nguyên quả, bảo hành 12 tháng</small></p><p>Úp màn hình lại<small>Tặng cường lực</small></p></div>
   <button type="button" class="sskip" id="sskip">Xem giá ngay ↓</button>
  </div>
+ <i class="snp" style="top:0"></i>
  <i class="snp" style="top:calc(var(--hv,1svh)*55)"></i>
  <i class="snp" style="top:calc(var(--hv,1svh)*110)"></i>
  <i class="snp" style="top:calc(var(--hv,1svh)*165)"></i>
@@ -2062,12 +2063,15 @@ const tp=(()=>{
 })();
 $("sskip").addEventListener("click",()=>glide($("gs")));
 /* Bắt nấc: chỉ bật khi vuốt tay trong đoạn thay pin; thả ra khi màn dịch vụ đã hiện đủ một nhịp, hoặc khi trang tự trượt */
-const touchy=matchMedia("(hover:none) and (pointer:coarse)").matches;let held=false,holdT=0;
+const touchy=matchMedia("(hover:none) and (pointer:coarse)").matches;let held=false,holdT=0,maxT=0;
 function snap(y){
   const H=stg.offsetHeight,end=6*STEP*H;
-  if(y<end-STEP*H*.6)held=false;
-  if(pboxEl.classList.contains("on")&&y>end-4){if(!held&&!holdT)holdT=setTimeout(()=>{holdT=0;held=true;req();},1100);}
-  document.documentElement.classList.toggle("snap",touchy&&!held&&performance.now()>snapOff&&y<end+STEP*H*.5);
+  if(y<end-STEP*H*.6){held=false;clearTimeout(maxT);maxT=0;}
+  if(y>end-4&&!held){
+    if(pboxEl.classList.contains("on")){if(!holdT)holdT=setTimeout(()=>{holdT=0;held=true;req();},1100);}
+    else if(!maxT)maxT=setTimeout(()=>{maxT=0;held=true;req();},6000); /* mạng chậm, hình chưa về: không giữ khách lại */
+  }
+  document.documentElement.classList.toggle("snap",touchy&&!held&&performance.now()>snapOff&&y<end+H*.8);
 }
 let ticking=false,lt=0;
 function frame(t){
