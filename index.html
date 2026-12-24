@@ -120,9 +120,9 @@ button{font-family:inherit}
 .scap p.on{opacity:1;transform:none}
 .sskip{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,150,70,.45);background:rgba(20,12,6,.9);color:#ffd9bd;font-size:.92rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .4s ease,visibility .4s}
 .stage.end .sskip{opacity:0;visibility:hidden}
-.hero.static .stage{position:relative;height:auto;padding:calc(var(--hv,1svh)*9) 0 32px}
+.hero.static .stage{position:relative;height:auto;display:flex;flex-direction:column;padding:calc(var(--hv,1svh)*9) 0 32px}
 .hero.static .brandline{position:relative;top:auto}
-.hero.static .phone-wrap{position:relative;inset:auto;margin-top:8px}
+.hero.static .phone-wrap{order:2;position:relative;inset:auto;margin-top:8px}
 .hero.static .pbox{position:relative;top:auto;translate:-50% 0}
 .hero.static canvas,.hero.static .scap,.hero.static .sskip,.hero.static .scrollhint{display:none}
 .hero.static .pbox>img{opacity:1}
