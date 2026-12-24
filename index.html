@@ -101,7 +101,7 @@ button{font-family:inherit}
 .center{text-align:center}
 
 /* ---------- HERO ---------- */
-.hero{position:relative;background:var(--hero);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));height:calc(var(--hv,1svh)*430)}
+.hero{position:relative;background:var(--hero);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));height:calc(var(--hv,1svh)*510)}
 .hero.static{height:auto}
 .stage{position:sticky;top:0;height:calc(var(--hv,1svh)*100);overflow:hidden;background:radial-gradient(120% 70% at 50% 35%,#2a1300 0%,var(--hero) 62%);text-align:center}
 .hero .stars{position:absolute;inset:0;background-image:radial-gradient(#3a2a1e 1px,transparent 1.5px);background-size:24px 24px;opacity:.5;
@@ -109,11 +109,15 @@ button{font-family:inherit}
 .hero .halo{position:absolute;left:50%;top:38%;width:min(90vw,620px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
   background:radial-gradient(circle,rgba(255,106,0,.38),rgba(255,106,0,.1) 45%,transparent 70%);filter:blur(10px)}
 /* Cảnh thay pin: từng khung hình đã tách nền, vẽ lên canvas; lướt tới đâu chạy cảnh tới đó */
-.phone-wrap{position:absolute;inset:0;z-index:1;perspective:1400px;pointer-events:none}
+.phone-wrap{position:absolute;inset:0;z-index:1;pointer-events:none}
 .pbox{position:absolute;left:50%;top:50%;width:min(100vw,calc(var(--hv,1svh)*56.25));aspect-ratio:9/16;translate:-50% -50%;will-change:transform}
 .pbox canvas,.pbox>img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pbox>img{opacity:0}
 .brandline{position:absolute;left:0;right:0;top:calc(var(--hv,1svh)*11);z-index:3;width:100%;will-change:transform,opacity;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* Điện thoại, máy tính bảng: mỗi lần vuốt dừng ở một cảnh; tới màn dịch vụ dừng một nhịp rồi mới thả cho lướt tiếp */
+html.snap{scroll-snap-type:y proximity}
+.snp{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
+.hero.static .snp{display:none}
 .scap{position:absolute;left:0;right:0;top:calc(var(--hv,1svh)*13);z-index:2;pointer-events:none}
 .scap p{position:absolute;left:16px;right:16px;margin:0;opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .6s var(--ease);font-size:clamp(1.5rem,6.4vw,2.3rem);font-weight:800;line-height:1.2;letter-spacing:-.02em}
 .scap small{display:block;font-size:.95rem;font-weight:500;letter-spacing:0;color:#c9b9aa;margin-top:6px}
@@ -762,7 +766,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 }
 @media (prefers-reduced-motion:reduce){.free{animation:none}.free-in::after{display:none}}
 /* ===== Màn hình điện thoại đầu trang: màn khoá iPhone, thông báo rơi xuống theo lướt ===== */
-.pscreen{position:absolute;left:13.33%;top:6.4%;width:72.8%;height:87%;border-radius:14%/6.6%;overflow:hidden;container-type:size;pointer-events:none;text-align:left;color:#fff;
+.pscreen{position:absolute;left:13.2%;top:6.5%;width:73.6%;height:87%;border-radius:15%/7.2%;overflow:hidden;container-type:size;pointer-events:none;text-align:left;color:#fff;
   font-family:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;padding:11.8% 2.4% 0;background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.1) 30%,rgba(0,0,0,.12) 62%,rgba(0,0,0,.62) 88%);opacity:0;transition:opacity .45s ease;display:flex;flex-direction:column}
 .pscreen *{box-sizing:border-box}
 .ls-date{text-align:center;font-size:5cqw;font-weight:600;letter-spacing:-.01em;color:rgba(255,255,255,.92);text-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -819,6 +823,12 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   <div class="scap" id="scap" aria-hidden="true"><p>Mở màn hình<small>Làm trước mặt khách</small></p><p>Nhấc pin cũ ra<small>Làm trong 20–30 phút</small></p><p>Đưa pin mới vào<small>Pin nguyên quả, bảo hành 12 tháng</small></p><p>Úp màn hình lại<small>Tặng cường lực</small></p></div>
   <button type="button" class="sskip" id="sskip">Xem giá ngay ↓</button>
  </div>
+ <i class="snp" style="top:calc(var(--hv,1svh)*55)"></i>
+ <i class="snp" style="top:calc(var(--hv,1svh)*110)"></i>
+ <i class="snp" style="top:calc(var(--hv,1svh)*165)"></i>
+ <i class="snp" style="top:calc(var(--hv,1svh)*220)"></i>
+ <i class="snp" style="top:calc(var(--hv,1svh)*275)"></i>
+ <i class="snp" style="top:calc(var(--hv,1svh)*330)"></i>
 </header>
 <div class="band top" aria-hidden="true"><div class="track loop l-left"><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span></div></div>
 <div class="band b2" aria-hidden="true"><div class="track loop l-right"><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span></div></div>
@@ -1568,7 +1578,8 @@ function renderFrom(level){ // 0 brand,1 series,2 model,3 service,4 type
 
 /* ===== Cuộn chậm, mượt ===== */
 let glideId=0;
-function glide(el,off=-16){
+let snapOff=0;
+function glide(el,off=-16){snapOff=performance.now()+1700;document.documentElement.classList.remove("snap");
   const start=scrollY,end=Math.max(0,el.getBoundingClientRect().top+scrollY+off),d=motionOK?1400:0,t0=performance.now(),id=++glideId;
   if(!d){scrollTo(0,end);return}
   const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
@@ -1969,61 +1980,67 @@ if(heroLite&&box)setTimeout(()=>box.classList.add("on"),600);})();
 
 const mh=$("minihead"),prog=$("progress"),hero=$("hero"),stg=hero.querySelector(".stage"),bl=$("brandline"),pboxEl=$("pbox"),marquees=[...document.querySelectorAll("[data-marquee]")];
 /* ===== Đầu trang: lướt tới đâu chạy cảnh thay pin tới đó =====
-   dau-trang/canh-1..5.bin: các khung hình .webp nối liền nhau. TP.e = khung cuối mỗi cảnh, TP.f = [số byte, x, y] từng khung.
+   dau-trang/net-1..3.bin (rộng 1080) và nhe-1..3.bin (rộng 720, máy màn hình thấp): khung hình .webp nối liền nhau, 3 nhóm: mở màn, nhấc pin, dựng máy.
+   Đưa pin vào = nhấc pin chạy ngược, úp màn = mở màn chạy ngược. TP.b = số khung mỗi nhóm, TP.c = nhóm của từng cảnh, TP.e = vị trí cuối từng cảnh, TP.net/nhe = [số byte, x, y] từng khung.
    Lướt chỉ quyết định đang ở cảnh số mấy; cảnh tự chạy theo thời gian nên lướt nhanh hay giật tay vẫn mượt. */
-const TP={"e":[0,43,82,125,157,196],"f":[[3552,22,560],[4094,6,560],[4112,6,560],[4118,6,560],[4148,6,560],[4154,6,560],[4082,6,564],[4070,6,564],[5326,6,564],[5890,6,566],[6466,6,566],[7558,6,562],[8634,6,544],[9234,6,536],[10340,6,526],[11426,6,516],[12446,6,506],[13226,6,496],[14862,6,486],[15628,6,476],[15920,6,466],[16418,6,456],[17034,6,446],[17298,6,438],[17598,6,426],[18406,6,418],[18258,6,410],[19094,6,404],[18802,6,398],[19106,6,392],[19038,6,384],[19586,6,376],[19502,6,370],[19702,6,366],[19558,6,360],[19764,6,356],[19894,6,354],[20270,6,350],[20206,6,348],[20642,6,348],[20352,6,344],[20590,6,344],[20572,6,342],[20492,6,342],[19490,40,342],[19500,40,342],[18198,40,342],[17778,40,342],[17946,40,342],[18174,40,342],[18180,40,342],[18278,40,342],[18096,40,342],[17898,40,342],[17794,40,342],[17584,40,342],[17290,40,342],[17040,40,342],[16410,40,342],[15894,40,342],[15800,40,342],[15924,40,342],[16254,40,342],[16512,40,342],[17076,40,342],[17574,40,342],[17846,40,342],[18332,40,342],[18386,40,342],[18298,40,342],[18404,40,342],[18488,40,342],[18624,40,342],[18694,40,342],[18586,40,342],[18724,40,342],[19064,40,342],[19174,40,342],[18490,40,342],[19114,40,342],[19956,40,342],[19976,40,342],[20012,40,342],[20158,40,342],[19222,40,342],[18884,40,342],[19400,40,342],[19156,40,342],[18688,40,342],[18830,40,342],[18770,40,342],[18696,40,342],[18636,40,342],[18458,40,342],[18464,40,342],[18520,40,342],[18710,40,342],[18644,40,342],[18610,40,342],[17886,40,342],[17450,40,342],[16956,40,342],[16420,40,342],[16128,40,342],[15754,40,342],[15806,40,342],[15910,40,342],[16186,40,342],[16364,40,342],[16898,40,342],[17582,40,342],[17634,40,342],[18102,40,342],[18494,40,342],[18486,40,342],[18022,40,342],[18016,40,342],[18166,40,342],[18072,40,342],[17752,40,342],[18028,40,342],[18512,40,342],[20004,40,342],[20562,6,342],[21072,6,342],[20886,6,342],[21434,6,342],[21188,6,346],[20624,6,348],[20588,6,350],[20626,6,354],[20308,6,358],[20012,6,364],[19534,6,370],[19638,6,378],[19250,6,386],[19244,6,396],[18570,6,404],[18416,6,412],[17944,6,422],[17100,6,432],[17048,6,444],[16124,6,456],[15592,6,468],[15062,6,480],[13210,6,492],[11958,6,504],[10842,6,518],[9682,6,530],[8242,6,550],[6814,6,566],[6080,6,564],[5126,6,562],[4270,6,562],[4212,6,562],[4018,6,562],[4028,6,562],[3572,28,562],[3710,28,558],[3668,28,560],[3156,32,566],[4084,40,534],[4570,42,502],[5126,34,466],[5818,28,428],[5972,28,410],[6446,26,390],[6592,28,370],[6800,30,350],[5380,32,332],[6720,34,314],[6860,40,298],[6876,44,282],[6638,52,270],[7198,58,256],[7352,66,244],[7356,72,232],[7202,80,220],[7938,86,208],[7542,92,198],[7364,96,186],[6468,100,174],[6198,104,162],[5522,106,150],[5428,106,138],[5134,104,124],[4538,102,114],[4212,100,102],[4610,96,94],[5650,94,86],[10072,92,82],[22190,90,78],[32608,90,76],[44190,90,76],[65236,90,76],[73964,90,76],[74996,90,76]]};
-const STEP=.55,DUR=[1.15,1.25,1.4,1.05,1.2],clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sm=t=>t*t*(3-2*t);
+const TP={"e":[0,49,105,160,210,260],"b":[50,56,50],"c":[1,2,2,1,3],"net":[[6392,76,900],[6392,76,900],[6392,76,900],[6494,6,900],[7274,6,900],[7668,6,900],[7896,6,900],[8002,10,900],[8112,10,900],[8184,10,900],[9080,10,900],[10496,10,900],[11258,10,900],[11910,10,892],[12542,10,878],[13348,10,862],[14692,10,844],[15852,10,824],[17360,12,802],[20468,12,778],[24802,6,754],[25922,6,858],[29580,6,826],[31226,6,796],[33272,6,766],[34146,6,738],[35528,6,714],[37146,6,688],[37838,6,666],[39098,6,646],[39244,6,628],[40546,6,606],[40642,6,586],[41714,6,568],[41940,6,554],[41910,6,542],[41792,6,532],[42770,6,524],[43186,6,518],[43876,6,514],[43626,6,510],[43874,6,508],[43944,6,506],[43892,6,506],[43936,6,506],[43806,6,506],[43688,6,506],[43186,6,506],[42946,6,506],[41800,76,506],[41780,76,506],[42758,76,506],[43624,76,506],[44614,76,506],[44450,76,506],[43874,76,506],[42428,76,506],[41370,76,506],[39742,76,506],[38462,76,506],[38096,76,506],[37998,76,506],[37986,76,506],[37888,76,506],[37762,76,506],[37736,76,506],[37268,76,506],[36390,76,506],[36216,76,506],[36134,76,506],[35318,76,506],[34862,76,506],[34282,76,506],[33998,76,506],[33592,76,506],[33346,76,506],[33250,76,506],[33272,76,506],[33096,76,506],[33296,76,506],[33822,76,506],[33538,76,506],[33524,76,506],[33676,76,506],[33944,76,506],[34256,76,506],[34514,76,506],[34846,76,506],[35122,76,506],[35096,76,506],[35068,76,506],[35282,76,506],[34870,76,506],[34792,76,506],[34882,76,506],[34676,76,506],[34972,76,506],[36096,76,506],[36912,76,506],[38024,76,506],[39018,76,506],[38738,76,506],[39140,76,506],[40216,76,506],[41178,76,506],[41436,76,506],[5736,76,900],[5754,76,900],[5596,78,900],[5206,80,902],[5022,84,904],[4886,90,908],[4356,94,912],[4338,102,908],[4994,108,894],[5196,116,882],[5816,118,866],[6422,118,850],[6832,118,834],[7030,118,818],[7542,118,800],[7774,118,780],[7758,118,762],[8360,116,742],[8694,116,722],[8416,116,702],[9398,114,682],[10072,114,660],[10618,112,638],[10396,110,616],[10320,110,594],[9492,108,572],[10850,106,548],[12346,104,524],[12028,104,500],[11584,102,476],[12468,102,452],[13180,100,426],[14182,100,402],[19080,100,378],[26766,100,352],[33380,100,328],[43798,102,304],[54850,104,280],[67146,106,256],[79244,108,234],[92382,110,214],[106546,114,194],[122630,118,176],[134576,120,160],[147216,124,146],[159596,126,134],[170110,130,126],[180766,132,118],[189556,132,114],[199030,130,112]],"nhe":[[4872,50,599],[4872,50,599],[4872,50,599],[4906,4,599],[5346,4,599],[5558,4,599],[5684,4,599],[5712,6,599],[5740,6,599],[5878,6,599],[6322,6,599],[6880,6,599],[7466,6,599],[8156,6,595],[8334,6,585],[8874,6,575],[9476,6,563],[10218,6,549],[10820,8,535],[12468,8,519],[14494,4,503],[15034,4,573],[16434,4,551],[17350,4,531],[18684,4,511],[19546,4,493],[20146,4,475],[20812,4,459],[21446,4,445],[21840,4,431],[22094,4,419],[22504,4,403],[22402,4,391],[23140,4,379],[23304,4,369],[23182,4,361],[23380,4,355],[23756,4,349],[24016,4,345],[24172,4,343],[24232,4,339],[24388,4,339],[24438,4,337],[23926,4,337],[24290,4,337],[23928,4,337],[23924,4,337],[23540,4,337],[23346,4,337],[23138,50,337],[23132,50,337],[23636,50,337],[24466,50,337],[25048,50,337],[25044,50,337],[24616,50,337],[23928,50,337],[23324,50,337],[22556,50,337],[22002,50,337],[21972,50,337],[21864,50,337],[21540,50,337],[21566,50,337],[21746,50,337],[21610,50,337],[21304,50,337],[20944,50,337],[20732,50,337],[20764,50,337],[20468,50,337],[20272,50,337],[19990,50,337],[19916,50,337],[19882,50,337],[19720,50,337],[19596,50,337],[19686,50,337],[19764,50,337],[19792,50,337],[20018,50,337],[20016,50,337],[20038,50,337],[20182,50,337],[20448,50,337],[20632,50,337],[20654,50,337],[20724,50,337],[20890,50,337],[20772,50,337],[20820,50,337],[20810,50,337],[20704,50,337],[20622,50,337],[20660,50,337],[20776,50,337],[20984,50,337],[21284,50,337],[21740,50,337],[21790,50,337],[22334,50,337],[22142,50,337],[22232,50,337],[22858,50,337],[23016,50,337],[23040,50,337],[4534,50,600],[4466,50,600],[4280,52,600],[3850,54,602],[3816,56,602],[3752,60,604],[3308,62,608],[3358,68,604],[3988,72,596],[4054,78,588],[4304,78,578],[4778,78,566],[4986,78,556],[5104,78,544],[5622,78,532],[5468,78,520],[5462,78,508],[6106,78,494],[6230,76,482],[5822,76,468],[6374,76,454],[7006,76,440],[7250,74,426],[7460,74,410],[7276,72,396],[7530,72,380],[7772,70,364],[8180,70,350],[8572,68,334],[8176,68,318],[8962,68,300],[9204,66,284],[9204,66,268],[10304,66,252],[12060,66,234],[13108,66,218],[16460,68,202],[20208,68,186],[24412,70,170],[29092,72,156],[34060,74,142],[39398,76,130],[44564,78,118],[50756,80,106],[56982,82,98],[61914,84,90],[65472,86,84],[68988,88,78],[73596,88,76],[75852,86,74]]};
+const STEP=.55,DUR=[1.6,2.1,2.1,1.6,1.7],clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sm=t=>t*t*(3-2*t);
 const tp=(()=>{
   if(heroLite)return null;
-  const cv=$("tpin"),cx=cv.getContext("2d"),caps=[...$("scap").children],blobs=[],bm=new Map(),busy=new Set();
+  const kind=innerWidth*(devicePixelRatio||1)>800?"net":"nhe",F=TP[kind],LAST=F.length-1,VER="?v=a7e5bfd4",PATH=[];
+  {const r=(a,b)=>{const d=a<b?1:-1;for(let i=a;i!==b+d;i+=d)PATH.push(i);};r(0,49);r(50,105);r(104,50);r(49,0);r(106,155);}
+  const cv=$("tpin");cv.width=kind==="net"?1080:720;cv.height=cv.width*16/9;
+  const cx=cv.getContext("2d"),caps=[...$("scap").children],blobs=[],bm=new Map(),busy=new Set();
   let step=0,s=0,v=0,u=0,shown=-1,want=0,dir=1,H=1,W=1,first=null,last=null;
   const size=()=>{H=stg.offsetHeight||innerHeight;W=pboxEl.offsetWidth||1;};
   const frameAt=x=>{const k=Math.min(4,Math.floor(x));return Math.round(TP.e[k]+(TP.e[k+1]-TP.e[k])*(x-k));};
   const still=(src,cb)=>{const i=new Image();i.onload=()=>cb(i);i.src=src;};
-  still("dau-trang/dau.webp?v=83eb6a01",i=>{first=i;if(shown<0)paintStill(i);});
-  const paintStill=i=>{cx.clearRect(0,0,720,1280);cx.drawImage(i,0,0);};
+  still("dau-trang/dau.webp?v=a7e5bfd4",i=>{first=i;if(shown<0)paintStill(i);});
+  const paintStill=i=>{cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(i,0,0,cv.width,cv.height);};
   /* Tải lần lượt từng cảnh sau khi trang đã hiện xong */
   const load=async()=>{
-    still("dau-trang/cuoi.webp?v=83eb6a01",i=>{last=i;req();});
-    for(let c=0;c<5;c++){
+    still("dau-trang/cuoi.webp?v=a7e5bfd4",i=>{last=i;req();});
+    let from=0;
+    for(let c=0;c<3;c++){
       for(let t=0;t<3;t++){try{
-        const r=await fetch("dau-trang/canh-"+(c+1)+".bin?v=83eb6a01");if(!r.ok)throw 0;const b=await r.arrayBuffer();
-        let o=0;for(let i=c?TP.e[c]+1:0;i<=TP.e[c+1];i++){blobs[i]=new Blob([new Uint8Array(b,o,TP.f[i][0])],{type:"image/webp"});o+=TP.f[i][0];}
+        const r=await fetch("dau-trang/"+kind+"-"+(c+1)+".bin"+VER);if(!r.ok)throw 0;const b=await r.arrayBuffer();
+        let o=0;for(let i=from;i<from+TP.b[c];i++){blobs[i]=new Blob([new Uint8Array(b,o,F[i][0])],{type:"image/webp"});o+=F[i][0];}
         break;}catch(e){await new Promise(f=>setTimeout(f,1500));}}
-      req();
+      from+=TP.b[c];req();
     }};
   if(document.readyState==="complete")load();else addEventListener("load",load);
   const dec=b=>window.createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const i=new Image(),l=URL.createObjectURL(b);i.onload=()=>{URL.revokeObjectURL(l);ok(i);};i.onerror=no;i.src=l;});
   /* Chỉ giữ khoảng 20 khung quanh chỗ đang xem trong bộ nhớ, giải nén trước theo chiều đang chạy */
   const feed=()=>{
-    const lo=want-(dir>0?4:15),hi=want+(dir>0?15:4);
-    for(const [i,b] of bm)if(i<lo-3||i>hi+3){b.close&&b.close();bm.delete(i);}
-    for(let n=0;n<=15&&busy.size<4;n++)for(const i of n<=4?[want+dir*n,want-dir*n]:[want+dir*n]){
+    const keep=new Set(),at=p=>PATH[clamp(p,0,PATH.length-1)];
+    for(let n=-7;n<=18;n++)keep.add(at(want+dir*n));
+    for(const [i,b] of bm)if(!keep.has(i)){b.close&&b.close();bm.delete(i);}
+    for(let n=0;n<=15&&busy.size<4;n++)for(const i of n<=4?[at(want+dir*n),at(want-dir*n)]:[at(want+dir*n)]){
       if(busy.size>=4||!blobs[i]||bm.has(i)||busy.has(i))continue;
       busy.add(i);dec(blobs[i]).then(b=>{busy.delete(i);bm.set(i,b);req();},()=>{busy.delete(i);blobs[i]=null;});}
   };
   const paint=()=>{
     if(want===shown)return;
-    if(want===TP.f.length-1&&last){paintStill(last);shown=want;return;}
+    if(want===PATH.length-1&&last){paintStill(last);shown=want;return;}
     if(want===0&&first){paintStill(first);shown=0;return;}
     /* khung cần vẽ chưa giải nén xong thì vẽ khung gần nhất đã có, không nhảy lùi */
-    let i=want;const from=shown<0?0:shown,d=want>from?-1:1;while(i!==from&&!bm.has(i))i+=d;
-    if(i===from||!bm.has(i))return;
-    const b=bm.get(i);cx.clearRect(0,0,720,1280);cx.drawImage(b,TP.f[i][1],TP.f[i][2]);shown=i;
+    let i=want;const from=shown<0?0:shown,d=want>from?-1:1;while(i!==from&&!bm.has(PATH[i]))i+=d;
+    if(i===from||!bm.has(PATH[i]))return;
+    const b=bm.get(PATH[i]);cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(b,F[PATH[i]][1],F[PATH[i]][2]);shown=i;
   };
   size();addEventListener("resize",()=>{size();req();});
   /* Trả về true khi còn đang chuyển động */
   return (y,dt)=>{
     const ut=clamp(y/(STEP*H),0,6);
-    if(y>hero.offsetHeight+H*.5){if(step<6||s<5){step=6;s=5;v=0;u=6;want=TP.f.length-1;}else return false;}
+    if(y>hero.offsetHeight+H*.5){if(step<6||s<5){step=6;s=5;v=0;u=6;want=PATH.length-1;}else return false;}
     u+=(ut-u)*(1-Math.exp(-dt/.13));if(Math.abs(ut-u)<.002)u=ut;
     while(step<6&&ut>step+.4)step++;while(step>0&&ut<step-.75)step--;
     const T=Math.min(5,step);
     /* cảnh chạy tới đích: nhanh dần, chậm dần, không vượt quá; lướt nhanh qua nhiều cảnh thì chạy nhanh hơn */
     if(s!==T){
-      const gap=T-s,sg=Math.sign(gap),k=clamp(Math.floor(sg>0?s:s-1e-6),0,4),vm=(1+Math.max(0,Math.abs(gap)-1)*.9)/DUR[k],ac=vm/.22;
+      const gap=T-s,sg=Math.sign(gap),k=clamp(Math.floor(sg>0?s:s-1e-6),0,4),vm=(1+Math.max(0,Math.abs(gap)-1)*.6)/DUR[k],ac=vm/.22;
       const nx=clamp(Math.floor(s+sg*.02),0,4);dir=sg;
-      if(!blobs[TP.e[nx+1]]){v=0;if(step>=5&&last)s=T;}
+      if(!blobs[PATH[TP.e[nx+1]]]){v=0;if(step>=5&&last)s=T;}
       else if(Math.abs(shown-want)>3)v*=.6;
       else{const vt=sg*Math.min(vm,Math.sqrt(2*ac*Math.abs(gap))+.04);v+=clamp(vt-v,-ac*dt*1.6,ac*dt*1.6);const n=s+v*dt;if((T-n)*sg<=.0015){s=T;v=0;}else s=n;}
     }
@@ -2032,27 +2049,36 @@ const tp=(()=>{
     const a=sm(clamp(u/.9,0,1)),e=sm(clamp(s-4,0,1)),bw=W,full=bw*16/9;
     const lie=clamp(Math.min(innerWidth,H*.92)/bw,1,1.45),fit=(H-58-22)/(full*.882);
     const sc=(lie*(.86+.14*a))*(1-e)+fit*e,yy=(H*.21*(1-a)+H*.05*a+full*.0293*lie)*(1-e)+(18)*e;
+    /* Chỉ dùng phép xoay phẳng: xoay 3D (rotateY + perspective) làm trình duyệt vẽ lớp này ở độ phân giải thấp, hình bị nhoè */
     const w=Math.sin(clamp(u/4.7,0,1)*Math.PI)*(1-e);
-    pboxEl.style.transform=`translate3d(0,${yy.toFixed(1)}px,0) rotateY(${(w*9).toFixed(2)}deg) rotate(${(-w*7).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+    pboxEl.style.transform=`translate3d(0,${yy.toFixed(1)}px,0) rotate(${(-w*7).toFixed(2)}deg) skewY(${(w*1.6).toFixed(2)}deg) scale(${(sc*(1-.015*w)).toFixed(4)},${sc.toFixed(4)})`;
     const g=clamp(u/.7,0,1);
     bl.style.opacity=(1-g).toFixed(3);bl.style.transform=`translate3d(0,${(-g*H*.12).toFixed(1)}px,0) scale(${(1-.35*g).toFixed(3)})`;
     const on=g>.8;mh.classList.toggle("show",on);mh.style.setProperty("--mb",on?1:0);
     caps.forEach((c,i)=>c.classList.toggle("on",step===i+1&&g>.98));
     pboxEl.classList.toggle("on",step===6&&s>4.985);stg.classList.toggle("end",step>=5);
-    return u!==ut||s!==T||shown!==want&&!!blobs[want];
+    return u!==ut||s!==T||shown!==want&&!!blobs[PATH[want]];
   };
 })();
 $("sskip").addEventListener("click",()=>glide($("gs")));
+/* Bắt nấc: chỉ bật khi vuốt tay trong đoạn thay pin; thả ra khi màn dịch vụ đã hiện đủ một nhịp, hoặc khi trang tự trượt */
+const touchy=matchMedia("(hover:none) and (pointer:coarse)").matches;let held=false,holdT=0;
+function snap(y){
+  const H=stg.offsetHeight,end=6*STEP*H;
+  if(y<end-STEP*H*.6)held=false;
+  if(pboxEl.classList.contains("on")&&y>end-4){if(!held&&!holdT)holdT=setTimeout(()=>{holdT=0;held=true;req();},1100);}
+  document.documentElement.classList.toggle("snap",touchy&&!held&&performance.now()>snapOff&&y<end+STEP*H*.5);
+}
 let ticking=false,lt=0;
 function frame(t){
   ticking=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight,dt=Math.min(.034,lt?(t-lt)/1000:.016);
   prog.style.setProperty("--p",h>0?y/h:0);
   marquees.forEach(m=>{const r=m.parentNode.getBoundingClientRect(),k=+m.dataset.marquee;m.style.translate=`${(r.top-innerHeight)*k-600}px 0`;});
   if(heroLite){const on=y>bl.offsetTop+bl.offsetHeight*.7;mh.classList.toggle("show",on);mh.style.setProperty("--mb",on?1:0);return;}
-  if(tp(y,dt)){lt=t;req();}else lt=0;
+  snap(y);if(tp(y,dt)){lt=t;req();}else lt=0;
 }
 function req(){if(!ticking){ticking=true;requestAnimationFrame(frame);}}
-if(heroLite){hero.classList.add("static");$("tpinEnd").src="dau-trang/cuoi.webp?v=83eb6a01";}
+if(heroLite){hero.classList.add("static");$("tpinEnd").src="dau-trang/cuoi.webp?v=a7e5bfd4";}
 addEventListener("scroll",req,{passive:true});addEventListener("resize",req);
 req();
 
