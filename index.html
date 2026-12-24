@@ -105,6 +105,10 @@ button{font-family:inherit}
 .hero.static{height:auto}
 .stage{position:sticky;top:0;height:calc(var(--hv,1svh)*100);overflow:hidden;background:radial-gradient(120% 70% at 50% 35%,#2a1300 0%,var(--hero) 62%);text-align:center}
 .hero.static .stage{position:relative;height:auto;min-height:calc(var(--hv,1svh)*100)}
+.hero.static .stage{display:flex;flex-direction:column;align-items:center;padding:calc(var(--hv,1svh)*9) 0 calc(var(--hv,1svh)*5)}
+.hero.static .brandline{position:relative;top:auto;order:1;transform:none!important}
+.hero.static .phone-wrap{position:relative;order:2;transform:none!important;padding-top:28px;width:100%}
+.hero.static .dropw,.hero.static .scrollhint{display:none}
 .hero .stars{position:absolute;inset:0;background-image:radial-gradient(#3a2a1e 1px,transparent 1.5px);background-size:24px 24px;opacity:.5;
   -webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
 .hero .halo{position:absolute;left:50%;top:38%;width:min(90vw,620px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
@@ -1002,6 +1006,8 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 document.documentElement.classList.add("js");
 const $=id=>document.getElementById(id);
 const motionOK=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Điện thoại: đầu trang đứng yên (không hiệu ứng theo lướt) cho lướt nhanh không khựng */
+const heroLite=!motionOK||matchMedia("(hover:none),(max-width:900px)").matches;
 const r50=v=>v==null?null:Math.round(v/50)*50;
 const vnd=v=>(v*1000).toLocaleString("vi-VN");
 /* Giá gạch: giá bán giữ nguyên, giá gạch cao hơn để hiện mức giảm 8–15% khác nhau theo máy/dịch vụ (anh hiếu 29/11/2026) */
@@ -1961,7 +1967,7 @@ cm='<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 4h6l1.6 2.2H20a2 2 0 012 2V
 sc.innerHTML=`<div class="ls-date">${dt}</div><div class="ls-clk">10:07</div><div class="ls-list">`+
  N.map((n,i)=>`<div class="ls-n" style="--i:${i}"><img src="logo-mark.png" alt=""><div><b>${n[0]}<small>${n[1]}</small></b><p>${n[2]}</p></div></div>`).reverse().join("")+
  `</div><i class="ls-btn" style="left:17.6%">${fl}</i><i class="ls-btn" style="left:82.4%">${cm}</i>`;
-if(!motionOK&&box)box.classList.add("on");})();
+if(heroLite&&box)setTimeout(()=>box.classList.add("on"),600);})();
 
 const lgMark=$("lgMark"),lgText=$("lgText"),mh=$("minihead");
 const lgEl=$("logo"),mhMark=mh.querySelector("img"),mhText=mh.querySelector(".mt"),dropEl=document.createElement("div"),dropW=document.createElement("div");dropEl.className="drop";dropW.className="dropw";dropW.setAttribute("aria-hidden","true");dropW.append(dropEl);$("brandline").before(dropW);
@@ -1986,7 +1992,7 @@ function frame(){
   ticking=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
   prog.style.setProperty("--p",h>0?y/h:0);
   const hh=hero.offsetHeight,vh=stg.offsetHeight||innerHeight,run=Math.max(1,hh-vh);
-  if(!motionOK){mh.classList.toggle("show",y>run+vh*.3);return;}
+  if(heroLite){mh.classList.toggle("show",y>bl.offsetTop+bl.offsetHeight*.7);if(mh.classList.contains("show"))mh.style.setProperty("--mb",1);return;}
   const pt=Math.min(1,Math.max(0,y/run));ps+=(pt-ps)*.085;if(Math.abs(pt-ps)<.0006)ps=pt;
   if(!geo&&motionOK)measureLogo();const docked=geo?ps>=geo.p1:ps>=.88;if(docked){dropEl.style.opacity=0;}mh.classList.toggle("show",docked);lgEl.style.visibility=docked?"hidden":"";if(docked)mh.style.setProperty("--mb",1);
   tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
@@ -2023,7 +2029,7 @@ function frame(){
   if(Math.abs(mx-tx)>.001||Math.abs(my-ty)>.001||ps!==Math.min(1,Math.max(0,scrollY/Math.max(1,hero.offsetHeight-innerHeight))))req();
 }
 function req(){if(!ticking){ticking=true;requestAnimationFrame(frame);}}
-if(!motionOK)hero.classList.add("static");
+if(heroLite)hero.classList.add("static");
 addEventListener("scroll",req,{passive:true});addEventListener("resize",req);
 hero.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;req();});
 hero.addEventListener("pointerleave",()=>{mx=my=0;req();});
