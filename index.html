@@ -101,22 +101,31 @@ button{font-family:inherit}
 .center{text-align:center}
 
 /* ---------- HERO ---------- */
-.hero{position:relative;background:var(--hero);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));height:calc(var(--hv,1svh)*260)}
+.hero{position:relative;background:var(--hero);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));height:calc(var(--hv,1svh)*430)}
 .hero.static{height:auto}
 .stage{position:sticky;top:0;height:calc(var(--hv,1svh)*100);overflow:hidden;background:radial-gradient(120% 70% at 50% 35%,#2a1300 0%,var(--hero) 62%);text-align:center}
-.hero.static .stage{position:relative;height:auto;min-height:calc(var(--hv,1svh)*100)}
-.hero.static .stage{display:flex;flex-direction:column;align-items:center;padding:calc(var(--hv,1svh)*9) 0 calc(var(--hv,1svh)*5)}
-.hero.static .brandline{position:relative;top:auto;order:1;transform:none!important}
-.hero.static .phone-wrap{position:relative;order:2;transform:none!important;padding-top:28px;width:100%}
-.hero.static .dropw,.hero.static .scrollhint{display:none}
 .hero .stars{position:absolute;inset:0;background-image:radial-gradient(#3a2a1e 1px,transparent 1.5px);background-size:24px 24px;opacity:.5;
   -webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
 .hero .halo{position:absolute;left:50%;top:38%;width:min(90vw,620px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
   background:radial-gradient(circle,rgba(255,106,0,.38),rgba(255,106,0,.1) 45%,transparent 70%);filter:blur(10px)}
-.phone-wrap{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;justify-content:center;padding-top:calc(var(--hv,1svh)*6);will-change:transform;transform:translateY(var(--py,0px))}
-.pbox{position:relative;width:min(clamp(230px,62vw,380px),calc(calc(var(--hv,1svh)*88) / 2.03));max-width:92%}
-.phone{display:block;width:100%;filter:drop-shadow(0 40px 70px rgba(0,0,0,.75))}
-.brandline{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;width:100%;will-change:transform;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* Cảnh thay pin: từng khung hình đã tách nền, vẽ lên canvas; lướt tới đâu chạy cảnh tới đó */
+.phone-wrap{position:absolute;inset:0;z-index:1;perspective:1400px;pointer-events:none}
+.pbox{position:absolute;left:50%;top:50%;width:min(100vw,calc(var(--hv,1svh)*56.25));aspect-ratio:9/16;translate:-50% -50%;will-change:transform}
+.pbox canvas,.pbox>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pbox>img{opacity:0}
+.brandline{position:absolute;left:0;right:0;top:calc(var(--hv,1svh)*11);z-index:3;width:100%;will-change:transform,opacity;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scap{position:absolute;left:0;right:0;top:calc(var(--hv,1svh)*13);z-index:2;pointer-events:none}
+.scap p{position:absolute;left:16px;right:16px;margin:0;opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .6s var(--ease);font-size:clamp(1.5rem,6.4vw,2.3rem);font-weight:800;line-height:1.2;letter-spacing:-.02em}
+.scap small{display:block;font-size:.95rem;font-weight:500;letter-spacing:0;color:#c9b9aa;margin-top:6px}
+.scap p.on{opacity:1;transform:none}
+.sskip{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,150,70,.45);background:rgba(20,12,6,.9);color:#ffd9bd;font-size:.92rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .4s ease,visibility .4s}
+.stage.end .sskip{opacity:0;visibility:hidden}
+.hero.static .stage{position:relative;height:auto;padding:calc(var(--hv,1svh)*9) 0 32px}
+.hero.static .brandline{position:relative;top:auto}
+.hero.static .phone-wrap{position:relative;inset:auto;margin-top:8px}
+.hero.static .pbox{position:relative;top:auto;translate:-50% 0}
+.hero.static canvas,.hero.static .scap,.hero.static .sskip,.hero.static .scrollhint{display:none}
+.hero.static .pbox>img{opacity:1}
 .brandtag{text-shadow:0 2px 12px #000;margin:.6rem auto 0;max-width:44ch;color:#b8c4d4;font-size:clamp(.95rem,2.6vw,1.15rem)}
 .brandtag b{color:#fff}
 .scrollhint{margin-top:1rem;display:inline-flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#8fa3bd}
@@ -134,9 +143,6 @@ button{font-family:inherit}
   padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   display:flex;justify-content:center;align-items:center;gap:10px}
 .minihead::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #2c2621;opacity:var(--mb,0);transition:opacity .35s ease}
-/* Giọt nước: viên đen nhỏ trên cùng, logo to bay lên chạm vào thì bung ra hai bên thành thanh đầu trang */
-.dropw{position:absolute;inset:0;z-index:2;pointer-events:none;filter:drop-shadow(0 0 1px rgba(255,150,70,.85))}
-.drop{display:none}
 .minihead.show{--mb:1;pointer-events:auto}
 .minihead img{height:26px;width:auto;display:block;opacity:0}.minihead.show img{opacity:1}.minihead .mt{height:14px}
 .footlogo{display:block;margin:0 auto 1rem;width:min(80vw,360px);height:auto}
@@ -697,8 +703,8 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .ring{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid var(--accent);border-radius:50%;pointer-events:none;z-index:50;animation:ring .8s ease-out forwards}
 @keyframes ring{to{transform:scale(5);opacity:0}}
 @media (prefers-reduced-motion:no-preference){
-  .phone{animation:phoneIn 2.2s var(--ease) both}
-  @keyframes phoneIn{from{transform:translateY(140px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+  .pbox canvas{animation:phoneIn 1.4s var(--ease) both}
+  @keyframes phoneIn{from{transform:translateY(90px);opacity:0}to{transform:none;opacity:1}}
   .lg-mark{animation:markIn 2s var(--ease) .4s both}
   @keyframes markIn{from{transform:translateY(-60px) rotate(-14deg) scale(.6);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
   .lg-text{animation:textIn 1.8s var(--ease) .9s both}
@@ -756,13 +762,12 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 }
 @media (prefers-reduced-motion:reduce){.free{animation:none}.free-in::after{display:none}}
 /* ===== Màn hình điện thoại đầu trang: màn khoá iPhone, thông báo rơi xuống theo lướt ===== */
-.pbox .pnoti,.pbox .plock,.pbox .pblob{display:none}
-.pscreen{position:absolute;left:4.667%;top:2.295%;width:90.667%;height:95.41%;border-radius:14.7%/6.87%;overflow:hidden;container-type:size;pointer-events:none;text-align:left;color:#fff;
-  font-family:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;padding:13cqw 3.2cqw 0;display:flex;flex-direction:column}
+.pscreen{position:absolute;left:13.33%;top:6.4%;width:72.8%;height:87%;border-radius:14%/6.6%;overflow:hidden;container-type:size;pointer-events:none;text-align:left;color:#fff;
+  font-family:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;padding:11.8% 2.4% 0;background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.1) 30%,rgba(0,0,0,.12) 62%,rgba(0,0,0,.62) 88%);opacity:0;transition:opacity .45s ease;display:flex;flex-direction:column}
 .pscreen *{box-sizing:border-box}
 .ls-date{text-align:center;font-size:5cqw;font-weight:600;letter-spacing:-.01em;color:rgba(255,255,255,.92);text-shadow:0 1px 4px rgba(0,0,0,.35)}
 .ls-clk{text-align:center;font-family:"SF Pro Rounded",-apple-system,ui-rounded,"Nunito",system-ui,sans-serif;font-size:27cqw;font-weight:800;line-height:.92;letter-spacing:-.035em;margin-top:.4cqw;
-  color:rgba(225,222,216,.5);-webkit-text-stroke:.35cqw rgba(255,255,255,.28);
+  color:rgba(240,237,232,.82);-webkit-text-stroke:.35cqw rgba(255,255,255,.28);
   text-shadow:0 .5cqw 1cqw rgba(0,0,0,.35),0 -.25cqw .3cqw rgba(255,255,255,.35),0 0 4cqw rgba(255,255,255,.08)}
 .ls-list{display:flex;flex-direction:column;margin-top:7cqw}
 .ls-n{opacity:0;transform:translateY(-4cqw);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1);transition-delay:calc((4 - var(--i))*.12s);
@@ -774,6 +779,10 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .ls-n b{display:flex;justify-content:space-between;gap:2cqw;font-size:3.9cqw;font-weight:600;line-height:1.25}
 .ls-n b small{flex:none;font-size:3.4cqw;font-weight:400;color:rgba(255,255,255,.55)}
 .pbox.on .ls-n{opacity:1;transform:none}
+.pbox.on .pscreen{opacity:1}
+.ls-logo{position:absolute;left:50%;top:83%;width:44cqw;margin-left:-22cqw;display:grid;justify-items:center;gap:1.6cqw;opacity:0;transform:scale(.8);transition:opacity .6s ease .75s,transform .8s cubic-bezier(.22,1,.36,1) .75s}
+.ls-logo img{display:block;width:100%;height:auto}.ls-logo img:first-child{width:52%}
+.pbox.on .ls-logo{opacity:1;transform:none}
 .ls-n p{margin:.3cqw 0 0;font-size:3.85cqw;line-height:1.3;color:rgba(255,255,255,.95)}
 .ls-btn{position:absolute;top:84.6%;width:16.2cqw;height:16.2cqw;margin-left:-8.1cqw;border-radius:50%;display:grid;place-items:center;
   background:rgba(70,67,63,.7);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
@@ -800,39 +809,15 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   <div class="stars" aria-hidden="true"></div>
   <div class="halo" aria-hidden="true"></div>
   <div class="phone-wrap" id="phoneWrap" aria-hidden="true">
-    <div class="pbox" id="pbox"><svg class="phone" viewBox="0 0 300 610">
-      <defs>
-        <linearGradient id="frame" x1="0" x2="1"><stop offset="0" stop-color="#5a6372"/><stop offset=".5" stop-color="#c3cad4"/><stop offset="1" stop-color="#5a6372"/></linearGradient>
-        <linearGradient id="wall" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#2a1408"/><stop offset=".55" stop-color="#0e0603"/><stop offset=".85" stop-color="#6a2a00"/><stop offset="1" stop-color="#c25210"/></linearGradient>
-        <radialGradient id="blob" cx=".3" cy=".75" r=".6"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
-</defs>
-      <rect x="-3" y="130" width="5" height="34" rx="2" fill="#7b8594"/><rect x="-3" y="180" width="5" height="54" rx="2" fill="#7b8594"/><rect x="-3" y="244" width="5" height="54" rx="2" fill="#7b8594"/><rect x="298" y="190" width="5" height="80" rx="2" fill="#7b8594"/>
-      <rect x="1" y="1" width="298" height="608" rx="52" fill="url(#frame)"/>
-      <rect x="6" y="6" width="288" height="598" rx="47" fill="#05070a"/>
-      <rect x="14" y="14" width="272" height="582" rx="40" fill="url(#wall)"/>
-      <rect x="14" y="14" width="272" height="582" rx="40" fill="url(#blob)"/>
-      <rect x="108" y="28" width="84" height="25" rx="12.5" fill="#000"/><circle cx="176" cy="40.5" r="5" fill="#0f1a2c"/>
-      <text x="40" y="45" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">Viettel</text>
-      <rect x="236" y="35" width="22" height="11" rx="3" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="238" y="37" width="16" height="7" rx="1.5" fill="#fff"/>
-      
-      <g class="pnoti"><rect x="28" y="404" width="244" height="70" rx="20" fill="#fff" fill-opacity=".2"/>
-      <rect x="40" y="418" width="40" height="40" rx="10" fill="#ff6a00"/><path d="M53 446l9-9m3-6a5 5 0 00-6 6l-9 9 3 3 9-9a5 5 0 006-6l-3 3-3-3z" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="92" y="433" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">TrungHieuStore</text>
-      <text x="92" y="452" font-family="Arial,sans-serif" font-size="12" fill="#eef3fa">Máy của bạn đã sửa xong ✓</text>
-      <text x="258" y="433" text-anchor="end" font-family="Arial,sans-serif" font-size="10" fill="#dfe8ff">bây giờ</text></g>
-      <g class="plock"><circle cx="62" cy="540" r="22" fill="#000" fill-opacity=".3"/><circle cx="238" cy="540" r="22" fill="#000" fill-opacity=".3"/>
-      <path d="M57 532h10v16H57zM60 529h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <rect x="227" y="532" width="22" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="238" cy="540" r="4" fill="none" stroke="#fff" stroke-width="2"/></g>
-      <rect x="100" y="578" width="100" height="5" rx="2.5" fill="#fff"/>
-      <rect x="14" y="14" width="272" height="582" rx="40" fill="url(#gloss)"/>
-    </svg><div class="pscreen" id="pscreen" aria-hidden="true"></div></div>
+    <div class="pbox" id="pbox"><canvas id="tpin" width="720" height="1280"></canvas><img id="tpinEnd" alt="" decoding="async"><div class="pscreen" id="pscreen" aria-hidden="true"></div></div>
   </div>
   <div class="brandline" id="brandline">
     <h1 class="logo" id="logo"><span class="lg-mark-w" id="lgMark"><img class="lg-mark" src="logo-mark.png" alt="" width="420" height="247"></span><span class="lg-text-w" id="lgText"><img class="lg-text" src="logo-text.png" alt="TrungHieuStore, mua bán, sửa chữa, thu cũ đổi mới" width="900" height="90"><span class="lg-shine" aria-hidden="true"></span></span></h1>
     <p class="brandtag">Sửa chữa chuyên sâu <b>iPhone, iPad</b>.<br>Samsung, Vivo, Xiaomi, OPPO, Realme: <b>sửa main, thay màn, thay pin</b>.</p>
-    <div class="scrollhint" aria-hidden="true"><i></i>Lướt xuống xem giá</div>
+    <div class="scrollhint" aria-hidden="true"><i></i>Lướt xuống xem thay pin</div>
   </div>
+  <div class="scap" id="scap" aria-hidden="true"><p>Mở màn hình<small>Làm trước mặt khách</small></p><p>Nhấc pin cũ ra<small>Làm trong 20–30 phút</small></p><p>Đưa pin mới vào<small>Pin nguyên quả, bảo hành 12 tháng</small></p><p>Úp màn hình lại<small>Tặng cường lực</small></p></div>
+  <button type="button" class="sskip" id="sskip">Xem giá ngay ↓</button>
  </div>
 </header>
 <div class="band top" aria-hidden="true"><div class="track loop l-left"><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span></div></div>
@@ -1006,8 +991,8 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 document.documentElement.classList.add("js");
 const $=id=>document.getElementById(id);
 const motionOK=!matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* Điện thoại: đầu trang đứng yên (không hiệu ứng theo lướt) cho lướt nhanh không khựng */
-const heroLite=!motionOK||matchMedia("(hover:none),(max-width:900px)").matches;
+/* Khách bật giảm chuyển động hoặc tiết kiệm dữ liệu: đầu trang đứng yên, chỉ hiện máy đã sửa xong */
+const heroLite=!motionOK||!!(navigator.connection&&navigator.connection.saveData);
 const r50=v=>v==null?null:Math.round(v/50)*50;
 const vnd=v=>(v*1000).toLocaleString("vi-VN");
 /* Giá gạch: giá bán giữ nguyên, giá gạch cao hơn để hiện mức giảm 8–15% khác nhau theo máy/dịch vụ (anh hiếu 29/11/2026) */
@@ -1979,73 +1964,96 @@ const fl='<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 2h8v3l-2 4v12a1 1 0 0
 cm='<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 4h6l1.6 2.2H20a2 2 0 012 2V18a2 2 0 01-2 2H4a2 2 0 01-2-2V8.2a2 2 0 012-2h3.4z"/><circle cx="12" cy="13" r="4" fill="#4a4743"/><circle cx="12" cy="13" r="2.6" fill="#fff"/></svg>';
 sc.innerHTML=`<div class="ls-date">${dt}</div><div class="ls-clk">10:07</div><div class="ls-list">`+
  N.map((n,i)=>`<div class="ls-n" style="--i:${i}"><img src="logo-mark.png" alt=""><div><b>${n[0]}<small>${n[1]}</small></b><p>${n[2]}</p></div></div>`).reverse().join("")+
- `</div><i class="ls-btn" style="left:17.6%">${fl}</i><i class="ls-btn" style="left:82.4%">${cm}</i>`;
+ `</div><i class="ls-btn" style="left:17.6%">${fl}</i><i class="ls-btn" style="left:82.4%">${cm}</i><div class="ls-logo"><img src="logo-mark.png" alt=""><img src="logo-text.png" alt=""></div>`;
 if(heroLite&&box)setTimeout(()=>box.classList.add("on"),600);})();
 
-const lgMark=$("lgMark"),lgText=$("lgText"),mh=$("minihead");
-const lgEl=$("logo"),mhMark=mh.querySelector("img"),mhText=mh.querySelector(".mt"),dropEl=document.createElement("div"),dropW=document.createElement("div");dropEl.className="drop";dropW.className="dropw";dropW.setAttribute("aria-hidden","true");dropW.append(dropEl);$("brandline").before(dropW);
-let geo=null;
-/* Đo vị trí logo gốc và logo nhỏ trên thanh một lần (khi tải, đổi cỡ màn hình) để lúc lướt chỉ đổi transform, không bắt trình duyệt đo lại: mượt hơn trên điện thoại */
-function measureLogo(){const bt=$("brandline").style.transform,mt=lgMark.style.transform,tt=lgText.style.transform;
-  $("brandline").style.transform="translateY(-50%)";lgMark.style.transform=lgText.style.transform="none";
-  const st=dropW.getBoundingClientRect(),r1=lgMark.getBoundingClientRect(),r2=lgText.getBoundingClientRect(),f1=mhMark.getBoundingClientRect(),f2=mhText.getBoundingClientRect(),mr=mh.getBoundingClientRect();
-  $("brandline").style.transform=bt;lgMark.style.transform=mt;lgText.style.transform=tt;
-  if(!r1.width||!f1.width){geo=null;return;}
-  const c=r=>({x:r.left+r.width/2,y:r.top+r.height/2-st.top,w:r.width,h:r.height}),m=c(r1),t=c(r2),fm=c(f1),ft=c(f2);fm.y+=st.top;ft.y+=st.top;
-  const G0x=(Math.min(r1.left,r2.left)+Math.max(r1.right,r2.right))/2,G0y=(r1.top+r2.bottom)/2-st.top,G1x=(Math.min(f1.left,f2.left)+Math.max(f1.right,f2.right))/2,G1y=(Math.min(f1.top,f2.top)+Math.max(f1.bottom,f2.bottom))/2;
-  /* tìm lúc điện thoại trôi lên chạm đáy logo: logo đứng yên tới lúc đó rồi mới thu vào viên đen */
-  const vh=stg.offsetHeight||innerHeight,ph=pw.firstElementChild.getBoundingClientRect().height||vh,tp=vh*.06,sY=vh*.66-tp,eY=Math.max(0,(vh-ph)/2-tp),lb=r2.bottom-st.top;let p0=.5;
-  for(let i=0;i<=400;i++){const pp=i/400,k=Math.min(1,Math.max(0,(pp-.3)/.7)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;if(tp+sY+(eY-sY)*e<=lb-e*vh*.04+6){p0=pp;break;}}
-  const p1=Math.min(.97,p0+.3);
-  geo={p0,p1,m,t,fm,ft,G0x,G0y,G1x,G1y,sM:f1.width/r1.width,sT:f2.width/r2.width,bt:mr.top,bb:mr.bottom};}
-addEventListener("resize",()=>{geo=null;});addEventListener("load",()=>{geo=null;req&&req();});
-const prog=$("progress"),hero=document.querySelector(".hero"),stg=document.querySelector(".hero .stage"),pw=$("phoneWrap"),bl=$("brandline"),marquees=[...document.querySelectorAll("[data-marquee]")];
-let mx=0,my=0,tx=0,ty=0,ticking=false,ps=0;
-function frame(){
-  ticking=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
-  prog.style.setProperty("--p",h>0?y/h:0);
-  const hh=hero.offsetHeight,vh=stg.offsetHeight||innerHeight,run=Math.max(1,hh-vh);
-  if(heroLite){mh.classList.toggle("show",y>bl.offsetTop+bl.offsetHeight*.7);if(mh.classList.contains("show"))mh.style.setProperty("--mb",1);return;}
-  const pt=Math.min(1,Math.max(0,y/run));ps+=(pt-ps)*.085;if(Math.abs(pt-ps)<.0006)ps=pt;
-  if(!geo&&motionOK)measureLogo();const docked=geo?ps>=geo.p1:ps>=.88;if(docked){dropEl.style.opacity=0;}mh.classList.toggle("show",docked);lgEl.style.visibility=docked?"hidden":"";if(docked)mh.style.setProperty("--mb",1);
-  tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
-  if(y<hh+200){
-    const p=Math.min(1,Math.max(0,y/run));
-    // 0–0.3: logo đứng yên, điện thoại nằm sau như ngọn núi; 0.3–1: điện thoại trôi lên
-    const k=Math.min(1,Math.max(0,(p-.3)/.7)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-    const ph=pw.firstElementChild.getBoundingClientRect().height||vh,top=vh*.06;
-    const startY=vh*.66-top,endY=Math.max(0,(vh-ph)/2-top);
-    pbox.classList.toggle("on",p>.42);
-    pw.style.transform=`translate3d(0,${(startY+(endY-startY)*e).toFixed(1)}px,0)`;
-    bl.style.transform=`translateY(calc(-50% + ${-e*vh*.04}px))`;
-    // Kiểu viên thuốc iPhone: logo chạy một mạch lên giữa, nhỏ dần; viên đen ôm theo logo rồi giãn đều hai bên thành thanh đầu trang
-    if(!geo)measureLogo();
-    if(geo){const G=geo,cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
-      const q=cl((ps-G.p0)/(G.p1-G.p0)),m=.5-.5*Math.cos(Math.PI*q),mL=1-Math.pow(1-m,1.8),off=-e*vh*.04,wx=ss(.38,.85,m),wy=ss(.7,1,m),gm=Math.pow(G.sM,mL);
-      const gx=G.G0x+(G.G1x-G.G0x)*mL,gy=G.G0y+off+(G.G1y-G.G0y-off)*mL;
-      const place=(el,n,f,sf,extra)=>{const cx=n.x,cy=n.y+off,ox=(n.x-G.G0x)*gm*(1-wx)+(f.x-G.G1x)*wx,oy=(n.y-G.G0y)*gm*(1-wy)+(f.y-G.G1y)*wy,S=Math.pow(sf,mL);
-        el.style.transform=`translate3d(${gx+ox-cx}px,${gy+oy-cy}px,0) scale(${S})${extra}`;return [gx+ox,gy+oy,n.w*S,n.h*S];};
-      const A=place(lgMark,G.m,G.fm,G.sM,""),B=place(lgText,G.t,G.ft,G.sT,"");
-      // viên thuốc: hiện dần như đảo động, ôm khít logo đang thu nhỏ, cuối cùng giãn ra thành thanh
-      let L=Math.min(A[0]-A[2]/2,B[0]-B[2]/2)-14,R=Math.max(A[0]+A[2]/2,B[0]+B[2]/2)+14,T=Math.min(A[1]-A[3]/2,B[1]-B[3]/2)-8,Bo=Math.max(A[1]+A[3]/2,B[1]+B[3]/2)+8;
-      const lL=L,lR=R,lT=T,lB=Bo,iw=90,ih=28,icx=innerWidth/2,icy=G.fm.y,a=ss(.12,.55,m),b=ss(.62,1,m);
-      L=icx-iw/2+(L-(icx-iw/2))*a;R=icx+iw/2+(R-(icx+iw/2))*a;T=icy-ih/2+(T-(icy-ih/2))*a;Bo=icy+ih/2+(Bo-(icy+ih/2))*a;
-      L=L*(1-b);R=R+(innerWidth-R)*b;T=T+(G.bt-T)*b;Bo=Bo+(G.bb-Bo)*b;if(a>.98){L=Math.min(L,lL+8);R=Math.max(R,lR-8);T=Math.min(T,lT+4);Bo=Math.max(Bo,lB-4);}
-      const rad=Math.max(0,(Bo-T)/2*(1-b));
-      
+const mh=$("minihead"),prog=$("progress"),hero=$("hero"),stg=hero.querySelector(".stage"),bl=$("brandline"),pboxEl=$("pbox"),marquees=[...document.querySelectorAll("[data-marquee]")];
+/* ===== Đầu trang: lướt tới đâu chạy cảnh thay pin tới đó =====
+   dau-trang/canh-1..5.bin: các khung hình .webp nối liền nhau. TP.e = khung cuối mỗi cảnh, TP.f = [số byte, x, y] từng khung.
+   Lướt chỉ quyết định đang ở cảnh số mấy; cảnh tự chạy theo thời gian nên lướt nhanh hay giật tay vẫn mượt. */
+const TP={"e":[0,43,82,125,157,196],"f":[[3552,22,560],[4094,6,560],[4112,6,560],[4118,6,560],[4148,6,560],[4154,6,560],[4082,6,564],[4070,6,564],[5326,6,564],[5890,6,566],[6466,6,566],[7558,6,562],[8634,6,544],[9234,6,536],[10340,6,526],[11426,6,516],[12446,6,506],[13226,6,496],[14862,6,486],[15628,6,476],[15920,6,466],[16418,6,456],[17034,6,446],[17298,6,438],[17598,6,426],[18406,6,418],[18258,6,410],[19094,6,404],[18802,6,398],[19106,6,392],[19038,6,384],[19586,6,376],[19502,6,370],[19702,6,366],[19558,6,360],[19764,6,356],[19894,6,354],[20270,6,350],[20206,6,348],[20642,6,348],[20352,6,344],[20590,6,344],[20572,6,342],[20492,6,342],[19490,40,342],[19500,40,342],[18198,40,342],[17778,40,342],[17946,40,342],[18174,40,342],[18180,40,342],[18278,40,342],[18096,40,342],[17898,40,342],[17794,40,342],[17584,40,342],[17290,40,342],[17040,40,342],[16410,40,342],[15894,40,342],[15800,40,342],[15924,40,342],[16254,40,342],[16512,40,342],[17076,40,342],[17574,40,342],[17846,40,342],[18332,40,342],[18386,40,342],[18298,40,342],[18404,40,342],[18488,40,342],[18624,40,342],[18694,40,342],[18586,40,342],[18724,40,342],[19064,40,342],[19174,40,342],[18490,40,342],[19114,40,342],[19956,40,342],[19976,40,342],[20012,40,342],[20158,40,342],[19222,40,342],[18884,40,342],[19400,40,342],[19156,40,342],[18688,40,342],[18830,40,342],[18770,40,342],[18696,40,342],[18636,40,342],[18458,40,342],[18464,40,342],[18520,40,342],[18710,40,342],[18644,40,342],[18610,40,342],[17886,40,342],[17450,40,342],[16956,40,342],[16420,40,342],[16128,40,342],[15754,40,342],[15806,40,342],[15910,40,342],[16186,40,342],[16364,40,342],[16898,40,342],[17582,40,342],[17634,40,342],[18102,40,342],[18494,40,342],[18486,40,342],[18022,40,342],[18016,40,342],[18166,40,342],[18072,40,342],[17752,40,342],[18028,40,342],[18512,40,342],[20004,40,342],[20562,6,342],[21072,6,342],[20886,6,342],[21434,6,342],[21188,6,346],[20624,6,348],[20588,6,350],[20626,6,354],[20308,6,358],[20012,6,364],[19534,6,370],[19638,6,378],[19250,6,386],[19244,6,396],[18570,6,404],[18416,6,412],[17944,6,422],[17100,6,432],[17048,6,444],[16124,6,456],[15592,6,468],[15062,6,480],[13210,6,492],[11958,6,504],[10842,6,518],[9682,6,530],[8242,6,550],[6814,6,566],[6080,6,564],[5126,6,562],[4270,6,562],[4212,6,562],[4018,6,562],[4028,6,562],[3572,28,562],[3710,28,558],[3668,28,560],[3156,32,566],[4084,40,534],[4570,42,502],[5126,34,466],[5818,28,428],[5972,28,410],[6446,26,390],[6592,28,370],[6800,30,350],[5380,32,332],[6720,34,314],[6860,40,298],[6876,44,282],[6638,52,270],[7198,58,256],[7352,66,244],[7356,72,232],[7202,80,220],[7938,86,208],[7542,92,198],[7364,96,186],[6468,100,174],[6198,104,162],[5522,106,150],[5428,106,138],[5134,104,124],[4538,102,114],[4212,100,102],[4610,96,94],[5650,94,86],[10072,92,82],[22190,90,78],[32608,90,76],[44190,90,76],[65236,90,76],[73964,90,76],[74996,90,76]]};
+const STEP=.55,DUR=[1.15,1.25,1.4,1.05,1.2],clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sm=t=>t*t*(3-2*t);
+const tp=(()=>{
+  if(heroLite)return null;
+  const cv=$("tpin"),cx=cv.getContext("2d"),caps=[...$("scap").children],blobs=[],bm=new Map(),busy=new Set();
+  let step=0,s=0,v=0,u=0,shown=-1,want=0,dir=1,H=1,W=1,first=null,last=null;
+  const size=()=>{H=stg.offsetHeight||innerHeight;W=pboxEl.offsetWidth||1;};
+  const frameAt=x=>{const k=Math.min(4,Math.floor(x));return Math.round(TP.e[k]+(TP.e[k+1]-TP.e[k])*(x-k));};
+  const still=(src,cb)=>{const i=new Image();i.onload=()=>cb(i);i.src=src;};
+  still("dau-trang/dau.webp?v=83eb6a01",i=>{first=i;if(shown<0)paintStill(i);});
+  const paintStill=i=>{cx.clearRect(0,0,720,1280);cx.drawImage(i,0,0);};
+  /* Tải lần lượt từng cảnh sau khi trang đã hiện xong */
+  const load=async()=>{
+    still("dau-trang/cuoi.webp?v=83eb6a01",i=>{last=i;req();});
+    for(let c=0;c<5;c++){
+      for(let t=0;t<3;t++){try{
+        const r=await fetch("dau-trang/canh-"+(c+1)+".bin?v=83eb6a01");if(!r.ok)throw 0;const b=await r.arrayBuffer();
+        let o=0;for(let i=c?TP.e[c]+1:0;i<=TP.e[c+1];i++){blobs[i]=new Blob([new Uint8Array(b,o,TP.f[i][0])],{type:"image/webp"});o+=TP.f[i][0];}
+        break;}catch(e){await new Promise(f=>setTimeout(f,1500));}}
+      req();
+    }};
+  if(document.readyState==="complete")load();else addEventListener("load",load);
+  const dec=b=>window.createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const i=new Image(),l=URL.createObjectURL(b);i.onload=()=>{URL.revokeObjectURL(l);ok(i);};i.onerror=no;i.src=l;});
+  /* Chỉ giữ khoảng 20 khung quanh chỗ đang xem trong bộ nhớ, giải nén trước theo chiều đang chạy */
+  const feed=()=>{
+    const lo=want-(dir>0?4:15),hi=want+(dir>0?15:4);
+    for(const [i,b] of bm)if(i<lo-3||i>hi+3){b.close&&b.close();bm.delete(i);}
+    for(let n=0;n<=15&&busy.size<4;n++)for(const i of n<=4?[want+dir*n,want-dir*n]:[want+dir*n]){
+      if(busy.size>=4||!blobs[i]||bm.has(i)||busy.has(i))continue;
+      busy.add(i);dec(blobs[i]).then(b=>{busy.delete(i);bm.set(i,b);req();},()=>{busy.delete(i);blobs[i]=null;});}
+  };
+  const paint=()=>{
+    if(want===shown)return;
+    if(want===TP.f.length-1&&last){paintStill(last);shown=want;return;}
+    if(want===0&&first){paintStill(first);shown=0;return;}
+    /* khung cần vẽ chưa giải nén xong thì vẽ khung gần nhất đã có, không nhảy lùi */
+    let i=want;const from=shown<0?0:shown,d=want>from?-1:1;while(i!==from&&!bm.has(i))i+=d;
+    if(i===from||!bm.has(i))return;
+    const b=bm.get(i);cx.clearRect(0,0,720,1280);cx.drawImage(b,TP.f[i][1],TP.f[i][2]);shown=i;
+  };
+  size();addEventListener("resize",()=>{size();req();});
+  /* Trả về true khi còn đang chuyển động */
+  return (y,dt)=>{
+    const ut=clamp(y/(STEP*H),0,6);
+    if(y>hero.offsetHeight+H*.5){if(step<6||s<5){step=6;s=5;v=0;u=6;want=TP.f.length-1;}else return false;}
+    u+=(ut-u)*(1-Math.exp(-dt/.13));if(Math.abs(ut-u)<.002)u=ut;
+    while(step<6&&ut>step+.4)step++;while(step>0&&ut<step-.75)step--;
+    const T=Math.min(5,step);
+    /* cảnh chạy tới đích: nhanh dần, chậm dần, không vượt quá; lướt nhanh qua nhiều cảnh thì chạy nhanh hơn */
+    if(s!==T){
+      const gap=T-s,sg=Math.sign(gap),k=clamp(Math.floor(sg>0?s:s-1e-6),0,4),vm=(1+Math.max(0,Math.abs(gap)-1)*.9)/DUR[k],ac=vm/.22;
+      const nx=clamp(Math.floor(s+sg*.02),0,4);dir=sg;
+      if(!blobs[TP.e[nx+1]]){v=0;if(step>=5&&last)s=T;}
+      else if(Math.abs(shown-want)>3)v*=.6;
+      else{const vt=sg*Math.min(vm,Math.sqrt(2*ac*Math.abs(gap))+.04);v+=clamp(vt-v,-ac*dt*1.6,ac*dt*1.6);const n=s+v*dt;if((T-n)*sg<=.0015){s=T;v=0;}else s=n;}
     }
-    mh.style.setProperty("--mb",docked?1:0);
-    document.querySelector(".brandtag").style.opacity=1-Math.min(1,p/.35);
-    document.querySelector(".scrollhint").style.opacity=1-Math.min(1,p/.2);
-  }
+    want=frameAt(s);feed();paint();
+    /* Vị trí: máy nằm dưới logo → lên giữa → dựng đứng vừa màn hình. Xoay nhẹ: đầu máy nghiêng trái, chân máy sang phải */
+    const a=sm(clamp(u/.9,0,1)),e=sm(clamp(s-4,0,1)),bw=W,full=bw*16/9;
+    const lie=clamp(Math.min(innerWidth,H*.92)/bw,1,1.45),fit=(H-58-22)/(full*.882);
+    const sc=(lie*(.86+.14*a))*(1-e)+fit*e,yy=(H*.21*(1-a)+H*.05*a+full*.0293*lie)*(1-e)+(18)*e;
+    const w=Math.sin(clamp(u/4.7,0,1)*Math.PI)*(1-e);
+    pboxEl.style.transform=`translate3d(0,${yy.toFixed(1)}px,0) rotateY(${(w*9).toFixed(2)}deg) rotate(${(-w*7).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+    const g=clamp(u/.7,0,1);
+    bl.style.opacity=(1-g).toFixed(3);bl.style.transform=`translate3d(0,${(-g*H*.12).toFixed(1)}px,0) scale(${(1-.35*g).toFixed(3)})`;
+    const on=g>.8;mh.classList.toggle("show",on);mh.style.setProperty("--mb",on?1:0);
+    caps.forEach((c,i)=>c.classList.toggle("on",step===i+1&&g>.98));
+    pboxEl.classList.toggle("on",step===6&&s>4.985);stg.classList.toggle("end",step>=5);
+    return u!==ut||s!==T||shown!==want&&!!blobs[want];
+  };
+})();
+$("sskip").addEventListener("click",()=>glide($("gs")));
+let ticking=false,lt=0;
+function frame(t){
+  ticking=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight,dt=Math.min(.034,lt?(t-lt)/1000:.016);
+  prog.style.setProperty("--p",h>0?y/h:0);
   marquees.forEach(m=>{const r=m.parentNode.getBoundingClientRect(),k=+m.dataset.marquee;m.style.translate=`${(r.top-innerHeight)*k-600}px 0`;});
-  if(Math.abs(mx-tx)>.001||Math.abs(my-ty)>.001||ps!==Math.min(1,Math.max(0,scrollY/Math.max(1,hero.offsetHeight-innerHeight))))req();
+  if(heroLite){const on=y>bl.offsetTop+bl.offsetHeight*.7;mh.classList.toggle("show",on);mh.style.setProperty("--mb",on?1:0);return;}
+  if(tp(y,dt)){lt=t;req();}else lt=0;
 }
 function req(){if(!ticking){ticking=true;requestAnimationFrame(frame);}}
-if(heroLite)hero.classList.add("static");
+if(heroLite){hero.classList.add("static");$("tpinEnd").src="dau-trang/cuoi.webp?v=83eb6a01";}
 addEventListener("scroll",req,{passive:true});addEventListener("resize",req);
-hero.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;req();});
-hero.addEventListener("pointerleave",()=>{mx=my=0;req();});
 req();
 
 /* Icon cho các nút liên hệ để khách biết bấm được */
