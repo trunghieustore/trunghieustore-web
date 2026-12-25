@@ -39,7 +39,7 @@ const SAC={LCD:[.8,.86,.96],OLED:[1,1,1],'Zin tháo máy':[1.06,1.04,1.02]};
 
 export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>`${anh}${ma}/${ten}.webp`,tienDo=null}={}){
   el.classList.add('bung');
-  el.innerHTML=`<div class="bung-san"><header class="bung-dau"><h2></h2><p>Mở máy ra, xem giá từng món.</p></header><canvas></canvas><svg class="bung-k" aria-hidden="true"></svg><div class="bung-nhan"></div><p class="bung-nhac">Lướt xuống để mở máy<i></i></p><div class="bung-luoi"><h3></h3><ul class="bung-o"></ul><div class="bung-nut"><a href="https://zalo.me/0372659937">Nhắn Zalo</a><a href="tel:0372659937">0372 659 937</a></div></div></div>`;
+  el.innerHTML=`<div class="bung-san"><header class="bung-dau"><i>3</i><h2>Máy bị hư ở đâu?</h2><p></p></header><canvas></canvas><svg class="bung-k" aria-hidden="true"></svg><div class="bung-nhan"></div><p class="bung-nhac">Lướt xuống để mở máy<i></i></p><p class="bung-bam">Bấm vào món bị hư để xem giá, bảo hành</p><div class="bung-luoi"><h3></h3><ul class="bung-o"></ul><div class="bung-nut"><a href="https://zalo.me/0372659937">Nhắn Zalo</a><a href="tel:0372659937">0372 659 937</a></div></div></div>`;
   const $=q=>el.querySelector(q),san=$('.bung-san'),svg=$('.bung-k'),yen=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const R=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true});R.setPixelRatio(Math.min(3,Math.max(2,devicePixelRatio)));
   const C=new T.PerspectiveCamera(18,1,10,6000);
@@ -77,12 +77,12 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     den=new T.Mesh(pm,new T.MeshBasicMaterial({map:kinh,transparent:true,depthWrite:false}));den.position.y=1.72;
     vet=new T.Mesh(pm,new T.MeshBasicMaterial({map:sg([[0,14],[.2,34],[.36,84],[.44,30],[.6,18],[.69,96],[.75,40],[1,10]]),alphaMap:bong(kinh.image),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));vet.position.y=1.8;
     den.renderOrder=1;vet.renderOrder=2;mg.add(den,vet);
-    $('.bung-dau h2').textContent='Bên trong '+D.ten;$('.bung-luoi h3').textContent='Giá sửa '+D.ten;
+    $('.bung-dau p').textContent=D.ten+' mở ra đây, bấm vào món bị hư.';$('.bung-luoi h3').textContent='Giá sửa '+D.ten;
     svg.innerHTML='';$('.bung-nhan').innerHTML='';$('.bung-o').innerHTML='';
     const chu=(m,ten,loi)=>{const doi=m=='man'||m=='lung';return`<b>${m=='face'&&!D.face?'Camera trước':ten}</b><em class="${doi?'loai':''}"><span class="doi">${m=='face'&&!D.face?'Mờ, đen hình':loi}</span></em><strong><span class="${m=='man'?'doi':''}">${m=='man'?'':tien(...lay(D.gia[m]))}</span></strong>`};
-    nhan=CHI.map(([m,ten,loi,ben,u,v],i)=>{const e=document.createElement('div');e.className='n '+ben;e.innerHTML=chu(m,ten,loi);$('.bung-nhan').append(e);
+    nhan=CHI.map(([m,ten,loi,ben,u,v],i)=>{const e=document.createElement('div');e.className='n '+ben;e.dataset.m=m;e.innerHTML=chu(m,ten,loi);$('.bung-nhan').append(e);
       const l=document.createElementNS(NS,'g'),c=document.createElementNS(NS,'circle');l.innerHTML='<polyline pathLength="1"/><polyline pathLength="1"/>';svg.append(l,c);return{n:m,m:theo[m],e,l,c,ben,u,v,i}});
-    o9=CHI.map(([m,ten,loi])=>{const e=document.createElement('li');e.innerHTML='<i></i><p></p>';const p=e.lastChild;p.innerHTML=chu(m,ten,loi);if(m!='man'&&m!='lung')p.querySelector('em').remove();$('.bung-o').append(e);theo[m].userData.o=e;return e});
+    o9=CHI.map(([m,ten,loi])=>{const e=document.createElement('li');e.innerHTML='<i></i><p></p>';e.dataset.m=m;e.tabIndex=0;e.setAttribute('role','button');const p=e.lastChild;p.innerHTML=chu(m,ten,loi);if(m!='man'&&m!='lung')p.querySelector('em').remove();$('.bung-o').append(e);theo[m].userData.o=e;return e});
     $('.bung-nhan').style.display='';
     // giữ bề ngang nhãn cố định để không giật khi đổi chữ
     for(const x of nhan)if(x.n=='man'||x.n=='lung'){let r=0;const n=x.n=='man'?D.gia.man.length:D.mau.length;for(let i=0;i<n;i++){ghi(x.n,i,[x.e]);r=Math.max(r,x.e.offsetWidth)}x.e.style.width=r+1+'px'}
@@ -137,7 +137,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     });
     S.updateMatrixWorld();R.render(S,C);
     an($('.bung-dau'),1-muot((p-.08)/.08));an($('.bung-nhac'),1-muot((p-.04)/.05));$('.bung-luoi').style.visibility=L>0?'visible':'hidden';$('.bung-luoi h3').style.opacity=muot((L-.5)/.4);$('.bung-nut').style.opacity=muot((L-.75)/.25);
-    const tat=1-muot((p-.68)/.03),mo=p>.35&&tat>0;svg.style.visibility=mo?'visible':'hidden';$('.bung-nhan').style.display=mo?'':'none';
+    an($('.bung-bam'),muot((p-.3)/.05)*(1-muot((p-.68)/.03)));const tat=1-muot((p-.68)/.03),mo=p>.35&&tat>0;svg.style.visibility=mo?'visible':'hidden';$('.bung-nhan').style.display=mo?'':'none';
     if(!mo)return;svg.style.opacity=tat;
     const le=mob?8:Math.max(24,W/2-Math.min(W/2-24,H*.6));
     for(const b of['l','r']){
@@ -152,6 +152,13 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
         x.l.style.opacity=hien;x.c.setAttribute('cx',ax);x.c.setAttribute('cy',ay);x.c.setAttribute('r',6*muot((keo-.8)/.2));x.c.style.opacity=keo>.8?1:0;
       }}
   }
+  // món nào nằm dưới ngón tay (toạ độ màn hình). Không trúng hẳn thì lấy món gần nhất
+  const tia=new T.Raycaster,LA={main2:'main',cheman:'main',chepin:'pin'};
+  function cham(x,y){
+    if(!S)return null;const p=tien_do();if(p<.2||p>.72)return null;const r=san.getBoundingClientRect(),X=x-r.left,Y=y-r.top;
+    tia.setFromCamera(new T.Vector2(X/W*2-1,1-Y/H*2),C);
+    for(const h of tia.intersectObjects(theo.ds.map(m=>theo[m.n].userData.tren))){const n=h.object.parent.userData.n,m=LA[n]||n;if(theo[m]?.userData.o)return m}
+    let g=null,gan=64;for(const n of nhan){const u=n.m.userData,a=n.m.localToWorld(new T.Vector3((n.u-.5)*u.w,u.day,(n.v-.5)*u.h)).project(C),d=Math.hypot((a.x+1)/2*W-X,(1-a.y)/2*H-Y);if(d<gan){gan=d;g=n.n}}return g}
   let song=1,hien=true;const io=new IntersectionObserver(e=>hien=e[0].isIntersecting);io.observe(san);
   addEventListener('resize',co);await document.fonts?.ready;await may(id);
   // sangMan: màn sáng lên mỗi lần đổi loại rồi tắt dần
@@ -159,5 +166,5 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
   if(!window.TINH){
     if(yen){addEventListener('scroll',ve,{passive:true});var hg=setInterval(()=>{if(hien&&tien_do()>.3){sangMan=0;nhay().then(ve)}},4000)}
     else{let t0=0;const chay=t=>{if(!song)return;const dt=Math.min(250,t-t0);t0=t;gio=t/1000;if(hien){buoc(dt);ve()}requestAnimationFrame(chay)};requestAnimationFrame(chay)}}
-  return{may,ve,nhay,buoc,go(){song=0;clearInterval(hg);removeEventListener('resize',co);removeEventListener('scroll',ve);io.disconnect();phien++;bo(S);R.dispose();el.innerHTML=''}};
+  return{may,ve,cham,nhay,buoc,go(){song=0;clearInterval(hg);removeEventListener('resize',co);removeEventListener('scroll',ve);io.disconnect();phien++;bo(S);R.dispose();el.innerHTML=''}};
 }

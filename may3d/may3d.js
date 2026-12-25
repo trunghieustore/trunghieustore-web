@@ -13,7 +13,7 @@ export const GOC = [
   {a: 17, p: 4, n: [0, 0, 3], vw: 126, vh: 176, rong: .94, cao: .66, y: .56, open: 0, batt: 0, lit: 0},     // úp màn
   {a: 0, p: 1.7, n: [0, 0, 3], vw: 80, vh: 160, rong: .9, cao: .78, y: .525, open: 0, batt: 0, lit: 1},     // sửa xong
 ];
-const GIAY = [.95, .95, 1, .9, .95, 1];
+const GIAY = [.95, .95, 1.5, 1.4, .95, 1];
 const XA = 720, em = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x)), khoang = (x, a, b) => em((x - a) / (b - a)), tron = (a, b, k) => a + (b - a) * k;
 
 export default async function may3d(canvas, {manDau, manCuoi, sauKhi} = {}) {
@@ -163,7 +163,9 @@ function dat() {
   const i = Math.min(GOC.length - 2, Math.floor(s)), f = s - i, A = GOC[i], B = GOC[i + 1], e = em(f), t = k => tron(A[k], B[k], e);
   now.lit = A.lit === B.lit ? A.lit : A.lit ? 1 - khoang(f, .02, .42) : khoang(f, .5, .95);
   now.open = A.open === B.open ? A.open : A.open ? 1 - khoang(f, 0, .92) : khoang(f, .08, 1);
-  now.batt = tron(A.batt, B.batt, e);
+  // pin cũ: nhấc lên rồi bay hẳn ra bên phải. pin mới: từ phía trên ngoài khung thả xuống đúng chỗ
+  now.batt = now.bay = 0; const ra = Math.min(1, Math.max(0, (f - .4) / .6)), vao = Math.min(1, Math.max(0, 1 - f / .6));
+  if (i === 2) { now.batt = khoang(f, 0, .5); now.bay = ra * ra; } else if (i === 3) { now.batt = 1 - khoang(f, .5, 1); now.bay = vao * vao; }
   const m = s > 3 ? mCuoi : mDau; if (glass.emissiveMap !== m) { glass.emissiveMap = m; glass.needsUpdate = true; }
   pose();
   const co = g => Math.min(W * g.rong / g.vw, H * g.cao / g.vh), px = Math.exp(tron(Math.log(co(A)), Math.log(co(B)), e)); // điểm ảnh cho mỗi mm
@@ -171,6 +173,9 @@ function dat() {
   cam.fov = 2 * Math.atan(H / 2 / (px * XA)) * 180 / Math.PI; cam.aspect = W / H;
   cam.position.set(n[0] + XA * Math.sin(a) * Math.sin(p), n[1] - XA * Math.cos(a) * Math.sin(p), n[2] + XA * Math.cos(p)); cam.lookAt(...n);
   cam.setViewOffset(W, H, 0, -H * (t('y') - .5), W, H); cam.updateProjectionMatrix();
+  pack.visible = now.bay < 1;
+  if (now.bay && pack.visible) { cam.updateMatrixWorld(); const m = cam.matrixWorld.elements, cu = i === 2, x = cu ? W / 2 / px + 120 : -25, y = cu ? 45 : H * t('y') / px + 120;
+    for (const [k, j] of [['x', 0], ['y', 1], ['z', 2]]) pack.position[k] += now.bay * (m[j] * x + m[4 + j] * y); pack.rotation.z = now.bay * (cu ? -.5 : .35); }
 }
 function ve() { size(); if (!W) return; dat(); cam.updateMatrixWorld(); rig.quaternion.copy(cam.quaternion); R.render(S, cam); dirty = 0; }
 function khung(ts) {

@@ -696,14 +696,15 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 @media (prefers-reduced-motion:no-preference){
   .phone{animation:phoneIn 2.2s var(--ease) both}
   @keyframes phoneIn{from{transform:translateY(140px) scale(.9);opacity:0}to{transform:none;opacity:1}}
-  .lg-mark{animation:markIn 2s var(--ease) .4s both}
-  @keyframes markIn{from{transform:translateY(-60px) rotate(-14deg) scale(.6);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
-  .lg-text{animation:textIn 1.8s var(--ease) .9s both}
-  @keyframes textIn{from{transform:translateY(30px);opacity:0;letter-spacing:.2em;clip-path:inset(0 50% 0 50%)}to{transform:none;opacity:1;clip-path:inset(0 0 0 0)}}
+  .js:not(.lg-on) :is(.lg-mark-w,.lg-text-w){opacity:0}
+  .lg-on .lg-mark-w{animation:markIn .85s linear both}
+  @keyframes markIn{0%{transform:scale(.2);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.3,1)}55%{transform:scale(1.12);opacity:1;animation-timing-function:ease-in-out}78%{transform:scale(.97);animation-timing-function:ease-in-out}100%{transform:none;opacity:1}}
+  .lg-on .lg-text-w{animation:textIn .7s cubic-bezier(.2,.9,.3,1) .28s both}
+  @keyframes textIn{from{transform:translateY(22px) scale(.86);opacity:0}to{transform:none;opacity:1}}
   .lg-shine{animation:sweep 4.5s ease-in-out 2.4s infinite}
   @keyframes sweep{0%{background-position:150% 0}55%,100%{background-position:-60% 0}}
   @keyframes breathe{50%{opacity:.75}}
-  .brandtag,.scrollhint{animation:up 1.4s var(--ease) 1s backwards}
+  .brandtag{animation:up .8s var(--ease) .6s backwards}
   .scrollhint i::after{animation:wheel 2s ease-in-out infinite}
   @keyframes wheel{0%{transform:none;opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
   @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
@@ -789,7 +790,8 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs .gs-h,.gs .gs-chips{transition:opacity .45s ease}
 .gs.gsup .gs-h{opacity:0}
 </style>
-<link rel="stylesheet" href="bung/bung.css"><link rel="stylesheet" href="ao-moi.css">
+<link rel="stylesheet" href="bung/bung.css"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
+<link rel="stylesheet" href="ao-moi.css?v=2">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
 
@@ -860,14 +862,15 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
     </div>
   </section>
 
+
+</main>
+<section id="bungHop" hidden aria-label="Giá từng linh kiện"><div id="bung"></div><i class="snp" style="top:calc(var(--hv,1svh)*0)"></i><i class="snp" style="top:calc(var(--hv,1svh)*55)"></i><i class="snp" style="top:calc(var(--hv,1svh)*110)"></i><i class="snp" style="top:calc(var(--hv,1svh)*165)"></i><i class="snp" style="top:100%"></i></section>
+<main class="wrap">
   <section id="s3">
     <div class="sec-head" data-r><span class="n">3</span><h2>Máy bị hư ở đâu?</h2><p>Dịch vụ khách sửa nhiều nhất xếp trước.</p><div class="crumb" id="crumb3"></div></div>
     <div class="grid-c" id="svcs"></div>
   </section>
 
-</main>
-<section id="bungHop" hidden aria-label="Giá từng linh kiện"><div id="bung"></div><i class="snp" style="top:calc(var(--hv,1svh)*0)"></i><i class="snp" style="top:calc(var(--hv,1svh)*55)"></i><i class="snp" style="top:calc(var(--hv,1svh)*110)"></i><i class="snp" style="top:calc(var(--hv,1svh)*165)"></i><i class="snp" style="top:100%"></i></section>
-<main class="wrap">
   <section id="s4">
     <div class="sec-head" data-r><span class="n">4</span><h2 id="t4">Chọn loại linh kiện</h2><p id="p4">Chọn loại, giá hiện ngay bên dưới.</p></div>
     <div id="stage4"></div>
@@ -1454,7 +1457,7 @@ document.addEventListener("mouseover",e=>{const t=e.target.closest&&e.target.clo
 ["animationstart","animationend","animationcancel"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.classList||!t.classList.contains("ani")||!/^(aniIn|flipIn)$/.test(e.animationName))return;if(ev==="animationend")return aniDone(t);if(!t._aniT){const i=+getComputedStyle(t).getPropertyValue("--i")||0;t._aniT=setTimeout(()=>aniDone(t),1300+i*160)}}));
 function renderSeries(){
   const b=BR[st.b];$("t2").textContent=st.b==="khac"?"Máy hãng khác":b.kind==="ip"?"Chọn đời iPhone":`Chọn dòng và đời ${b.n}`;
-  $("serBox").hidden=b.kind==="ip"||st.b==="khac";$("p2").textContent=st.b==="khac"?"Máy hãng khác hoặc không có trong danh sách: bấm ô bên dưới để ghi dòng máy và lỗi.":b.kind==="ip"?"Tất cả đời iPhone, mới nhất xếp trước. Rê chuột để xem màu máy.":"Chọn dòng máy trước, sau đó chọn đúng đời máy.";
+  $("serBox").hidden=b.kind==="ip"||st.b==="khac";$("p2").textContent=st.b==="khac"?"Máy hãng khác hoặc không có trong danh sách: bấm ô bên dưới để ghi dòng máy và lỗi.":b.kind==="ip"?"Bấm vào đời máy của bạn.":"Chọn dòng máy trước, sau đó chọn đúng đời máy.";
   $("series").innerHTML=Object.keys(b.series).map((s,i)=>`<button class="ser ani" style="--i:${i}" type="button" data-s="${s}" aria-pressed="${st.pick&&s===st.ser}">${b.kind==="ip"?"iPhone "+s:s}</button>`).join("");
   $("series").classList.toggle("need",!st.pick);
 }
@@ -1559,13 +1562,13 @@ function renderFrom(level){ // 0 brand,1 series,2 model,3 service,4 type
 /* ===== Cuộn chậm, mượt ===== */
 let glideId=0;
 function glide(el,off=-16){
-  const start=scrollY,end=Math.max(0,el.getBoundingClientRect().top+scrollY+off),d=motionOK?1400:0,t0=performance.now(),id=++glideId;
+  const start=scrollY,end=Math.max(0,el.getBoundingClientRect().top+scrollY+off),d=motionOK?Math.min(700,320+Math.abs(end-start)*.2):0,t0=performance.now(),id=++glideId;
   if(!d){scrollTo(0,end);return}
   const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   (function step(t){if(id!==glideId)return;const k=Math.min(1,(t-t0)/d);scrollTo(0,start+(end-start)*ease(k));if(k<1)requestAnimationFrame(step)})(t0);
 }
 ["wheel","touchstart","keydown"].forEach(ev=>addEventListener(ev,()=>glideId++,{passive:true}));
-let later=(el)=>setTimeout(()=>glide(el),350);
+let later=(el)=>setTimeout(()=>glide(el),90);
 
 $("brands").addEventListener("click",e=>{const t=e.target.closest(".brand");if(!t)return;
   st.b=t.dataset.k;wvReset("series","models","svcs","stage4");st.ser=st.b==="iphone"?"14 – 15":firstSeries(st.b);st.pick=st.b==="iphone"||st.b==="khac"||BR[st.b].kind!=="and";st.mi=st.b==="khac"?-1:0;st.t=0;if(st.b==="khac")st.s="khac";$("q").value="";
@@ -1585,7 +1588,7 @@ $("svcs").addEventListener("click",e=>{const t=e.target.closest(".svc");if(!t)re
   st.s=t.dataset.s;st.t=0;document.querySelectorAll(".svc").forEach(x=>x.setAttribute("aria-pressed",x===t));renderFrom(3);later($("s4"));});
 $("stage4").addEventListener("click",e=>{const t=e.target.closest(".type");if(!t)return;
   st.t=+t.dataset.t;document.querySelectorAll(".type").forEach(x=>x.setAttribute("aria-pressed",x===t));renderResult(true);
-  setTimeout(()=>glide($("result"),-80),300);});
+  setTimeout(()=>glide($("result"),-80),90);});
 $("q").addEventListener("input",renderModels);
 /* ===== Thanh tìm kiếm dịch vụ: gõ "thay pin 13 pro max", "màn s24", "thu mua 14 pro"... ===== */
 const GSV=[["camung",/\b((liet|loan|nhay|thay|ep) )?cam ung\b/],["epkinh",/\bep (kinh|cam ung)\b|\bep kinh\b/],["sac",/\b(chan|cong|cum) sac\b|\bsac\b/],["man",/\b(man( hinh)?|lcd|oled|soc man|liet cam ung)\b/],["pin",/\bpin\b/],["faceid",/\bface ?id\b|\b(face|fai|phay|fay|phai|faid)\b/],["cam",/\b(camera|cam)\b/],
@@ -1872,7 +1875,7 @@ $("thu-mua").addEventListener("click",e=>{const t=e.target.closest("button,a");i
   if(t.dataset.mode){tm.mode=t.dataset.mode;tm.c=0;tmRender();return;}
   if(t.dataset.b){wvReset("tmS","tmM","tmG","tmC");tm.b=t.dataset.b;tm.s=null;tm.m=null;tm.g=0;$("tmQ").value="";tmRender();return;}
   if(t.dataset.s){wvReset("tmM");tm.s=t.dataset.s;$("tmQ").value="";tmRender();return;}
-  if(t.dataset.m){tm.m=t.dataset.m;tm.g=0;tm.z=null;tm.f.delete("sua");tmRender();setTimeout(()=>{try{glide($("tmGW").hidden?$("tmC").closest(".tm-step"):$("tmGW"),-90)}catch(e){}},250);return;}
+  if(t.dataset.m){tm.m=t.dataset.m;tm.g=0;tm.z=null;tm.f.delete("sua");tmRender();setTimeout(()=>{try{glide($("tmGW").hidden?$("tmC").closest(".tm-step"):$("tmGW"),-90)}catch(e){}},90);return;}
   if(t.dataset.g){tm.g=+t.dataset.g;tmRender();setTimeout(()=>{try{glide($("tmC").closest(".tm-step"),-90)}catch(e){}},200);return;}
   if(t.dataset.c){tm.c=+t.dataset.c;tmRender();return;}
 });
@@ -1968,7 +1971,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="ao-moi.js"></script>
+<script src="ao-moi.js?v=2"></script>
 
 </body>
 </html>
