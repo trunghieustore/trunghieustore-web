@@ -7,7 +7,7 @@ h1{font-size:19px;margin:6px 2px 4px}p.n{color:#9a9ba3;font-size:13px;margin:0 2
 .card{margin:0 0 26px}.top{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
 .top b{font-size:16px}.top b i{font-style:normal;color:#ff6a00;margin-right:6px}
 .top button{background:#ff6a00;color:#fff;border:0;border-radius:99px;padding:8px 16px;font:600 14px inherit;font-family:inherit}
-.st{position:relative;width:100%;aspect-ratio:9/15;max-height:78vh;border-radius:18px;overflow:hidden;background:radial-gradient(70% 45% at 50% 48%,#24252b,#0c0c0e 60%,#040405);isolation:isolate}
+.st{position:relative;width:100%;height:min(66vh,600px);border-radius:18px;overflow:hidden;background:radial-gradient(70% 45% at 50% 48%,#24252b,#0c0c0e 60%,#040405);isolation:isolate}
 .st canvas{position:absolute;inset:0;width:100%;height:100%}
 .tx{position:absolute;left:7%;width:86%;top:50%;aspect-ratio:10/1;translate:0 -50%;opacity:0}
 .tx img{display:block;width:100%}
@@ -25,7 +25,7 @@ h1{font-size:19px;margin:6px 2px 4px}p.n{color:#9a9ba3;font-size:13px;margin:0 2
 .k1.go{animation:shake .35s linear .82s}
 .k1.go .flash{animation:fl .5s ease-out .82s}
 .k1 .spk{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#ffb070;box-shadow:0 0 6px #ff6a00;opacity:0}
-.k1.go .spk{animation:spk .7s cubic-bezier(.1,.7,.3,1) .84s both}
+.k1.go .spk{animation:spk .7s cubic-bezier(.1,.7,.3,1) .84s forwards}
 @keyframes blade{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
 @keyframes bladeOut{to{opacity:0;transform:scaleX(1) scaleY(6)}}
 @keyframes hL{from{translate:-130% 0;filter:blur(10px)}to{translate:0 0;filter:blur(0)}}
@@ -111,7 +111,7 @@ let raf4;function k4(){const st=document.getElementById("k4"),c=st.querySelector
     x.globalAlpha=1;if(t<1.6)raf4=requestAnimationFrame(f);else{let a=1;const fo=()=>{a-=.08;x.fillStyle="rgba(5,5,6,.25)";x.fillRect(0,0,W,H);if(a>0)requestAnimationFrame(fo);else x.clearRect(0,0,W,H)};fo()}};
   x.clearRect(0,0,W,H);raf4=requestAnimationFrame(f)}
 const chay=id=>{const st=document.getElementById(id);st.classList.remove("go");void st.offsetWidth;st.classList.add("go");if(id==="k3")k3();if(id==="k4")k4()};
-document.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>chay(b.dataset.k));
+document.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{const st=document.getElementById(b.dataset.k);st.dataset.da=1;st.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>chay(b.dataset.k),350)});
 document.querySelectorAll(".st").forEach(s=>s.onclick=()=>chay(s.id));
 img.decode().catch(()=>{}).then(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.da){e.target.dataset.da=1;chay(e.target.id)}}),{threshold:.6});document.querySelectorAll(".st").forEach(s=>io.observe(s))});
 </script></body></html>
