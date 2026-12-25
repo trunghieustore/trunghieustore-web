@@ -1,7 +1,7 @@
 /* Áo mới trắng xanh (25/12/2026): đầu trang thay pin 3D theo từng lướt, khối bung linh kiện, bấm món nào chạy tới giá món đó.
    Nội dung, giá, cách chọn máy vẫn dùng mã cũ trong index.html (st, renderFrom, glide...). */
 (()=>{
-const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=23";
+const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=25";
 const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r,ms));
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
@@ -82,7 +82,7 @@ document.body.classList.toggle("chua-chon",!st.chon);
 /* Android: giá trong hình bung lấy thẳng từ bảng giá của trang, nên sửa ở /quan-tri là đổi theo */
 const giaAndroid=ds=>{for(const x of Object.values(ds))Object.defineProperty(x,"gia",{get(){
   const m=mayTen(x.ten,x.hang),L=s=>types(x.hang,m,s),g=t=>[null,t?.p??null,t?.from?1:0],tim=(s,re)=>g(L(s).find(t=>re.test(t.n)));
-  return{man:L("man").map(t=>[(t.nn||t.n).replace(/^Màn (thay thế )?/,"").replace(/ \(.*/,"").replace(/^./,c=>c.toUpperCase()),...g(t)]),pin:g(L("pin").find(t=>t.p!=null)||L("pin")[0]),lung:g(L("lung")[0]),sac:tim("sac",/cả cụm/i),cam:tim("cam",/camera sau/i),face:tim("cam",/camera trước/i),loa:g(L("loa")[0]),rung:g(L("loa")[0]),nut:g(L("nut")[0]),main:tim("main",/Lỗi cơ bản/)}}})};
+  return{man:L("man").map(t=>[(t.nn||t.n).replace(/^Màn (thay thế |hình )?/,"").replace(/ \(.*/,"").replace(/^./,c=>c.toUpperCase()),...g(t)]),pin:g(L("pin").find(t=>t.p!=null)||L("pin")[0]),lung:g(L("lung")[0]),sac:tim("sac",/cả cụm/i),cam:tim("cam",/camera sau/i),face:tim("cam",/camera trước/i),loa:g(L("loa")[0]),rung:g(L("loa")[0]),nut:g(L("nut")[0]),main:tim("main",/Lỗi cơ bản/)}}})};
 /* Mỗi nhóm gồm các món, các bệnh liên quan nhau: tên, giá, dịch vụ + số loại trên trang, ảnh thật riêng */
 const giaChu=t=>t.p==null?(t.na||"Liên hệ").replace("Máy mới, chưa","Chưa"):t.p===0?"Miễn phí":(t.from?"từ ":"")+vnd(t.p)+"đ";
 const mayTen=(n,b)=>{for(const l of Object.values(BR[b].series))for(const m of l)if(m.n===n)return m};
@@ -286,7 +286,7 @@ $("sskip").addEventListener("click",mo3);if(heroLite)$("sskip").hidden=true;
 const LK="bung/anh/iphone-15-pro-max/",DV=[["Thay linh kiện",[["Thay màn hình","man","man",/./,LK+"manzin.webp"],["Thay pin","pin","pin",/./,LK+"pin.webp"],["Thay kính lưng","lung","lung",/./,LK+"lung-naturaltitanium.webp"],["Camera sau","cam","cam",/camera sau/i,LK+"cam.webp"],["Camera trước","cam","cam",/camera trước/i,LK+"face.webp"],["Kính camera","cam","cam",/kính camera/i,LK+"kc.webp"],["Chân sạc","sac","sac",/sạc/i,LK+"sac.webp"],["Loa ngoài","loa","loa",/loa ngoài|^loa, mic/i,LK+"loa.webp"],["Loa trong","loa","loa",/loa trong|^loa, mic/i,LK+"loatrong.webp"],["Mic","loa","loa",/mic/i,"bung/anh/benh/mic-1.webp"],["Rung","loa","loa",/rung/i,LK+"rung.webp"],["Nút nguồn, âm lượng, đèn flash","nut","nut",/./,LK+"nut.webp"],["Thay vỏ","vo","vo",/./,LK+"long.webp"]]],
  ["Ép kính, sửa Face ID, sửa main",[["Ép kính màn hình","epkinh","epkinh",/ép kính/i,LK+"den.webp"],["Ép cảm ứng","epkinh","epkinh",/cảm ứng/i,LK+"man.webp"],["Sửa Face ID","faceid","face",/face/i,LK+"face.webp"],...[["Lỗi nhẹ trên main",/lỗi (nhẹ|cơ bản)/i],["Hư IC",/hư ic/i],["Mất sóng",/mất sóng/i],["Mất wifi",/wifi/i],["Mất nguồn",/nguồn$/i],["Nóng, tự tắt nguồn",/tắt/i],["Lỗi ổ cứng",/ổ cứng/i],["Treo táo",/treo/i]].map(([t,r],i)=>[t,"main","main",r,`bung/anh/benh/15-${i}.webp`]),["Máy vào nước","nuoc","nuoc",/./,LK+"main.webp"],["Lỗi khác","khac","khac",/./,""]]]];
 /* bảng giá mọi đời máy: mỗi bảng một dịch vụ, mỗi cột một loại [tên cột, loại nào]. Giá đọc thẳng từ types() nên đã gồm giá anh sửa ở /quan-tri */
-const BGIA=[["man","Màn hình","man",[["Màn LCD",/^màn lcd(?!.*lô)/i],["Màn OLED",/oled/i],["Zin tháo máy",/zin/i],["Kính cảm ứng",/^(ép kính|thay) cảm ứng/i],["Cả bộ màn",/nguyên bộ|^thay màn lcd/i],["Màn thay thế",/lcd lô|loại tốt|màn phụ/i,[/màn phụ/i,"màn ngoài"]],["Chính hãng",/chính hãng|màn chính \(/i,[/màn chính \(/i,"màn gập"]]]],
+const BGIA=[["man","Màn hình","man",[["Màn LCD",/^màn lcd(?!.*linh kiện)/i],["Màn OLED",/oled/i],["Zin tháo máy",/zin/i],["Kính cảm ứng",/^(ép kính|thay) cảm ứng/i],["Cả bộ màn",/nguyên bộ|^thay màn lcd/i],["Màn thay thế",/linh kiện|loại tốt|màn phụ/i,[/màn phụ/i,"màn ngoài"]],["Chính hãng",/chính hãng|màn chính \(/i,[/màn chính \(/i,"màn gập"]]]],
  ["pin","Pin","pin",[["Thay pin",/nguyên quả|^thay pin/i],["Pin chính hãng",/chính hãng/i]]],
  ["faceid","Face ID","faceid",[]],
  ["epkinh","Ép kính, cảm ứng","epkinh",[["Ép kính",/^ép kính/i],["Cảm ứng",/^(ép|thay) cảm ứng/i]]],
