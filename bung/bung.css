@@ -23,6 +23,11 @@
 .bung-o{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:clamp(7px,1.2vw,16px);list-style:none;padding:0}
 .bung-o li{display:flex;flex-direction:column;min-height:0;border-radius:14px;overflow:hidden;background:#fff;color:#17181b;opacity:0}
 .bung-o li>i{flex:1;min-height:0;background:radial-gradient(80% 80% at 50% 40%,#f4f6f8,#cfd5dc)}
+.bung-o li>i{position:relative;overflow:hidden}
+/* xếp ô xong: ảnh thật thay cho hình 3D, tắt hẳn 3D */
+.bung-o img{position:absolute;inset:0;margin:auto;opacity:0;transition:opacity .45s}.bung-o img.vua{width:84%;height:88%;object-fit:contain}.bung-o img.kin{width:100%;height:100%;object-fit:cover}
+.bung.xep canvas{opacity:0}
+.bung .bung-o b.doi{display:block}.bung-o b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bung-o p{padding:6px 4px 8px;line-height:1.25;text-align:center;font-weight:600;font-size:clamp(13px,1.3vw,17px)}
 .bung-o em{display:block;font-style:normal;font-weight:500;font-size:clamp(12px,1.1vw,15px);color:#4a515b;white-space:nowrap}
 .bung-o strong{display:block;color:#0a55d8;font-size:clamp(14px,1.6vw,22px);font-weight:700;letter-spacing:-.02em;white-space:nowrap}

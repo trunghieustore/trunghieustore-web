@@ -13,6 +13,8 @@ export const GOC = [
   {a: 17, p: 4, n: [0, 0, 3], vw: 126, vh: 176, rong: .94, cao: .66, y: .56, open: 0, batt: 0, lit: 0},     // úp màn
   {a: 0, p: 1.7, n: [0, 0, 3], vw: 80, vh: 160, rong: .9, cao: .78, y: .525, open: 0, batt: 0, lit: 1},     // sửa xong
 ];
+// điện thoại: lưới ruột máy và bóng đổ nhẹ hơn cho lướt mượt
+const NHE = matchMedia('(pointer:coarse)').matches;
 const GIAY = [.95, .95, 1.5, 1.4, .95, 1];
 const XA = 720, em = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x)), khoang = (x, a, b) => em((x - a) / (b - a)), tron = (a, b, k) => a + (b - a) * k;
 
@@ -24,7 +26,7 @@ cam.up.set(0, 0, 1);
 S.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .5;
 // lights travel with the viewer so the rear and the sides are never black
 const rig = new T.Group(); S.add(rig);
-const key = new T.DirectionalLight('#fff6ea', 1.8); key.position.set(-110, 190, 330); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+const key = new T.DirectionalLight('#fff6ea', 1.8); key.position.set(-110, 190, 330); key.castShadow = true; key.shadow.mapSize.setScalar(NHE ? 1024 : 2048);
 Object.assign(key.shadow.camera, {left: -140, right: 140, top: 140, bottom: -140, near: 20, far: 800}); key.shadow.bias = -.0006; key.shadow.normalBias = .25; key.shadow.radius = 4;
 const fill = new T.DirectionalLight('#e9f0ff', .5); fill.position.set(240, -60, 260);
 rig.add(key, key.target, fill, fill.target); S.add(new T.AmbientLight('#fff', .42));
@@ -110,7 +112,7 @@ const RX = (x, y) => [PW / 2 - x, PL / 2 - y]; // millimetres from the top-left 
 
 // ---------- interior with real relief ----------
 const IZ = BH - 2.6;
-{ const nx = 260, ny = 540, g = new T.PlaneGeometry(PW + 1, PL + .9, nx, ny), c = document.createElement('canvas'); c.width = hm.image.width; c.height = hm.image.height;
+{ const nx = NHE ? 150 : 260, ny = NHE ? 310 : 540, g = new T.PlaneGeometry(PW + 1, PL + .9, nx, ny), c = document.createElement('canvas'); c.width = hm.image.width; c.height = hm.image.height;
   const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(hm.image, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data, p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const a = i % (nx + 1) / nx, b = Math.floor(i / (nx + 1)) / ny; p.setZ(i, 1.15 * d[4 * (Math.round(b * (c.height - 1)) * c.width + Math.round(a * (c.width - 1)))] / 255); }
   const hw = PW / 2 - .9, hl = PL / 2 - .9, cr = 11.8, out = (X, Y) => { const qx = Math.abs(X) - hw + cr, qy = Math.abs(Y) - hl + cr; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) > cr; };
@@ -158,7 +160,10 @@ function pose() {
 
 
 let W = 0, H = 0, s = 0, dich = 0, cu = 0, dirty = 1, chay = 0;
-function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; R.setPixelRatio(window.CHUP || Math.min(devicePixelRatio || 1, 3)); R.setSize(W, H, false); dirty = 1; }
+// đang chuyển cảnh vẽ nét vừa cho mượt, đứng lại vẽ lại một khung nét nhất. Máy yếu tự giảm thêm một nấc
+const NET = window.CHUP || Math.min(devicePixelRatio || 1, 3); let net = NET, dong = Math.min(NET, 2), nang = 0, hen = 0;
+const doNet = v => { if (v === net) return; net = v; if (W) { R.setPixelRatio(v); R.setSize(W, H, false); dirty = 1; } };
+function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; R.setPixelRatio(net); R.setSize(W, H, false); dirty = 1; }
 function dat() {
   const i = Math.min(GOC.length - 2, Math.floor(s)), f = s - i, A = GOC[i], B = GOC[i + 1], e = em(f), t = k => tron(A[k], B[k], e);
   now.lit = A.lit === B.lit ? A.lit : A.lit ? 1 - khoang(f, .02, .42) : khoang(f, .5, .95);
@@ -166,7 +171,7 @@ function dat() {
   // pin cũ: nhấc lên rồi bay hẳn ra bên phải. pin mới: từ phía trên ngoài khung thả xuống đúng chỗ
   now.batt = now.bay = 0; const ra = Math.min(1, Math.max(0, (f - .4) / .6)), vao = Math.min(1, Math.max(0, 1 - f / .6));
   if (i === 2) { now.batt = khoang(f, 0, .5); now.bay = ra * ra; } else if (i === 3) { now.batt = 1 - khoang(f, .5, 1); now.bay = vao * vao; }
-  const m = s > 3 ? mCuoi : mDau; if (glass.emissiveMap !== m) { glass.emissiveMap = m; glass.needsUpdate = true; }
+  const m = s > 3 ? mCuoi : mDau; if (glass.emissiveMap !== m) glass.emissiveMap = m;
   pose();
   const co = g => Math.min(W * g.rong / g.vw, H * g.cao / g.vh), px = Math.exp(tron(Math.log(co(A)), Math.log(co(B)), e)); // điểm ảnh cho mỗi mm
   const a = t('a') * Math.PI / 180, p = t('p') * Math.PI / 180, n = A.n.map((v, j) => tron(v, B.n[j], e));
@@ -181,7 +186,8 @@ function ve() { size(); if (!W) return; dat(); cam.updateMatrixWorld(); rig.quat
 function khung(ts) {
   chay = 0; const dt = Math.min(.05, cu ? (ts - cu) / 1000 : .016); cu = ts; const d = dich - s;
   if (d) { const i = Math.min(GIAY.length - 1, Math.max(0, d > 0 ? Math.floor(s + 1e-6) : Math.ceil(s - 1e-6) - 1)), b = dt / GIAY[i] * Math.max(1, Math.abs(d) * 1.15); s = Math.abs(d) <= b ? dich : s + Math.sign(d) * b; dirty = 1; }
-  if (dirty) ve(); if (s !== dich) goi(); else { cu = 0; sauKhi && sauKhi(s); }
+  if (s !== dich) { clearTimeout(hen); hen = 0; if (!window.CHUP) doNet(dong); if (dt > .03 && dt < .05 && ++nang === 12) dong = Math.min(dong, 1.5); }
+  if (dirty) ve(); if (s !== dich) goi(); else { cu = 0; if (net !== NET && !hen) hen = setTimeout(() => { hen = 0; if (s === dich) { doNet(NET); goi(); } }, 260); sauKhi && sauKhi(s); }
 }
 const goi = () => { if (!chay) chay = requestAnimationFrame(khung); };
 new ResizeObserver(() => { dirty = 1; goi(); }).observe(canvas);

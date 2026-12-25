@@ -697,10 +697,11 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   .phone{animation:phoneIn 2.2s var(--ease) both}
   @keyframes phoneIn{from{transform:translateY(140px) scale(.9);opacity:0}to{transform:none;opacity:1}}
   .js:not(.lg-on) :is(.lg-mark-w,.lg-text-w){opacity:0}
-  .lg-on .lg-mark-w{animation:markIn .85s linear both}
-  @keyframes markIn{0%{transform:scale(.2);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.3,1)}55%{transform:scale(1.12);opacity:1;animation-timing-function:ease-in-out}78%{transform:scale(.97);animation-timing-function:ease-in-out}100%{transform:none;opacity:1}}
-  .lg-on .lg-text-w{animation:textIn .7s cubic-bezier(.2,.9,.3,1) .28s both}
-  @keyframes textIn{from{transform:translateY(22px) scale(.86);opacity:0}to{transform:none;opacity:1}}
+  /* như web cũ: dấu TL hiện trước, chữ ra sau rồi tràn sang hai bên */
+  .lg-on .lg-mark-w{animation:markIn 1.5s var(--ease) .1s both}
+  @keyframes markIn{from{transform:translateY(-60px) rotate(-14deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+  .lg-on .lg-text-w{animation:textIn 1.6s var(--ease) .85s both}
+  @keyframes textIn{from{transform:translateY(30px);opacity:0;clip-path:inset(-40px 50%)}to{transform:none;opacity:1;clip-path:inset(-40px -6%)}}
   .lg-shine{animation:sweep 4.5s ease-in-out 2.4s infinite}
   @keyframes sweep{0%{background-position:150% 0}55%,100%{background-position:-60% 0}}
   @keyframes breathe{50%{opacity:.75}}
@@ -790,8 +791,8 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs .gs-h,.gs .gs-chips{transition:opacity .45s ease}
 .gs.gsup .gs-h{opacity:0}
 </style>
-<link rel="stylesheet" href="bung/bung.css"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
-<link rel="stylesheet" href="ao-moi.css?v=2">
+<link rel="stylesheet" href="bung/bung.css?v=3"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
+<link rel="stylesheet" href="ao-moi.css?v=3">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
 
@@ -851,14 +852,14 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   <section id="s2">
     <div class="sec-head" data-r><span class="n">2</span><h2 id="t2">Chọn dòng và đời máy</h2><p id="p2">Chọn dòng máy trước, sau đó chọn đúng đời máy.</p></div>
     <div class="panel" data-r>
-      <div class="preview" id="preview"></div>
-      <div class="divider"></div>
       <div id="serBox"><div class="lbl">Dòng máy</div>
       <div class="series" id="series"></div>
       <div class="divider"></div></div>
       <div class="lbl">Đời máy</div>
       <input class="search" id="q" type="search" placeholder="Hoặc gõ tên máy, ví dụ: 13 Pro Max" aria-label="Tìm đời máy" autocomplete="off">
       <div class="models" id="models"></div>
+      <div class="pv-hop"><div class="divider"></div>
+      <div class="preview" id="preview"></div></div>
     </div>
   </section>
 
@@ -1094,15 +1095,15 @@ window.__goc=window.__goc||{};__goc.FID=JSON.parse(JSON.stringify(FID));for(cons
 for(const m of BR.ipad.series.Pro){const k=/M5$/.test(m.n)?"pm5":/M4$/.test(m.n)?"pm4":/\(2022\)/.test(m.n)?"p22":/\(2021\)/.test(m.n)?"p21":/\(2020\)/.test(m.n)?"p20":/^iPad Pro (11|12\.9) \(2018\)$/.test(m.n)?"p18":null;if(k)m.fid=k;}
 
 /* ===== Dịch vụ và loại linh kiện ===== */
-const SVN={man:"Màn hình",pin:"Pin",cam:"Camera",faceid:"Face ID",sac:"Chân sạc",lung:"Kính lưng",main:"Sửa main, IC",epkinh:"Ép kính màn hình",camung:"Ép, thay cảm ứng",nuoc:"Máy vào nước",loa:"Loa, mic, rung",khac:"Lỗi khác"};
+const SVN={man:"Màn hình",pin:"Pin",cam:"Camera",faceid:"Face ID",sac:"Chân sạc",lung:"Kính lưng",main:"Sửa main, IC",epkinh:"Ép kính màn hình",camung:"Ép, thay cảm ứng",nuoc:"Máy vào nước",loa:"Loa, mic, rung",nut:"Nút nguồn, âm lượng, flash",vo:"Thay vỏ",khac:"Lỗi khác"};
 /* Tên mục anh đổi trong /quan-tri */
 try{const T=window.WEB_TEN||{};for(const k in T)if(k.startsWith("sv|")&&T[k])SVN[k.slice(3)]=T[k];}catch(e){}
 function services(b,m){
   if(m.other)return ["khac"];
   const k=BR[b].kind;
-  if(k==="ip"){const o=["man","pin","epkinh","cam"];if(m.fid)o.push("faceid");o.push("sac");if(!/iPhone (6|6s|7)( Plus)?$/.test(m.n))o.push("lung");o.push("main","nuoc","loa","khac");return o;}
+  if(k==="ip"){/* món hay sửa xếp trước */const o=["man","pin"];if(!/iPhone (6|6s|7)( Plus)?$/.test(m.n))o.push("lung");o.push("sac","cam","epkinh");if(m.fid)o.push("faceid");o.push("main","nuoc","loa");if(!/iPhone (6|6s|7|8)( Plus)?$|Duo/.test(m.n))o.push("nut","vo");o.push("khac");return o;}
   if(k==="pad")return ["man"].concat(b==="ipad"?["epkinh"]:[],["pin","sac","cam"],m.fid?["faceid"]:[],["main","nuoc","loa","khac"]);
-  return ["man","pin","epkinh","cam","sac","lung","main","nuoc","loa","khac"];
+  return ["man","pin","lung","sac","cam","epkinh","main","nuoc","loa","khac"];
 }
 /* Sau khi đổi giá: chạy  node tools/dich-vu/gen.js  để cập nhật các trang dịch vụ riêng (sua-face-id-iphone/ ...) */
 /* Giá iPhone theo cửa hàng (nghìn đ): màn zin tháo máy, hư IC, chân sạc, camera sau, kính lưng, nhóm pin (a: X–11, b: máy thường và Pro, c: Pro Max) */
@@ -1230,6 +1231,10 @@ function types0(b,m,s){
   if(s==="nuoc")return [T("Sấy khô, vệ sinh máy vào nước",0,3,"Không áp dụng","2–24 giờ","Máy rơi nước mang đến sớm nhất có thể, tắt nguồn, không sạc. Tiệm sấy và vệ sinh miễn phí."),
       T("Xử lý main sau vào nước",B&&Math.max(500,r50((Z||3000)*.15)),3,"1 tháng","1–3 ngày","Máy đã sấy vẫn lỗi, cần vệ sinh và thay linh kiện trên main.",true)];
   if(s==="loa"&&k==="ip"&&!/Duo/.test(m.n))return [T("Thay loa ngoài",LOAN[m.n]??null,3,"3 tháng","30–60 phút","Loa ngoài (loa dưới) rè, nhỏ, mất tiếng, nghe nhạc, loa ngoài không có tiếng."),T("Loa trong, mic, rung",B&&r50(200+B*.25),3,"3 tháng","30–60 phút","Loa trong (loa nghe gọi) nhỏ, rè, mic không nghe, không rung.")];
+  if(s==="nut")return [T("Nút nguồn",null,3,"3 tháng","30–60 phút","Nút nguồn liệt, lún, bấm không ăn, phải bấm mạnh mới tắt mở được máy."),
+      T("Nút âm lượng",null,3,"3 tháng","30–60 phút","Nút tăng giảm âm lượng hoặc gạt rung liệt, lún, tự nhảy âm lượng."),
+      T("Đèn flash",null,3,"3 tháng","30–60 phút","Đèn flash không sáng, chập chờn, đèn pin bị mờ.")];
+  if(s==="vo")return [T("Thay vỏ",null,3,"3 tháng","1–2 ngày","Vỏ móp, trầy, cong, bung mối. Chuyển toàn bộ linh kiện của máy sang vỏ mới.")];
   if(s==="loa")return [T("Loa, mic, rung",B&&r50(200+B*.25),3,"3 tháng","30–60 phút","Loa rè, nhỏ, mất tiếng, mic không nghe, không rung.")];
   return [];
 }
@@ -1254,7 +1259,7 @@ const ill=(s,b,m)=>(ILL[s]||ILL.main)(illKey(b,m));
 
 /* ===== Trạng thái ===== */
 const firstSeries=b=>Object.keys(BR[b].series)[0];
-let st={b:"iphone",ser:"14 – 15",mi:0,s:"man",t:0,pick:true};
+let st={b:"iphone",ser:"14 – 15",mi:0,s:"man",t:0,pick:false,chon:false}; /* pick: đã chọn dòng, chon: đã bấm đúng đời máy */
 const model=()=>st.mi<0?BR[st.b].oth:BR[st.b].series[st.ser][st.mi];
 
 /* ===== Ảnh máy thật theo màu (ảnh gốc Apple) ===== */
@@ -1411,9 +1416,10 @@ function pvShow(i){
   const cols=IMG[pv.g];if(!cols)return;pv.i=(i+cols.length)%cols.length;const c=cols[pv.i];
   const imgs=$("preview").querySelectorAll(".pv-stage img");if(imgs.length<2)return;
   const next=imgs[1-pv.front],cur=imgs[pv.front];
-  next.alt=`${pv.m.n} màu ${c[1]}`;next.onload=()=>{next.classList.remove("off");cur.classList.add("off");};next.src=imgSrc(pv.g,c[0]);pv.front=1-pv.front;
+  next.alt=`${pv.m.n} màu ${c[1]}`;next.src=imgSrc(pv.g,c[0]);pv.front=1-pv.front;const id=pv.id=(pv.id||0)+1;
+  next.decode().catch(()=>{}).then(()=>{if(id!==pv.id)return;next.classList.remove("off");cur.classList.add("off");
   const lab=$("preview").querySelector(".pv-color");lab.querySelector("i").style.background=c[2];lab.querySelector("span").textContent=c[1];
-  $("preview").querySelectorAll(".dot").forEach((d,k)=>d.setAttribute("aria-pressed",k===pv.i));
+  $("preview").querySelectorAll(".dot").forEach((d,k)=>d.setAttribute("aria-pressed",k===pv.i));});
 }
 function pvTimer(fast){clearInterval(pv.timer);if(!motionOK)return;pv.timer=setInterval(()=>pvShow(pv.i+1),fast?1500:2600);}
 $("preview").addEventListener("click",e=>{const d=e.target.closest(".dot");if(!d)return;pvShow(+d.dataset.i);pvTimer(false);});
@@ -1480,9 +1486,9 @@ const mName=(n,b)=>{if(b==="tablet")return n.replace(/^Galaxy /,"");const m=n.ma
 function renderModels(){
   const b=BR[st.b],term=qTerm($("q").value);let html="",i=0;
   const sets=(term||b.kind==="ip")?Object.entries(b.series):st.pick?[[st.ser,b.series[st.ser]]]:[];
-  if(!st.pick&&!term)html=`<div class="empty">Chọn dòng máy ở trên để hiện danh sách máy.</div>`;
+  if(!st.pick&&!term&&b.kind!=="ip")html=`<div class="empty">Chọn dòng máy ở trên để hiện danh sách máy.</div>`;
   for(const [ser,list] of sets)list.forEach((m,mi)=>{if(!qMatch(m.n,term))return;
-    html+=`<button class="model ani" style="--i:${Math.min(i++,14)}" type="button" data-ser="${ser}" data-mi="${mi}" aria-pressed="${ser===st.ser&&mi===st.mi}">${mName(m.n,st.b)}</button>`;});
+    html+=`<button class="model ani" style="--i:${Math.min(i++,14)}" type="button" data-ser="${ser}" data-mi="${mi}" aria-pressed="${st.chon&&ser===st.ser&&mi===st.mi}">${mName(m.n,st.b)}</button>`;});
   if(term&&term.length>=2){let x="",k=0;
     for(const [bk,B] of Object.entries(BR)){if(bk===st.b)continue;
       for(const [ser,list] of Object.entries(B.series))list.forEach((m,mi)=>{if(k>=12||!qMatch(m.n,term))return;k++;
@@ -1571,14 +1577,14 @@ function glide(el,off=-16){
 let later=(el)=>setTimeout(()=>glide(el),90);
 
 $("brands").addEventListener("click",e=>{const t=e.target.closest(".brand");if(!t)return;
-  st.b=t.dataset.k;wvReset("series","models","svcs","stage4");st.ser=st.b==="iphone"?"14 – 15":firstSeries(st.b);st.pick=st.b==="iphone"||st.b==="khac"||BR[st.b].kind!=="and";st.mi=st.b==="khac"?-1:0;st.t=0;if(st.b==="khac")st.s="khac";$("q").value="";
+  st.b=t.dataset.k;st.chon=st.b==="khac";wvReset("series","models","svcs","stage4");st.ser=st.b==="iphone"?"14 – 15":firstSeries(st.b);st.pick=st.b==="khac"||(BR[st.b].kind!=="and"&&st.b!=="iphone");st.mi=st.b==="khac"?-1:0;st.t=0;if(st.b==="khac")st.s="khac";$("q").value="";
   document.querySelectorAll(".brand").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===st.b));renderFrom(0);later($("s2"));});
 $("series").addEventListener("click",e=>{const t=e.target.closest(".ser");if(!t)return;
-  st.ser=t.dataset.s;st.pick=true;wvReset("models");$("series").classList.remove("need");st.mi=st.b==="khac"?-1:0;st.t=0;$("q").value="";
+  st.ser=t.dataset.s;st.pick=true;st.chon=st.b==="khac";wvReset("models");$("series").classList.remove("need");st.mi=st.b==="khac"?-1:0;st.t=0;$("q").value="";
   document.querySelectorAll(".ser").forEach(x=>x.setAttribute("aria-pressed",x===t));renderFrom(1);});
 $("models").addEventListener("click",e=>{const t=e.target.closest(".model");if(!t)return;
-  if(t.dataset.other){st.mi=-1;st.s="khac";st.t=0;$("q").value="";renderModels();renderFrom(2);later($("s4"));return;}
-  st.pick=true;
+  if(t.dataset.other){st.chon=true;st.mi=-1;st.s="khac";st.t=0;$("q").value="";renderModels();renderFrom(2);later($("s4"));return;}
+  st.pick=st.chon=true;
   if(t.dataset.b){st.b=t.dataset.b;st.ser=t.dataset.ser;st.mi=+t.dataset.mi;st.t=0;if(!services(st.b,model()).includes(st.s))st.s="man";$("q").value="";
     document.querySelectorAll(".brand").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===st.b));renderFrom(0);later($("s3"));return;}
   st.ser=t.dataset.ser;st.mi=+t.dataset.mi;st.t=0;
@@ -1693,7 +1699,7 @@ if(x.s==="camung")x=Object.assign({},x,{s:"epkinh"});if(x.go==="camung")x={go:"e
   if(x.go==="mua"){setMode("mua",true);return;}
   setMode("sua");
   if(x.go){st.s=x.go;glide($("s1"),-70);return;}
-  st.b=x.b;st.ser=x.ser;st.mi=x.mi;st.pick=true;st.t=x.ti!=null?x.ti:0;if(x.s)st.s=x.s;else if(!services(st.b,model()).includes(st.s))st.s="man";$("q").value="";
+  st.b=x.b;st.ser=x.ser;st.mi=x.mi;st.pick=st.chon=true;st.t=x.ti!=null?x.ti:0;if(x.s)st.s=x.s;else if(!services(st.b,model()).includes(st.s))st.s="man";$("q").value="";
   document.querySelectorAll(".brand").forEach(e=>e.setAttribute("aria-pressed",e.dataset.k===st.b));renderFrom(0);
   setTimeout(()=>glide($(x.ti!=null?"result":x.s?"s4":"s3"),-70),120);}
 $("gq").addEventListener("input",gsRender);$("gq").addEventListener("input",()=>{const v=$("gq").value.trim();if(v.length>=2)try{thLater("tim",v,2500)}catch(e){}});$("gq").addEventListener("focus",()=>{if($("gq").value.trim())gsRender()});
@@ -1765,7 +1771,7 @@ $("gsChips").innerHTML=(h=>`<div class="gs-rail">${h}</div>`)(GCHIP.map(([l,q])=
     if(g==="sua"){glide($("s1"),-70);return;}
     const sv=g==="fid"?"faceid":g,cur=S[i].querySelector(".am"),nm=cur&&cur.textContent;let found=null;
     for(const [ser,list] of Object.entries(BR.iphone.series))list.forEach((m,mi)=>{if(m.n===nm)found=[ser,mi]});
-    st.b="iphone";[st.ser,st.mi]=found||["14 – 15",0];st.pick=true;st.t=0;st.s=sv;$("q").value="";
+    st.b="iphone";[st.ser,st.mi]=found||["14 – 15",0];st.pick=true;st.chon=!!found;st.t=0;st.s=sv;$("q").value="";
     document.querySelectorAll(".brand").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k==="iphone"));renderFrom(0);
     setTimeout(()=>glide($("s4"),-70),120);});
   go(0);tick();})();
@@ -1848,7 +1854,7 @@ function mixC(a,b){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));try{co
 function tmLabel(c,picked){const lab=$("tmPv").querySelector(".pv-color");if(!lab)return;lab.querySelector("i").style.background=c[2];lab.querySelector("span").textContent=picked?"Màu máy: "+c[1]:c[1];lab.classList.toggle("picked",picked);}
 function tmPvImg(i){if(!tpv.g)return;const all=IMG[tpv.g],c=all[Math.min(i,all.length-1)],el=$("tmPv");
   const imgs=el.querySelectorAll(".pv-stage img");if(imgs.length<2)return;const next=imgs[1-tpv.front],cur=imgs[tpv.front];
-  next.alt=`${tpv.m.n} màu ${c[1]}`;next.onload=()=>{next.classList.remove("off");cur.classList.add("off");};next.src=imgSrc(tpv.g,c[0]);tpv.front=1-tpv.front;}
+  next.alt=`${tpv.m.n} màu ${c[1]}`;next.src=imgSrc(tpv.g,c[0]);tpv.front=1-tpv.front;const id=tpv.id=(tpv.id||0)+1;next.decode().catch(()=>{}).then(()=>{if(id!==tpv.id)return;next.classList.remove("off");cur.classList.add("off")});}
 $("tmPv").addEventListener("click",e=>{const d=e.target.closest(".dot");if(!d)return;clearInterval(tpv.timer);const i=+d.dataset.i,c=tpv.cols[i];
   tm.col=c[1];if(tpv.g&&IMG[tpv.g].length>1)tmPvImg(i);tmGlow(c[2]);tmLabel(c,true);
   $("tmPv").querySelectorAll(".dot").forEach((x,k)=>x.setAttribute("aria-pressed",k===i));tmResult();});
@@ -1971,7 +1977,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="ao-moi.js?v=2"></script>
+<script src="ao-moi.js?v=3"></script>
 
 </body>
 </html>

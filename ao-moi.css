@@ -1,7 +1,7 @@
 /* Áo mới trắng xanh. Đè lên phần <style> cũ trong index.html */
 :root{--bg:#f2f7ff;--surface:#fff;--ink:#08264a;--muted:#4c6482;--line:#d6e4f7;--soft:#e4efff;--accent:#0a5cff;--accent-ink:#fff;--hero:#08264a;--hero-ink:#eaf3ff;--hot:#e5484d;
  --phong:radial-gradient(78% 52% at 50% 57%,#fff 0,#f1f7ff 30%,#b9d8ff 54%,#5c9ff0 78%,#1f66cc 100%);color-scheme:light}
-body{background:linear-gradient(#f8fbff,#eaf3ff 60%,#f8fbff) fixed,var(--bg)}
+body{background:var(--bg)}
 html.snap{scroll-snap-type:y mandatory}
 .snp{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
 /* đầu trang */
@@ -59,7 +59,7 @@ body.mua #bungHop{display:none}
 #bung .bung-luoi{padding:56px max(10px,calc(50% - 520px)) 14px}#bung .bung-luoi h3{color:#fff;text-shadow:0 2px 12px #062350}
 #bung .bung-nut{display:none}#bung .bung-o li{color:var(--ink);cursor:pointer;transition:box-shadow .3s}
 #bung .bung-o li.chon{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--accent)}#bung .bung-o strong{color:var(--accent)}
-@media(max-width:700px){#bung .bung-o p{padding:4px 3px 6px}}
+@media(max-width:700px){#bung .n{padding:4px 8px;border-radius:10px}#bung .n b{font-size:13px}#bung .n em.loai{font-size:12px}#bung .n strong{font-size:14.5px}#bung .bung-o p{padding:4px 3px 6px}}
 
 /* Ảnh linh kiện trong ô chọn loại: màn rộng cũng thu gọn như điện thoại */
 .type .cu-ph{display:flex;align-items:center;justify-content:center;height:110px;margin:2px auto 6px}
@@ -72,7 +72,10 @@ body.mua #bungHop{display:none}
 .models.gon{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}
 .models.gon>.model{grid-column:span 2}.models.gon>.pho:nth-child(5){grid-column:2/span 2}
 .models.gon>.pho{order:0;border-radius:14px;padding:9px 3px 8px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(.74rem,3.1vw,.95rem);font-weight:700;line-height:1.15;background:var(--surface)}
-.models.gon>.pho img{height:clamp(66px,18vw,104px);width:auto;max-width:100%;object-fit:contain}
+.hai{position:relative;display:block;width:100%;height:clamp(66px,18vw,104px)}
+.hai img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .7s}.hai img+img{opacity:0}
+/* chưa chọn đời máy thì chưa hiện ảnh máy và phần giá */
+.chua-chon :is(.pv-hop,#s3,#s4){display:none}.pv-stage img{transition:opacity .8s!important;transform:none!important}
 .models.gon>.pho[aria-pressed="true"]{background:var(--accent);color:#fff}
 .them-may{grid-column:1/-1;min-height:50px;border:1.5px solid var(--accent);border-radius:14px;background:#eaf3ff;color:#0a4bd0;font:800 1rem var(--f-body);cursor:pointer}
 .them-may::after{content:"";display:inline-block;width:9px;height:9px;margin-left:10px;border:solid;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .25s}
@@ -86,21 +89,45 @@ body.mua #bungHop{display:none}
 #bung .bung-dau>i{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 8px;border-radius:12px;background:var(--accent);font:800 1.05rem var(--f-body)}
 #bung .n{pointer-events:auto;cursor:pointer}#bung .bung-san{cursor:pointer}
 .bung-bam{position:absolute;z-index:3;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:max-content;max-width:92%;padding:9px 16px;border-radius:99px;background:#fff;color:#0a4bd0;font-weight:700;font-size:.9rem;opacity:0;pointer-events:none}
-/* ô thông tin */
+/* ô thông tin: vừa một màn điện thoại, nền có chiều sâu (giữa sáng, rìa tối, sàn sáng dưới món) */
 html.co-o{overflow:hidden}
-#oMon{border:0;padding:0;margin:auto;width:min(560px,100%);max-width:100%;max-height:min(88dvh,860px);border-radius:24px;background:#f2f7ff;color:var(--ink);overflow:hidden}
-#oMon[open]{display:flex;flex-direction:column;animation:omLen .28s cubic-bezier(.2,.9,.3,1)}
-#oMon::backdrop{background:#041633b3}
+#oMon{border:0;padding:0;margin:auto;width:min(520px,100%);max-width:100%;height:min(94dvh,760px);max-height:none;border-radius:26px;color:#fff;overflow:hidden;background:radial-gradient(70% 34% at 50% 36%,#9fd0ff 0,#4b95ee 26%,#1a5cc0 55%,#0a3377 80%,#051d44 100%);box-shadow:0 30px 80px #02102a}
+#oMon[open]{display:flex;flex-direction:column;animation:omLen .3s cubic-bezier(.2,.9,.3,1)}
+#oMon::backdrop{background:#041633c7}
 @keyframes omLen{from{transform:translateY(60px);opacity:0}}
-#oMon>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 12px;background:#fff;border-bottom:1px solid var(--line)}
-#oMon h3{margin:0;font-size:1.3rem;line-height:1.2}#oMon header p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
-.om-x{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#e4efff;color:#08264a;font:700 1.1rem var(--f-body);cursor:pointer}
-.om-than{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
-.om-than>*{flex:none;margin:0!important;width:100%;max-width:none}.om-than.gia-truoc #stage4{order:2}
-.om-than .types{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))!important;gap:8px;margin:0}
-.om-than .type .tick{display:none}.om-than .type .q{flex-wrap:wrap;justify-content:center}.om-than .type{grid-column:auto!important;max-width:none!important;margin:0!important;left:auto!important;transform:none!important;justify-self:stretch!important;width:auto!important;animation:none!important;opacity:1;width:auto;padding:12px 8px;border-radius:14px;min-height:0}
-.om-than .type :is(.cu-ph,.scr,.td,.tp-o,.tp-tag),.om-than .type .tb{display:none}
-.om-than .type .tn{font-size:.92rem}.om-than .type .tp{font-size:1.02rem}
-@media(max-width:600px){#oMon{margin:auto 0 0;width:100%;border-radius:24px 24px 0 0}}
+#oMon>header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 8px 16px;background:linear-gradient(#06245a,#06245a00)}
+#oMon header h3{margin:0;font-size:1.3rem;line-height:1.15}#oMon header p{margin:1px 0 0;color:#cfe4ff;font-size:.9rem}
+.om-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff26;color:#fff;font:700 1.05rem var(--f-body);cursor:pointer}
+.om-than{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.om-chon{flex:none;display:grid;grid-template-columns:repeat(var(--cot,3),minmax(0,1fr));gap:7px}.om-chon[hidden]{display:none}
+.om-chon[data-n="2"]{--cot:2}.om-chon[data-n="4"],.om-chon[data-n="8"]{--cot:4}
+.om-chon button{min-width:0;min-height:52px;border:0;border-radius:13px;padding:6px 3px;background:#fffffff0;color:#08264a;font:600 .8rem/1.2 var(--f-body);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 8px 16px -9px #031634}
+.om-chon button b{font-weight:700;text-wrap:balance}.om-chon button span{color:#0a4bd0;font-weight:800;font-size:.82rem;white-space:nowrap}
+.om-chon button img{height:44px;width:80%;object-fit:contain}.om-chon button img.kin{width:calc(100% - 6px);height:54px;object-fit:cover;border-radius:9px}
+.om-chon button[aria-pressed="true"]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent),0 10px 20px -8px #031634}
+.om-than.main .om-chon button span{font-size:.7rem;letter-spacing:-.03em}.om-than.main .om-chon button b{font-size:.76rem}
+.om-than #stage4{display:none}.om-than.khac #stage4{display:block}.om-than.khac{overflow-y:auto}
+.om-than #result{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:5px;margin:0;padding:0;max-width:none;width:100%;border-radius:0;background:none;overflow:visible;animation:none}
+.om-than #result[hidden]{display:none}.om-than #result::before{display:none}
+.om-than #result>*{flex:none;margin:0}
+.om-than :is(.rl,.rm,.tmp,.pin-code){display:none}
+.om-than .big{position:relative;flex:1 1 0!important;min-height:0;width:100%!important;height:auto!important;display:flex;align-items:center;justify-content:center}
+/* sàn: vệt sáng và bóng đổ dưới món */
+.om-than .big::before{content:"";position:absolute;left:50%;bottom:0;width:86%;height:30%;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#04163399 0,#0416334d 45%,#0416330a 80%,transparent)}
+.om-anh img{position:absolute;inset:4px 0 7%;margin:auto;max-width:78%;max-height:calc(100% - 4px - 7%);height:auto;width:auto;object-fit:contain;transition:opacity .7s;filter:drop-shadow(0 14px 12px #03163180)}
+.om-anh img+img:not([src]){opacity:0}
+.om-than .big>svg{height:100%;max-height:120px;width:auto;position:relative}
+.om-than.main .big{display:none}.om-than.main #result{justify-content:space-evenly}
+.om-than #result h3{font-size:1.08rem;line-height:1.2;text-shadow:0 1px 6px #052050}
+.om-than .price{font-size:2.15rem}.om-than .price.na{font-size:1.5rem}.om-than .r-old{font-size:.9rem;color:#d5e8ff}
+.om-than .facts{width:100%;max-width:440px;gap:8px}.om-than .fact{padding:6px 8px;border-radius:12px;background:#ffffff24}.om-than .fact .k{font-size:.72rem;color:#d5e8ff}.om-than .fact .v{font-size:.98rem}
+.om-than .giftline{padding:4px 12px;font-size:.78rem;box-shadow:none;animation:none}
+.om-than .rdesc{font-size:.84rem;line-height:1.35;color:#e6f1ff;max-width:none}
+.om-than .r-cta{width:100%;max-width:440px;gap:7px}.om-than .r-cta .btn{min-height:46px;padding:8px;animation:none}.om-than .r-cta .btn-ghost{min-height:34px;padding:4px;font-size:.82rem;color:#fff}
+.om-than.khac form{margin:0;color:var(--ink)}
+@media(max-width:600px){#oMon{margin:auto 0 0;width:100%;height:min(94dvh,740px);border-radius:26px 26px 0 0}}
+@media(max-height:620px){.om-than .rdesc{display:none}}
 @media(prefers-reduced-motion:reduce){#oMon[open]{animation:none}}
+/* khuất màn hình thì hiệu ứng lặp nghỉ, dành máy cho phần đang lướt */
+.nghi,.nghi::before,.nghi::after,.nghi *,.nghi *::before,.nghi *::after,.trong-bung :is(.fabs,.updating,.gs) *,.trong-bung :is(.fabs,.updating,.gs) *::before,.trong-bung :is(.fabs,.updating,.gs) *::after,html.co-o main *,html.co-o main *::before,html.co-o main *::after{animation-play-state:paused!important}
 #m3dAnh{-webkit-mask:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
