@@ -7,7 +7,7 @@ body{background:var(--bg)}
 html.snap{scroll-snap-type:y mandatory}
 .snp{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
 /* đầu trang */
-.hero{height:calc(var(--hv,1svh)*485);background:#fff}
+.hero{height:calc(var(--hv,1svh)*310);background:#fff}
 .hero.static{height:calc(var(--hv,1svh)*100)}
 .stage,.hero.static .stage{position:sticky;top:0;display:block;padding:0;height:calc(var(--hv,1svh)*100);min-height:0;overflow:hidden;background:var(--phong);text-align:center}
 /* biển hiệu đen: logo có chỗ riêng, mép chéo theo nét chữ T, viền cam */
