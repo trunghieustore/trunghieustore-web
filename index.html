@@ -1179,6 +1179,7 @@ function types0(b,m,s){
   const T=(n,p,q,bh,t,d,from,na)=>({n,p:p==null||Number.isNaN(p)?null:p,q,bh,t,d,from,na});
   if(s==="man"){
     if(k==="ip"){
+      if(m.n==="iPhone Duo")return [T("Màn gập trong",null,3,"6 tháng","1–2 giờ","Màn gập lớn bên trong, máy mở ra là thấy. Hư khi sọc, đen, liệt cảm ứng hoặc nứt ở nếp gấp."),T("Màn ngoài",null,2,"6 tháng","45–60 phút","Màn nhỏ bên ngoài, dùng khi gập máy. Thay riêng, không đụng tới màn gập trong.")];
       if(m.lcd)return [T("Màn LCD thay thế",OVR[m.n]?.lcd??(Z&&r50(Z*.5)),2,"6 tháng","30–45 phút","Màn LCD loại tốt, màu hiển thị ổn, giá dễ chịu."),
                        T("Màn zin tháo máy",OVR[m.n]?.zin??Z,3,"6 tháng","30–45 phút","Màn Apple chính hãng tháo máy. Giữ True Tone, màu và cảm ứng như nguyên bản.")];
       return [T("Màn LCD",OVR[m.n]?.lcd??MKT[m.n]?.[1]??(Z&&Math.max(350,r50(Z*.25))),1,"6 tháng","30–45 phút","Loại rẻ nhất. Viền dày hơn một chút, màu nhạt hơn và hao pin hơn OLED."),
@@ -2030,7 +2031,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="ao-moi.js?v=21"></script>
+<script src="ao-moi.js?v=22"></script>
 
 </body>
 </html>
