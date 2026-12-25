@@ -3,7 +3,7 @@
 (()=>{
 const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V=window.AOV||"";
 const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r,ms));
-let snapOff=0;const nhaSnap=(ms=1800)=>{snapOff=performance.now()+ms;el.classList.remove("snap")};
+let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
 {const g=glide;glide=(t,...a)=>{if(CHO&&st.chon&&t===$("s3"))return moDv(CHO);if(!st.chon&&(t===$("s3")||t===$("s4")||t===$("result")))t=$("s2");if(coBung()){if(t===$("s4")||t===$("result"))return moMon();if(t===$("s3"))return chayBung()}nhaSnap(1000);g(t,...a)}}
 /* logo: chờ ảnh giải mã xong mới bật ra, dấu TL trước, chữ tràn ra sau. Phần 3D đợi logo chạy xong mới tải */
@@ -93,16 +93,16 @@ const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",m=mayTen(DL[ma].ten,b),d=n=
   o.man=L("man").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"man",t:i,mau:"man",lk:pad?anhIpad(t.n,m.n)||d("den"):d(MANLO.has(ma)&&!/zin/i.test(t.n)?"manlk":/zin/i.test(t.n)?"manzin":/OLED/i.test(t.n)?"manoled":ma==="iphone-air"?"manoled":"manlcd")}));
   o.pin=L("pin").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"pin",t:i,anh:d("pin")}));
   o.lung=loc([M("lung",/./,"Kính lưng","",{mau:"lung"})]);
-  if(pad)o.lung=[{ten:"Vỏ lưng",gia:"Liên hệ",s:"vo",t:0,mau:"lung"}];
-  const tr=pad?/^$/:/trong|mic/i,mic=M("loa",tr,"Mic",d("mic")),trong=M("loa",tr,"Loa trong",d(co.loatrong?"loatrong":"rung")),rung=M("loa",tr,"Rung",d("rung"));
-  o.sac=loc([M("sac",/./,"Chân sạc",d("sac")),mic]);
+  if(pad)o.lung=loc([M("vo",/./,"Vỏ lưng","",{mau:"lung"})]);
+  const tr=pad?/^$/:/trong|mic/i,mic=M("loa",tr,"Mic","bung/anh/benh/mic-1.webp",{anh2:"bung/anh/benh/mic-2.webp",mo:"Chỉ thay con mic rời, giữ nguyên cáp sạc của máy nên giá nhẹ. Nếu cáp sạc hư thì thay nguyên cáp sạc, đã gồm luôn mic."}),trong=M("loa",tr,"Loa trong",d(co.loatrong?"loatrong":"rung")),rung=M("loa",tr,"Rung",d("rung"));
+  o.sac=loc([M("sac",/./,"Chân sạc",d("sac"))]); /* cáp sạc thay nguyên cáp, gồm luôn mic. Mic rời nằm bên loa, rung */
   o.cam=loc([M("cam",/camera sau/i,"Camera sau",d("cam")),M("cam",/camera trước/i,"Camera trước",d("face")),M("cam",/kính camera/i,"Kính camera",d(pad?"cam":"kinhcam"))]);
   o.loa=loc([pad?M("loa",/./,"Loa, mic",d("loa")):M("loa",/loa ngoài/i,"Loa ngoài",d("loa")),trong,rung,mic]);
-  o.rung=loc([rung,o.loa[0],trong,mic]);o.loa.quay=o.rung.quay=2; /* trên lưới mỗi ô nhảy hai món đầu để các ô không hiện trùng nhau, bấm vào thì đủ */
+  o.rung=loc([rung,mic,o.loa[0],trong]);o.loa.quay=o.rung.quay=2; /* trên lưới mỗi ô nhảy hai món đầu để các ô không hiện trùng nhau, bấm vào thì đủ */
   o.face=m.fid&&FID[m.fid]?["Face ID","Lỗi hồng ngoại"].map((ten,i)=>{const p=FID[m.fid][1][i];return{ten,gia:p==null?"Liên hệ":"từ "+vnd(p)+"đ",s:"faceid",t:0,p,anh:d("face")}}):[o.cam[1]];
   const bo=pad?/M4|M5|Air.*M[23]/.test(m.n)?"pm4":/Pro.*20(18|2\d)/.test(m.n)?"p18":/mini [67]/.test(m.n)?"p17":/Air [45]$|Gen 1[01]/.test(m.n)?"p14":/Air 3|mini 5|Gen [89]/.test(m.n)?"p12":"p10":MA_BENH.find(([r])=>r.test(m.n.replace("iPhone ","")))?.[1]||"14";
   o.main=loc([[/Lỗi cơ bản/,"Lỗi nhẹ"],[/Hư IC/,"Hư IC"],[/Mất sóng/,"Mất sóng"],[/Mất wifi/,"Mất wifi"],[/Không lên nguồn/,"Mất nguồn"],[/tắt nguồn/,"Nóng, tự tắt"],[/ổ cứng/,"Ổ cứng"],[/Treo logo/,"Treo táo"]].map(([r,t],i)=>M("main",r,t,`bung/anh/benh/${bo}-${i}.webp`,{kin:1})));
-  o.epkinh=loc([M("epkinh",/ép kính/i,"",d("den")),M("epkinh",/cảm ứng/i,"",d("man"))]);
+  o.epkinh=loc([M("epkinh",/ép kính/i,"",d("den"),{ek:1}),M("epkinh",/cảm ứng/i,"",d("man"))]);
   o.nuoc=L("nuoc").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"nuoc",t:i}));
   o.nut=L("nut").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"nut",t:i,anh:d(co.nut||pad?"nut":DL[ma].long?"long":"main")}));
   o.vo=loc([DL[ma].long?M("vo",/./,"Thay vỏ",d("long")):M("vo",/./,"Thay vỏ","",{mau:"lung"})]);
@@ -122,14 +122,23 @@ let oN=null,oJ=0,oG="",oT=0;
 const doiMuc=j=>{oJ=j;const x=oN[j];st.s=x.s;st.t=x.t;[...chon.children].forEach((b,i)=>b.setAttribute("aria-pressed",i===j));renderResult(true)};
 /* phần giá vẽ xong thì thay ảnh thật đúng món, đúng bệnh; lưng và màn đổi màu theo máy */
 /* hình lấy phần chỗ còn lại của màn hình (màn hình thì luôn to để thấy khác nhau giữa các loại), nút gọi và Zalo dính ở đáy ô */
-const vuaMan=()=>{const r=$("result"),b=r.querySelector(".big"),m=r.querySelector(".tang")||r.querySelector(".facts"),c=r.querySelector(".r-cta");if(!b||!m||!c||!than.clientHeight)return;b.style.setProperty("--cao","0px");const du=than.clientHeight-(m.getBoundingClientRect().bottom-than.getBoundingClientRect().top+than.scrollTop)-c.offsetHeight-44;b.style.setProperty("--cao",than.classList.contains("main")?"0px":Math.max(oG==="man"?224:140,Math.min(320,du))+"px")};
+const vuaMan=()=>{const r=$("result"),b=r.querySelector(".big"),m=r.querySelector(".tang")||r.querySelector(".facts"),c=r.querySelector(".r-cta");if(!b||!m||!c||!than.clientHeight)return;b.style.setProperty("--cao","0px");const du=than.clientHeight-(m.getBoundingClientRect().bottom-than.getBoundingClientRect().top+than.scrollTop)-c.offsetHeight-44;b.style.setProperty("--cao",than.classList.contains("main")?"0px":Math.max(oG==="man"?224:oN?.[oJ]?.ek?264:140,Math.min(320,du))+"px")};
 addEventListener("resize",()=>{if(om.open)vuaMan()});
+/* ép kính: máy bể kính, gỡ kính cũ, dán kính mới, màn sáng lại như mới. Toàn ảnh thật của đúng đời máy, chỉ trượt và mờ dần, chạy lặp lại */
+const EKB=["Kính bị bể","Gỡ kính cũ","Dán kính mới","Sáng như mới"];
+const veEk=(big,ma)=>{const u=n=>`bung/anh/${ma}/${n}.webp`,ten=model().n;big.className="big om-anh ek "+hangMa(ma);
+  big.innerHTML=`<div class="ek-may${/1[27]-pro/.test(ma)?" toi":""}" style="aspect-ratio:${hangMa(ma)==="ipad"?.72:.49}"><img src="${u("den")}" alt="Ép kính ${ten}"><img class="ek-sang" src="${u(/17-pro/.test(ma)?"man-cosmicorange":"man")}" alt=""><div class="ek-cu"><img src="${u("kinh")}" alt=""><i style="-webkit-mask-image:url(${u("den")});mask-image:url(${u("den")})"><img src="bung/anh/benh/kinh-be.webp" alt=""></i></div><img class="ek-moi" src="${u("kinh")}" alt=""><i class="ek-loe" style="-webkit-mask-image:url(${u("den")});mask-image:url(${u("den")})"></i></div><ol class="ek-buoc" aria-hidden="true">${EKB.map(b=>`<li>${b}</li>`).join("")}</ol>`;
+  /* đủ ảnh, máy bay vào ô xong rồi mới chạy, nên không có lúc nào thiếu lớp */
+  const may=big.firstChild,goc=may.firstChild,cao=()=>{if(goc.naturalWidth)may.style.aspectRatio=goc.naturalWidth/goc.naturalHeight};cao();goc.addEventListener("load",cao);
+  const cho=new Promise(r=>setTimeout(r,om.open?150:1000));Promise.all([cho,...[...big.querySelectorAll("img")].map(i=>i.decode().catch(()=>{}))]).then(()=>big.isConnected&&big.classList.add("chay"))};
 const veO=()=>{clearInterval(oT);if(!oN)return;const x=oN[oJ],ma=maCua(),r=$("result"),big=r.querySelector(".big");om.querySelector("h3").textContent=NHN[oG]||x.ten;
   r.querySelector("h3").textContent=x.ten;
   {const cu=r.querySelector(".lydo"),moi=lyDo(x.s,x.ten)||lyDo(x.s,types(st.b,model(),x.s)[x.t]?.n||"");if(cu&&moi)cu.outerHTML=moi}
   {const c=r.querySelector("#copyq"),l=r.querySelector(".lydo");if(c&&l)l.after(c);const d=r.querySelector(".rdesc"),f=r.querySelector(".facts");if(d&&f)f.before(d)}
   if(x.p!==undefined&&oJ){const p=r.querySelector(".price");p.classList.toggle("na",x.p==null);p.innerHTML=x.p==null?"Liên hệ báo giá":`<small>từ </small>${vnd(x.p)}<small> đ</small>`;const c=r.querySelector(".r-old");if(c&&x.p==null)c.remove();else if(c)c.innerHTML=`<s>${vnd(oldP(x.p,model().n+x.ten))} đ</s><b>Giảm ${offOf(x.p,model().n+x.ten)}%</b>`}
-  const ds=x.mau?anhMau(ma,x.mau):x.anh?[x.anh]:null;if(!ds)return;
+  if(x.mo){const d=r.querySelector(".rdesc");if(d)d.textContent=x.mo}
+  if(x.ek)return veEk(big,ma);
+  const ds=x.mau?anhMau(ma,x.mau):x.anh?[x.anh,...(x.anh2?[x.anh2]:[])]:null;if(!ds)return;
   if(x.lk){big.className="big om-anh doi";big.innerHTML=`<figure><span><img src="${ds[0]}" alt="${model().n}"><img alt=""></span><figcaption>Máy của bạn</figcaption></figure><figure><span><img src="${x.lk}" alt="${x.ten} ${model().n}"></span><figcaption>${x.ten}</figcaption></figure>`}else{  big.className="big om-anh"+(x.kin?" kin":"");big.innerHTML=`<img src="${ds[0]}" alt="${x.ten} ${model().n}"><img alt="">`}
   if(ds.length>1&&motionOK){let i=0,f=0;const im=x.lk?big.querySelectorAll("figure:first-child img"):big.children;oT=setInterval(async()=>{i=(i+1)%ds.length;const n=im[1-f],c=im[f];n.src=ds[i];await n.decode().catch(()=>{});n.style.opacity=1;c.style.opacity=0;f=1-f},2100)}};
 {const f=renderResult;renderResult=p=>{f(p);if(oN){veO();if(om.open)vuaMan()}}}
@@ -208,19 +217,30 @@ addEventListener("scroll",()=>{luotLuc=performance.now()},{passive:true});
   document.querySelectorAll("body>:not(script,style,link,dialog,main,.fabs,.updating),main>*,.gs>*").forEach(x=>{if(getComputedStyle(x).position!=="fixed")io.observe(x)});io.observe($("brandline"))}
 
 /* ===== Lướt: chọn cảnh + nấc dừng ===== */
-let tk=0,nghiS=0;
+let tk=0,nghiS=0,vuotLen=false,tay=0,tDung=0;
+/* mỗi cú vuốt lên chỉ lùi một chặng: bảng giá, rồi linh kiện bung, rồi máy nguyên. san là chặng thấp nhất cú vuốt này được lùi tới.
+   Trang có lỡ trôi quá thì hình vẫn đứng ở chặng đó, trang dừng xong mới dời vị trí về cho khớp. Khối đang ghim nên dời không ai thấy */
+const uBung=()=>-bh.getBoundingClientRect().top/(stage.offsetHeight*BUOC);
+const veNac=()=>{if(tay||!san||el.classList.contains("co-o"))return;const u=uBung(),lech=u<bn-.12;if(!lech||!hienBung())return;
+  el.classList.remove("snap");snapOff=performance.now()+(u<-.02?900:200);scrollTo({top:bh.getBoundingClientRect().top+scrollY+bn*stage.offsetHeight*BUOC,behavior:u<-.02?"smooth":"instant"})};
 const luot=()=>{tk=0;if(el.classList.contains("co-o"))return;const y=scrollY,H=innerHeight,hv=stage.offsetHeight||H,b=hv*BUOC;
   if(!heroLite){const ut=y/b;let n=Math.max(0,step);while(n<CUOI&&ut>n+.35)n++;while(n>0&&ut<n-.65)n--;if(y<hero.offsetHeight+H)datCanh(n)}
   $("minihead").classList.toggle("show",step>0||y>hv*.5);
   document.body.classList.toggle("o-dau0",y<hero.offsetHeight-H*.35);document.body.classList.toggle("o-dau",!heroLite&&y>b*.4&&y<hero.offsetHeight-H*.35);
   let trong=false,cuoi=!heroLite&&y>=NAN*b-3&&y<hero.offsetHeight,vung=!heroLite&&y<hero.offsetHeight-4;
-  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/b;/* đo theo đúng khoảng cách nấc dừng: innerHeight của iPhone to ra khi thanh địa chỉ thu lại, đo theo nó thì không bao giờ tới nấc cuối */trong=t<H*.4&&t+cao>H*.45;while(bn<2&&u>bn+.35)bn++;while(bn>0&&u<bn-.65)bn--;vung=vung||(t<H*.22&&t+cao>H-6);cuoi=cuoi||((u>=1.97||(nghiS&&bn===2))&&t+cao>4)}
+  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/b;/* đo theo đúng khoảng cách nấc dừng: innerHeight của iPhone to ra khi thanh địa chỉ thu lại, đo theo nó thì không bao giờ tới nấc cuối */trong=t<H*.4&&t+cao>H*.45;while(bn<2&&u>bn+.35)bn++;while(bn>san&&u<bn-.65)bn--;if(san&&!tay){clearTimeout(tDung);tDung=setTimeout(veNac,240)}vung=vung||(t<H*.22&&t+cao>H-6&&!vuotLen);cuoi=cuoi||((u>=1.97||(nghiS&&bn===2))&&t+cao>4)}
   /* đứng ở nấc cuối một nhịp thì thả nấc, vuốt nhẹ cũng qua được phần dưới */
   if(!cuoi)nghiS=0;else if(!nghiS){nghiS=performance.now();setTimeout(xin,680)}else if(performance.now()-nghiS>650)vung=false;
   document.body.classList.toggle("trong-bung",trong);
   const sn=cham&&motionOK&&vung&&performance.now()>snapOff;if(sn!==el.classList.contains("snap"))el.classList.toggle("snap",sn)};
 /* đang ở bảng giá mà khách đặt tay lướt tiếp thì thả nấc liền, không giữ khách lại */
 addEventListener("touchstart",()=>{if(hienBung()&&bn===2&&-bh.getBoundingClientRect().top>=stage.offsetHeight*BUOC*1.9)el.classList.remove("snap")},{passive:true});
+/* đứng ở máy nguyên mà vuốt lên lại thì thả nấc: nấc phía trên nằm tận đầu trang, còn giữ nấc là trang bắn vượt cả phần chọn máy */
+let chY=0,oDau=false;
+addEventListener("touchstart",e=>{vuotLen=false;chY=e.touches[0].clientY;oDau=hienBung()&&uBung()<.35&&bn===0},{passive:true});
+addEventListener("touchstart",()=>{clearTimeout(tDung);tay=0;if(san)veNac();tay=1;san=0},{passive:true});
+for(const n of["touchend","touchcancel"])addEventListener(n,e=>{if(e.touches.length)return;tay=0;if(san){clearTimeout(tDung);tDung=setTimeout(veNac,240)}},{passive:true});
+addEventListener("touchmove",e=>{if(!san&&bn&&hienBung()&&!el.classList.contains("co-o")&&e.touches[0].clientY-chY>3)san=uBung()>2.45?2:bn-1;if(!oDau)return;const d=e.touches[0].clientY-chY;if(Math.abs(d)<3)return;if(d>0!==vuotLen){vuotLen=d>0;if(vuotLen)el.classList.remove("snap");else xin()}},{passive:true});
 const xin=()=>{if(!tk)tk=requestAnimationFrame(luot)};
 addEventListener("scroll",xin,{passive:true});addEventListener("resize",()=>{datAnh();xin()});
  
@@ -246,7 +266,7 @@ x3.addEventListener("close",()=>{el.classList.remove("co-o");x3.classList.remove
 x3.addEventListener("click",e=>{if(e.target===x3||e.target.closest(".om-x"))x3.close()});
 $("sskip").addEventListener("click",mo3);if(heroLite)$("sskip").hidden=true;
 /* nút ba gạch: bung ra mọi dịch vụ. Mỗi dòng: tên, dịch vụ, nhóm món, tên món trong nhóm, ảnh thật */
-const LK="bung/anh/iphone-15-pro-max/",DV=[["Thay linh kiện",[["Thay màn hình","man","man",/./,LK+"manzin.webp"],["Thay pin","pin","pin",/./,LK+"pin.webp"],["Thay kính lưng","lung","lung",/./,LK+"lung-naturaltitanium.webp"],["Camera sau","cam","cam",/camera sau/i,LK+"cam.webp"],["Camera trước","cam","cam",/camera trước/i,LK+"face.webp"],["Kính camera","cam","cam",/kính camera/i,LK+"kinhcam.webp"],["Chân sạc","sac","sac",/sạc/i,LK+"sac.webp"],["Loa ngoài","loa","loa",/loa ngoài|^loa, mic/i,LK+"loa.webp"],["Loa trong","loa","loa",/loa trong|^loa, mic/i,LK+"loatrong.webp"],["Mic","loa","loa",/mic/i,LK+"mic.webp"],["Rung","loa","loa",/rung/i,LK+"rung.webp"],["Nút nguồn, âm lượng, đèn flash","nut","nut",/./,LK+"nut.webp"],["Thay vỏ","vo","vo",/./,LK+"long.webp"]]],
+const LK="bung/anh/iphone-15-pro-max/",DV=[["Thay linh kiện",[["Thay màn hình","man","man",/./,LK+"manzin.webp"],["Thay pin","pin","pin",/./,LK+"pin.webp"],["Thay kính lưng","lung","lung",/./,LK+"lung-naturaltitanium.webp"],["Camera sau","cam","cam",/camera sau/i,LK+"cam.webp"],["Camera trước","cam","cam",/camera trước/i,LK+"face.webp"],["Kính camera","cam","cam",/kính camera/i,LK+"kinhcam.webp"],["Chân sạc","sac","sac",/sạc/i,LK+"sac.webp"],["Loa ngoài","loa","loa",/loa ngoài|^loa, mic/i,LK+"loa.webp"],["Loa trong","loa","loa",/loa trong|^loa, mic/i,LK+"loatrong.webp"],["Mic","loa","loa",/mic/i,"bung/anh/benh/mic-1.webp"],["Rung","loa","loa",/rung/i,LK+"rung.webp"],["Nút nguồn, âm lượng, đèn flash","nut","nut",/./,LK+"nut.webp"],["Thay vỏ","vo","vo",/./,LK+"long.webp"]]],
  ["Ép kính, sửa Face ID, sửa main",[["Ép kính màn hình","epkinh","epkinh",/ép kính/i,LK+"den.webp"],["Ép cảm ứng","epkinh","epkinh",/cảm ứng/i,LK+"man.webp"],["Sửa Face ID","faceid","face",/face/i,LK+"face.webp"],...[["Lỗi nhẹ trên main",/lỗi (nhẹ|cơ bản)/i],["Hư IC",/hư ic/i],["Mất sóng",/mất sóng/i],["Mất wifi",/wifi/i],["Mất nguồn",/nguồn$/i],["Nóng, tự tắt nguồn",/tắt/i],["Lỗi ổ cứng",/ổ cứng/i],["Treo táo",/treo/i]].map(([t,r],i)=>[t,"main","main",r,`bung/anh/benh/15-${i}.webp`]),["Máy vào nước","nuoc","nuoc",/./,LK+"main.webp"],["Lỗi khác","khac","khac",/./,""]]]];
 /* bảng giá mọi đời máy: mỗi bảng một dịch vụ, mỗi cột một loại [tên cột, loại nào]. Giá đọc thẳng từ types() nên đã gồm giá anh sửa ở /quan-tri */
 const BGIA=[["man","Màn hình","man",[["Màn LCD",/^màn lcd(?!.*lô)/i],["Màn OLED",/oled/i],["Zin tháo máy",/zin/i],["Kính cảm ứng",/^(ép kính|thay) cảm ứng/i],["Cả bộ màn",/nguyên bộ|^thay màn lcd/i],["Màn thay thế",/lcd lô|loại tốt|màn phụ/i,[/màn phụ/i,"màn ngoài"]],["Chính hãng",/chính hãng|màn chính \(/i,[/màn chính \(/i,"màn gập"]]]],
@@ -259,8 +279,11 @@ const BGIA=[["man","Màn hình","man",[["Màn LCD",/^màn lcd(?!.*lô)/i],["Màn
  ["loa","Loa, mic, rung","loa",[["Loa ngoài",/loa ngoài/i],["Loa trong, mic, rung",/trong|^loa, mic/i]]],
  ["main1","Main: IC, nguồn, sóng","main",[["Lỗi nhẹ",/lỗi cơ bản/i],["Hư IC",/hư ic/i],["Mất nguồn",/không lên nguồn/i],["Mất sóng",/mất sóng/i]]],
  ["main2","Main: wifi, treo táo","main",[["Mất wifi",/mất wifi/i],["Treo táo",/treo/i],["Nóng, tự tắt",/tắt nguồn/i],["Lỗi ổ cứng",/ổ cứng/i]]],
+ ["vo","Thay vỏ","vo",[["Thay vỏ",/./]]],
  ["nuoc","Máy vào nước","nuoc",[["Sấy, vệ sinh",/sấy/i],["Xử lý main",/main/i]]],
  ["mua","Giá thu mua","mua",[["Máy đẹp"],["Trầy, móp"],["Xác sạch iCloud"],["Xác dính iCloud"]]]];
+/* bảng vỏ chỉ hiện khi anh đã ghi giá ở /quan-tri, chưa có giá nào thì không bày ra bảng toàn chữ Liên hệ */
+const dsBg=()=>BGIA.filter(k=>k[0]!=="vo"||hangBg(k).some(b=>Object.values(BR[b].series).some(l=>l.some(m=>!m.other&&services(b,m).includes("vo")&&types(b,m,"vo")[0]?.p!=null))));
 let bg=null; /* {k: bảng đang xem, b: hãng} */
 /* ghi gọn cho vừa cột: 1tr26, 760k */
 const chuGia=v=>{if(v<1000)return v+"k";const t=Math.floor(v/1000),d=Math.round((v%1000)/10);return d>99?t+1+"tr":t+"tr"+(d?String(d).padStart(2,"0").replace(/0$/,""):"")};
@@ -279,27 +302,28 @@ const bangBg=(k,b)=>{const[,,s,cots]=k,cot=(s==="faceid"?FID_COLS:cots.map(c=>c[
 const veBang=()=>{const k=BGIA.find(x=>x[0]===bg.k),hs=hangBg(k);if(!hs.includes(bg.b))bg.b=hs[0];const B=bangBg(k,bg.b),mua=k[0]==="mua",nh=n=>n.replace(/^(iPhone|Galaxy|vivo|Xiaomi|OPPO|Realme) (?=\S)/,"");
   mn.querySelector("#mnT").textContent=mua?"Giá thu mua":"Bảng giá "+k[1].toLowerCase().replace("face id","Face ID").replace(/\bic\b/,"IC").replace("main:","sửa main:");
   const than=mn.querySelector(".mn-than");
-  than.innerHTML=`<div class="bg-chon" role="group" aria-label="Chọn bảng giá">${BGIA.map(x=>`<button type="button" data-bg="${x[0]}" aria-pressed="${x===k}">${x[1]}</button>`).join("")}</div>
+  than.innerHTML=`<div class="bg-chon" role="group" aria-label="Chọn bảng giá">${dsBg().map(x=>`<button type="button" data-bg="${x[0]}" aria-pressed="${x===k}">${x[1]}</button>`).join("")}</div>
    <div class="bg-chon hang" role="group" aria-label="Chọn hãng">${hs.map(b=>`<button type="button" data-bh="${b}" aria-pressed="${b===bg.b}">${BR[b].n}</button>`).join("")}</div>
    <input class="bg-tim" type="search" placeholder="Tìm đời máy, ví dụ 13 Pro" aria-label="Tìm đời máy" autocomplete="off">
    <table class="bg-bang c${B.cot.length}"><thead><tr><th scope="col">Đời máy</th>${B.cot.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead>${B.hang.map(([t,o])=>`<tbody>${B.hang.length>1?`<tr class="nhom"><th colspan="${B.cot.length+1}" scope="colgroup">${bg.b==="iphone"?"iPhone "+t:t}</th></tr>`:""}${o.map(r=>`<tr data-ser="${r.ser}" data-mi="${r.mi}" data-n="${r.n}"><th scope="row"><button type="button">${nh(r.n)}</button></th>${r.g.map(t=>`<td>${oGia(t,t?.nho)||'<i aria-label="Không có">–</i>'}</td>`).join("")}</tr>`).join("")}</tbody>`).join("")}</table>
    <p class="bg-khong" hidden>Không thấy máy này, anh chị thử gõ tên khác.</p>
-   <p class="bg-ghi">${mua?"Máy cũ tính bản dung lượng thấp nhất. Xác tính máy vỡ màn, còn lên nguồn. Bấm vào máy để định giá theo tình trạng thật.":"Bấm vào máy để xem bảo hành và đặt sửa."}${B.het.length?` ${B.het.join(", ")} đang tạm hết hàng.`:""} Giá tham khảo.${mua?" Chưa thấy máy của bạn thì nhắn Zalo để tiệm định giá.":""}</p>`;
+   <p class="bg-ghi">${mua?"Máy cũ tính bản dung lượng thấp nhất. Xác tính máy vỡ màn, còn lên nguồn. Bấm vào máy để định giá theo tình trạng thật.":"Bấm vào máy để xem bảo hành và đặt sửa."}${B.het.length?` ${B.het.join(", ")} đang tạm hết hàng.`:""} ${mua?"":"Giá tham khảo."}</p>`;
   for(const x of than.querySelectorAll(".bg-chon [aria-pressed=true]")){const h=x.parentElement;h.scrollLeft=x.offsetLeft-h.offsetLeft-(h.clientWidth-x.offsetWidth)/2}
   than.querySelector(".bg-tim").addEventListener("input",e=>{const q=e.target.value.trim();let c=0;for(const tb of than.querySelectorAll("tbody")){let n=0;for(const r of tb.querySelectorAll("[data-n]")){const ok=!q||qMatch(r.dataset.n,qTerm(q));r.hidden=!ok;n+=ok}tb.hidden=!n;c+=n}than.querySelector(".bg-khong").hidden=c>0})};
-const moBang=k=>{bg={k,b:bg?.b||(st.chon?st.b:"iphone")};mn.classList.add("bang");mn.querySelector(".mn-than").scrollTop=0;veBang()};
+const moBang=k=>{bg={k,b:bg?.b||(st.chon?st.b:"iphone")};mn.classList.add("bang");mn.classList.toggle("mua",k==="mua");mn.querySelector(".mn-than").scrollTop=0;veBang()};
 const mn=document.createElement("dialog");mn.id="mnDv";mn.setAttribute("aria-labelledby","mnT");
 const NUT3=dong=>`<button type="button" class="ba-gach${dong?" x":""}" aria-label="${dong?"Đóng danh sách dịch vụ":"Mở danh sách dịch vụ"}"><i></i><i></i><i></i></button>`;
 {const t=document.createElement("template");t.innerHTML=NUT3();document.body.append(t.content);document.body.append(mn)}
 const nutMn=document.querySelector("body>.ba-gach");nutMn.setAttribute("aria-haspopup","dialog");
 const veMn=()=>{let k=0;const o=(c,t,anh,thuoc)=>`<button type="button" class="${c}" style="--k:${k++}" ${thuoc}>${anh?`<img src="${anh}" alt="" decoding="async">`:""}<span>${t}</span></button>`;
-  bg=null;mn.classList.remove("bang");
+  bg=null;mn.classList.remove("bang","mua");
   mn.innerHTML=`<header><button type="button" class="mn-lui" data-go="lui" aria-label="Quay lại danh sách"><i></i></button><h2 id="mnT">Tất cả dịch vụ</h2>${NUT3(1)}</header><div class="mn-than" tabindex="-1" autofocus>
    <button type="button" class="mn-nha" data-go="nha" style="--k:${k++}">Về trang chủ</button>
-   <h3 style="--k:${k}">Xem bảng giá tất cả các đời</h3><div class="mn-hang">${BGIA.map(x=>o("mn-c gia"+(x[0]==="mua"?" mua":""),x[1],"",`data-bg="${x[0]}"`)).join("")}</div><p class="mn-may">${st.chon?`Giá cho <b>${st.mi<0?"máy của bạn":model().n}</b> <button type="button" data-go="doi">Đổi máy</button>`:"Bấm dịch vụ, chọn đời máy là có giá."}</p>`+
+   <h3 style="--k:${k}">Xem bảng giá tất cả các đời</h3><div class="mn-hang">${dsBg().map(x=>o("mn-c gia"+(x[0]==="mua"?" mua":""),x[1],"",`data-bg="${x[0]}"`)).join("")}</div><p class="mn-may">${st.chon?`Giá cho <b>${st.mi<0?"máy của bạn":model().n}</b> <button type="button" data-go="doi">Đổi máy</button>`:"Bấm dịch vụ, chọn đời máy là có giá."}</p>`+
    DV.map(([ten,ds],i)=>`<h3 style="--k:${k}">${ten}</h3><div class="mn-luoi">${ds.map((d,j)=>o("mn-o",d[0],d[4],`data-dv="${i},${j}"`)).join("")}</div>`).join("")+
    `<h3 style="--k:${k}">Sửa theo hãng</h3><div class="mn-luoi">${[...document.querySelectorAll("#brands .brand")].map(b=>o("mn-o",b.querySelector(".bn").textContent,b.querySelector("img")?.getAttribute("src"),`data-hang="${b.dataset.k}"`)).join("")}</div>`+
-   `<h3 style="--k:${k}">Bán máy và cửa hàng</h3><div class="mn-hang">${[["Bán máy cũ","cu"],["Bán xác máy","xac"],["Kiểm tra máy miễn phí","kt"],["Quy trình sửa máy","qt"],["Liên hệ, chỉ đường","lh"]].map(([t,g])=>o("mn-c",t,"",`data-go="${g}"`)).join("")}</div></div>`};
+   `<h3 style="--k:${k}">Bán máy và cửa hàng</h3><div class="mn-hang">${[["Bán máy cũ","cu"],["Bán xác máy","xac"],["Kiểm tra máy miễn phí","kt"],["Quy trình sửa máy","qt"],["Liên hệ, chỉ đường","lh"]].map(([t,g])=>o("mn-c",t,"",`data-go="${g}"`)).join("")}</div></div>
+   <div class="bg-nhan"><p>Giá trong bảng chỉ là tham khảo. Nhắn tình trạng máy và vài ảnh để có giá chính xác nhất.</p><a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Nhắn tin hỏi giá chính xác nhất</a></div>`};
 /* đang mở ô thông tin, menu, xem 3D: trang phía sau đứng yên tuyệt đối. iPhone không nghe overflow:hidden nên phải chặn ngay cú vuốt,
    chỉ cho cuộn phần bên trong ô khi phần đó còn cuộn được */
 let chamY=0,chamX=0;

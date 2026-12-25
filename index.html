@@ -782,8 +782,8 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs .gs-h,.gs .gs-chips{transition:opacity .45s ease}
 .gs.gsup .gs-h{opacity:0}
 </style>
-<link rel="stylesheet" href="bung/bung.css?v=10"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
-<link rel="stylesheet" href="ao-moi.css?v=13">
+<link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
+<link rel="stylesheet" href="ao-moi.css?v=14">
 <div id="moMan" aria-hidden="true"><i></i><i></i><b></b><div class="mm"><img src="logo-mark.png" alt=""><span></span></div><div class="mt"><img src="logo-text.png" alt=""></div></div>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
@@ -1205,7 +1205,7 @@ function types0(b,m,s){
   if(s==="sac"&&k==="and"){const cum=B&&r50(250+B*.4);
     return [T("Thay chân sạc (đầu cắm Type-C)",sacA(B,m.n),2,"3 tháng","30–60 phút","Đầu cắm lỏng, sạc chập chờn, phải cắm nghiêng mới vào. Nếu lỗi do cả cụm thì phải thay cả cụm (gồm mic) mới hết, xem giá thay cụm bên dưới."),
             T("Thay cả cụm chân sạc (gồm mic)",cum,3,"6 tháng","30–60 phút","Không nhận sạc, sạc chậm, mic không nghe. Thay nguyên cụm gồm chân sạc và mic dưới, hết lỗi triệt để.")];}
-  if(s==="sac")return [T(k==="ip"&&!/1[5-8]|Air|16e/.test(m.n)?"Thay cụm chân sạc Lightning":"Thay cụm chân sạc Type-C",P?P[2]:B&&r50(250+B*.4),3,"6 tháng","30–60 phút","Không nhận sạc, sạc chập chờn, lỏng cáp. Gồm cả mic dưới.")];
+  if(s==="sac")return [T(k==="ip"&&!/1[5-8]|Air|16e/.test(m.n)?"Thay cụm chân sạc Lightning":"Thay cụm chân sạc Type-C",P?P[2]:B&&r50(250+B*.4),3,"6 tháng","30–60 phút","Không nhận sạc, sạc chập chờn, lỏng cáp. Thay nguyên cáp sạc, gồm luôn cả mic.")];
   if(s==="lung"&&m.F)return [T("Thay kính lưng bằng máy laser",m.F[3],3,"3 tháng","1–2 giờ","Bóc kính vỡ bằng máy laser, giữ nguyên khung và linh kiện bên trong.")];
   if(s==="lung")return [T("Thay kính lưng bằng máy laser",P?P[4]:Z&&r50(Z*.18+300),3,"3 tháng","1–2 giờ","Bóc kính vỡ bằng máy laser, giữ nguyên khung và linh kiện bên trong.")];
   if(s==="main"){const ic=P?P[1]:B&&Math.max(500,r50((Z||3000)*.12));
@@ -1542,7 +1542,7 @@ const LYDO=[
  ["cam",/./,["Camera rung, kêu rè rè, không lấy nét","Ảnh mờ, có đốm đen, mở lên đen màn hình"],["Rơi, va đập làm hỏng bộ chống rung, lấy nét","Rung mạnh lâu ngày, như gắn máy trên xe máy","Kính camera vỡ làm bụi, nước lọt vào"]],
  ["sac",/mic/i,["Người nghe không nghe rõ mình nói, ghi âm nhỏ, rè","Quay phim không có tiếng"],["Bụi bẩn bít lỗ mic lâu ngày","Máy vào nước, mồ hôi làm oxy hoá","Mic nằm chung cáp với chân sạc nên hư theo"]],
  ["sac",/./,["Cắm sạc không vào, chập chờn, phải giữ nghiêng","Sạc chậm, báo có nước hoặc phụ kiện không hỗ trợ","Máy tính không nhận cáp"],["Cắm rút nhiều lâu ngày, chân tiếp xúc bị mòn","Bụi vải, mồ hôi, nước làm oxy hoá","Giật dây sạc hoặc dùng cáp kém chất lượng"]],
- ["loa",/^mic/i,["Người nghe không nghe rõ mình nói, ghi âm nhỏ, rè","Quay phim, gọi video không có tiếng"],["Bụi bẩn bít lỗ mic lâu ngày","Máy vào nước, mồ hôi làm oxy hoá","Rơi, va đập làm đứt cáp"]],
+ ["loa",/^mic/i,["Người nghe không nghe rõ mình nói, ghi âm nhỏ, rè","Quay phim, gọi video không có tiếng"],["Bụi bẩn bít lỗ mic lâu ngày","Máy vào nước, mồ hôi làm oxy hoá","Rơi, va đập làm hỏng mic"]],
  ["loa",/^rung/i,["Máy không rung hoặc rung yếu","Rung kêu rè, kêu lạch cạch"],["Rơi, va đập làm lệch bộ rung","Vào nước, dùng lâu ngày nên bộ rung mòn"]],
  ["loa",/^(thay )?loa ngoài/i,["Nghe nhạc, chuông nhỏ, rè hoặc mất tiếng","Bật loa ngoài khi gọi không nghe"],["Bụi bẩn bít màng loa lâu ngày","Máy vào nước làm rách, ẩm màng loa","Hay mở lớn hết cỡ trong thời gian dài"]],
  ["loa",/^loa trong$/i,["Áp tai nghe gọi thấy nhỏ, rè hoặc mất tiếng","Bật loa ngoài thì vẫn nghe bình thường"],["Bụi, dầu da bít lưới loa lâu ngày","Máy vào nước, rơi mạnh"]],
@@ -2030,7 +2030,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="ao-moi.js?v=13"></script>
+<script src="ao-moi.js?v=14"></script>
 
 </body>
 </html>

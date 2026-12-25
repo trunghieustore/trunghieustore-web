@@ -112,7 +112,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
       else{s[0].innerHTML=`<u></u>`;s[0].firstChild.style.background=D.mau[i][2][3];s[0].append(D.mau[i][1])}}}
   // ô giá: ghi mục thứ j của nhóm m (tên, giá)
   function ghiO(m,j){const e=theo[m].userData.o,g=nh[m]?.[j];e.j=j;if(!g)return;const s=e.querySelectorAll('.doi');s[0].textContent=g.ten;s[1].textContent=g.gia}
-  const urlO=e=>{const m=e.dataset.m;return m=='man'?tim(ma,nenCua(mau0)):m=='lung'?tim(ma,'lung-'+D.mau[mau0][0]):(!e.j&&nh[m]?.[0]?.kin?'':nh[m]?.[e.j]?.anh)||tim(ma,m)};
+  const urlO=e=>{const m=e.dataset.m;return m=='man'?tim(ma,nenCua(mau0)):m=='lung'?tim(ma,'lung-'+D.mau[mau0][0]):(!e.j&&nh[m]?.[0]?.kin?'':nh[m]?.[e.j]?.[e.mat?'anh2':'anh'])||tim(ma,m)};
   // bề ngang của món trong ô (px): theo cỡ thật, ảnh gốc nhỏ thì không phóng quá để khỏi nhoè. Hình 3D bay vào cũng dừng đúng cỡ này
   const vuaO=(m,rong)=>{const u=theo[m].userData,[,,ow,oh]=u.o.r;return Math.min(ow*.84,oh*.88*u.w/u.h,oh*.88/42*u.w,m=='man'||m=='lung'?1e4:rong/1.25)};
   const coAnh=(e,i)=>{const m=e.dataset.m,g=nh[m]?.[e.j],u=theo[m].userData,goc=m=='man'||m=='lung'||!g||!e.j,w=vuaO(m,i.naturalWidth||1e4),t=i.style;
@@ -126,7 +126,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
   const datO=e=>{const i=e.im[e.lat],u=urlO(e);if(i.getAttribute('src')!=u)i.src=u;return i};
   const chuanBi=()=>{for(const e of o9)datO(e).decode().catch(()=>{})};
   async function xepXong(b){
-    if(!b){if(xep||dangXep){xep=dangXep=0;el.classList.remove('xep');for(const e of o9){const m=e.dataset.m;e.classList.toggle('mo',e.j>0);e.classList.remove('an');if(m!='man'&&m!='lung')ghiO(m,0)}ghi('man',loai0);ghi('lung',mau0)}return}
+    if(!b){if(xep||dangXep){xep=dangXep=0;el.classList.remove('xep');for(const e of o9){const m=e.dataset.m;e.mat=0;e.classList.toggle('mo',e.j>0);e.classList.remove('an');if(m!='man'&&m!='lung')ghiO(m,0)}ghi('man',loai0);ghi('lung',mau0)}return}
     if(xep||dangXep)return;const ma1=dangXep={},ph=phien;ketDoi();
     const ok=await Promise.all(o9.map(async e=>{const i=datO(e);return i.decode().then(()=>1,()=>i.complete&&i.naturalWidth>0)}));
     if(ph!=phien||dangXep!==ma1)return;if(ok.includes(false)){setTimeout(()=>{if(dangXep===ma1)dangXep=0},800);return}
@@ -138,7 +138,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
   async function nhay(){
     if(luotDoi||ban)return;ban=1;const ph=phien,mm=(mau0+1)%D.mau.length,k=await layMau(mm).catch(()=>0);if(ph!=phien||!S||!k){ban=0;return}
     loai0=(loai0+1)%D.gia.man.length;const nhieu=D.mau.length>1,n=m=>nhan.find(x=>x.n==m).e;if(nhieu)mau0=mm;
-    const oq=xep?o9.filter(e=>{const m=e.dataset.m;if(m=='man')return 1;if(m=='lung')return nhieu;if(!(nh[m]?.length>1))return 0;e.j=(e.j+1)%(nh[m].quay||nh[m].length);return 1}):[];
+    const oq=xep?o9.filter(e=>{const m=e.dataset.m;if(m=='man')return 1;if(m=='lung')return nhieu;if(!(nh[m]?.length>1))return 0;/* món có hai mặt thì xoay qua mặt sau rồi mới tới món kế */if(nh[m][e.j].anh2&&!e.mat)return e.mat=1;e.mat=0;e.j=(e.j+1)%(nh[m].quay||nh[m].length);return 1}):[];
     await Promise.all(oq.map(napO));if(ph!=phien||!S){ban=0;return}
     if(!xep)chuanBi();
     if(nhieu){if(!xep&&!yen){for(const[x,t]of[['lung',k.t],['vien',k.v],['man',k.m]]){const u=theo[x].userData;u.sau.material.map=t;u.sau.visible=true;u.moi=t}luotDoi=.001}

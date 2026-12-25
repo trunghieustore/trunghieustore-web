@@ -256,14 +256,14 @@ async function save(){
 addEventListener("beforeunload",e=>{if(cntP()||dirtyW()){e.preventDefault();e.returnValue="";}});
 
 /* ================= 1. BẢNG GIÁ ================= */
-const SVL={man:"Màn hình",pin:"Pin",epkinh:"Ép kính",cam:"Camera",sac:"Chân sạc",lung:"Kính lưng",main:"Sửa main (mất sóng, wifi, sập nguồn, lỗi chức năng trên bo mạch)",nuoc:"Vào nước",loa:"Loa, mic"};
+const SVL={man:"Màn hình",pin:"Pin",epkinh:"Ép kính",cam:"Camera",sac:"Chân sạc",lung:"Kính lưng",main:"Sửa main (mất sóng, wifi, sập nguồn, lỗi chức năng trên bo mạch)",nuoc:"Vào nước",loa:"Loa, mic",vo:"Thay vỏ",nut:"Nút nguồn, âm lượng, flash"};
 const SVC={...SVL,main:"Sửa main"};
-const SVO=["man","pin","epkinh","cam","sac","lung","main","nuoc","loa"];
+const SVO=["man","pin","epkinh","cam","sac","lung","vo","main","nuoc","loa","nut"];
 const SHORT=[[/^Màn LCD/,"LCD"],[/^Màn OLED/,"OLED"],[/zin tháo máy/,"Zin tháo máy"],[/^Màn chính hãng/,"Chính hãng"],[/^Màn thay thế/,"Loại tốt"],[/gập bên trong/,"Màn trong (gập)"],[/màn ngoài\)/,"Màn ngoài (gập)"],
  [/^Pin nguyên quả/,"Nguyên quả"],[/^Pin chính hãng/,"Chính hãng"],[/^Thay pin/,"Thay pin"],[/^Ép kính màn ngoài/,"Ép kính màn ngoài"],[/^Ép kính màn hình/,"Ép kính"],[/^Ép kính cảm ứng/,"Ép kính cảm ứng"],[/^Ép cảm ứng/,"Ép cảm ứng"],[/^Thay cảm ứng/,"Thay cảm ứng"],[/^Thay màn LCD/,"Màn LCD"],[/^Thay màn nguyên bộ/,"Màn nguyên bộ"],
  [/kính camera/,"Kính cam (1 kính)"],[/cụm camera sau/,"Cụm cam sau"],[/camera trước/,"Cam trước"],[/cả cụm chân sạc/,"Cả cụm (gồm mic)"],[/^Thay chân sạc/,"Đầu cắm"],[/chân sạc/,"Cụm chân sạc"],[/kính lưng/,"Kính lưng"],
  [/^Lỗi cơ bản/,"Lỗi cơ bản (từ)"],[/^Hư IC/,"Hư IC (từ)"],[/^Mất sóng/,"Mất sóng, không nhận sim"],[/^Mất wifi/,"Mất wifi, bluetooth"],[/^Không lên nguồn/,"Sập nguồn, không lên"],[/tắt nguồn/,"Tự tắt, nóng máy"],[/ổ cứng/,"Lỗi ổ cứng"],[/^Treo logo/,"Treo logo"],
- [/^Sấy/,"Sấy khô"],[/^Xử lý main/,"Main sau nước"],[/^Thay loa ngoài/,"Loa ngoài"],[/^Loa trong/,"Loa trong, mic"],[/^Loa, mic/,"Loa, mic, rung"]];
+ [/^Sấy/,"Sấy khô"],[/^Xử lý main/,"Main sau nước"],[/^Thay loa ngoài/,"Loa ngoài"],[/^Loa trong/,"Loa trong, mic"],[/^Loa, mic/,"Loa, mic, rung"],[/^Thay vỏ/,"Thay vỏ"]];
 const short=n=>{for(const[r,s]of SHORT)if(r.test(n))return s;return n;};
 function columns(br,svs){const cols=[];
   for(const s of svs){const seen=new Map();
@@ -288,7 +288,7 @@ function cross(i){const m=$("#main");m.querySelectorAll(".hr").forEach(x=>x.clas
   for(const r of m.querySelectorAll("tbody tr:not(.ser)"))if(r.children[ci])r.children[ci].classList.add("hc");
   const hc=m.querySelector("thead tr.c");if(hc&&hc.children[ci-1])hc.children[ci-1].classList.add("hc");}
 /* Tìm thông minh như trên web: gõ tắt, sai chính tả, kèm tên linh kiện (vd "14 prm pin", "ss a55 man") */
-const SVQ=[[/\bkinh lung\b|\blung\b/,"lung"],[/\bep kinh\b|\bep\b/,"epkinh"],[/\bchan sac\b|\bsac\b/,"sac"],[/\bvao nuoc\b|\bnuoc\b/,"nuoc"],[/\bman hinh\b|\bman\b|\blcd\b|\boled\b/,"man"],[/\bpin\b/,"pin"],[/\bcamera\b|\bcam\b/,"cam"],[/\bmain\b|\bmat song\b|\bsong\b|\bwifi\b|\bnguon\b/,"main"],[/\bloa\b|\bmic\b/,"loa"]];
+const SVQ=[[/\bkinh lung\b|\blung\b/,"lung"],[/\bep kinh\b|\bep\b/,"epkinh"],[/\bchan sac\b|\bsac\b/,"sac"],[/\bvao nuoc\b|\bnuoc\b/,"nuoc"],[/\bman hinh\b|\bman\b|\blcd\b|\boled\b/,"man"],[/\bpin\b/,"pin"],[/\bcamera\b|\bcam\b/,"cam"],[/\bmain\b|\bmat song\b|\bsong\b|\bwifi\b|\bnguon\b/,"main"],[/\bloa\b|\bmic\b/,"loa"],[/\bthay vo\b|\bvo\b/,"vo"],[/\bnut\b|\bam luong\b|\bflash\b/,"nut"]];
 function qParse(raw){raw=String(raw||"").trim();if(!raw)return {t:"",s:null};let t;
   try{t=FW.qTerm(raw)}catch(e){t=raw.toLowerCase()}let s=null;
   for(const[r,k]of SVQ)if(r.test(t)){s=k;t=t.replace(r," ").replace(/\s+/g," ").trim();break;}
