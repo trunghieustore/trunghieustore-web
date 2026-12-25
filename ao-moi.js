@@ -10,7 +10,7 @@ let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms
    Hạt sáng nhoè gần xa vẽ trên canvas. Phần 3D đợi màn mở chạy xong mới tải */
 const logoXong=(async()=>{await Promise.race([Promise.all([...document.querySelectorAll("#logo img,#moMan img")].map(i=>i.decode().catch(()=>{}))),hen(1500)]);
   const mo=$("moMan");if(!motionOK||scrollY>40){mo.remove();el.classList.add("lg-on");return}
-  const W=innerWidth,H=innerHeight,sv=mo.querySelector("svg"),gg=sv.querySelector("g"),bl=sv.querySelector("feGaussianBlur"),lt=sv.querySelector("fePointLight"),mm=mo.querySelector(".mm"),mt=mo.querySelector(".mt"),pc=mo.querySelector(".pc"),cv=mo.querySelector("canvas");
+  const W=innerWidth,H=innerHeight,sv=mo.querySelector("svg"),[gg,gc]=sv.querySelectorAll("g"),[bl,,bl2]=sv.querySelectorAll("feGaussianBlur"),lts=sv.querySelectorAll("fePointLight"),lt={setAttribute:(k,v)=>lts.forEach(l=>l.setAttribute(k,v))},mm=mo.querySelector(".mm"),mt=mo.querySelector(".mt"),pc=mo.querySelector(".pc"),cv=mo.querySelector("canvas");
   sv.setAttribute("viewBox",`0 0 ${W} ${H}`);
   /* bố cục logo giữa màn, cùng tỉ lệ với biển hiệu */
   const mw=Math.min(W*.62,340),mh=mw*247/420,tw=Math.min(W*.88,520),th=tw/10,gap=mw*.1,bh=mh+gap+th,top0=H*.46-bh/2,cy=H*.46;
@@ -18,8 +18,8 @@ const logoXong=(async()=>{await Promise.race([Promise.all([...document.querySele
   Object.assign(pc.style,{width:tw+"px",left:(W-tw)/2+"px",top:(top0+bh)+"px",transform:"scaleY(-1)",height:bh+"px"});pc.firstElementChild.style.width=mw+"px";pc.firstElementChild.style.marginBottom=gap+"px";
   mo.style.setProperty("--san",(top0+bh)/H*100+"%");
   const ND=7,D=Array.from({length:ND},(_,i)=>({x:W*(.18+.64*i/(ND-1))+Math.sin(i*7.3)*W*.03,r:Math.min(W,520)*(.04+.022*((i*5)%3)),s:[0,.18,.06,.27,.12,.33,.22][i]})),R=Math.min(W,520)*.13;
-  gg.innerHTML=`<circle/>${"<ellipse/>".repeat(ND)}<image href="logo-mark.png" preserveAspectRatio="none"/><image href="logo-text.png" preserveAspectRatio="none"/>`;
-  const [bb,...rest]=gg.children,ds=rest.slice(0,ND),[i1,i2]=rest.slice(ND);
+  gg.innerHTML=`<circle/>${"<ellipse/>".repeat(ND)}<image href="logo-mark.png" preserveAspectRatio="none"/>`;gc.innerHTML=`<image href="logo-text.png" preserveAspectRatio="none"/>`;
+  const [bb,...rest]=gg.children,ds=rest.slice(0,ND),i1=rest[ND],i2=gc.firstElementChild;
   const set=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])},cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,mix=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>cl((t-a)/(b-a));
   /* hạt sáng: xa thì nhỏ mờ, gần thì to nhoè (độ sâu trường ảnh) */
   const r2=Math.min(2,devicePixelRatio||1);cv.width=W*r2;cv.height=H*r2;const cx=cv.getContext("2d");cx.scale(r2,r2);
@@ -36,7 +36,7 @@ const logoXong=(async()=>{await Promise.race([Promise.all([...document.querySele
     set(bb,{cx:W/2,cy,r:R*merge*(1-form*.9)+.01});
     const sc=mix(.55,1,form);
     set(i1,{x:W/2-mw*sc/2,y:cy-(cy-top0)*sc,width:mw*sc,height:mh*sc,opacity:form});set(i2,{x:W/2-tw*sc/2,y:cy-(cy-top0-mh-gap)*sc,width:tw*sc,height:th*sc,opacity:form});
-    bl.setAttribute("stdDeviation",mix(8,2.2,form).toFixed(2));sv.style.opacity=1-crisp;mm.style.opacity=mt.style.opacity=crisp;pc.style.opacity=crisp*.28;
+    bl.setAttribute("stdDeviation",mix(8,2.2,form).toFixed(2));bl2.setAttribute("stdDeviation",mix(6,.9,form).toFixed(2));sv.style.opacity=1-crisp;mm.style.opacity=mt.style.opacity=crisp;pc.style.opacity=crisp*.28;
     if(DUNG)return;if(t<2.45)requestAnimationFrame(f);else xong()};requestAnimationFrame(f)});
   /* dấu TH và chữ bay về đúng chỗ, cỡ trên biển hiệu; nền tắt dần */
   mo.classList.add("mo");
