@@ -23,6 +23,8 @@ html.snap{scroll-snap-type:y mandatory}
 .lg-mark{width:clamp(110px,min(30vw,calc(var(--hv,1svh)*17)),190px);filter:drop-shadow(0 10px 16px #000)}
 .lg-text-w{width:min(88%,520px)}.lg-text{filter:drop-shadow(0 3px 6px #000)}
 .brandtag{color:#d9dce2;margin-top:8px;font-size:clamp(.9rem,2.2vw,1.05rem)}
+/* màn rộng: mép chéo 9vw dốc quá, cắt ngang dòng chữ. Cho dốc nhẹ lại và biển luôn cao hơn dòng chữ cuối */
+@media(min-width:701px){.stage::before,.stage::after{height:max(calc(var(--hv,1svh)*36),304px);clip-path:polygon(0 0,100% 0,100% calc(100% - min(9vw,56px)),0 100%)}.stage::before{height:calc(max(calc(var(--hv,1svh)*36),304px) + 5px)}.brandline{width:max-content;max-width:92vw;left:0;right:0;margin-inline:auto}.brandtag{max-width:none}}
 .scap{position:absolute;left:0;right:0;top:calc(var(--hv,1svh)*9.5);z-index:2;pointer-events:none;color:var(--ink)}
 .scap p{position:absolute;left:16px;right:16px;margin:0;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .5s var(--ease);font-size:clamp(1.55rem,6.4vw,2.5rem);font-weight:800;line-height:1.2;letter-spacing:-.02em}
 .scap small{display:block;font-size:.98rem;font-weight:500;letter-spacing:0;color:#3c5677;margin-top:4px}
