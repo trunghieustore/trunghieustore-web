@@ -1798,6 +1798,7 @@ const TMC=[["Đẹp như mới","Không trầy, như máy mới",1],["Trầy xư
 const TMX=[["Vỡ màn, còn lên nguồn","Màn nứt, sọc, liệt cảm ứng",.4],["Không lên nguồn","Chết nguồn, treo táo, lỗi main",.22],["Vào nước nặng","Ngâm nước, chập, rỉ sét",.15],["Thiếu linh kiện","Chỉ còn vỏ, màn hoặc main",.08]];
 const TMS={"Đẹp như mới":"Như mới","Trầy xước nhẹ":"Trầy nhẹ","Trầy nhiều, cấn móp":"Trầy nhiều","Có lỗi nhẹ":"Lỗi nhẹ","Lỗi Face ID / vân tay":"Lỗi Face ID","Lỗi chức năng (loa, mic, camera, sóng...)":"Lỗi chức năng","Vỡ màn, còn lên nguồn":"Vỡ màn","Không lên nguồn":"Mất nguồn","Vào nước nặng":"Vào nước","Thiếu linh kiện":"Thiếu đồ"};
 /* Xác máy: khách bấm từng ô tình trạng. Giá vẫn theo 4 mức TMX (lấy mức nặng nhất đã chọn), các ô còn lại ghi kèm vào tin Zalo. [mã, câu hỏi, các ô, chọn nhiều] */
+const XIC=.5; /* xác dính iCloud: tạm bằng nửa giá xác sạch, chờ anh chốt */
 const TMQ=[["ic",()=>/^(iphone|ipad)$/.test(tm.b)?"iCloud sạch hay dính iCloud?":"Tài khoản máy sạch hay còn dính?",["iCloud sạch","Dính iCloud"]],["ng",()=>"Máy còn lên nguồn không?",["Còn lên nguồn","Không lên nguồn"]],["ma",()=>"Màn hình ra sao?",["Vỡ, nứt","Sọc, đen, liệt","Còn tốt"]],["be",()=>"Bề mặt, vỏ máy",["Trầy xước","Cấn móp","Bể lưng","Cong máy","Còn đẹp"],1],["nu",()=>"Có vào nước không?",["Chưa vào nước","Đã vào nước"]],["lk",()=>"Linh kiện còn đủ không?",["Đủ linh kiện","Thiếu linh kiện"]]];
 const tmXacDat=c=>{tm.x={...tm.x,ng:c===1?1:0,ma:c===0?0:undefined,nu:c===2?1:0,lk:c===3?1:0}},tmXacMuc=()=>{const x=tm.x;tm.c=x.lk===1?3:x.nu===1?2:x.ng===1?1:0};
 const tmXacChu=()=>TMQ.flatMap(([k,,o])=>{const v=tm.x[k];return k==="be"?[...(v||[])].map(i=>o[i]):v==null?[]:[k==="ic"?(/^(iphone|ipad)$/.test(tm.b)?["iCloud sạch","dính iCloud"]:["tài khoản sạch","còn dính tài khoản"])[v]:k==="ma"?"màn "+o[v].toLowerCase():o[v]]}).map(t=>/iCloud/.test(t)?t:t.toLowerCase());
@@ -1857,8 +1858,8 @@ function tmPvImg(i){if(!tpv.g)return;const all=IMG[tpv.g],c=all[Math.min(i,all.l
 $("tmPv").addEventListener("click",e=>{const d=e.target.closest(".dot");if(!d)return;clearInterval(tpv.timer);const i=+d.dataset.i,c=tpv.cols[i];
   tm.col=c[1];if(tpv.g&&IMG[tpv.g].length>1)tmPvImg(i);tmGlow(c[2]);tmLabel(c,true);
   $("tmPv").querySelectorAll(".dot").forEach((x,k)=>x.setAttribute("aria-pressed",k===i));tmResult();});
-function tmPrice(){const bu=BUY[tm.m];if(!bu||(tm.mode==="xac"&&tm.x.ic===1))return null;
-  if(tm.mode==="xac"){const p=bu[0]*TMX[tm.c][2];return [Math.max(50,r50(p*.85)),Math.max(100,r50(p))];}
+function tmPrice(){const bu=BUY[tm.m];if(!bu)return null;
+  if(tm.mode==="xac"){const p=bu[0]*TMX[tm.c][2]*(tm.x.ic===1?XIC:1);return [Math.max(50,r50(p*.85)),Math.max(100,r50(p))];}
   let p=bu[0]*(1+tm.g*.1)*TMC[tm.c][2];for(const f of TMF)if(tm.f.has(f[0]))p-=Math.max(f[3],bu[0]*f[2]);
   p=Math.max(200,p);return [Math.max(100,r50(p*.94)),r50(p)];}
 function tmFlags(){return (tm.col?["Màu "+tm.col.toLowerCase()]:[]).concat(tm.mode==="xac"?tmXacChu():(tm.z===0?["Máy zin"]:[])).concat(TMF.filter(f=>tm.mode!=="xac"&&tm.f.has(f[0])).map(f=>tmShort(f[1])));}
