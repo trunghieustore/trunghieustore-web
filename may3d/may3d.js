@@ -18,7 +18,7 @@ const NHE = matchMedia('(pointer:coarse)').matches;
 const GIAY = [1.35, 1.35, 2, 1.9, 1.45, 1.6];
 const XA = 720, em = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x)), khoang = (x, a, b) => em((x - a) / (b - a)), tron = (a, b, k) => a + (b - a) * k;
 
-export default async function may3d(canvas, {manDau, manCuoi, sauKhi} = {}) {
+export default async function may3d(canvas, {manDau, manCuoi, sauKhi, ranh = () => {}} = {}) {
 const R = new T.WebGLRenderer({canvas, antialias: true, alpha: true, preserveDrawingBuffer: !!window.CHUP});
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
 const S = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, 5, 3000);
@@ -33,12 +33,13 @@ rig.add(key, key.target, fill, fill.target); S.add(new T.AmbientLight('#fff', .4
 
 
 const files = ['body.jpg', 'hole.png', 'bay.jpg', 'side.jpg', 'side_clean.jpg', 'front_off.jpg', 'back_scr.jpg', 'bat.jpg', 'tab.png', 'rear.jpg', 'hm.png'];
-const loader = new T.TextureLoader(), nghi = () => new Promise(r => setTimeout(r, 30));
+const loader = new T.TextureLoader(), nghi = async () => { await new Promise(r => setTimeout(r, 30)); await ranh(); };
 const load = async f => { const t = await loader.loadAsync(GD + 'tex/' + f); if (!/hole|hm/.test(f)) t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t; };
 const [body, hole, bay, side, clean, foff, bscr, bat, tab, rear, hm] = await Promise.all(files.map(load));
 const bj = await (await fetch(GD + 'tex/bat.json')).json();
 const taoMan = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 const mDau = taoMan(manDau), mCuoi = taoMan(manCuoi), man = mDau;
+await nghi();
 // ---------- sizes in millimetres ----------
 const PW = 76.7, PL = 159.9, BH = 6.9, HT = BH + .72;
 const rr = (w, h, r, cx = 0, cy = 0, P = T.Shape) => {
@@ -87,6 +88,7 @@ const button = (right, y, len, tex) => {
 };
 button(true, 25.75, 17.1, side); button(false, 48.4, 5.6, clean); button(false, 35, 10.6, clean); button(false, 20.8, 10.6, clean);
 
+await nghi();
 // ---------- charging port edge ----------
 { const c = document.createElement('canvas'); c.width = 2100; c.height = 240; const x = c.getContext('2d'), k = 2100 / 56;
   const hole_ = (cx, w, h, f = '#0f0e0c') => { x.fillStyle = '#6a645b'; x.beginPath(); x.roundRect(cx * k - w * k / 2 - 6, 120 - h * k / 2 - 6, w * k + 12, h * k + 12, 150); x.fill(); x.fillStyle = f; x.beginPath(); x.roundRect(cx * k - w * k / 2, 120 - h * k / 2, w * k, h * k, 150); x.fill(); };
@@ -111,6 +113,7 @@ const RX = (x, y) => [PW / 2 - x, PL / 2 - y]; // millimetres from the top-left 
   for (const [x, y, r, ro] of [[32.1, 10.1, 3.35, .2], [32.1, 37.4, 3.3, .1]]) { const [cx, cy] = RX(x, y), d = new T.CircleGeometry(r, 48), p = d.attributes.position, u = d.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, 1 - (p.getX(i) + cx + PW / 2) / PW, (p.getY(i) + cy + PL / 2) / PL); faceDown(d); const q = add(phone, d, new T.MeshPhysicalMaterial({envMap: S.environment, envMapIntensity: .6, map: rear, roughness: ro, clearcoat: 1}), false); q.position.set(cx, cy, -2.37); }
 }
 
+await nghi();
 // ---------- interior with real relief ----------
 const IZ = BH - 2.6;
 { const nx = NHE ? 150 : 260, ny = NHE ? 310 : 540, g = new T.PlaneGeometry(PW + 1, PL + .9, nx, ny), c = document.createElement('canvas'); c.width = hm.image.width; c.height = hm.image.height;
@@ -124,6 +127,7 @@ const IZ = BH - 2.6;
   const wp = [], wi = []; pl.push(pl[0]); pl.forEach((a, i) => { wp.push(a[0], a[1], .7, a[0], a[1], IZ + .15); if (i) wi.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); });
   const w = new T.BufferGeometry(); w.setAttribute('position', new T.Float32BufferAttribute(wp, 3)); w.setIndex(wi); w.computeVertexNormals(); add(phone, w, std({color: '#4a4640', roughness: .55, metalness: .4, side: T.DoubleSide})); }
 
+await nghi();
 // ---------- battery ----------
 const mm = 88.9 / 1657, BT = 5.2, pack = new T.Group(); phone.add(pack);
 const rest = new T.Vector3(((160 + 1428) / 2 / 1549 - .5) * (PW + 1), (.5 - (988 + 2760) / 2 / 3203) * (PL + .9), .85);
@@ -202,8 +206,10 @@ function khung(ts) {
   if (dirty) ve(); if (s !== dich) goi(); else { cu = 0; if (net !== NET && !hen) hen = setTimeout(() => { hen = 0; if (s === dich) { doNet(NET); goi(); } }, 260); sauKhi && sauKhi(s); }
 }
 const goi = () => { if (!chay) chay = requestAnimationFrame(khung); };
+// vẽ thử trước mọi cảnh lúc trang còn đang hiện ảnh chờ: máy dịch sẵn hết hiệu ứng, lần lướt đầu tiên không bị khựng
+net = dong; for (const c of [.5, 1.5, 2.3, 2.9, 3.2, 3.8, 4.5, 5.5, 0]) { s = dich = c; ve(); R.getContext().flush(); await nghi(); }
+net = NET; W = 0; ve(); await nghi();
 new ResizeObserver(() => { dirty = 1; goi(); }).observe(canvas);
-ve();
 return {
   toi(n, ngay) { if (ngay) { s = dich = n; dirty = 1; } if (n !== dich || dirty) { dich = n; goi(); } },
   dat(n) { s = dich = n; ve(); }, xem(v) { xem = v; doNet(v ? dong : NET); for (const q of san) q.visible = !v; if (!v) { cam.near = 5; cam.far = 3000; cam.up.set(0, 0, 1); pack.visible = true; } dirty = 1; goi(); }, veLai() { dirty = 1; goi(); }, get s() { return s; }, goi,

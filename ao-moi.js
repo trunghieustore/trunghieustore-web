@@ -34,27 +34,29 @@ const manKhoa=(nen,logo,chu,ds,cuoi)=>{const c=document.createElement("canvas");
     x.fillStyle="#000";x.beginPath();x.roundRect(105,y+h/2-78,156,156,36);x.fill();hopAnh(logo,122,y+h/2-122*logo.height/logo.width/2,122);
     x.textAlign="right";x.fillStyle="#ffffff99";x.font=`400 50px ${F}`;x.fillText(b,1325,y+88);x.textAlign="left";x.fillStyle="#fff";x.font=`700 62px ${F}`;x.fillText(a,305,y+90);x.fillStyle="#fffffff0";x.font=`400 60px ${F}`;dg.forEach((l,i)=>x.fillText(l,305,y+166+i*74));y+=h+34}
   if(cuoi){hopAnh(logo,520,2210,400);hopAnh(chu,190,2480,1060)}return c};
-const mo3d=async()=>{if(heroLite)return;try{
+/* chờ khách ngừng lướt rồi mới làm việc nặng, để không khựng giữa cú vuốt */
+const ranh=async()=>{for(let i=0;i<60&&performance.now()-luotLuc<260;i++)await hen(80)};
+const mo3d=async()=>{if(heroLite)return;for(let i=1;i<7;i++)new Image().src=`may3d/canh-${i}.webp${V}`;try{
   const[mod,nen,logo,chu]=await Promise.all([import("./may3d/may3d.js"+V),taiAnh("may3d/tex/front_on.jpg"),taiAnh("logo-mark.png"),taiAnh("logo-text.png"),document.fonts?.ready]);
   const N=[["TrungHieuStore","bây giờ","Máy của bạn đã sửa xong ✓"],["Quà tặng","5 phút trước","Tặng cường lực cho mọi dịch vụ."],["Đang sửa","20 phút trước","Sửa trước mặt khách, lấy liền 30–45 phút."],["Báo giá","28 phút trước","Thay pin iPhone 11: 550k, bảo hành 12 tháng."],["Đã nhận máy","30 phút trước","Kiểm tra miễn phí, báo giá trước rồi mới sửa."]];
   const X=[["TrungHieuStore","bây giờ","Máy của bạn đã sửa xong ✓"],["Pin mới","bây giờ","Pin nguyên quả, bảo hành 12 tháng, lỗi là đổi."],["Quà tặng","bây giờ","Tặng cường lực cho mọi dịch vụ."]];
-  const m=await mod.default(cv,{manDau:manKhoa(nen,logo,chu,N),manCuoi:manKhoa(nen,logo,chu,X,1)});
-  M=m;M.toi(Math.max(0,step),1);stage.classList.add("co3d");window.MAY=M;
+  const m=await mod.default(cv,{manDau:manKhoa(nen,logo,chu,N),manCuoi:manKhoa(nen,logo,chu,X,1),ranh});
+  await ranh();M=m;M.toi(Math.max(0,step),1);stage.classList.add("co3d");window.MAY=M;
   cv.addEventListener("webglcontextlost",e=>{e.preventDefault();M=null;stage.classList.remove("co3d");datAnh()});
 }catch(e){console.warn("3D",e)}};
 
 /* ===== Khối bung linh kiện ===== */
-const bs=$("bung"),bh=$("bungHop"),DUNG=[0,.67,1],MA_BENH=[[/^XS?( Max)?$/,"x"],[/^XR$|^SE/,"xr"],[/^11/,"11"],[/^12/,"12"],[/^1[34]/,"14"],[/^15/,"15"],[/^16 Pro/,"16p"],[/^1[67]e/,"16e"],[/^17 Pro|^18/,"17p"],[/^Air/,"air"],[/^1[67]/,"16"]];
+const bs=$("bung"),bh=$("bungHop"),DUNG=[0,.67],MA_BENH=[[/^XS?( Max)?$/,"x"],[/^XR$|^SE/,"xr"],[/^11/,"11"],[/^12/,"12"],[/^1[34]/,"14"],[/^15/,"15"],[/^16 Pro/,"16p"],[/^1[67]e/,"16e"],[/^17 Pro|^18/,"17p"],[/^Air/,"air"],[/^1[67]/,"16"]];
 let K=null,DL=null,dang=0,bp=0,bn=0,maNay="",bt0=0;
 const maCua=()=>{if(!DL||(st.b!=="iphone"&&st.b!=="ipad")||!st.chon||st.mi<0)return"";const n=model().n;return Object.keys(DL).find(k=>DL[k].ten===n)||""};
 const coBung=()=>!!maCua()&&!bh.hidden&&!document.body.classList.contains("mua");
 const hienBung=()=>!bh.hidden&&!document.body.classList.contains("mua");
-/* mỗi lướt một chặng: máy nguyên, bung ra kèm giá, bày thành bảng. Từng chặng tự chạy theo thời gian */
-const tienDo=()=>{const t=performance.now(),dt=Math.min(.05,(t-bt0)/1000);bt0=t;const d=DUNG[bn]-bp;if(d){const toc=(bp<.36?.17:bp<(d>0?.67:.68)?.21:.1)*(d<0?2:1);bp=Math.abs(d)<=toc*dt?DUNG[bn]:bp+Math.sign(d)*toc*dt}return bp};
+/* mỗi lướt một chặng: máy nguyên, bung ra kèm giá. Bảng giá là phần thường ngay bên dưới. Từng chặng tự chạy theo thời gian */
+const tienDo=()=>{const t=performance.now(),dt=Math.min(.05,(t-bt0)/1000);bt0=t;const d=DUNG[bn]-bp;if(d){const toc=(bp<.36?.17:.21)*(d<0?1.25:1);bp=Math.abs(d)<=toc*dt?DUNG[bn]:bp+Math.sign(d)*toc*dt}return bp};
 window.DAT_BUNG=(n)=>{bn=n;bp=DUNG[n]};
 const doiMay=async()=>{const ma=maCua(),cu=bh.hidden;bh.hidden=!ma;document.body.classList.toggle("co-bung",!!ma);veLoi(ma);if(cu!==bh.hidden)xin();if(dang===3){bh.hidden=true;document.body.classList.remove("co-bung");veLoi("");return}if(!ma||ma===maNay)return;maNay=ma;if(K&&dang===2)await K.may(ma);else if(!dang&&gan)moBung()};
 let gan=0;
-const moBung=async()=>{if(dang||!maNay)return;dang=1;const ma=maNay;try{K=await(await import("./bung/bung.js"+V)).default(bs,ma,{gia:window.GIA_SUA||{},tienDo,nhom:nhomCua});dang=2;window.K=K;window.NHOM=nhomCua;if(maNay!==ma)await K.may(maNay)}catch(e){console.warn("bung",e);dang=3;bh.hidden=true;document.body.classList.remove("co-bung");veLoi("")}};
+const moBung=async()=>{if(dang||!maNay)return;dang=1;const ma=maNay;try{K=await(await import("./bung/bung.js"+V)).default(bs,ma,{gia:window.GIA_SUA||{},tienDo,nhom:nhomCua,bang:$("bungBang")});dang=2;window.K=K;window.NHOM=nhomCua;if(maNay!==ma)await K.may(maNay)}catch(e){console.warn("bung",e);dang=3;bh.hidden=true;document.body.classList.remove("co-bung");veLoi("")}};
 Promise.all([import("./bung/du-lieu.js"+V),import("./bung/anh-them.js"+V),import("./bung/du-lieu-ipad.js"+V)]).then(([m,t,p])=>{DL={...m.default,...p.default};CO=t.default;doiMay();new IntersectionObserver(e=>{if(e[0].isIntersecting){gan=1;moBung()}},{rootMargin:"120% 0px"}).observe($("s2"))}).catch(()=>{});
 {const f=renderFrom;renderFrom=l=>{document.body.classList.toggle("chua-chon",!st.chon);f(l);doiMay()}}
 document.body.classList.toggle("chua-chon",!st.chon);
@@ -87,8 +89,8 @@ const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",m=mayTen(DL[ma].ten,b),d=n=
 /* ảnh theo màu máy: lưng hoặc hình nền */
 const anhMau=(ma,loai)=>DL[ma].mau.map(([c])=>`bung/anh/${ma}/${loai==="lung"?"lung-"+c:CO[ma]?.man.includes(c)?"man-"+c:"man"}.webp`);
 /* bấm thẳng vào linh kiện, nhãn giá hoặc ô ảnh: mở ô thông tin của đúng món đang hiện */
-bs.addEventListener("click",e=>{const x=e.target.closest(".bung-o li,.n"),li=x&&x.matches("li"),m=x?(li&&bp<.9?null:x.dataset.m):K&&K.cham(e.clientX,e.clientY);if(m)moO(m,K&&(li||m==="man")?K.muc(m):0,li?[...x.querySelectorAll("img")].sort((a,b)=>getComputedStyle(b).opacity-getComputedStyle(a).opacity)[0]?.getBoundingClientRect():K&&K.khung(m))});
-bs.addEventListener("keydown",e=>{const x=e.target.closest(".bung-o li");if(x&&(e.key==="Enter"||e.key===" ")){e.preventDefault();moO(x.dataset.m,K?K.muc(x.dataset.m):0)}});
+const bg=$("bungBang"),bamMon=e=>{const x=e.target.closest(".bung-o li,.n"),li=x&&x.matches("li"),m=x?x.dataset.m:e.currentTarget===bg?null:K&&K.cham(e.clientX,e.clientY);if(m)moO(m,K&&(li||m==="man")?K.muc(m):0,li?[...x.querySelectorAll("img")].sort((a,b)=>getComputedStyle(b).opacity-getComputedStyle(a).opacity)[0]?.getBoundingClientRect():K&&K.khung(m))};bs.addEventListener("click",bamMon);bg.addEventListener("click",bamMon);
+bg.addEventListener("keydown",e=>{const x=e.target.closest(".bung-o li");if(x&&(e.key==="Enter"||e.key===" ")){e.preventDefault();moO(x.dataset.m,K?K.muc(x.dataset.m):0)}});
 
 /* ô thông tin: dùng đúng phần giá có sẵn của trang, xếp lại cho vừa một màn điện thoại, đóng thì trả về chỗ cũ */
 const om=document.createElement("dialog");om.id="oMon";om.setAttribute("aria-labelledby","omT");
@@ -149,25 +151,30 @@ const PHO=["17","16","15","14","13","12","11"].map(x=>`iPhone ${x} Pro Max`),moR
 const gonMay=(hop,o,tenCua,ip)=>{const gon=ip&&!o.value.trim();hop.classList.toggle("gon",gon);const mo=()=>!gon||moRong[hop.id];
   if(gon){const nut=[...hop.querySelectorAll(".model")],pho=PHO.map(n=>nut.find(b=>tenCua(b)===n)).filter(Boolean),d=document.createElement("button");
     if(nut.some(b=>b.getAttribute("aria-pressed")==="true"&&!pho.includes(b)))moRong[hop.id]=1;
-    pho.forEach(b=>{b.classList.add("pho");b.classList.remove("ani");const n=tenCua(b),u=devImg("iphone",{n});b.dataset.g=grpOf(n)||"";b.innerHTML=(u?`<i class="hai"><img src="${u}" alt=""><img alt=""></i>`:"")+`<span>${n.replace("iPhone ","").replace(" ","<br>")}</span>`;b.setAttribute("aria-label",n)});
+    pho.forEach(b=>{b.classList.add("pho");b.classList.remove("ani");const n=tenCua(b),u=anhMay(n)||devImg("iphone",{n});b.dataset.may=MAYM[n]?n:"";b.innerHTML=(u?`<i class="hai"><img src="${u}" alt=""><img alt=""></i>`:"")+`<span>${n.replace("iPhone ","").replace(" ","<br>")}</span>`;b.setAttribute("aria-label",n)});
     d.type="button";d.className="them-may";d.textContent="Bạn dùng máy khác";d.setAttribute("aria-expanded",!!mo());
     d.addEventListener("click",e=>{e.stopPropagation();const y=d.getBoundingClientRect().top;moRong[hop.id]=!moRong[hop.id];const m=!!moRong[hop.id];hop.classList.toggle("mo",m);o.hidden=!m;d.setAttribute("aria-expanded",m);scrollBy(0,d.getBoundingClientRect().top-y)});
     hop.prepend(...pho,d)}
   hop.classList.toggle("mo",!!mo());if(document.activeElement!==o)o.hidden=!mo()};
 {const f=renderModels;renderModels=()=>{f();gonMay($("models"),$("q"),b=>b.dataset.mi==null?"":BR[st.b].series[b.dataset.ser][+b.dataset.mi].n,st.b==="iphone")};$("q").addEventListener("input",()=>renderModels())}
 {const f=tmRender;tmRender=()=>{f();gonMay($("tmM"),$("tmQ"),b=>b.dataset.m,tm.b==="iphone")};$("tmQ").addEventListener("input",()=>tmRender())}
+/* ảnh máy theo từng màu: tên máy → [thư mục ảnh, các màu]; bung/anh/<thư mục>/may-<màu>.webp ghép từ ảnh lưng và mặt trước */
+const MAYM={"iPhone X":["iphone-x",["gray","silver"]],"iPhone XR":["iphone-xr",["black","blue","coral","red","white","yellow"]],"iPhone XS":["iphone-xs",["gold","silver","spacegray"]],"iPhone XS Max":["iphone-xs-max",["gold","silver","spacegray"]],"iPhone 11":["iphone-11",["black","green","purple","red","white","yellow"]],"iPhone 11 Pro":["iphone-11-pro",["gold","midnight-green","silver","space"]],"iPhone 11 Pro Max":["iphone-11-pro-max",["gold","midnight-green","silver","space"]],"iPhone SE 2020":["iphone-se-2020",["red"]],"iPhone 12 mini":["iphone-12-mini",["black","blue","green","product-red","purple","white"]],"iPhone 12":["iphone-12",["black","blue","green","product-red","purple","white"]],"iPhone 12 Pro":["iphone-12-pro",["blue","gold","graphite","silver"]],"iPhone 12 Pro Max":["iphone-12-pro-max",["blue","gold","graphite","silver"]],"iPhone 13 mini":["iphone-13-mini",["blue","green","midnight","pink","product-red","starlight"]],"iPhone 13":["iphone-13",["blue","green","midnight","pink","red","starlight"]],"iPhone 13 Pro":["iphone-13-pro",["alpinegreen","gold","graphite","sierrablue","silver"]],"iPhone 13 Pro Max":["iphone-13-pro-max",["alpinegreen","gold","graphite","sierrablue","silver"]],"iPhone SE 2022":["iphone-se-2022",["midnight","product-red","starlight"]],"iPhone 14":["iphone-14",["blue","midnight","product-red","purple","starlight","yellow"]],"iPhone 14 Plus":["iphone-14-plus",["blue","midnight","product-red","purple","starlight","yellow"]],"iPhone 14 Pro":["iphone-14-pro",["deeppurple","gold","silver","spaceblack"]],"iPhone 14 Pro Max":["iphone-14-pro-max",["deeppurple","gold","silver","spaceblack"]],"iPhone 15":["iphone-15",["black","blue","green","pink","yellow"]],"iPhone 15 Plus":["iphone-15-plus",["black","blue","green","pink","yellow"]],"iPhone 15 Pro":["iphone-15-pro",["blacktitanium","bluetitanium","naturaltitanium","whitetitanium"]],"iPhone 15 Pro Max":["iphone-15-pro-max",["blacktitanium","bluetitanium","naturaltitanium","whitetitanium"]],"iPhone 16e":["iphone-16e",["black","white"]],"iPhone 16":["iphone-16",["black","pink","teal","ultramarine","white"]],"iPhone 16 Plus":["iphone-16-plus",["black","pink","teal","ultramarine","white"]],"iPhone 16 Pro":["iphone-16-pro",["blacktitanium","deserttitanium","naturaltitanium","whitetitanium"]],"iPhone 16 Pro Max":["iphone-16-pro-max",["blacktitanium","deserttitanium","naturaltitanium","whitetitanium"]],"iPhone 17e":["iphone-17e",["black","softpink","white"]],"iPhone 17":["iphone-17",["black","lavender","mistblue","sage","white"]],"iPhone Air":["iphone-air",["cloudwhite","lightgold","skyblue","spaceblack"]],"iPhone 17 Pro":["iphone-17-pro",["cosmicorange","deepblue","silver"]],"iPhone 17 Pro Max":["iphone-17-pro-max",["cosmicorange","deepblue","silver"]],"iPhone 18 Pro":["iphone-18-pro",["black","burgundy","glacier","silver"]],"iPhone 18 Pro Max":["iphone-18-pro-max",["black","burgundy","glacier","silver"]]};
+const anhMay=(n,i=0)=>{const x=MAYM[n];return x?`bung/anh/${x[0]}/may-${x[1][i%x[1].length]}.webp${V}`:""};
 /* mọi ô chọn đời đều có ảnh máy thật */
-const themHinh=(hop,b,tenCua)=>hop.querySelectorAll(".model:not(.pho,.other,.xb,.co-hinh)").forEach(o=>{const n=tenCua(o),u=n&&devImg(b,mayTen(n,b)||{n});if(!u)return;const i=new Image;i.loading="lazy";i.alt="";i.src=u;i.onerror=()=>{i.remove();o.classList.remove("co-hinh")};o.prepend(i);o.classList.add("co-hinh")});
+const themHinh=(hop,b,tenCua)=>hop.querySelectorAll(".model:not(.pho,.other,.xb,.co-hinh)").forEach(o=>{const n=tenCua(o),m=n&&b==="iphone"&&anhMay(n),u=m||n&&devImg(b,mayTen(n,b)||{n});if(!u)return;const i=new Image;i.loading="lazy";i.alt="";i.src=u;i.onerror=()=>{(m?i.parentNode:i).remove();o.classList.remove("co-hinh")};if(m){const h=document.createElement("i"),k=new Image;h.className="hai";k.alt="";h.append(i,k);o.prepend(h);o.dataset.may=n}else o.prepend(i);o.classList.add("co-hinh")});
 {const f=renderModels;renderModels=()=>{f();themHinh($("models"),st.b,b=>b.dataset.mi==null?"":BR[st.b].series[b.dataset.ser]?.[+b.dataset.mi]?.n)}}
 {const f=tmRender;tmRender=()=>{f();if(BR[tm.b])themHinh($("tmM"),tm.b,b=>b.dataset.m)}}
 {const u=document.querySelector(".updating");if(u){u.classList.add("nam");$("gs").after(u)}}
 renderModels();tmRender();
-/* bảy ô đổi màu cùng một lúc: tải xong hết ảnh màu kế tiếp rồi mới chuyển. Đang lướt hoặc khuất màn hình thì nghỉ */
-let mauPho=0,luotLuc=0,banPho=0;
-if(motionOK)setInterval(async()=>{if(banPho||document.hidden||performance.now()-luotLuc<250)return;const hop=[$("models"),$("tmM")].find(h=>{const y=h.getBoundingClientRect();return h.offsetParent&&y.bottom>0&&y.top<innerHeight});if(!hop)return;
-  const o=[...hop.querySelectorAll(".pho[data-g]")].filter(b=>IMG[b.dataset.g]);if(!o.length)return;banPho=1;const n=mauPho+1;
-  const ds=await Promise.all(o.map(async b=>{const c=IMG[b.dataset.g],im=b.querySelectorAll(".hai img"),f=+(b.dataset.f||0),k=im[1-f];k.src=imgSrc(b.dataset.g,c[n%c.length][0]);await k.decode().catch(()=>{});return[b,k,im[f],1-f]}));
-  ds.forEach(([b,k,c,f])=>{k.style.opacity=1;c.style.opacity=0;b.dataset.f=f});mauPho=n;banPho=0},1900);
+/* ô chọn đời iPhone: vỏ và hình nền đổi màu lần lượt từng ô, từ trên xuống dưới. Đang lướt hoặc khuất màn hình thì nghỉ */
+let luotLuc=0,banPho=0;const hienO=new Set,ioO=new IntersectionObserver(e=>e.forEach(x=>hienO[x.isIntersecting?"add":"delete"](x.target)));
+const doiO=async b=>{const x=MAYM[b.dataset.may],im=b.querySelectorAll(".hai img"),f=+(b.dataset.f||0),n=+(b.dataset.n||0)+1,k=im[1-f];if(!x||x[1].length<2||!k)return;
+  k.src=anhMay(b.dataset.may,n);try{await k.decode()}catch{return}k.style.opacity=1;im[f].style.opacity=0;b.dataset.f=1-f;b.dataset.n=n};
+if(motionOK)setInterval(async()=>{if(banPho||document.hidden||performance.now()-luotLuc<250)return;
+  for(const h of[$("models"),$("tmM")])h.querySelectorAll("[data-may]:not([data-may=''],[data-xem])").forEach(b=>{b.dataset.xem=1;ioO.observe(b)});
+  const o=[...hienO].filter(b=>b.isConnected||(hienO.delete(b),ioO.unobserve(b),0)).sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1);if(!o.length)return;banPho=1;
+  for(const b of o){if(document.hidden||performance.now()-luotLuc<250)break;doiO(b);await hen(Math.min(150,1500/o.length))}banPho=0},2600);
 addEventListener("scroll",()=>{luotLuc=performance.now()},{passive:true});
 
 /* phần nào khuất màn hình thì cho hiệu ứng lặp của phần đó nghỉ: đây là chỗ ngốn máy nhất khi lướt */
@@ -181,10 +188,12 @@ const luot=()=>{tk=0;const y=scrollY,H=innerHeight,hv=stage.offsetHeight||H,b=hv
   $("minihead").classList.toggle("show",step>0||y>hv*.5);
   document.body.classList.toggle("o-dau0",y<hero.offsetHeight-H*.35);document.body.classList.toggle("o-dau",!heroLite&&y>b*.4&&y<hero.offsetHeight-H*.35);
   let trong=false,cuoi=!heroLite&&y>=NAN*b-3&&y<hero.offsetHeight,vung=!heroLite&&y<hero.offsetHeight-4;
-  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/(H*BUOC);trong=t<H*.4&&t+cao>H*.45;while(bn<2&&u>bn+.35)bn++;while(bn>0&&u<bn-.65)bn--;vung=vung||(t<H*.22&&t+cao>4);cuoi=cuoi||(u>=1.99&&t+cao>4)}
+  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/(H*BUOC);trong=t<H*.4&&t+cao>H*.45;while(bn<1&&u>bn+.35)bn++;while(bn>0&&u<bn-.65)bn--;vung=vung||(t<H*.22&&t+cao>H-6);cuoi=cuoi||(u>=.99&&t+cao>4)}
   /* đứng ở nấc cuối một nhịp thì thả nấc, vuốt nhẹ cũng qua được phần dưới */
   if(!cuoi)nghiS=0;else if(!nghiS){nghiS=performance.now();setTimeout(xin,680)}else if(performance.now()-nghiS>650)vung=false;
   document.body.classList.toggle("trong-bung",trong);
+  /* đang xem bảng giá thì cất ô tìm đang dính trên đầu, để bảng nằm trọn trong màn */
+  const rb=!bh.hidden&&bg.getBoundingClientRect();document.body.classList.toggle("trong-bang",!!rb&&rb.top<H*.6&&rb.bottom>H*.35);
   const sn=cham&&motionOK&&vung&&performance.now()>snapOff;if(sn!==el.classList.contains("snap"))el.classList.toggle("snap",sn)};
 const xin=()=>{if(!tk)tk=requestAnimationFrame(luot)};
 addEventListener("scroll",xin,{passive:true});addEventListener("resize",()=>{datAnh();xin()});
