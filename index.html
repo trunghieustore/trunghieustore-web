@@ -783,7 +783,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
-<link rel="stylesheet" href="ao-moi.css?v=18">
+<link rel="stylesheet" href="ao-moi.css?v=19">
 <div id="moMan" aria-hidden="true"><div class="mm-cat"><div class="mm-nguoc"><div class="nen-k"><picture><source media="(min-width:701px) and (min-aspect-ratio:4/5)" srcset="phong/intro-ngang.webp"><img src="phong/intro-doc.webp" alt="" fetchpriority="high"></picture><video muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback></video></div></div></div><b class="mm-tia"></b></div>
 <script>/* Video intro: tải ngay từ đầu trang, tải xong mới chạy để không giật giữa chừng (I.pt: đã tải được mấy phần). Phần chạy và nhập vào logo nằm ở ao-moi.js */
 window.INTRO=(function(){var m=document.getElementById("moMan"),v=m.querySelector("video"),c=navigator.connection;
@@ -791,7 +791,7 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches||c&&c.saveData||locati
 try{history.scrollRestoration="manual"}catch(e){}document.documentElement.classList.add("dang-intro");
 var ng=matchMedia("(min-width:701px) and (min-aspect-ratio:4/5)").matches,bo=window.AbortController?new AbortController:null,I={ng:ng,v:v,m:m,t0:performance.now(),huy:function(){bo&&bo.abort()}};
 v.muted=true;v.defaultMuted=true;
-I.tai=fetch("phong/intro-"+(ng?"ngang":"doc")+".mp4?v=1",{priority:"high",signal:bo?bo.signal:undefined}).then(function(r){if(!r.ok)throw r.status;var n=+r.headers.get("content-length"),d=n&&r.body&&r.body.getReader&&r.body.getReader(),m=[],c=0;
+I.tai=fetch("phong/intro-"+(ng?"ngang":"doc")+".mp4?v=1",{priority:"high",signal:bo?bo.signal:undefined}).then(function(r){if(!r.ok)throw r.status;var n=+r.headers.get("content-length"),d=n&&r.body&&r.body.getReader&&r.body.getReader(),m=[],c=0;I.pt=d?0:1;
 return d?d.read().then(function k(x){if(!x.done){m.push(x.value);c+=x.value.length;I.pt=c/n;return d.read().then(k)}
 var b=new Uint8Array(c),o=0;m.forEach(function(q){b.set(q,o);o+=q.length});return b.buffer}):r.arrayBuffer()}).then(function(b){I.xong=1;I.b=b;
 var s=document.createElement("source");s.type="video/mp4";s.onerror=function(){I.hong=1;I.loi&&I.loi()};I.u=s.src=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));v.appendChild(s)});
@@ -2045,7 +2045,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="ao-moi.js?v=29"></script>
+<script src="ao-moi.js?v=30"></script>
 
 </body>
 </html>

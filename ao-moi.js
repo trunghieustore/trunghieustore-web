@@ -36,10 +36,11 @@ const chieu=async I=>{
   /* mạng chậm: nhìn tốc độ thấy không tải kịp trong chừng 5 giây thì vào trang luôn, không bắt khách chờ */
   await Promise.race([I.tai,(async()=>{for(;;){await hen(120);const t=performance.now()-I.t0;if(!I.xong&&(t>5500||t>1500&&(I.pt||0)<t/5500))throw 0}})()]);
   try{
-    await Promise.race([v.play(),quaHan(1500),new Promise((_,j)=>{I.loi=j;if(I.hong)j(0)})]);I.m.classList.add("chay");
+    await Promise.race([v.play(),quaHan(1500),new Promise((_,j)=>{I.loi=j;if(I.hong)j(0)})]);
+    if(v.requestVideoFrameCallback)await Promise.race([new Promise(r=>v.requestVideoFrameCallback(r)),hen(200)]);I.m.classList.add("chay");
     for(let l=performance.now();I.s<HET&&!v.ended;){await khung();const n=performance.now();if(v.currentTime!==I.s){I.s=v.currentTime;l=n}else if(I.dung||n-l>1500)throw 0}
-    /* giữ khung cuối lại thành ảnh để quét cho nhẹ máy */
-    const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);v.after(c);v.pause();
+    /* giữ khung cuối lại thành ảnh để quét cho nhẹ máy; máy nào chép ra khung trống thì để nguyên video */
+    v.pause();if(I.dung)return;const c=document.createElement("canvas"),x=c.getContext("2d");c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);if(x.getImageData(c.width/2,c.height/2,1,1).data.some((k,i)=>i<3&&k>8))v.after(c);
   }catch(e){v.pause();if(I.dung||I.s>.3||!window.VideoDecoder)throw e;I.m.classList.remove("chay");I.s=0;await giaiMa(I)}};
 const logoXong=(async()=>{
   const I=window.INTRO,xong=()=>{el.classList.remove("dang-intro","lg-vao","lg-may");el.classList.add("lg-on","vua-mo");hen(700).then(()=>el.classList.remove("vua-mo"))};
@@ -434,5 +435,5 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
 
 datCanh(0);datAnh();luot();
 /* tải mô hình 3D sau khi logo đã bung xong để hai việc không giành máy */
-if(!heroLite){const phim=(window.INTRO?INTRO.tai.catch(()=>{}):Promise.resolve()).then(()=>PH.taiHet());Promise.all([logoXong,phim,document.readyState==="complete"?0:new Promise(r=>addEventListener("load",r,{once:true}))]).then(()=>tai3d??=mo3d())}
+if(!heroLite){const phim=(window.INTRO?INTRO.tai.catch(()=>{}):Promise.resolve()).then(()=>PH.taiHet());Promise.all([logoXong,phim,document.readyState==="complete"?0:new Promise(r=>addEventListener("load",r,{once:true}))]).then(()=>hen(900)).then(()=>tai3d??=mo3d())}
 })();
