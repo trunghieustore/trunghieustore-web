@@ -278,7 +278,7 @@ async function pwOk(env, ns, pw) {
   return saved ? h === saved : h0 === PW_HASH;
 }
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-const KEY_OK = /^(s\|[^|]{1,80}\|[a-z]{2,8}\|[^|]{1,120}|t\|[^|]{1,80}|f\|[a-z0-9]{1,4}\|[01])$/;
+const KEY_OK = /^(s\|[^|]{1,80}\|[a-z]{2,8}\|[^|]{1,120}|t\|[^|]{1,80}(\|[a-z0-9]{1,3})?|f\|[a-z0-9]{1,4}\|[01])$/;
 const ANH_OK = /^(ph|img|u)\/[A-Za-z0-9._-]{1,120}\.(webp|png|jpe?g)$/;
 async function api(request, env, ns) {
   if (!env.DB) return J({ ok: false, err: 'Chưa nối kho dữ liệu (biến DB).' }, 500);
