@@ -92,7 +92,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     nhan=CHI.map(([m,ten,loi,ben,u,v],i)=>{const e=document.createElement('div');e.className='n '+ben;e.dataset.m=m;e.innerHTML=chu(m,ten,loi);$('.bung-nhan').append(e);
       const l=document.createElementNS(NS,'g'),c=document.createElementNS(NS,'circle');l.innerHTML='<polyline pathLength="1"/><polyline pathLength="1"/>';svg.append(l,c);return{n:m,m:theo[m],e,l,c,ben,u,v,i}});
     // ô giá: mỗi ô một nhóm món liên quan, tự đổi tên, ảnh, giá
-    nh=nhom?.(ma)||{};
+    nh=nhom?.(ma)||{};for(const x of nhan)if(!/^(man|lung)$/.test(x.n)&&nh[x.n]?.[0])x.e.querySelector('strong span').textContent=nh[x.n][0].gia;
     o9=OTU.map(m=>{const e=document.createElement('li');e.innerHTML='<i><img alt=""><img alt=""></i><p></p>';e.dataset.m=m;e.tabIndex=0;e.setAttribute('role','button');const p=e.lastChild,c=CHI.find(x=>x[0]==m);p.innerHTML=chu(m,c[1],c[2]);
       if(m!='man'&&m!='lung'){p.querySelector('em').remove();p.querySelector('b').className='doi';p.querySelector('span').className='doi'}
       e.im=[...e.querySelectorAll('img')];e.lat=0;e.j=0;$('.bung-o').append(e);theo[m].userData.o=e;return e});
@@ -194,7 +194,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
   const trung=(x,y)=>{if(!S)return false;const r=san.getBoundingClientRect();tia.setFromCamera(new T.Vector2((x-r.left)/W*2-1,1-(y-r.top)/H*2),C);return tia.intersectObjects(theo.ds.map(m=>theo[m.n].userData.tren)).length>0};
   let song=1,hien=true;const io=new IntersectionObserver(e=>hien=e[0].isIntersecting);io.observe(san);
   addEventListener('resize',co);await document.fonts?.ready;await may(id);
-  const buoc=dt=>{if(!S)return;if(luotDoi)luotDoi+=dt/650;const p=tien_do();if(p>.3){const cu=gt;gt+=dt;for(const[t,ms]of[[NHIP/3,['cam','loa','main']],[NHIP*2/3,['sac','rung','face']]])if(cu<t&&gt>=t)nhayO(ms);if(gt>=NHIP){gt=0;nhay()}}else gt=0};
+  const buoc=dt=>{if(!S)return;if(luotDoi)luotDoi+=dt/650;const p=tien_do();if(p>.3){const cu=gt;gt+=dt;for(const[t,ms]of[[NHIP/3,['cam','loa','rung','main']],[NHIP*2/3,['sac','face']]])if(cu<t&&gt>=t)nhayO(ms);if(gt>=NHIP){gt=0;nhay()}}else gt=0};
   // đang chuyển cảnh thì vẽ đủ nhịp, đứng yên chỉ vẽ nửa nhịp, xếp ô xong thì thôi vẽ. Máy yếu tự giảm độ nét một nấc
   let cuP=-1,cuVe=0,nangT=0,giam=0;
   if(!window.TINH){
