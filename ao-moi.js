@@ -27,8 +27,8 @@ const logoXong=(async()=>{await Promise.race([Promise.all([...document.querySele
   const ve=t=>{cx.clearRect(0,0,W,H);for(const p of B){const y=(p.y-t*p.v+H*2)%(H+60)-30,g=cx.createRadialGradient(p.x,y,0,p.x,y,p.r);const c=p.o?"255,122,40":"255,240,225";
       g.addColorStop(0,`rgba(${c},${p.a})`);g.addColorStop(p.z>.6?.3:.6,`rgba(${c},${p.a*.6})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(p.x,y,p.r,0,6.3);cx.fill()}};
   let bo=false;["wheel","touchmove","pointerdown","keydown"].forEach(v=>addEventListener(v,()=>bo=true,{passive:true,once:true}));
-  const t0=performance.now();let off=0;
-  await new Promise(xong=>{const f=n=>{let t=(n-t0)/1000+off;if(bo&&t<2.0){off+=2.0-t;t=2.0}bo=false;
+  const t0=performance.now(),DUNG=+new URLSearchParams(location.search).get("mm")||0;let off=0;
+  await new Promise(xong=>{const f=n=>{let t=DUNG||(n-t0)/1000+off;if(bo&&t<2.0){off+=2.0-t;t=2.0}bo=false;
     ve(t);lt.setAttribute("x",mix(W*.05,W*.95,cl(t/2.2)));lt.setAttribute("y",H*.15+Math.sin(t*3)*H*.05);
     const merge=io(seg(t,.95,1.55)),form=io(seg(t,1.45,2.1)),crisp=seg(t,2.0,2.35);
     D.forEach((d,i)=>{const ft=seg(t,d.s,d.s+.45),fy=mix(-d.r*2,cy,ft*ft),l2=seg(t,d.s+.45,d.s+.7),sq=l2>0&&l2<1?Math.sin(l2*Math.PI)*(1-l2*.5):0,jg=ft>=1?Math.sin((t-d.s)*14+i)*.06*(1-merge):0,r=d.r*(1-form)*(1-merge*.35);
@@ -37,7 +37,7 @@ const logoXong=(async()=>{await Promise.race([Promise.all([...document.querySele
     const sc=mix(.55,1,form);
     set(i1,{x:W/2-mw*sc/2,y:cy-(cy-top0)*sc,width:mw*sc,height:mh*sc,opacity:form});set(i2,{x:W/2-tw*sc/2,y:cy-(cy-top0-mh-gap)*sc,width:tw*sc,height:th*sc,opacity:form});
     bl.setAttribute("stdDeviation",mix(8,2.2,form).toFixed(2));sv.style.opacity=1-crisp;mm.style.opacity=mt.style.opacity=crisp;pc.style.opacity=crisp*.28;
-    if(t<2.45)requestAnimationFrame(f);else xong()};requestAnimationFrame(f)});
+    if(DUNG)return;if(t<2.45)requestAnimationFrame(f);else xong()};requestAnimationFrame(f)});
   /* dấu TH và chữ bay về đúng chỗ, cỡ trên biển hiệu; nền tắt dần */
   mo.classList.add("mo");
   for(const[a,b]of[[mm,document.querySelector(".lg-mark")],[mt,document.querySelector(".lg-text")]]){const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();a.style.transform=`translate(${q.left-p.left}px,${q.top-p.top}px) scale(${q.width/p.width})`}
