@@ -1,7 +1,7 @@
 /* Áo mới trắng xanh (25/12/2026): đầu trang thay pin 3D theo từng lướt, khối bung linh kiện, bấm món nào chạy tới giá món đó.
    Nội dung, giá, cách chọn máy vẫn dùng mã cũ trong index.html (st, renderFrom, glide...). */
 (()=>{
-const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=22";
+const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=23";
 const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r,ms));
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
