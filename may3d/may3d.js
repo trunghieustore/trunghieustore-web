@@ -15,12 +15,12 @@ export const GOC = [
 ];
 // điện thoại: lưới ruột máy và bóng đổ nhẹ hơn cho lướt mượt
 const NHE = matchMedia('(pointer:coarse)').matches;
-const GIAY = [1.35, 1.35, 2, 1.9, 1.45, 1.6];
+const GIAY = [.9, .9, 1.33, 1.27, .97, 1.07];
 const XA = 720, em = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x)), khoang = (x, a, b) => em((x - a) / (b - a)), tron = (a, b, k) => a + (b - a) * k;
 
 export default async function may3d(canvas, {manDau, manCuoi, sauKhi, ranh = () => {}} = {}) {
 const R = new T.WebGLRenderer({canvas, antialias: true, alpha: true, preserveDrawingBuffer: !!window.CHUP});
-R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+R.shadowMap.enabled = true; R.shadowMap.autoUpdate = !NHE; R.shadowMap.type = T.PCFShadowMap;
 const S = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, 5, 3000);
 cam.up.set(0, 0, 1);
 S.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .5;
@@ -196,15 +196,18 @@ function dat() {
   if (now.bay && pack.visible) { cam.updateMatrixWorld(); const m = cam.matrixWorld.elements, cu = i === 2, x = cu ? W / 2 / px + 120 : -25, y = cu ? 45 : H * t('y') / px + 120;
     for (const [k, j] of [['x', 0], ['y', 1], ['z', 2]]) pack.position[k] += now.bay * (m[j] * x + m[4 + j] * y); pack.rotation.z = now.bay * (cu ? -.5 : .35); }
 }
-let ngu = false; // khuất màn hình thì thu nhỏ khung vẽ, trả bộ nhớ cho điện thoại
-function ve() { if (ngu) return; size(); if (!W) return; dat(); cam.updateMatrixWorld(); rig.quaternion.copy(cam.quaternion); R.render(S, cam); dirty = 0; }
+let leBong = 0, ngu = false; // khuất màn hình thì thu nhỏ khung vẽ, trả bộ nhớ cho điện thoại
+function ve() { if (ngu) return; size(); if (!W) return; dat(); cam.updateMatrixWorld(); rig.quaternion.copy(cam.quaternion); 
+  // điện thoại: đang chuyển cảnh thì bóng đổ tính lại cách một khung, đứng lại luôn tính đủ
+  if (NHE) R.shadowMap.needsUpdate = s === dich || !!(leBong ^= 1);
+  R.render(S, cam); dirty = 0; }
 function khung(ts) {
-  chay = 0; const dt = Math.min(.05, cu ? (ts - cu) / 1000 : .016); cu = ts; const d = dich - s;
+  chay = 0; const that = cu ? (ts - cu) / 1000 : .016, dt = Math.min(.05, that); cu = ts; const d = dich - s;
   if (d) { const i = Math.min(GIAY.length - 1, Math.max(0, d > 0 ? Math.floor(s + 1e-6) : Math.ceil(s - 1e-6) - 1)), b = dt / GIAY[i] * Math.max(1, Math.abs(d) * .9); s = Math.abs(d) <= b ? dich : s + Math.sign(d) * b; dirty = 1; }
   if (xem) { let dg = 0; for (const [k, m, t] of [['o', 'mo', 1.5], ['b', 'mo', 1.5], ['sang', 'sangD', .5]]) { const e = xem[m] - xem[k]; if (e) { xem[k] = Math.abs(e) < .002 ? xem[m] : xem[k] + e * Math.min(1, dt * 3 / t); dg = 1; } }
     if (xem.nhip && xem.nhip(dt)) dg = 1; if (dg || dirty) { ve(); dirty = 0; } if (dg) goi(); else cu = 0; return; }
-  if (s !== dich) { clearTimeout(hen); hen = 0; if (!window.CHUP) doNet(dong); if (dt > .03 && dt < .05 && ++nang === 12) dong = Math.min(dong, 1.5); }
-  if (dirty) ve(); if (s !== dich) goi(); else { cu = 0; if (net !== NET && !hen) hen = setTimeout(() => { hen = 0; if (s === dich) { doNet(NET); goi(); } }, 260); sauKhi && sauKhi(s); }
+  if (s !== dich) { clearTimeout(hen); hen = 0; if (!window.CHUP) doNet(dong); if (that > .024 && that < .4 && ++nang === 8) { nang = 0; dong = Math.max(1.25, dong - .35); } }
+  if (dirty) ve(); if (s !== dich) goi(); else { cu = 0; if (net !== NET && !hen) hen = setTimeout(() => { hen = 0; if (s === dich) { doNet(NET); goi(); } }, 500); sauKhi && sauKhi(s); }
 }
 const goi = () => { if (!chay) chay = requestAnimationFrame(khung); };
 // vẽ thử trước mọi cảnh lúc trang còn đang hiện ảnh chờ: máy dịch sẵn hết hiệu ứng, lần lướt đầu tiên không bị khựng

@@ -271,3 +271,40 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
 .bg-bang tr[data-n]{cursor:pointer}.bg-bang tr[data-n]:active{background:#eaf2fe}.bg-bang tr button{border:0;background:none;color:var(--ink);font:700 .88rem/1.25 var(--f-body);padding:0;text-align:left;cursor:pointer}
 @media(hover:hover){.bg-bang tr[data-n]:hover{background:#eaf2fe}}
 .bg-ghi,.bg-khong{font-size:.86rem;line-height:1.45;color:#3c5677;margin:12px 2px 0;text-align:left}
+/* nút nhắn hỏi giá ở đáy bảng giá thu mua */
+.bg-nhan{display:none}#mnDv.bang.mua .bg-nhan{display:block;flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #d5e2f4;box-shadow:0 -14px 22px -18px #0b254599}
+@media(max-width:380px){.bg-nhan .btn{font-size:.92rem!important;padding-left:8px;padding-right:8px;white-space:nowrap}}
+.bg-nhan p{margin:0 0 8px;font-size:.84rem;line-height:1.35;color:#3c5677;text-align:center}.bg-nhan .btn{width:100%;min-height:50px;font-size:1rem;animation:none}
+#mnDv.bang.mua .mn-than{padding-bottom:18px}
+/* ép kính: gỡ kính bể, dán kính mới, màn sáng lại. Chỉ dời chỗ và mờ dần nên chạy êm trên iPhone */
+.om-anh.ek{flex-direction:column;gap:8px}.om-anh.ek::before{bottom:24px;height:20%}
+.ek-may{position:relative;flex:none;height:calc(100% - 38px)}
+.om-anh.ek .ek-may :is(div,i,img){position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:fill;filter:none;transition:none}
+.ek-may i{-webkit-mask-size:100% 100%;mask-size:100% 100%;overflow:hidden}
+.ek-may :is(.ek-sang,.ek-moi),.ek-loe{opacity:0}
+.ek-loe::after{content:"";position:absolute;inset:-10% auto -10% 0;width:46%;background:linear-gradient(90deg,transparent,#ffffff80 50%,transparent);transform:translateX(-120%) skewX(-14deg)}
+.om-anh.ek .toi .ek-sang{filter:brightness(1.3)}
+.ek-buoc{flex:none;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:400px;text-align:center;font:600 .74rem/1.25 var(--f-body);color:#5b6f8a}
+.ek-buoc li{padding-top:5px;border-top:3px solid #d5e2f4}
+.chay .ek-cu{animation:ekCu 10s linear infinite}.chay .ek-moi{animation:ekMoi 10s linear infinite}.chay .ek-sang{animation:ekSang 10s linear infinite}.chay .ek-loe{animation:ekLoe 10s linear infinite}.chay .ek-loe::after{animation:ekVet 10s linear infinite}
+.chay .ek-buoc li{animation:ekB1 10s linear infinite}.chay .ek-buoc li:nth-child(2){animation-name:ekB2}.chay .ek-buoc li:nth-child(3){animation-name:ekB3}.chay .ek-buoc li:nth-child(4){animation-name:ekB4}
+@keyframes ekCu{0%,19%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.3,1)}28%{opacity:1}34%{opacity:0;transform:translate(-82%,3%) rotate(-4deg)}34.1%,95%{opacity:0;transform:none}100%{opacity:1;transform:none}}
+@keyframes ekMoi{0%,35%{opacity:0;transform:translate(82%,3%) rotate(4deg);animation-timing-function:cubic-bezier(.3,0,.2,1)}41%{opacity:1}52%,95%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ekSang{0%,61%{opacity:0}68%,95%{opacity:1}100%{opacity:0}}
+@keyframes ekLoe{0%,52%{opacity:0}53%,63%{opacity:1}64%,100%{opacity:0}}
+@keyframes ekVet{0%,52%{transform:translateX(-120%) skewX(-14deg);animation-timing-function:ease-in-out}63%,100%{transform:translateX(230%) skewX(-14deg)}}
+@keyframes ekB1{0%,19%{color:#0a4bd0;border-color:#0a5cff}22%,96%{color:#5b6f8a;border-color:#d5e2f4}100%{color:#0a4bd0;border-color:#0a5cff}}
+@keyframes ekB2{0%,19%{color:#5b6f8a;border-color:#d5e2f4}22%,34%{color:#0a4bd0;border-color:#0a5cff}37%,100%{color:#5b6f8a;border-color:#d5e2f4}}
+@keyframes ekB3{0%,34%{color:#5b6f8a;border-color:#d5e2f4}37%,60%{color:#0a4bd0;border-color:#0a5cff}63%,100%{color:#5b6f8a;border-color:#d5e2f4}}
+@keyframes ekB4{0%,60%{color:#5b6f8a;border-color:#d5e2f4}63%,96%{color:#0a4bd0;border-color:#0a5cff}100%{color:#5b6f8a;border-color:#d5e2f4}}
+/* máy đặt giảm chuyển động: đứng yên ở hình máy đã sáng */
+/* kính camera: ảnh chụp gần cụm camera, mảnh kính tròn nhấc ra rồi dán mảnh mới */
+.ek-may.ek-kc{aspect-ratio:1.3;max-width:100%;border-radius:18px;overflow:hidden}
+.ek-kc>b{position:absolute;border-radius:999px;overflow:hidden}
+.kc-trong{background:radial-gradient(circle,#0000 18%,#0a0c12b8 62%,#05060acc);box-shadow:inset 0 0 0 1.5px #ffffff2e}
+.ek-kc .ek-moi{opacity:0}.ek-kc .ek-cu img{opacity:.95}
+.chay .ek-kc .ek-cu{animation-name:kcCu}.chay .ek-kc .ek-moi{animation-name:kcMoi}
+@keyframes kcCu{0%,19%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.3,1)}29%{opacity:1}34%{opacity:0;transform:translate(150%,6%) rotate(16deg) scale(1.12)}34.1%,95%{opacity:0;transform:none}100%{opacity:1;transform:none}}
+@keyframes kcMoi{0%,35%{opacity:0;transform:translate(150%,6%) rotate(12deg) scale(1.12);animation-timing-function:cubic-bezier(.3,0,.2,1)}40%{opacity:1}52%,95%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@media(prefers-reduced-motion:reduce){.chay :is(.ek-cu,.ek-moi,.ek-sang,.ek-loe,.ek-loe::after,.ek-buoc li){animation:none}.ek .ek-cu{opacity:0}.ek .ek-sang{opacity:1}}
+.om-chon img[src*="/kc."]{border-radius:8px}
