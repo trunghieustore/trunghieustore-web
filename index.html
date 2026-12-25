@@ -1827,7 +1827,11 @@ const BUY={
 "iPhone XS Max":[2400,[64,256,512]],"iPhone XS":[1700,[64,256,512]],"iPhone XR":[1700,[64,128,256]],"iPhone X":[1400,[64,256]],
 "iPhone SE 2022":[2200,[64,128,256]],"iPhone SE 2020":[1100,[64,128,256]],"iPhone 8 Plus":[1100,[64,256]],"iPhone 8":[700,[64,256]],"iPhone 7 Plus":[800,[32,128,256]],"iPhone 7":[500,[32,128,256]]};
 /* Giá thu anh sửa trong /quan-tri (khóa t|máy): null/-1 = Liên hệ định giá */
-window.__goc=window.__goc||{};__goc.BUY=JSON.parse(JSON.stringify(BUY));for(const[k,v]of Object.entries(window.GIA_SUA||{})){if(k.slice(0,2)!=="t|")continue;const n=k.slice(2);if(!BUY[n])continue;if(v==null||v<=0)delete BUY[n];else BUY[n][0]=v;}
+window.__goc=window.__goc||{};__goc.BUY=JSON.parse(JSON.stringify(BUY));{const G=window.GIA_SUA||{},ten=new Set(Object.values(BR).flatMap(b=>Object.values(b.series).flat()).map(m=>m.n));
+  for(const[k,v]of Object.entries(G)){const[a,n,mc]=k.split("|");if(a!=="t"||mc||!(BUY[n]||ten.has(n)))continue;(BUY[n]??=[null,[]])[0]=v>0?v:null}
+  /* máy chưa có giá thu nhưng anh đã ghi giá xác thì vẫn hiện; máy bỏ trống hết thì là Liên hệ định giá */
+  for(const k in G){const[a,n,mc]=k.split("|");if(a==="t"&&/^[adx]\d$/.test(mc||"")&&G[k]>0&&!BUY[n]&&ten.has(n))BUY[n]=[null,[]]}
+  for(const n in BUY)if(BUY[n][0]==null&&!Object.keys(G).some(k=>k.startsWith("t|"+n+"|")&&G[k]>0))delete BUY[n]}
 const TMC=[["Đẹp như mới","Không trầy, như máy mới",1],["Trầy xước nhẹ","Vài vết nhỏ, nhìn kỹ mới thấy",.93],["Trầy nhiều, cấn móp","Vỏ cấn, trầy rõ",.83]]; /* lỗi chọn riêng ở TMF */
 const TMX=[["Vỡ màn, còn lên nguồn","Màn nứt, sọc, liệt cảm ứng",.4],["Không lên nguồn","Chết nguồn, treo táo, lỗi main",.22],["Vào nước nặng","Ngâm nước, chập, rỉ sét",.15],["Thiếu linh kiện","Chỉ còn vỏ, màn hoặc main",.12]];
 const TMS={"Đẹp như mới":"Như mới","Trầy xước nhẹ":"Trầy nhẹ","Trầy nhiều, cấn móp":"Trầy nhiều","Có lỗi nhẹ":"Lỗi nhẹ","Lỗi Face ID / vân tay":"Lỗi Face ID","Lỗi chức năng (loa, mic, camera, sóng...)":"Lỗi chức năng","Vỡ màn, còn lên nguồn":"Vỡ màn","Không lên nguồn":"Mất nguồn","Vào nước nặng":"Vào nước","Thiếu linh kiện":"Thiếu đồ"};
@@ -1854,7 +1858,7 @@ function tmRender(){
   $("tmS").innerHTML=sers.length>1&&BR[tm.b].kind!=="ip"?sers.map(k=>`<button class="ser" type="button" data-s="${k}" aria-pressed="${k===tm.s}">${k}</button>`).join(""):"";
   const ms=tmModels();
   $("tmM").innerHTML=ms.length?ms.map(m=>`<button class="model" type="button" data-m="${m.n}" aria-pressed="${tm.m===m.n}">${mName(m.n,tm.b)}</button>`).join(""):`<p class="pv-hint">${tm.b==="khac"?"Ghi tên máy và tình trạng qua Zalo, tiệm báo giá thu cho bạn.":!tm.s&&!$("tmQ").value?"Chọn dòng máy ở trên để hiện danh sách máy.":"Không thấy máy, thử gõ tên khác."}</p>`;
-  const bu=BUY[tm.m],sg=bu&&tm.mode==="cu";$("tmGW").hidden=!sg;
+  const bu=BUY[tm.m],sg=bu&&bu[1].length&&tm.mode==="cu";$("tmGW").hidden=!sg;
   $("tmCL").innerHTML=`<i>${sg?4:3}</i>${tm.mode==="xac"?"Tình trạng xác máy":"Tình trạng máy"}`;
   if(sg){if(tm.g>=bu[1].length)tm.g=0;$("tmG").innerHTML=bu[1].map((v,i)=>`<button class="model" type="button" data-g="${i}" aria-pressed="${i===tm.g}">${gb(v)}</button>`).join("");}
   const C=tmCond();if(tm.c>=C.length)tm.c=0;
@@ -1893,13 +1897,27 @@ function tmPvImg(i){if(!tpv.g)return;const all=IMG[tpv.g],c=all[Math.min(i,all.l
 $("tmPv").addEventListener("click",e=>{const d=e.target.closest(".dot");if(!d)return;clearInterval(tpv.timer);const i=+d.dataset.i,c=tpv.cols[i];
   tm.col=c[1];if(tpv.g&&IMG[tpv.g].length>1)tmPvImg(i);tmGlow(c[2]);tmLabel(c,true);
   $("tmPv").querySelectorAll(".dot").forEach((x,k)=>x.setAttribute("aria-pressed",k===i));tmResult();});
-function tmPrice(){const bu=BUY[tm.m];if(!bu)return null;
-  if(tm.mode==="xac"){const p=bu[0]*TMX[tm.c][2]*(tm.x.ic===1?XIC:1);const a=XSAN(tm.m);return [Math.max(a,r50(p*.85)),Math.max(a+50,r50(p))];}
-  let p=bu[0]*(1+tm.g*.1)*TMC[tm.c][2];for(const f of TMF)if(tm.f.has(f[0]))p-=Math.max(f[3],bu[0]*f[2]);
-  p=Math.max(200,p);return [Math.max(100,r50(p*.94)),r50(p)];}
+/* Giá thu từng tình trạng. Khóa trong /quan-tri: t|máy = máy đẹp, t|máy|mã = các ô dưới. Ô nào anh chưa ghi thì tính theo giá máy đẹp.
+   a1 a2: trầy nhẹ, trầy nhiều móp · dl: thêm mỗi bậc dung lượng · l..: trừ lỗi máy cũ (thứ tự TMF) · x0..3: xác sạch iCloud (thứ tự TMX) · d0..3: xác dính iCloud · b0..3: trừ bề mặt xác · ct: cộng khi màn xác còn tốt */
+const THK=[["cu","Máy cũ",[["","Đẹp như mới"],["a1","Trầy xước nhẹ"],["a2","Trầy nhiều, cấn móp"],["dl","Cộng mỗi bậc dung lượng"]]],
+  ["tru","Trừ lỗi máy cũ",TMF.map((f,i)=>["l"+i,f[1]])],["xac","Xác sạch iCloud",TMX.map((x,i)=>["x"+i,x[0]])],["dinh","Xác dính iCloud",TMX.map((x,i)=>["d"+i,x[0]])],
+  ["mat","Bề mặt xác",[["b0","Trừ trầy xước"],["b1","Trừ cấn móp"],["b2","Trừ bể lưng"],["b3","Trừ cong máy"],["ct","Cộng màn còn tốt"]]]];
+const thuGoc=(n,k,lay)=>{const g=k?lay(""):null,i=+k[1];if(/^(b\d|ct)$/.test(k))return 0;if(/^d\d$/.test(k)){const x=lay("x"+i);return x>0?Math.max(XSAN(n)+50,r50((g>0&&x===thuGoc(n,"x"+i,lay)?g*TMX[i][2]:x)*XIC)):null}
+  if(!(g>0))return k[0]==="l"?0:null;if(k==="a1"||k==="a2")return r50(g*TMC[i][2]);if(k==="dl")return Math.round(g*.1);
+  if(k[0]==="l")return Math.round(Math.max(TMF[i][3],g*TMF[i][2])/10)*10;return Math.max(XSAN(n)+50,r50(g*TMX[i][2]))};
+const thuGia=(n,k)=>{const G=window.GIA_SUA||{},q="t|"+n+"|"+k;if(!k)return BUY[n]?.[0]??null;if(q in G){const v=G[q];return v==null||v<0?(/^(l\d|b\d|ct|dl)$/.test(k)?0:null):v}return thuGoc(n,k,x=>thuGia(n,x))};
+Object.assign(window.__goc=window.__goc||{},{THK,thuGoc});
+const gbM=bu=>bu&&bu[1].length?" "+gb(bu[1][tm.g]):"";
+function tmPrice(){const n=tm.m;if(!BUY[n])return null;
+  if(tm.mode==="xac"){const k=(tm.x.ic===1?"d":"x")+tm.c,g=thuGia(n,k);if(!(g>0))return null;const san=Math.min(XSAN(n),g);
+    let p=g+(tm.x.ma===2?thuGia(n,"ct"):0);for(const i of tm.x.be||[])if(i<4)p-=thuGia(n,"b"+i);
+    p=Math.max(san,r50(p));return[Math.max(Math.min(san,p),r50(p*.85)),p]}
+  const g=thuGia(n,tm.c?"a"+tm.c:"");if(!(g>0))return null;const dep=thuGia(n,"");
+  let p=g+tm.g*thuGia(n,"dl")*(dep>0?g/dep:1);TMF.forEach((f,i)=>{if(tm.f.has(f[0]))p-=thuGia(n,"l"+i)});
+  p=Math.max(Math.min(200,g),p);return[Math.max(100,r50(p*.94)),r50(p)]}
 function tmFlags(){return (tm.col?["Màu "+tm.col.toLowerCase()]:[]).concat(tm.mode==="xac"?tmXacChu():(tm.z===0?["Máy zin"]:[])).concat(TMF.filter(f=>tm.mode!=="xac"&&tm.f.has(f[0])).map(f=>tmShort(f[1])));}
 function tmText(){const bu=BUY[tm.m],fl=tmFlags().map(x=>/iCloud/.test(x)?x:x.toLowerCase()),C=tmCond()[tm.c];
-  return `Chào tiệm, em muốn bán ${tm.mode==="xac"?"xác máy ":""}${tm.m||BR[tm.b].n}${bu&&tm.mode==="cu"?" "+gb(bu[1][tm.g]):""}, tình trạng: ${(tm.mode==="xac"?fl:[C[0].toLowerCase(),...fl]).join(", ")}. Tiệm định giá giúp em.`;}
+  return `Chào tiệm, em muốn bán ${tm.mode==="xac"?"xác máy ":""}${tm.m||BR[tm.b].n}${tm.mode==="cu"?gbM(bu):""}, tình trạng: ${(tm.mode==="xac"?fl:[C[0].toLowerCase(),...fl]).join(", ")}. Tiệm định giá giúp em.`;}
 function tmResult(){const el=$("tmR");el.classList.toggle("xac",tm.mode==="xac");
   const lab=tm.mode==="xac"?"Giá thu xác tham khảo":"Giá thu tham khảo";
   if(!tm.m){el.innerHTML=`<div class="rl">${lab}</div><h3>Chọn máy cần bán</h3><p class="rm">Chọn đời máy ở trên để xem giá thu.</p><p class="rdesc tm-ref">Giá thu mua là giá tham khảo. Muốn biết giá chính xác vui lòng liên hệ trực tiếp tiệm.</p>${tm.b==="khac"?tmCta():'<span class="go-hint">↑ Bấm vào đây để chọn máy</span>'}`;el.classList.toggle("go-up",tm.b!=="khac");return;}
@@ -1907,7 +1925,7 @@ function tmResult(){const el=$("tmR");el.classList.toggle("xac",tm.mode==="xac")
   const m=Object.values(BR[tm.b].series).flat().find(x=>x.n===tm.m);let img="";
   try{const g=BR[tm.b].kind==="ip"?grpOf(m.n):grpAnd(tm.b,m);if(g&&IMG[g]){const ci=Math.max(0,IMG[g].findIndex(c=>c[1]===tm.col));img=`<img class="tm-img" alt="${m.n}" src="${imgSrc(g,IMG[g][ci][0])}">`;}}catch(e){}
   const pr=tmPrice(),bu=BUY[tm.m],fl=tmFlags();
-  el.innerHTML=`${img}<div class="rl">${lab}</div><h3>${tm.mode==="xac"?"Xác ":""}${tm.m}${bu&&tm.mode==="cu"?" "+gb(bu[1][tm.g]):""}</h3><div class="tm-sw" role="group" aria-label="Đổi tình trạng máy">${tmCond().map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===tm.c}">${tmShort(c[0])}</button>`).join("")}</div>${fl.length?`<p class="rm">${fl.join(" · ")}</p>`:""}`+
+  el.innerHTML=`${img}<div class="rl">${lab}</div><h3>${tm.mode==="xac"?"Xác ":""}${tm.m}${tm.mode==="cu"?gbM(bu):""}</h3><div class="tm-sw" role="group" aria-label="Đổi tình trạng máy">${tmCond().map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===tm.c}">${tmShort(c[0])}</button>`).join("")}</div>${fl.length?`<p class="rm">${fl.join(" · ")}</p>`:""}`+
    (pr&&tm.mode==="cu"&&tm.z==null?`<div class="price na">Chọn máy zin hay đã sửa</div><p class="rdesc"><button type="button" class="tm-goz">↑ Chọn "Máy zin" hoặc "Đã qua sửa chữa" để xem giá</button></p>`:pr?`<div class="price">${tmRange(pr)}</div>`
       :`<div class="price na">Liên hệ định giá</div><p class="rdesc">Gửi vài ảnh máy qua Zalo, tiệm báo giá thu trong vài phút.</p>`)+tmCta();}
 function tmCta(){return `<div class="r-cta tm-nhan"><p><b>Nhắn tin trực tiếp để được định giá tốt hơn</b>Tình trạng bạn chọn đã chép sẵn, chỉ cần dán vào Zalo kèm vài ảnh máy.</p><a class="btn btn-zalo" id="tmZalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Nhắn Zalo định giá</a><a class="btn btn-call" href="tel:0372659937">Gọi tiệm</a><span class="tap-hint" id="tmHint"></span></div><p class="rdesc tm-ref">Giá tham khảo, có thể cao hoặc thấp hơn tùy máy. Giá chốt sau khi tiệm kiểm tra, mang máy đến tiệm hoặc nhắn Zalo để biết giá chính xác.</p>`;}
@@ -2012,7 +2030,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="ao-moi.js?v=12"></script>
+<script src="ao-moi.js?v=13"></script>
 
 </body>
 </html>

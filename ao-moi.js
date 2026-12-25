@@ -260,14 +260,14 @@ const BGIA=[["man","Màn hình","man",[["Màn LCD",/^màn lcd(?!.*lô)/i],["Màn
  ["main1","Main: IC, nguồn, sóng","main",[["Lỗi nhẹ",/lỗi cơ bản/i],["Hư IC",/hư ic/i],["Mất nguồn",/không lên nguồn/i],["Mất sóng",/mất sóng/i]]],
  ["main2","Main: wifi, treo táo","main",[["Mất wifi",/mất wifi/i],["Treo táo",/treo/i],["Nóng, tự tắt",/tắt nguồn/i],["Lỗi ổ cứng",/ổ cứng/i]]],
  ["nuoc","Máy vào nước","nuoc",[["Sấy, vệ sinh",/sấy/i],["Xử lý main",/main/i]]],
- ["mua","Giá thu mua","mua",[["Máy cũ đẹp"],["Xác sạch iCloud"],["Xác dính iCloud"]]]];
+ ["mua","Giá thu mua","mua",[["Máy đẹp"],["Trầy, móp"],["Xác sạch iCloud"],["Xác dính iCloud"]]]];
 let bg=null; /* {k: bảng đang xem, b: hãng} */
 /* ghi gọn cho vừa cột: 1tr26, 760k */
 const chuGia=v=>{if(v<1000)return v+"k";const t=Math.floor(v/1000),d=Math.round((v%1000)/10);return d>99?t+1+"tr":t+"tr"+(d?String(d).padStart(2,"0").replace(/0$/,""):"")};
 const oGia=(t,nho)=>!t?"":t.p==null?`<i>${(t.na||"Liên hệ").replace(/Máy mới, chưa.*/,"Chưa có")}</i>`:t.p===0?"Miễn phí":(t.from?"<small>từ</small> ":"")+chuGia(t.p)+(nho?`<small class="d">${nho}</small>`:"");
 /* giá thu của một máy, tính bằng đúng công thức ở phần thu mua: máy đẹp dung lượng thấp nhất, xác vỡ màn còn lên nguồn */
-const giaThu=(b,n)=>{if(!BUY[n])return null;const cu={...tm};const tinh=(mode,ic)=>{Object.assign(tm,{mode,b,m:n,g:0,c:0,f:new Set(),x:{ic}});return tmPrice()};
-  try{const a=tinh("cu",0),x=tinh("xac",0),y=/^(iphone|ipad)$/.test(b)?tinh("xac",1):null;return[a,x,y].map(p=>p&&{p:p[1]})}finally{Object.assign(tm,cu)}};
+const giaThu=(b,n)=>{if(!BUY[n])return null;const cu={...tm};const tinh=(mode,ic,c=0)=>{Object.assign(tm,{mode,b,m:n,g:0,c,f:new Set(),x:{ic}});return tmPrice()};
+  try{const a=tinh("cu",0),x=tinh("xac",0),y=/^(iphone|ipad)$/.test(b)?tinh("xac",1):null;return[a,tinh("cu",0,2),x,y].map(p=>p?{p:p[1]}:{p:null})}finally{Object.assign(tm,cu)}};
 const hangBg=k=>Object.keys(BR).filter(b=>b!=="khac"&&Object.values(BR[b].series).some(l=>l.some(m=>!m.other&&(k[2]==="mua"?BUY[m.n]:services(b,m).includes(k[2])))));
 const bangBg=(k,b)=>{const[,,s,cots]=k,cot=(s==="faceid"?FID_COLS:cots.map(c=>c[0])).slice(),hang=[];
   for(const[ser,ds]of Object.entries(BR[b].series)){const o=[];ds.forEach((m,mi)=>{if(m.other)return;let g;
@@ -284,7 +284,7 @@ const veBang=()=>{const k=BGIA.find(x=>x[0]===bg.k),hs=hangBg(k);if(!hs.includes
    <input class="bg-tim" type="search" placeholder="Tìm đời máy, ví dụ 13 Pro" aria-label="Tìm đời máy" autocomplete="off">
    <table class="bg-bang c${B.cot.length}"><thead><tr><th scope="col">Đời máy</th>${B.cot.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead>${B.hang.map(([t,o])=>`<tbody>${B.hang.length>1?`<tr class="nhom"><th colspan="${B.cot.length+1}" scope="colgroup">${bg.b==="iphone"?"iPhone "+t:t}</th></tr>`:""}${o.map(r=>`<tr data-ser="${r.ser}" data-mi="${r.mi}" data-n="${r.n}"><th scope="row"><button type="button">${nh(r.n)}</button></th>${r.g.map(t=>`<td>${oGia(t,t?.nho)||'<i aria-label="Không có">–</i>'}</td>`).join("")}</tr>`).join("")}</tbody>`).join("")}</table>
    <p class="bg-khong" hidden>Không thấy máy này, anh chị thử gõ tên khác.</p>
-   <p class="bg-ghi">${mua?"Máy cũ đẹp: dung lượng thấp nhất, giá cao nhất. Xác máy: vỡ màn, còn lên nguồn, giá cao nhất. Bấm vào máy để định giá theo tình trạng thật.":"Bấm vào máy để xem bảo hành và đặt sửa."}${B.het.length?` ${B.het.join(", ")} đang tạm hết hàng.`:""} Giá tham khảo.${mua?" Chưa thấy máy của bạn thì nhắn Zalo để tiệm định giá.":""}</p>`;
+   <p class="bg-ghi">${mua?"Máy cũ tính bản dung lượng thấp nhất. Xác tính máy vỡ màn, còn lên nguồn. Bấm vào máy để định giá theo tình trạng thật.":"Bấm vào máy để xem bảo hành và đặt sửa."}${B.het.length?` ${B.het.join(", ")} đang tạm hết hàng.`:""} Giá tham khảo.${mua?" Chưa thấy máy của bạn thì nhắn Zalo để tiệm định giá.":""}</p>`;
   for(const x of than.querySelectorAll(".bg-chon [aria-pressed=true]")){const h=x.parentElement;h.scrollLeft=x.offsetLeft-h.offsetLeft-(h.clientWidth-x.offsetWidth)/2}
   than.querySelector(".bg-tim").addEventListener("input",e=>{const q=e.target.value.trim();let c=0;for(const tb of than.querySelectorAll("tbody")){let n=0;for(const r of tb.querySelectorAll("[data-n]")){const ok=!q||qMatch(r.dataset.n,qTerm(q));r.hidden=!ok;n+=ok}tb.hidden=!n;c+=n}than.querySelector(".bg-khong").hidden=c>0})};
 const moBang=k=>{bg={k,b:bg?.b||(st.chon?st.b:"iphone")};mn.classList.add("bang");mn.querySelector(".mn-than").scrollTop=0;veBang()};
