@@ -6,13 +6,16 @@ const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
 {const g=glide;glide=(t,...a)=>{if(CHO&&st.chon&&t===$("s3"))return moDv(CHO);if(!st.chon&&(t===$("s3")||t===$("s4")||t===$("result")))t=$("s2");if(coBung()){if(t===$("s4")||t===$("result"))return moMon();if(t===$("s3"))return chayBung()}nhaSnap(1000);g(t,...a)}}
-/* logo: chờ ảnh giải mã xong mới bật ra, dấu TL trước, chữ tràn ra sau. Phần 3D đợi logo chạy xong mới tải */
-const logoXong=(async()=>{await Promise.race([Promise.all([...document.querySelectorAll("#logo img")].map(i=>i.decode().catch(()=>{}))),hen(1500)]);
+/* màn mở: chờ ảnh giải mã xong mới chạy. Vệt sáng lướt chéo, chữ lướt vào, màn tách đôi theo nét chéo, chữ bay về biển hiệu. Phần 3D đợi màn mở chạy xong mới tải */
+const logoXong=(async()=>{await Promise.race([Promise.all([...document.querySelectorAll("#logo img,#moMan img")].map(i=>i.decode().catch(()=>{}))),hen(1500)]);
   const mo=$("moMan");if(!motionOK||scrollY>40){mo.remove();el.classList.add("lg-on");return}
-  mo.classList.add("chay");let bo;const cham1=new Promise(r=>{bo=r;["wheel","touchmove","keydown"].forEach(v=>addEventListener(v,r,{passive:true,once:true}))});await Promise.race([hen(2300),cham1]);
-  /* tách đôi màn đen theo nét chéo của logo, logo bay về đúng chỗ trên biển hiệu */
-  for(const[a,b]of[[mo.querySelector(".mm"),document.querySelector(".lg-mark")],[mo.querySelector(".mt"),document.querySelector(".lg-text")]]){const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();a.style.transform=`translate(${q.left+q.width/2-p.left-p.width/2}px,${q.top+q.height/2-p.top-p.height/2}px) scale(${q.width/p.width})`}
-  mo.classList.add("mo");await hen(950);el.classList.add("lg-on");await hen(60);mo.remove()})();
+  mo.style.setProperty("--goc",Math.atan2(innerWidth*.28,innerHeight)+"rad");
+  mo.classList.add("chay");let bo;const cham1=new Promise(r=>{bo=r;["wheel","touchmove","pointerdown","keydown"].forEach(v=>addEventListener(v,r,{passive:true,once:true}))});await Promise.race([hen(2200),cham1]);
+  /* tách đôi màn theo nét chéo; đo chữ sau khi tắt hiệu ứng để chữ bay về đúng chỗ trên biển hiệu */
+  mo.classList.add("mo");el.classList.add("lg-vao");
+  const a=mo.querySelector(".mt"),q=document.querySelector(".lg-text").getBoundingClientRect(),p=a.getBoundingClientRect();
+  a.style.transform=`translate(${q.left+q.width/2-p.left-p.width/2}px,${q.top+q.height/2-p.top-p.height/2}px) scale(${q.width/p.width})`;
+  await hen(950);el.classList.add("lg-on");await hen(60);mo.remove()})();
 
 /* ===== Đầu trang ===== */
 const hero=$("hero"),stage=hero.querySelector(".stage"),cv=$("m3d"),anh=$("m3dAnh"),caps=[...$("scap").children],BUOC=.55,CUOI=6,NAN=7;
