@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#08264a">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:site_name" content="TrungHieuStore">
@@ -84,9 +84,6 @@ var sec=a.closest("[id]"),w=sec?sec.id:"";var lab={result:"Kết quả giá sử
   --f-num:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.16,1,.3,1);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0a0908; --surface:#161311; --ink:#f3eee9; --muted:#a69d94; --line:#2c2621; --soft:#2a1a0e;
-  --accent:#ff7a1a; --accent-ink:#1a0b00; --warn-bg:#2b2410; --warn-ink:#f1d27a; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0a0908; --surface:#161311; --ink:#f3eee9; --muted:#a69d94; --line:#2c2621; --soft:#2a1a0e;
   --accent:#ff7a1a; --accent-ink:#1a0b00; --warn-bg:#2b2410; --warn-ink:#f1d27a; color-scheme:dark}
@@ -112,7 +109,7 @@ button{font-family:inherit}
 .hero .stars{position:absolute;inset:0;background-image:radial-gradient(#3a2a1e 1px,transparent 1.5px);background-size:24px 24px;opacity:.5;
   -webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
 .hero .halo{position:absolute;left:50%;top:38%;width:min(90vw,620px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,106,0,.38),rgba(255,106,0,.1) 45%,transparent 70%);filter:blur(10px)}
+  background:radial-gradient(circle,rgba(10,92,255,.38),rgba(10,92,255,.1) 45%,transparent 70%);filter:blur(10px)}
 .phone-wrap{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;justify-content:center;padding-top:calc(var(--hv,1svh)*6);will-change:transform;transform:translateY(var(--py,0px))}
 .pbox{position:relative;width:min(clamp(230px,62vw,380px),calc(calc(var(--hv,1svh)*88) / 2.03));max-width:92%}
 .phone{display:block;width:100%;filter:drop-shadow(0 40px 70px rgba(0,0,0,.75))}
@@ -285,8 +282,8 @@ section{padding-block:4.2rem 0}
 }
 .model{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 15px;font:600 .88rem var(--f-body);cursor:pointer;position:relative;overflow:hidden}
 .model[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.giftline{margin:12px auto 0;width:fit-content;max-width:100%;padding:7px 14px;border-radius:999px;background:linear-gradient(90deg,#ff7a18,#ffb347);color:#1a0d00;font:700 .86rem var(--f-body);text-align:center;box-shadow:0 0 0 0 rgba(255,122,24,.5);animation:giftPulse 2.8s ease-in-out infinite}
-@keyframes giftPulse{50%{box-shadow:0 0 18px 2px rgba(255,122,24,.45)}}
+.giftline{margin:12px auto 0;width:fit-content;max-width:100%;padding:7px 14px;border-radius:999px;background:linear-gradient(90deg,#ff7a18,#ffb347);color:#1a0d00;font:700 .86rem var(--f-body);text-align:center;box-shadow:0 0 0 0 rgba(10,92,255,.5);animation:giftPulse 2.8s ease-in-out infinite}
+@keyframes giftPulse{50%{box-shadow:0 0 18px 2px rgba(10,92,255,.45)}}
 @media (prefers-reduced-motion:reduce){.giftline{animation:none}}
 li.gift{color:var(--accent);font-weight:700}
 .giftline.ronline{margin-top:8px;background:linear-gradient(90deg,#1d55e6,#19b5c9);color:#fff;box-shadow:0 6px 18px -8px rgba(29,85,230,.8)}
@@ -342,7 +339,7 @@ li.gift.ron{color:#1d55e6}
 @keyframes rowWave{0%,34%,100%{background-color:rgba(124,92,255,0)}12%{background-color:rgba(124,92,255,.24)}22%{background-color:rgba(124,92,255,.08)}}
 
 .result{max-width:620px;margin:1.6rem auto 0;border-radius:26px;background:var(--hero);color:var(--hero-ink);padding:24px 20px;text-align:center;position:relative;overflow:hidden}
-.result::before{content:"";position:absolute;left:50%;top:-30%;width:120%;height:80%;translate:-50% 0;background:radial-gradient(circle,rgba(255,106,0,.28),transparent 65%);pointer-events:none}
+.result::before{content:"";position:absolute;left:50%;top:-30%;width:120%;height:80%;translate:-50% 0;background:radial-gradient(circle,rgba(10,92,255,.28),transparent 65%);pointer-events:none}
 .result>*{position:relative}
 .result .big{width:130px;height:130px;margin:0 auto}.result .big:has(.duo-ph){width:auto;height:auto;margin:0 auto 12px;text-align:center}
 .result .rl{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#8fa3bd;font-weight:800;margin-top:.6rem}
@@ -377,7 +374,7 @@ li.gift.ron{color:#1d55e6}
 .mode-sw button[aria-selected="false"] .mi{animation:swBob 2.6s ease-in-out infinite}
 .mode-sw button::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:swShine 4.5s ease-in-out infinite;pointer-events:none}
 .mode-sw button:hover{transform:translateY(-4px)}
-@keyframes swPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,106,0,0);border-color:var(--line)}50%{box-shadow:0 0 0 6px rgba(255,106,0,.18);border-color:var(--accent)}}
+@keyframes swPulse{0%,100%{box-shadow:0 0 0 0 rgba(10,92,255,0);border-color:var(--line)}50%{box-shadow:0 0 0 6px rgba(10,92,255,.18);border-color:var(--accent)}}
 @keyframes swBob{0%,100%{transform:none}50%{transform:translateY(-4px) scale(1.06)}}
 @keyframes swShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){.mode-sw button,.mode-sw .mi,.mode-sw button::after{animation:none!important}}
@@ -503,7 +500,7 @@ body.scrl .lit{translate:0 -5px;border-color:#16c8f0!important;box-shadow:0 0 0 
 .crumb.go-up span:last-child{background:#16c8f0;color:#04202b}
 .tm-ref{color:#e9d9a8;font-weight:500;font-size:.84rem;line-height:1.5;margin-top:.9rem}
 .sec-head .n,.tm-step .lbl i{animation:badgeGlow 2.4s ease-in-out infinite}
-@keyframes badgeGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,106,0,.5)}60%{box-shadow:0 0 0 9px rgba(255,106,0,0)}}
+@keyframes badgeGlow{0%,100%{box-shadow:0 0 0 0 rgba(10,92,255,.5)}60%{box-shadow:0 0 0 9px rgba(10,92,255,0)}}
 .brand[aria-pressed="false"]::after,.svc[aria-pressed="false"]::after,.tm-tab[aria-selected="false"]::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-130%);animation:swShine 5s ease-in-out infinite;pointer-events:none}
 .svc[aria-pressed="false"]::after{animation-delay:1.2s}
 @media (prefers-reduced-motion:reduce){.tm-tab,.tm-tab .ti,.tm-tab .live,.tm-tab .live::after,.need>*,.wv>*,.wv .types>*,.go-up .go-hint,.sec-head .n,.tm-step .lbl i,.brand::after,.svc::after{animation:none!important}}
@@ -554,11 +551,11 @@ footer .seo-note{max-width:640px;margin:.5rem auto;line-height:1.5;font-size:.8r
 .kmx-track{display:flex;transition:transform .8s var(--ease)}
 .kmx-s{position:relative;flex:0 0 100%;min-height:clamp(220px,32vw,300px);display:flex;align-items:center;overflow:hidden;color:#fff;isolation:isolate;font-family:var(--f-body)}
 .kmx-s::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.3) 48%,rgba(0,0,0,0) 70%);pointer-events:none}
-.kmx-c1{background:radial-gradient(120% 140% at 85% 20%,#ff7a1a 0%,#c24700 40%,#1a0b00 80%)}
+.kmx-c1{background:radial-gradient(120% 140% at 85% 20%,#5aa8ff 0%,#0a5cff 40%,#062350 80%)}
 .kmx-c2{background:radial-gradient(120% 140% at 85% 20%,#b78bff 0%,#5b2fc4 42%,#0d0620 80%)}
 .kmx-c3{background:radial-gradient(120% 140% at 85% 20%,#3ad07a 0%,#0f7a3e 42%,#04140a 80%)}
 .kmx-c4{background:radial-gradient(120% 140% at 85% 20%,#4dd3ff 0%,#1675c4 42%,#04111e 80%)}
-.kmx-c5{background:radial-gradient(120% 140% at 85% 20%,#ffb020 0%,#e05a00 42%,#140800 80%)}
+.kmx-c5{background:radial-gradient(120% 140% at 85% 20%,#7fd3ff 0%,#1380d8 42%,#062350 80%)}
 .kmx-c6{background:radial-gradient(120% 140% at 85% 20%,#4d90ff 0%,#1b4fc4 42%,#050b1e 80%)}
 .kmx-tx{position:relative;z-index:2;width:58%;padding:20px 0 34px clamp(16px,4vw,44px)}
 .kmx-k{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.06em;opacity:.9}
@@ -602,15 +599,15 @@ body.gsf .gs{z-index:41}
 body.gsf .gs-box{animation:none;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(var(--accent),var(--accent)) border-box;box-shadow:0 0 0 6px color-mix(in oklab,var(--accent) 18%,transparent)}
 body.gsf .gs-box .gs-ic{animation:none}
 body.gsf .gs-h{color:#fff}
-.gs-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--accent);border-radius:999px;padding:4px 8px 4px 16px;box-shadow:0 10px 30px -14px rgba(224,90,0,.6);color:var(--accent)}
+.gs-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--accent);border-radius:999px;padding:4px 8px 4px 16px;box-shadow:0 10px 30px -14px rgba(10,92,255,.6);color:var(--accent)}
 .gs-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;padding:11px 4px}
 .gs-box input::placeholder{color:var(--muted)}
 @property --gsa{syntax:"<angle>";inherits:false;initial-value:0deg}
 .gs-h{text-align:center;font:900 1.12rem var(--f-body);color:var(--ink);margin:0 0 10px;letter-spacing:.01em}
 .gs-h span{display:inline-block;animation:gsHop 2.4s ease-in-out infinite}
-.gs-box{border:3px solid transparent;padding:6px 8px 6px 8px;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from var(--gsa),#ff7a1a,#ffc24d,#3b6fe0,#ff7a1a) border-box;box-shadow:0 0 0 5px color-mix(in oklab,var(--accent) 14%,transparent),0 16px 36px -14px rgba(224,90,0,.75);animation:gsSpin 4s linear infinite,gsGlow 2.4s ease-in-out infinite;transition:transform .3s var(--ease)}
-.gs-box:focus-within{transform:scale(1.02);box-shadow:0 0 0 7px color-mix(in oklab,var(--accent) 22%,transparent),0 18px 40px -12px rgba(224,90,0,.85)}
-.gs-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff8a2a,var(--accent));color:#fff;box-shadow:0 6px 14px -6px var(--accent)}
+.gs-box{border:3px solid transparent;padding:6px 8px 6px 8px;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from var(--gsa),#0a5cff,#5fd0ff,#0a3678,#0a5cff) border-box;box-shadow:0 0 0 5px color-mix(in oklab,var(--accent) 14%,transparent),0 16px 36px -14px rgba(10,92,255,.75);animation:gsSpin 4s linear infinite,gsGlow 2.4s ease-in-out infinite;transition:transform .3s var(--ease)}
+.gs-box:focus-within{transform:scale(1.02);box-shadow:0 0 0 7px color-mix(in oklab,var(--accent) 22%,transparent),0 18px 40px -12px rgba(10,92,255,.85)}
+.gs-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#3f8cff,var(--accent));color:#fff;box-shadow:0 6px 14px -6px var(--accent)}
 .gs-box input{font-size:1.08rem;font-weight:600;padding:12px 4px}
 .gs-box input::placeholder{color:color-mix(in oklab,var(--ink) 55%,transparent);font-weight:500}
 @keyframes gsSpin{to{--gsa:360deg}}
@@ -619,9 +616,9 @@ body.gsf .gs-h{color:#fff}
 .gs-x:active{transform:scale(.88)}
 .gs-box:has(#gq:placeholder-shown) .gs-x{opacity:0;pointer-events:none;transform:scale(.6)}
 .gs-box:has(input:placeholder-shown) .gs-ic{animation:gsBlink 1.4s ease-in-out infinite}
-@keyframes gsBlink{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,122,26,.6)}50%{transform:scale(1.1);box-shadow:0 0 0 10px rgba(255,122,26,0);filter:brightness(1.15)}}
+@keyframes gsBlink{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(10,92,255,.6)}50%{transform:scale(1.1);box-shadow:0 0 0 10px rgba(10,92,255,0);filter:brightness(1.15)}}
 .gs-ic{cursor:pointer}
-@keyframes gsGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,122,26,0))}50%{filter:drop-shadow(0 0 10px rgba(255,122,26,.45))}}
+@keyframes gsGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(10,92,255,0))}50%{filter:drop-shadow(0 0 10px rgba(10,92,255,.45))}}
 @keyframes gsHop{0%,70%,100%{transform:none}80%{transform:translateY(-3px) rotate(-10deg)}90%{transform:translateY(0) rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){.gs-box,.gs-h span,.gs-box .gs-ic{animation:none!important}}
 .gs-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 2px}
@@ -792,52 +789,22 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs .gs-h,.gs .gs-chips{transition:opacity .45s ease}
 .gs.gsup .gs-h{opacity:0}
 </style>
+<link rel="stylesheet" href="bung/bung.css"><link rel="stylesheet" href="ao-moi.css">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
 
 <header class="hero" id="hero">
- <div class="stage">
-  <div class="stars" aria-hidden="true"></div>
-  <div class="halo" aria-hidden="true"></div>
-  <div class="phone-wrap" id="phoneWrap" aria-hidden="true">
-    <div class="pbox" id="pbox"><svg class="phone" viewBox="0 0 300 610">
-      <defs>
-        <linearGradient id="frame" x1="0" x2="1"><stop offset="0" stop-color="#5a6372"/><stop offset=".5" stop-color="#c3cad4"/><stop offset="1" stop-color="#5a6372"/></linearGradient>
-        <linearGradient id="wall" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#2a1408"/><stop offset=".55" stop-color="#0e0603"/><stop offset=".85" stop-color="#6a2a00"/><stop offset="1" stop-color="#c25210"/></linearGradient>
-        <radialGradient id="blob" cx=".3" cy=".75" r=".6"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
-</defs>
-      <rect x="-3" y="130" width="5" height="34" rx="2" fill="#7b8594"/><rect x="-3" y="180" width="5" height="54" rx="2" fill="#7b8594"/><rect x="-3" y="244" width="5" height="54" rx="2" fill="#7b8594"/><rect x="298" y="190" width="5" height="80" rx="2" fill="#7b8594"/>
-      <rect x="1" y="1" width="298" height="608" rx="52" fill="url(#frame)"/>
-      <rect x="6" y="6" width="288" height="598" rx="47" fill="#05070a"/>
-      <rect x="14" y="14" width="272" height="582" rx="40" fill="url(#wall)"/>
-      <rect x="14" y="14" width="272" height="582" rx="40" fill="url(#blob)"/>
-      <rect x="108" y="28" width="84" height="25" rx="12.5" fill="#000"/><circle cx="176" cy="40.5" r="5" fill="#0f1a2c"/>
-      <text x="40" y="45" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">Viettel</text>
-      <rect x="236" y="35" width="22" height="11" rx="3" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="238" y="37" width="16" height="7" rx="1.5" fill="#fff"/>
-      
-      <g class="pnoti"><rect x="28" y="404" width="244" height="70" rx="20" fill="#fff" fill-opacity=".2"/>
-      <rect x="40" y="418" width="40" height="40" rx="10" fill="#ff6a00"/><path d="M53 446l9-9m3-6a5 5 0 00-6 6l-9 9 3 3 9-9a5 5 0 006-6l-3 3-3-3z" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="92" y="433" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">TrungHieuStore</text>
-      <text x="92" y="452" font-family="Arial,sans-serif" font-size="12" fill="#eef3fa">Máy của bạn đã sửa xong ✓</text>
-      <text x="258" y="433" text-anchor="end" font-family="Arial,sans-serif" font-size="10" fill="#dfe8ff">bây giờ</text></g>
-      <g class="plock"><circle cx="62" cy="540" r="22" fill="#000" fill-opacity=".3"/><circle cx="238" cy="540" r="22" fill="#000" fill-opacity=".3"/>
-      <path d="M57 532h10v16H57zM60 529h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <rect x="227" y="532" width="22" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="238" cy="540" r="4" fill="none" stroke="#fff" stroke-width="2"/></g>
-      <rect x="100" y="578" width="100" height="5" rx="2.5" fill="#fff"/>
-      <rect x="14" y="14" width="272" height="582" rx="40" fill="url(#gloss)"/>
-    </svg><div class="pscreen" id="pscreen" aria-hidden="true"></div></div>
-  </div>
+ <div class="stage" data-canh="0">
+  <img id="m3dAnh" alt="" decoding="async"><canvas id="m3d" aria-hidden="true"></canvas>
   <div class="brandline" id="brandline">
     <h1 class="logo" id="logo"><span class="lg-mark-w" id="lgMark"><img class="lg-mark" src="logo-mark.png" alt="" width="420" height="247"></span><span class="lg-text-w" id="lgText"><img class="lg-text" src="logo-text.png" alt="TrungHieuStore, mua bán, sửa chữa, thu cũ đổi mới" width="900" height="90"><span class="lg-shine" aria-hidden="true"></span></span></h1>
     <p class="brandtag">Sửa chữa chuyên sâu <b>iPhone, iPad</b>.<br>Samsung, Vivo, Xiaomi, OPPO, Realme: <b>sửa main, thay màn, thay pin</b>.</p>
-    <div class="scrollhint" aria-hidden="true"><i></i>Lướt xuống xem giá</div>
-  </div>
+      </div>
+  <div class="scap" id="scap" aria-hidden="true"><p>iPhone 15 Pro Max<small>Kiểm tra máy miễn phí</small></p><p>Mở màn hình<small>Làm trước mặt khách</small></p><p>Nhấc pin cũ ra<small>Làm trong 20–30 phút</small></p><p>Đưa pin mới vào<small>Pin nguyên quả, bảo hành 12 tháng</small></p><p>Úp màn hình lại<small>Đóng ron áp suất như xuất xưởng</small></p></div>
+  <button type="button" class="sskip" id="sskip">Xem giá ngay ↓</button>
  </div>
+ <i class="snp" style="top:calc(var(--hv,1svh)*0)"></i><i class="snp" style="top:calc(var(--hv,1svh)*55)"></i><i class="snp" style="top:calc(var(--hv,1svh)*110)"></i><i class="snp" style="top:calc(var(--hv,1svh)*165)"></i><i class="snp" style="top:calc(var(--hv,1svh)*220)"></i><i class="snp" style="top:calc(var(--hv,1svh)*275)"></i><i class="snp" style="top:calc(var(--hv,1svh)*330)"></i><i class="snp" style="top:100%"></i>
 </header>
-<div class="band top" aria-hidden="true"><div class="track loop l-left"><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span></div></div>
-<div class="band b2" aria-hidden="true"><div class="track loop l-right"><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span></div></div>
-
 <main class="wrap">
   <div class="gs" id="gs" role="search">
     <div class="gs-h"><span>🔍</span> Tìm nhanh giá sửa &amp; thu mua</div>
@@ -846,19 +813,10 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
     <div class="gs-chips" id="gsChips"></div>
     <div class="gs-res" id="gsRes" hidden></div>
   </div>
-  <div class="kmx" id="kmx" aria-roledescription="carousel" aria-label="Ưu đãi Trung Hieu Store"><div class="kmx-track" id="kmxT"><div class="kmx-s kmx-c3 kmx-part" data-part="pin" role="group" aria-label="1 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay pin iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Pin nguyên quả, bảo hành 12 tháng, lỗi là đổi.</p><div class="kmx-ch"><span>Thay 20–30 phút</span></div><button type="button" class="kmx-go" data-go="pin">Xem giá pin ›</button></div></div><div class="kmx-s kmx-c4 kmx-part" data-part="man" role="group" aria-label="2 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay màn iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Màn LCD, OLED, zin tháo máy. Lấy liền 30–45 phút.</p><div class="kmx-ch"><span>Bảo hành đến 9 tháng</span></div><button type="button" class="kmx-go" data-go="man">Xem giá màn ›</button></div></div><div class="kmx-s kmx-c1 kmx-part" data-part="cam" role="group" aria-label="3 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay camera sau iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Camera rung, mờ, không lấy nét, đen camera.</p><div class="kmx-ch"><span>Bảo hành 6 tháng</span></div><button type="button" class="kmx-go" data-go="cam">Xem giá camera ›</button></div></div><div class="kmx-s kmx-c2 kmx-part" data-part="fid" role="group" aria-label="4 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Sửa Face ID iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Face ID không kích hoạt, lỗi chiếu điểm, cam trước.</p><div class="kmx-ch"><span>Bảo hành 3 tháng</span></div><button type="button" class="kmx-go" data-go="fid">Xem giá Face ID ›</button></div></div><div class="kmx-s kmx-c5" role="group" aria-label="5 / 6"><img class="kmx-ph" src="ph/g16p-deserttitanium.webp" alt="" loading="lazy"><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Kiểm tra máy <em>miễn phí</em></h3><p>Báo lỗi và giá trước khi sửa. Không sửa không mất phí.</p><div class="kmx-ch"><span>🎁 Tặng cường lực mọi dịch vụ</span></div><button type="button" class="kmx-go" data-go="sua">Xem bảng giá ›</button></div></div><div class="kmx-s kmx-c6" role="group" aria-label="6 / 6"><img class="kmx-ph" src="ph/s25u-silverblue.webp" alt="" loading="lazy"><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thu mua máy cũ <em>giá cao</em></h3><p>iPhone, Samsung, iPad, tablet. Định giá qua Zalo, nhận tiền ngay.</p><div class="kmx-ch"><span>Thu xác máy hư</span></div><button type="button" class="kmx-go" data-go="mua">Xem giá thu ›</button></div></div></div><div class="kmx-dots" id="kmxD"><button type="button" aria-label="Ưu đãi 1"><i></i></button><button type="button" aria-label="Ưu đãi 2"><i></i></button><button type="button" aria-label="Ưu đãi 3"><i></i></button><button type="button" aria-label="Ưu đãi 4"><i></i></button><button type="button" aria-label="Ưu đãi 5"><i></i></button><button type="button" aria-label="Ưu đãi 6"><i></i></button></div></div>
   <div class="mode-sw" id="modeSw" role="tablist" aria-label="Chọn dịch vụ" data-r>
-    <button type="button" role="tab" data-mode-sw="sua" aria-selected="true"><span class="mi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><span class="live" aria-hidden="true"></span><b>Sửa chữa</b><small>Báo giá thay màn, pin, Face ID...</small><span class="go">Bấm để xem ›</span><span class="go on">✓ Đang xem</span></button>
-    <button type="button" role="tab" data-mode-sw="mua" aria-selected="false"><span class="mi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span><span class="live" aria-hidden="true"></span><b>Thu mua</b><small>Bán máy cũ, bán xác máy</small><span class="go">Bấm để xem ›</span><span class="go on">✓ Đang xem</span></button>
+    <button type="button" role="tab" data-mode-sw="sua" aria-selected="true"><span class="mi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><span class="live" aria-hidden="true"></span><b>Tôi cần sửa</b><small>Báo giá thay màn, pin, Face ID...</small><span class="go">Bấm để xem ›</span><span class="go on">✓ Đang xem</span></button>
+    <button type="button" role="tab" data-mode-sw="mua" aria-selected="false"><span class="mi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span><span class="live" aria-hidden="true"></span><b>Tôi muốn bán</b><small>Bán máy cũ, bán xác máy</small><span class="go">Bấm để xem ›</span><span class="go on">✓ Đang xem</span></button>
   </div>
-  <div class="free" data-r="scale">
-    <div class="free-in">
-      <h2>Kiểm tra máy <span>miễn phí</span></h2>
-      <ul><li>Báo lỗi và giá trước khi sửa</li><li>Không sửa không mất phí</li><li>Sửa trước mặt khách</li><li>Bảo hành rõ ràng</li><li>Máy vào nước sấy miễn phí</li><li class="gift">🎁 Tặng cường lực khi làm bất kỳ dịch vụ nào</li><li class="gift ron">🛡️ Đóng lại ron áp suất như xuất xưởng sau mọi dịch vụ</li></ul>
-      <a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Hẹn lịch qua Zalo</a>
-    </div>
-  </div>
-
   <section id="thu-mua" hidden>
     <div class="sec-head" data-r><div class="eyebrow">Thu mua</div><h2>Bán máy cũ, <span>bán xác máy</span></h2><p>Máy còn dùng hay đã hư, vỡ, không lên nguồn đều thu. Chọn máy để xem giá thu tham khảo.</p></div>
     <div class="tm-tabs" role="tablist" data-r>
@@ -903,10 +861,13 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   </section>
 
   <section id="s3">
-    <div class="sec-head" data-r><span class="n">3</span><h2>Chọn dịch vụ cần sửa</h2><p>Dịch vụ khách sửa nhiều nhất xếp trước.</p><div class="crumb" id="crumb3"></div></div>
+    <div class="sec-head" data-r><span class="n">3</span><h2>Máy bị hư ở đâu?</h2><p>Dịch vụ khách sửa nhiều nhất xếp trước.</p><div class="crumb" id="crumb3"></div></div>
     <div class="grid-c" id="svcs"></div>
   </section>
 
+</main>
+<section id="bungHop" hidden aria-label="Giá từng linh kiện"><div id="bung"></div><i class="snp" style="top:calc(var(--hv,1svh)*0)"></i><i class="snp" style="top:calc(var(--hv,1svh)*55)"></i><i class="snp" style="top:calc(var(--hv,1svh)*110)"></i><i class="snp" style="top:calc(var(--hv,1svh)*165)"></i><i class="snp" style="top:100%"></i></section>
+<main class="wrap">
   <section id="s4">
     <div class="sec-head" data-r><span class="n">4</span><h2 id="t4">Chọn loại linh kiện</h2><p id="p4">Chọn loại, giá hiện ngay bên dưới.</p></div>
     <div id="stage4"></div>
@@ -916,6 +877,20 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
   </section>
 
 
+
+</main>
+<div class="band top" aria-hidden="true"><div class="track loop l-left"><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span></div></div>
+<div class="band b2" aria-hidden="true"><div class="track loop l-right"><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span></div></div>
+
+<main class="wrap">
+  <div class="kmx" id="kmx" aria-roledescription="carousel" aria-label="Ưu đãi Trung Hieu Store"><div class="kmx-track" id="kmxT"><div class="kmx-s kmx-c3 kmx-part" data-part="pin" role="group" aria-label="1 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay pin iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Pin nguyên quả, bảo hành 12 tháng, lỗi là đổi.</p><div class="kmx-ch"><span>Thay 20–30 phút</span></div><button type="button" class="kmx-go" data-go="pin">Xem giá pin ›</button></div></div><div class="kmx-s kmx-c4 kmx-part" data-part="man" role="group" aria-label="2 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay màn iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Màn LCD, OLED, zin tháo máy. Lấy liền 30–45 phút.</p><div class="kmx-ch"><span>Bảo hành đến 9 tháng</span></div><button type="button" class="kmx-go" data-go="man">Xem giá màn ›</button></div></div><div class="kmx-s kmx-c1 kmx-part" data-part="cam" role="group" aria-label="3 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thay camera sau iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Camera rung, mờ, không lấy nét, đen camera.</p><div class="kmx-ch"><span>Bảo hành 6 tháng</span></div><button type="button" class="kmx-go" data-go="cam">Xem giá camera ›</button></div></div><div class="kmx-s kmx-c2 kmx-part" data-part="fid" role="group" aria-label="4 / 6"><div class="kmx-pv" aria-hidden="true"></div><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Sửa Face ID iPhone<em><span class="am"></span> <span class="ap"></span></em></h3><p>Face ID không kích hoạt, lỗi chiếu điểm, cam trước.</p><div class="kmx-ch"><span>Bảo hành 3 tháng</span></div><button type="button" class="kmx-go" data-go="fid">Xem giá Face ID ›</button></div></div><div class="kmx-s kmx-c5" role="group" aria-label="5 / 6"><img class="kmx-ph" src="ph/g16p-deserttitanium.webp" alt="" loading="lazy"><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Kiểm tra máy <em>miễn phí</em></h3><p>Báo lỗi và giá trước khi sửa. Không sửa không mất phí.</p><div class="kmx-ch"><span>🎁 Tặng cường lực mọi dịch vụ</span></div><button type="button" class="kmx-go" data-go="sua">Xem bảng giá ›</button></div></div><div class="kmx-s kmx-c6" role="group" aria-label="6 / 6"><img class="kmx-ph" src="ph/s25u-silverblue.webp" alt="" loading="lazy"><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>Thu mua máy cũ <em>giá cao</em></h3><p>iPhone, Samsung, iPad, tablet. Định giá qua Zalo, nhận tiền ngay.</p><div class="kmx-ch"><span>Thu xác máy hư</span></div><button type="button" class="kmx-go" data-go="mua">Xem giá thu ›</button></div></div></div><div class="kmx-dots" id="kmxD"><button type="button" aria-label="Ưu đãi 1"><i></i></button><button type="button" aria-label="Ưu đãi 2"><i></i></button><button type="button" aria-label="Ưu đãi 3"><i></i></button><button type="button" aria-label="Ưu đãi 4"><i></i></button><button type="button" aria-label="Ưu đãi 5"><i></i></button><button type="button" aria-label="Ưu đãi 6"><i></i></button></div></div>
+  <div class="free" data-r="scale">
+    <div class="free-in">
+      <h2>Kiểm tra máy <span>miễn phí</span></h2>
+      <ul><li>Báo lỗi và giá trước khi sửa</li><li>Không sửa không mất phí</li><li>Sửa trước mặt khách</li><li>Bảo hành rõ ràng</li><li>Máy vào nước sấy miễn phí</li><li class="gift">🎁 Tặng cường lực khi làm bất kỳ dịch vụ nào</li><li class="gift ron">🛡️ Đóng lại ron áp suất như xuất xưởng sau mọi dịch vụ</li></ul>
+      <a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Hẹn lịch qua Zalo</a>
+    </div>
+  </div>
 
   <section id="quy-trinh">
     <div class="sec-head" data-r><div class="eyebrow">Quy trình</div><h2>Sửa máy tại TrungHieuStore</h2><p>Bốn bước, khách biết rõ máy mình được làm gì.</p></div>
@@ -1007,7 +982,7 @@ document.documentElement.classList.add("js");
 const $=id=>document.getElementById(id);
 const motionOK=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Điện thoại: đầu trang đứng yên (không hiệu ứng theo lướt) cho lướt nhanh không khựng */
-const heroLite=!motionOK||matchMedia("(hover:none),(max-width:900px)").matches;
+const heroLite=!motionOK||!!(navigator.connection&&navigator.connection.saveData);
 const r50=v=>v==null?null:Math.round(v/50)*50;
 const vnd=v=>(v*1000).toLocaleString("vi-VN");
 /* Giá gạch: giá bán giữ nguyên, giá gạch cao hơn để hiện mức giảm 8–15% khác nhau theo máy/dịch vụ (anh hiếu 29/11/2026) */
@@ -1590,7 +1565,7 @@ function glide(el,off=-16){
   (function step(t){if(id!==glideId)return;const k=Math.min(1,(t-t0)/d);scrollTo(0,start+(end-start)*ease(k));if(k<1)requestAnimationFrame(step)})(t0);
 }
 ["wheel","touchstart","keydown"].forEach(ev=>addEventListener(ev,()=>glideId++,{passive:true}));
-const later=(el)=>setTimeout(()=>glide(el),350);
+let later=(el)=>setTimeout(()=>glide(el),350);
 
 $("brands").addEventListener("click",e=>{const t=e.target.closest(".brand");if(!t)return;
   st.b=t.dataset.k;wvReset("series","models","svcs","stage4");st.ser=st.b==="iphone"?"14 – 15":firstSeries(st.b);st.pick=st.b==="iphone"||st.b==="khac"||BR[st.b].kind!=="and";st.mi=st.b==="khac"?-1:0;st.t=0;if(st.b==="khac")st.s="khac";$("q").value="";
@@ -1830,7 +1805,7 @@ function tmModels(){const ser=BR[tm.b].series,t=qTerm($("tmQ").value);
   const all=(t||BR[tm.b].kind==="ip")?Object.values(ser).flat().filter(m=>qMatch(m.n,t)):(ser[tm.s]||[]);return all.filter(m=>!m.other);}
 function tmRender(){
   document.querySelectorAll(".tm-tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.mode===tm.mode));
-  $("tmB").innerHTML=Object.entries(BR).map(([k,b])=>`<button class="ser" type="button" data-b="${k}" aria-pressed="${k===tm.b}">${b.n}</button>`).join("");
+  if(!$("tmB").children.length)$("tmB").innerHTML=$("brands").innerHTML.replace(/ ani"/g,'"').replace(/data-k=/g,"data-b=");[...$("tmB").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===tm.b));
   const sers=Object.keys(BR[tm.b].series).filter(k=>BR[tm.b].series[k].length);
   if(tm.s&&!sers.includes(tm.s))tm.s=null;if(!tm.s&&(BR[tm.b].kind!=="and"||tm.b==="khac"))tm.s=sers[0]||null;
   $("tmS").innerHTML=sers.length>1&&BR[tm.b].kind!=="ip"?sers.map(k=>`<button class="ser" type="button" data-s="${k}" aria-pressed="${k===tm.s}">${k}</button>`).join(""):"";
@@ -1906,7 +1881,6 @@ $("tmR").addEventListener("click",e=>{if(e.target.closest(".tm-goz")){glide($("t
 $("crumb3").addEventListener("click",()=>{if(!st.pick)glide($("s2"));});
 $("tmF").addEventListener("click",e=>{const z=e.target.closest("button[data-z]");if(z){e.stopPropagation();tm.z=+z.dataset.z;tm.z?tm.f.add("sua"):tm.f.delete("sua");tmRender();setTimeout(()=>{try{glide($("tmR"),-80)}catch(e){}},350);return;}const b=e.target.closest("button[data-f]");if(!b)return;e.stopPropagation();const f=b.dataset.f;tm.f.has(f)?tm.f.delete(f):tm.f.add(f);b.setAttribute("aria-pressed",tm.f.has(f));tmResult();});
 $("tmQ").addEventListener("input",()=>tmRender());
-tmRender();
 
 /* ===== Chuyển Sửa chữa / Thu mua ===== */
 function setMode(m,scroll){const mua=m==="mua";document.body.classList.toggle("mua",mua);$("thu-mua").hidden=!mua;
@@ -1947,7 +1921,7 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href^="tel:"]'
 $("csClose").addEventListener("click",()=>$("callsheet").hidden=true);
 $("callsheet").addEventListener("click",e=>{if(e.target.id==="callsheet")$("callsheet").hidden=true;});
 $("csCopy").addEventListener("click",e=>copyText(e.currentTarget,"0372659937","Đã sao chép số","Sao chép số",$("csNum")));
-renderBrands();st.mi=0;renderFrom(0);
+renderBrands();st.mi=0;renderFrom(0);tmRender();
 
 /* ===== Hiệu ứng bấm ===== */
 const COLORS=["#0a66ff","#4d90ff","#12a150","#ffb020","#ff5a5f","#8b5cf6"];
@@ -1971,82 +1945,12 @@ if(motionOK&&"IntersectionObserver" in window){
 }else rv.forEach(t=>t.classList.add("in"));
 
 /* ===== Parallax: điện thoại trôi lên, tên mờ dần, dải chữ chạy ngang ===== */
-/* Màn khoá trong điện thoại đầu trang: giờ 10:07, thông báo cửa hàng rơi xuống lần lượt khi lướt (biến --k) */
-(()=>{const sc=document.getElementById("pscreen"),box=document.getElementById("pbox");if(!sc)return;
-const now=new Date(),dt=`Thứ ${now.getDay()===0?"CN":now.getDay()+1}, ${now.getDate()} thg ${now.getMonth()+1}`;
-const N=[["Đã nhận máy","30 phút trước","Kiểm tra miễn phí, báo giá trước rồi mới sửa."],["Báo giá","28 phút trước","Thay pin iPhone 11: 550k, bảo hành 12 tháng."],["Đang sửa","20 phút trước","Sửa trước mặt khách, lấy liền 30–45 phút."],["Quà tặng","5 phút trước","Tặng cường lực cho mọi dịch vụ."],["TrungHieuStore","bây giờ","Máy của bạn đã sửa xong ✓"]];
-const fl='<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 2h8v3l-2 4v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V9L8 5z"/><circle cx="12" cy="12.5" r="1.2" fill="#555"/></svg>',
-cm='<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 4h6l1.6 2.2H20a2 2 0 012 2V18a2 2 0 01-2 2H4a2 2 0 01-2-2V8.2a2 2 0 012-2h3.4z"/><circle cx="12" cy="13" r="4" fill="#4a4743"/><circle cx="12" cy="13" r="2.6" fill="#fff"/></svg>';
-sc.innerHTML=`<div class="ls-date">${dt}</div><div class="ls-clk">10:07</div><div class="ls-list">`+
- N.map((n,i)=>`<div class="ls-n" style="--i:${i}"><img src="logo-mark.png" alt=""><div><b>${n[0]}<small>${n[1]}</small></b><p>${n[2]}</p></div></div>`).reverse().join("")+
- `</div><i class="ls-btn" style="left:17.6%">${fl}</i><i class="ls-btn" style="left:82.4%">${cm}</i>`;
-if(heroLite&&box)setTimeout(()=>box.classList.add("on"),600);})();
-
-const lgMark=$("lgMark"),lgText=$("lgText"),mh=$("minihead");
-const lgEl=$("logo"),mhMark=mh.querySelector("img"),mhText=mh.querySelector(".mt"),dropEl=document.createElement("div"),dropW=document.createElement("div");dropEl.className="drop";dropW.className="dropw";dropW.setAttribute("aria-hidden","true");dropW.append(dropEl);$("brandline").before(dropW);
-let geo=null;
-/* Đo vị trí logo gốc và logo nhỏ trên thanh một lần (khi tải, đổi cỡ màn hình) để lúc lướt chỉ đổi transform, không bắt trình duyệt đo lại: mượt hơn trên điện thoại */
-function measureLogo(){const bt=$("brandline").style.transform,mt=lgMark.style.transform,tt=lgText.style.transform;
-  $("brandline").style.transform="translateY(-50%)";lgMark.style.transform=lgText.style.transform="none";
-  const st=dropW.getBoundingClientRect(),r1=lgMark.getBoundingClientRect(),r2=lgText.getBoundingClientRect(),f1=mhMark.getBoundingClientRect(),f2=mhText.getBoundingClientRect(),mr=mh.getBoundingClientRect();
-  $("brandline").style.transform=bt;lgMark.style.transform=mt;lgText.style.transform=tt;
-  if(!r1.width||!f1.width){geo=null;return;}
-  const c=r=>({x:r.left+r.width/2,y:r.top+r.height/2-st.top,w:r.width,h:r.height}),m=c(r1),t=c(r2),fm=c(f1),ft=c(f2);fm.y+=st.top;ft.y+=st.top;
-  const G0x=(Math.min(r1.left,r2.left)+Math.max(r1.right,r2.right))/2,G0y=(r1.top+r2.bottom)/2-st.top,G1x=(Math.min(f1.left,f2.left)+Math.max(f1.right,f2.right))/2,G1y=(Math.min(f1.top,f2.top)+Math.max(f1.bottom,f2.bottom))/2;
-  /* tìm lúc điện thoại trôi lên chạm đáy logo: logo đứng yên tới lúc đó rồi mới thu vào viên đen */
-  const vh=stg.offsetHeight||innerHeight,ph=pw.firstElementChild.getBoundingClientRect().height||vh,tp=vh*.06,sY=vh*.66-tp,eY=Math.max(0,(vh-ph)/2-tp),lb=r2.bottom-st.top;let p0=.5;
-  for(let i=0;i<=400;i++){const pp=i/400,k=Math.min(1,Math.max(0,(pp-.3)/.7)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;if(tp+sY+(eY-sY)*e<=lb-e*vh*.04+6){p0=pp;break;}}
-  const p1=Math.min(.97,p0+.3);
-  geo={p0,p1,m,t,fm,ft,G0x,G0y,G1x,G1y,sM:f1.width/r1.width,sT:f2.width/r2.width,bt:mr.top,bb:mr.bottom};}
-addEventListener("resize",()=>{geo=null;});addEventListener("load",()=>{geo=null;req&&req();});
-const prog=$("progress"),hero=document.querySelector(".hero"),stg=document.querySelector(".hero .stage"),pw=$("phoneWrap"),bl=$("brandline"),marquees=[...document.querySelectorAll("[data-marquee]")];
-let mx=0,my=0,tx=0,ty=0,ticking=false,ps=0;
-function frame(){
-  ticking=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
-  prog.style.setProperty("--p",h>0?y/h:0);
-  const hh=hero.offsetHeight,vh=stg.offsetHeight||innerHeight,run=Math.max(1,hh-vh);
-  if(heroLite){mh.classList.toggle("show",y>bl.offsetTop+bl.offsetHeight*.7);if(mh.classList.contains("show"))mh.style.setProperty("--mb",1);return;}
-  const pt=Math.min(1,Math.max(0,y/run));ps+=(pt-ps)*.085;if(Math.abs(pt-ps)<.0006)ps=pt;
-  if(!geo&&motionOK)measureLogo();const docked=geo?ps>=geo.p1:ps>=.88;if(docked){dropEl.style.opacity=0;}mh.classList.toggle("show",docked);lgEl.style.visibility=docked?"hidden":"";if(docked)mh.style.setProperty("--mb",1);
-  tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
-  if(y<hh+200){
-    const p=Math.min(1,Math.max(0,y/run));
-    // 0–0.3: logo đứng yên, điện thoại nằm sau như ngọn núi; 0.3–1: điện thoại trôi lên
-    const k=Math.min(1,Math.max(0,(p-.3)/.7)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-    const ph=pw.firstElementChild.getBoundingClientRect().height||vh,top=vh*.06;
-    const startY=vh*.66-top,endY=Math.max(0,(vh-ph)/2-top);
-    pbox.classList.toggle("on",p>.42);
-    pw.style.transform=`translate3d(0,${(startY+(endY-startY)*e).toFixed(1)}px,0)`;
-    bl.style.transform=`translateY(calc(-50% + ${-e*vh*.04}px))`;
-    // Kiểu viên thuốc iPhone: logo chạy một mạch lên giữa, nhỏ dần; viên đen ôm theo logo rồi giãn đều hai bên thành thanh đầu trang
-    if(!geo)measureLogo();
-    if(geo){const G=geo,cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
-      const q=cl((ps-G.p0)/(G.p1-G.p0)),m=.5-.5*Math.cos(Math.PI*q),mL=1-Math.pow(1-m,1.8),off=-e*vh*.04,wx=ss(.38,.85,m),wy=ss(.7,1,m),gm=Math.pow(G.sM,mL);
-      const gx=G.G0x+(G.G1x-G.G0x)*mL,gy=G.G0y+off+(G.G1y-G.G0y-off)*mL;
-      const place=(el,n,f,sf,extra)=>{const cx=n.x,cy=n.y+off,ox=(n.x-G.G0x)*gm*(1-wx)+(f.x-G.G1x)*wx,oy=(n.y-G.G0y)*gm*(1-wy)+(f.y-G.G1y)*wy,S=Math.pow(sf,mL);
-        el.style.transform=`translate3d(${gx+ox-cx}px,${gy+oy-cy}px,0) scale(${S})${extra}`;return [gx+ox,gy+oy,n.w*S,n.h*S];};
-      const A=place(lgMark,G.m,G.fm,G.sM,""),B=place(lgText,G.t,G.ft,G.sT,"");
-      // viên thuốc: hiện dần như đảo động, ôm khít logo đang thu nhỏ, cuối cùng giãn ra thành thanh
-      let L=Math.min(A[0]-A[2]/2,B[0]-B[2]/2)-14,R=Math.max(A[0]+A[2]/2,B[0]+B[2]/2)+14,T=Math.min(A[1]-A[3]/2,B[1]-B[3]/2)-8,Bo=Math.max(A[1]+A[3]/2,B[1]+B[3]/2)+8;
-      const lL=L,lR=R,lT=T,lB=Bo,iw=90,ih=28,icx=innerWidth/2,icy=G.fm.y,a=ss(.12,.55,m),b=ss(.62,1,m);
-      L=icx-iw/2+(L-(icx-iw/2))*a;R=icx+iw/2+(R-(icx+iw/2))*a;T=icy-ih/2+(T-(icy-ih/2))*a;Bo=icy+ih/2+(Bo-(icy+ih/2))*a;
-      L=L*(1-b);R=R+(innerWidth-R)*b;T=T+(G.bt-T)*b;Bo=Bo+(G.bb-Bo)*b;if(a>.98){L=Math.min(L,lL+8);R=Math.max(R,lR-8);T=Math.min(T,lT+4);Bo=Math.max(Bo,lB-4);}
-      const rad=Math.max(0,(Bo-T)/2*(1-b));
-      
-    }
-    mh.style.setProperty("--mb",docked?1:0);
-    document.querySelector(".brandtag").style.opacity=1-Math.min(1,p/.35);
-    document.querySelector(".scrollhint").style.opacity=1-Math.min(1,p/.2);
-  }
-  marquees.forEach(m=>{const r=m.parentNode.getBoundingClientRect(),k=+m.dataset.marquee;m.style.translate=`${(r.top-innerHeight)*k-600}px 0`;});
-  if(Math.abs(mx-tx)>.001||Math.abs(my-ty)>.001||ps!==Math.min(1,Math.max(0,scrollY/Math.max(1,hero.offsetHeight-innerHeight))))req();
-}
+const prog=$("progress"),hero=$("hero"),marquees=[...document.querySelectorAll("[data-marquee]")];let ticking=false;
+function frame(){ticking=false;const h=document.documentElement.scrollHeight-innerHeight;prog.style.setProperty("--p",h>0?scrollY/h:0);
+  marquees.forEach(m=>{const r=m.parentNode.getBoundingClientRect(),k=+m.dataset.marquee;if(r.top<innerHeight+50&&r.bottom>-50)m.style.translate=`${(r.top-innerHeight)*k-600}px 0`;});}
 function req(){if(!ticking){ticking=true;requestAnimationFrame(frame);}}
 if(heroLite)hero.classList.add("static");
-addEventListener("scroll",req,{passive:true});addEventListener("resize",req);
-hero.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;req();});
-hero.addEventListener("pointerleave",()=>{mx=my=0;req();});
-req();
+addEventListener("scroll",req,{passive:true});addEventListener("resize",req);req();
 
 /* Icon cho các nút liên hệ để khách biết bấm được */
 (()=>{const I={call:'<svg class="bi" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>',
@@ -2064,6 +1968,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
+<script src="ao-moi.js"></script>
 
 </body>
 </html>
