@@ -6,66 +6,8 @@ const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
 {const g=glide;glide=(t,...a)=>{if(CHO&&st.chon&&t===$("s3"))return moDv(CHO);if(!st.chon&&(t===$("s3")||t===$("s4")||t===$("result")))t=$("s2");if(coBung()){if(t===$("s4")||t===$("result"))return moMon();if(t===$("s3"))return chayBung()}nhaSnap(1000);g(t,...a)}}
-/* ===== Màn mở =====
-   Video intro của tiệm chạy hết, rồi vệt sáng nghiêng quét qua đổi video thành biển kính thật trên trang, biển bay lên đúng chỗ logo, máy trồi lên từ sàn.
-   Chạm, cuộn hoặc bấm phím là vào ngay. Phần 3D và phim thay pin đợi màn mở xong mới tải.
-   HET: giây dừng video, biển đã đứng yên. Vị trí biển, dấu TH, chữ đo ở giây đó theo khung video gốc 1080x1920 (khổ đứng nối thêm 200 phía trên, khổ ngang thu còn 0,75) */
-const HET=4.5,khung=()=>new Promise(requestAnimationFrame);
-/* Máy chặn video tự chạy (chế độ nguồn điện thấp, trình duyệt trong Facebook, Zalo): tự giải mã từng khung của chính file đó rồi vẽ lên canvas */
-const giaiMa=async I=>{
-  const b=I.b,d=new DataView(b),u=new Uint8Array(b),u4=a=>d.getUint32(a),
-    tim=(ten,[a,z])=>{for(let n;a<z&&(n=u4(a))>7;a+=n)if(String.fromCharCode(...u.subarray(a+4,a+8))===ten)return[a+8,a+n];throw 0},
-    md=tim("mdia",tim("trak",tim("moov",[0,b.byteLength]))),bang=tim("stbl",tim("minf",md)),
-    nhip=u4(tim("mdhd",md)[0]+12),[sd]=tim("stsd",bang),cau=u.subarray(...tim("avcC",[sd+94,sd+8+u4(sd+8)])),
-    [sz]=tim("stsz",bang),N=u4(sz+8),dai=u4(tim("stts",bang)[0]+12),[ct]=tim("ctts",bang),lech=[];
-  for(let k=0,p=ct+8;k<u4(ct+4);k++,p+=8)for(let j=u4(p);j--;)lech.push(u4(p+4));
-  const c=document.createElement("canvas"),x=c.getContext("2d"),cho=[];let i=0,vt=u4(tim("stco",bang)[0]+8),loi=0,t0=0,l=performance.now();
-  const g=new VideoDecoder({output:f=>cho.push(f),error:()=>{loi=1}});
-  try{
-    g.configure({codec:"avc1."+[1,2,3].map(k=>cau[k].toString(16).padStart(2,"0")).join(""),description:cau});
-    while(I.s<HET){
-      for(;i<N&&g.decodeQueueSize+cho.length<8;i++){const n=u4(sz+12+i*4);g.decode(new EncodedVideoChunk({type:i?"delta":"key",timestamp:(i*dai+lech[i]-lech[0])/nhip*1e6,data:u.subarray(vt,vt+n)}));vt+=n;if(i===N-1)g.flush().catch(()=>{})}
-      await khung();const n=performance.now();if(loi||I.dung||n-l>1500)throw 0;
-      if(cho.length&&!t0)t0=n;
-      let f;while(cho.length&&cho[0].timestamp<=(n-t0)*1000){f?.close();f=cho.shift()}
-      if(f){if(!c.isConnected){c.width=f.displayWidth;c.height=f.displayHeight;I.v.after(c)}x.drawImage(f,0,0,c.width,c.height);I.s=f.timestamp/1e6;f.close();l=n}
-    }
-  }finally{cho.forEach(f=>f.close());if(g.state!=="closed")g.close()}};
-const chieu=async I=>{
-  const v=I.v,quaHan=ms=>hen(ms).then(()=>{throw 0});
-  /* mạng chậm: nhìn tốc độ thấy không tải kịp trong chừng 5 giây thì vào trang luôn, không bắt khách chờ */
-  await Promise.race([I.tai,(async()=>{for(;;){await hen(120);const t=performance.now()-I.t0;if(!I.xong&&(t>5500||t>1500&&(I.pt||0)<t/5500))throw 0}})()]);
-  try{
-    await Promise.race([v.play(),quaHan(1500),new Promise((_,j)=>{I.loi=j;if(I.hong)j(0)})]);
-    if(v.requestVideoFrameCallback)await Promise.race([new Promise(r=>v.requestVideoFrameCallback(r)),hen(200)]);I.m.classList.add("chay");
-    for(let l=performance.now();I.s<HET&&!v.ended;){await khung();const n=performance.now();if(v.currentTime!==I.s){I.s=v.currentTime;l=n}else if(I.dung||n-l>1500)throw 0}
-    /* giữ khung cuối lại thành ảnh để quét cho nhẹ máy; máy nào chép ra khung trống thì để nguyên video */
-    v.pause();if(I.dung)return;const c=document.createElement("canvas"),x=c.getContext("2d");c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);if(x.getImageData(c.width/2,c.height/2,1,1).data.some((k,i)=>i<3&&k>8))v.after(c);
-  }catch(e){v.pause();if(I.dung||I.s>.3||!window.VideoDecoder)throw e;I.m.classList.remove("chay");I.s=0;await giaiMa(I)}};
-const logoXong=(async()=>{
-  const I=window.INTRO,xong=()=>{el.classList.remove("dang-intro","lg-vao","lg-may");el.classList.add("lg-on","vua-mo");hen(700).then(()=>el.classList.remove("vua-mo"))};
-  if(!I){xong();return}
-  I.nhan=1;I.s=0;
-  const mo=I.m,ph=[$("bien"),$("lgMark"),$("lgText")],anhLogo=Promise.all([...document.querySelectorAll("#bien img,#logo img,.nen img")].map(i=>i.decode().catch(()=>{})));
-  scrollTo(0,0);mo.addEventListener("wheel",e=>e.preventDefault(),{passive:false});
-  const boQua=new Promise(r=>["wheel","touchstart","pointerdown","keydown"].forEach(k=>addEventListener(k,()=>r(0),{passive:true,once:true})));
-  /* mở ở thẻ nền thì đợi khách bật sang mới chạy */
-  if(document.hidden)await new Promise(r=>document.addEventListener("visibilitychange",()=>document.hidden||r()));
-  await Promise.race([chieu(I).catch(()=>{}),boQua]);I.dung=1;if(!I.xong)I.huy();
-  await Promise.race([anhLogo,hen(900)]);
-  ph.forEach(e=>e.style.transformOrigin="0 0");
-  if(I.s>=3.9){
-    const S=stage.getBoundingClientRect(),W=I.ng?1920:1080,H=I.ng?1080:2400,k=Math.max(S.width/W,S.height/H),ox=S.left+(S.width-W*k)/2,oy=S.top+(S.height-H*k)/2,X=x=>ox+k*(I.ng?555+x*.75:x),Y=y=>oy+k*(I.ng?y*.75-190:y+200),QUET=600,BAY=950;
-    const bay=(e,x0,y0,x1,y1)=>{const r=e.getBoundingClientRect();return e.animate([{transform:`translate(${X(x0)-r.left}px,${Y(y0)-r.top}px) scale(${(X(x1)-X(x0))/r.width},${(Y(y1)-Y(y0))/r.height})`},{transform:"translate(0,0) scale(1,1)"}],{duration:BAY,delay:QUET-40,easing:"cubic-bezier(.62,0,.12,1)",fill:"backwards"})};
-    bay(ph[0],115,657,965,1220);bay(ph[1],306,668,772,944);bay(ph[2],157,1005.6,923.7,1113.6);
-    el.classList.add("lg-vao");mo.classList.add("quet");
-    await hen(QUET+220);el.classList.add("lg-may");await hen(BAY-240);
-  }else{
-    /* khách bỏ qua hoặc mạng chậm: mờ sang trang, biển hạ nhẹ vào chỗ */
-    ph.forEach((e,i)=>e.animate([{opacity:0,transform:"translateY(-26px)"},{opacity:1,transform:"none"}],{duration:560,delay:120+i*70,easing:"cubic-bezier(.16,1,.3,1)",fill:"backwards"}));
-    el.classList.add("lg-vao","lg-may");mo.classList.add("tat");await hen(620);
-  }
-  xong();await hen(60);mo.remove();I.b=null;if(I.u)URL.revokeObjectURL(I.u)})();
+/* màn mở giọt nước nằm ở mo-man.js, chạy xong mới tải phần 3D. File đó không tải được thì gỡ màn mở ngay */
+const logoXong=Promise.resolve(window.MOMAN).then(()=>{$("moMan")?.remove();el.classList.remove("dang-intro");el.classList.add("lg-on")});
 
 /* ===== Đầu trang ===== */
 const hero=$("hero"),stage=hero.querySelector(".stage"),cv=$("m3d"),anh=$("m3dAnh"),caps=[...$("scap").children],BUOC=.55,BD=.3,CUOI=6,NAN=7,DD=[0,3,7],DS=[0,3,6];let jd=0;/* BD: mỗi cảnh đầu trang chừng 0,3 màn hình, hai cú vuốt là thay pin xong */
@@ -78,10 +20,12 @@ const datAnh=()=>{if(M||PH.dang)return;const W=stage.clientWidth,H=stage.clientH
 const datCanh=n=>{if(n===step)return;step=n;caps.forEach((c,i)=>c.classList.toggle("on",i===n-1));stage.dataset.canh=n;$("minihead").classList.toggle("show",n>0||scrollY>hero.offsetHeight*.9);M?M.toi(n):(PH.toi(n),datAnh())};
 /* Phim các cảnh tháo máy, thay pin: chụp sẵn từ chính mô hình 3D (may3d/doan-1..6.bin, khoảng 30 khung mỗi giây, số khung từng đoạn: KH). Mở trang là lướt xem được ngay,
    mô hình 3D tải xong thì thay vào. Máy hết bộ nhớ, không chạy được 3D thì vẫn còn phim này */
-const PH={s:0,dich:0,dang:0,cu:0,kho:{},GIAY:[.9,.9,1.33,1.27,.97,1.07],KH:[27,27,40,38,29,32],cv:document.createElement("canvas"),
-  tai(i){return this.kho[i]??=(async()=>{const b=await(await fetch(`may3d/doan-${i}.bin?v=2`)).arrayBuffer(),d=new DataView(b),o=[],N=this.KH[i-1];let p=N*4;for(let k=0;k<N;k++){const n=d.getUint32(k*4,true);o.push(new Blob([new Uint8Array(b,p,n)],{type:"image/webp"}));p+=n}
+const PH={s:0,dich:0,dang:0,cu:0,kho:{},goi:{},GIAY:[.9,.9,1.33,1.27,.97,1.07],KH:[27,27,40,38,29,32],cv:document.createElement("canvas"),
+  /* tải về ngay từ đầu, nhưng đợi màn mở xong mới giải mã ảnh để giọt nước rơi không bị khựng */
+  lay(i){return this.goi[i]??=fetch(`may3d/doan-${i}.bin?v=2`).then(r=>r.arrayBuffer()).catch(e=>{delete this.goi[i];throw e})},
+  tai(i){return this.kho[i]??=(async()=>{const b=await this.lay(i);await logoXong;delete this.goi[i];const d=new DataView(b),o=[],N=this.KH[i-1];let p=N*4;for(let k=0;k<N;k++){const n=d.getUint32(k*4,true);o.push(new Blob([new Uint8Array(b,p,n)],{type:"image/webp"}));p+=n}
     this.kho[i].anh=await Promise.all(o.map(async x=>{const m=new Image;m.src=URL.createObjectURL(x);await m.decode().catch(()=>{});return m}))})().catch(()=>{this.kho[i]=null})},
-  async taiHet(){for(let i=1;i<7;i++)await this.tai(i)},
+  async taiHet(){(async()=>{for(let i=1;i<7;i++)await this.lay(i)})().catch(()=>{});for(let i=1;i<7;i++)await this.tai(i)},
   toi(n){this.dich=n;if(!this.dang&&this.s!==n){this.dang=1;this.cu=0;requestAnimationFrame(t=>this.chay(t))}},
   ve(){const s=this.s,i=Math.min(5,Math.floor(s-1e-6<0?0:s-1e-6)),f=s-i,m=this.kho[i+1]?.anh?.[Math.max(0,Math.min(this.KH[i]-1,Math.round(f*this.KH[i])-1))];if(!m?.naturalWidth)return false;
     const W=stage.clientWidth,H=stage.clientHeight,e=f*f*(3-2*f),c=j=>{const g=G[j];return Math.log(1200/PX[j]*Math.min(W*g[2]/g[0],H*g[3]/g[1]))},k=Math.exp(c(i)+(c(i+1)-c(i))*e),y=H*(G[i][4]+(G[i+1][4]-G[i][4])*e),r=Math.min(2,devicePixelRatio||1),v=this.cv,x=v.getContext("2d");
@@ -435,5 +379,5 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
 
 datCanh(0);datAnh();luot();
 /* tải mô hình 3D sau khi logo đã bung xong để hai việc không giành máy */
-if(!heroLite){const phim=(window.INTRO?INTRO.tai.catch(()=>{}):Promise.resolve()).then(()=>PH.taiHet());Promise.all([logoXong,phim,document.readyState==="complete"?0:new Promise(r=>addEventListener("load",r,{once:true}))]).then(()=>hen(900)).then(()=>tai3d??=mo3d())}
+if(!heroLite){const phim=PH.taiHet();Promise.all([logoXong,phim,document.readyState==="complete"?0:new Promise(r=>addEventListener("load",r,{once:true}))]).then(()=>hen(900)).then(()=>tai3d??=mo3d())}
 })();
