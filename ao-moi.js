@@ -1,7 +1,7 @@
 /* Áo mới trắng xanh (25/12/2026): đầu trang thay pin 3D theo từng lướt, khối bung linh kiện, bấm món nào chạy tới giá món đó.
    Nội dung, giá, cách chọn máy vẫn dùng mã cũ trong index.html (st, renderFrom, glide...). */
 (()=>{
-const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=19";
+const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=20";
 const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r,ms));
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
@@ -106,7 +106,7 @@ const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",an=!!DL[ma].hang,m=mayTen(D
   o.rung=loc([rung,mic,o.loa[0],trong]);o.loa.quay=o.rung.quay=2; /* trên lưới mỗi ô nhảy hai món đầu để các ô không hiện trùng nhau, bấm vào thì đủ */
   o.face=m.fid&&FID[m.fid]?["Face ID","Lỗi hồng ngoại"].map((ten,i)=>{const p=FID[m.fid][1][i];return{ten,gia:p==null?"Liên hệ":"từ "+vnd(p)+"đ",s:"faceid",t:0,p,anh:d("face")}}):an?[M("cam",/camera trước/i,"Camera trước",d("face"))||{ten:"Camera trước",gia:"Liên hệ",s:"cam",t:0,p:null,anh:d("face")}]:[o.cam[1]];
   const bo=an?"sam":pad?/M4|M5|Air.*M[23]/.test(m.n)?"pm4":/Pro.*20(18|2\d)/.test(m.n)?"p18":/mini [67]/.test(m.n)?"p17":/Air [45]$|Gen 1[01]/.test(m.n)?"p14":/Air 3|mini 5|Gen [89]/.test(m.n)?"p12":"p10":MA_BENH.find(([r])=>r.test(m.n.replace("iPhone ","")))?.[1]||"14";
-  o.main=loc([[/Lỗi cơ bản/,"Lỗi nhẹ"],[/Hư IC/,"Hư IC"],[/Mất sóng/,"Mất sóng"],[/Mất wifi/,"Mất wifi"],[/Không lên nguồn/,"Mất nguồn"],[/tắt nguồn/,"Nóng, tự tắt"],[/ổ cứng/,"Ổ cứng"],[/Treo logo/,an?"Treo logo":"Treo táo"]].map(([r,t],i)=>M("main",r,t,`bung/anh/benh/${bo}-${i}.webp`,{kin:1})));
+  o.main=loc([[/Lỗi cơ bản/,"Lỗi nhẹ"],[/Hư IC/,"Hư IC"],[/Mất sóng/,"Mất sóng"],[/Mất wifi/,"Mất wifi"],[/Không lên nguồn/,"Mất nguồn"],[/tắt nguồn/,"Nóng, tự tắt"],[/ổ cứng/,"Ổ cứng"],[/Treo logo/,an?"Treo logo":"Treo táo"]].map(([r,t],i)=>M("main",r,t,an&&DL[ma].hang!=="samsung"?d("main"):`bung/anh/benh/${bo}-${i}.webp`,{kin:!an||DL[ma].hang==="samsung"?1:0})));
   o.epkinh=loc([M("epkinh",/ép kính/i,"",d("den"),{ek:1}),M("epkinh",/cảm ứng/i,"",d("man"))]);
   o.nuoc=L("nuoc").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"nuoc",t:i}));
   o.nut=L("nut").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"nut",t:i,anh:d(co.nut||pad?"nut":DL[ma].long?"long":"main")}));
