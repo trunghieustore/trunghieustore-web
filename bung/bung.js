@@ -2,10 +2,12 @@
 // Dùng: import bung from './bung.js'; const k = await bung(document.querySelector('#cho'), 'iphone-15-pro'); await k.may('iphone-13'); k.go();
 // Tuỳ chọn thứ ba: {anh:'đường dẫn thư mục ảnh/', gia:'/api/gia' (lấy giá mới nhất đang chạy trên web)}
 import * as T from './three.module.min.js';
-import DLIP from './du-lieu.js?v=17';
-import DLPAD from './du-lieu-ipad.js?v=17';
-import THEM from './anh-them.js?v=17';
-const DL={...DLIP,...DLPAD};
+import DLIP from './du-lieu.js?v=18';
+import DLPAD from './du-lieu-ipad.js?v=18';
+import DLAN from './du-lieu-android.js?v=18';
+import THEM from './anh-them.js?v=18';
+const DL={...DLIP,...DLPAD,...DLAN};
+for(const k in DLAN)THEM[k]=DLAN[k].co;
 export {DL};
 const GOC=new URL('.',import.meta.url).href,NS='http://www.w3.org/2000/svg',R1=Math.PI/180;
 const muot=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x)),pha=(a,b,k)=>a+(b-a)*k;
@@ -92,7 +94,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     try{await R.compileAsync(Sm,C)}catch{}if(ph!=phien)return;S=Sm;
     $('.bung-dau p').textContent=D.ten;$('.bung-luoi h3').textContent='Giá sửa '+D.ten;
     svg.innerHTML='';$('.bung-nhan').innerHTML='';$('.bung-o').innerHTML='';
-    const chu=(m,ten,loi)=>{const doi=m=='man'||m=='lung';return`<b>${m=='face'&&!D.face?'Camera trước':m=='lung'&&D.mon.nut?'Vỏ lưng':m=='loa'&&D.mon.nut?'Loa, mic':ten}</b><em class="${doi?'loai':''}"><span class="doi">${m=='face'&&!D.face?'Mờ, đen hình':loi}</span></em><strong><span class="${m=='man'?'doi':''}">${m=='man'?'':tien(...lay(D.gia[m]))}</span></strong>`};
+    const chu=(m,ten,loi)=>{const doi=m=='man'||m=='lung';return`<b>${m=='face'&&!D.face?'Camera trước':m=='lung'&&D.mon.nut&&!D.hang?'Vỏ lưng':m=='loa'&&D.mon.nut&&!D.hang?'Loa, mic':ten}</b><em class="${doi?'loai':''}"><span class="doi">${m=='face'&&!D.face?'Mờ, đen hình':loi}</span></em><strong><span class="${m=='man'?'doi':''}">${m=='man'?'':tien(...lay(D.gia[m]))}</span></strong>`};
     const CH=CHI.filter(c=>theo[c[0]]);nhan=CH.map(([m,ten,loi,ben,u,v],i)=>{const e=document.createElement('div');e.className='n '+ben;e.dataset.m=m;e.innerHTML=chu(m,ten,loi);$('.bung-nhan').append(e);
       const l=document.createElementNS(NS,'g'),c=document.createElementNS(NS,'circle');l.innerHTML='<polyline pathLength="1"/><polyline pathLength="1"/>';svg.append(l,c);return{n:m,m:theo[m],e,l,c,ben,u,v,i}});
     // ô giá: mỗi ô một nhóm món liên quan, tự đổi tên, ảnh, giá
@@ -108,7 +110,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
   }
   function ghi(m,i,es){
     es??=[nhan.find(x=>x.n==m).e,theo[m].userData.o];
-    for(const e of es){const s=e.querySelectorAll('.doi');if(m=='man'){const g=D.gia.man[i];s[0].textContent=e.matches('.n')?g[0]:D.mon.nut?g[0]:'Màn '+(g[0]=='Zin tháo máy'?'zin tháo máy':g[0]);s[1].textContent=tien(...lay(g.slice(1)))}
+    for(const e of es){const s=e.querySelectorAll('.doi');if(m=='man'){const g=D.gia.man[i];s[0].textContent=e.matches('.n')?g[0]:D.hang?'Màn '+g[0].replace(/^(?!LCD|OLED)./,c=>c.toLowerCase()):D.mon.nut?g[0]:'Màn '+(g[0]=='Zin tháo máy'?'zin tháo máy':g[0]);s[1].textContent=tien(...lay(g.slice(1)))}
       else{s[0].innerHTML=`<u></u>`;s[0].firstChild.style.background=D.mau[i][2][3];s[0].append(D.mau[i][1])}}}
   // ô giá: ghi mục thứ j của nhóm m (tên, giá)
   function ghiO(m,j){const e=theo[m].userData.o,g=nh[m]?.[j];e.j=j;if(!g)return;const s=e.querySelectorAll('.doi');s[0].textContent=g.ten;s[1].textContent=g.gia}
@@ -158,7 +160,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     // p chạy theo lướt: 0 máy nguyên → .36 bung hết → .67 đủ nhãn giá → 1 từng món bay vào ô thành bảng. Lướt lên thì chạy ngược lại
     const p=tien_do();if(p>=.999){if(xep)return;xepXong(1)}else if(xep||dangXep)xepXong(0);const k=(p-.05)/.31,K=muot(k),mob=W/H<.8,L=(p-.69)/.305,s=he;
     const g=muot(k*1.1),nghieng=pha(76,28,g)*R1,yaw=pha(8,-40,g)*R1,tg=Math.tan(9*R1);
-    const xa=(cao,rong)=>Math.max(cao/2/tg,rong/2/tg/C.aspect)*s,d=pha(xa(mob?290:262,mob?124:118),xa(mob?448:440,mob?D.mon.nut?272:222:240)*H/(H-DAY-DINH),muot(k*1.6));
+    const xa=(cao,rong)=>Math.max(cao/2/tg,rong/2/tg/C.aspect)*s,d=pha(xa(mob?290:262,mob?124:118),xa(mob?448:440,mob?D.mon.nut&&!D.hang?272:222:240)*H/(H-DAY-DINH),muot(k*1.6));
     const tam=new T.Vector3(0,pha(3,mob?12:4,K)*s,0);
     C.position.set(Math.sin(yaw)*Math.cos(nghieng),Math.sin(nghieng),Math.cos(yaw)*Math.cos(nghieng)).multiplyScalar(d).add(tam);C.near=d*.4;C.far=d*2.5;C.lookAt(tam);C.setViewOffset(W,H,0,pha(-H*.03,(DAY-DINH)/2,K),W,H);
     // đang đổi màu lưng, khung
