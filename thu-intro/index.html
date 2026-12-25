@@ -130,7 +130,7 @@ let raf4;function k4(){const st=document.getElementById("k4"),c=st.querySelector
   x.clearRect(0,0,W,H);raf4=requestAnimationFrame(f)}
 
 /* kiểu 5: nhân vật điện thoại. Mọi khớp tay chân tính theo thời gian t (giây) */
-let raf5;
+let raf5;const DUNG5=+new URLSearchParams(location.search).get("t5")||0;
 function k5(){const st=document.getElementById("k5"),c=st.querySelector("canvas"),[cx2,W,H]=fit(c),ph=st.querySelector(".ph"),hl=st.querySelector(".hv.l"),hr=st.querySelector(".hv.r"),nut=st.querySelector(".nut"),
   sau=st.querySelector("svg.sau"),truoc=st.querySelector("svg.truoc"),lg=st.querySelector(".lg5"),fl=st.querySelector(".flash");cancelAnimationFrame(raf5);
   const pw0=Math.min(W*.38,H*.58*470/970),ph0=pw0*970/470;ph.style.width=pw0+"px";ph.style.height=ph0+"px";
@@ -144,7 +144,7 @@ function k5(){const st=document.getElementById("k5"),c=st.querySelector("canvas"
   const leg=(h,f,L,dir)=>{const dx=f[0]-h[0],dy=f[1]-h[1],d=Math.hypot(dx,dy),b=Math.sqrt(Math.max(0,L*L/4-d*d/4))*1.6,mx=(h[0]+f[0])/2,my=(h[1]+f[1])/2;return[mx-dy/d*b*dir,my+dx/d*b*dir]};
   const pathQ=(a,k,b,w,col)=>`<path d="M${a[0]},${a[1]} Q${k[0]},${k[1]} ${b[0]},${b[1]}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
   const t0=performance.now();lg.style.opacity=0;fl.style.animation="none";
-  const f=n=>{const t=(n-t0)/1000;
+  const f=n=>{const t=DUNG5||(n-t0)/1000;
     /* vị trí thân máy */
     const walk=seg(t,0,1.45),cxp=mix(-pw0*1.2,W/2,e3(walk)),walking=t<1.45,phase=t*F*2*Math.PI;
     let s=1,dy=0,rot=0,bri=1;
