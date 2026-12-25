@@ -166,7 +166,7 @@ function pose() {
 
 let W = 0, H = 0, s = 0, dich = 0, cu = 0, dirty = 1, chay = 0;
 // đang chuyển cảnh vẽ nét vừa cho mượt, đứng lại vẽ lại một khung nét nhất. Máy yếu tự giảm thêm một nấc
-const NET = window.CHUP || Math.min(devicePixelRatio || 1, 3); let net = NET, dong = Math.min(NET, 2), nang = 0, hen = 0;
+const NET = window.CHUP || Math.min(devicePixelRatio || 1, 2.5); let net = NET, dong = Math.min(NET, 2), nang = 0, hen = 0;
 const doNet = v => { if (v === net) return; net = v; if (W) { R.setPixelRatio(v); R.setSize(W, H, false); dirty = 1; } };
 function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; R.setPixelRatio(net); R.setSize(W, H, false); dirty = 1; }
 // xem tự do: ngón tay xoay máy đủ mọi góc, chụm để phóng to. x: ngang, y: dọc (độ), z: phóng, mo: 0 đóng, 1 mở máy
@@ -196,7 +196,8 @@ function dat() {
   if (now.bay && pack.visible) { cam.updateMatrixWorld(); const m = cam.matrixWorld.elements, cu = i === 2, x = cu ? W / 2 / px + 120 : -25, y = cu ? 45 : H * t('y') / px + 120;
     for (const [k, j] of [['x', 0], ['y', 1], ['z', 2]]) pack.position[k] += now.bay * (m[j] * x + m[4 + j] * y); pack.rotation.z = now.bay * (cu ? -.5 : .35); }
 }
-function ve() { size(); if (!W) return; dat(); cam.updateMatrixWorld(); rig.quaternion.copy(cam.quaternion); R.render(S, cam); dirty = 0; }
+let ngu = false; // khuất màn hình thì thu nhỏ khung vẽ, trả bộ nhớ cho điện thoại
+function ve() { if (ngu) return; size(); if (!W) return; dat(); cam.updateMatrixWorld(); rig.quaternion.copy(cam.quaternion); R.render(S, cam); dirty = 0; }
 function khung(ts) {
   chay = 0; const dt = Math.min(.05, cu ? (ts - cu) / 1000 : .016); cu = ts; const d = dich - s;
   if (d) { const i = Math.min(GIAY.length - 1, Math.max(0, d > 0 ? Math.floor(s + 1e-6) : Math.ceil(s - 1e-6) - 1)), b = dt / GIAY[i] * Math.max(1, Math.abs(d) * .9); s = Math.abs(d) <= b ? dich : s + Math.sign(d) * b; dirty = 1; }
@@ -207,11 +208,11 @@ function khung(ts) {
 }
 const goi = () => { if (!chay) chay = requestAnimationFrame(khung); };
 // vẽ thử trước mọi cảnh lúc trang còn đang hiện ảnh chờ: máy dịch sẵn hết hiệu ứng, lần lướt đầu tiên không bị khựng
-net = dong; for (const c of [.5, 1.5, 2.3, 2.9, 3.2, 3.8, 4.5, 5.5, 0]) { s = dich = c; ve(); R.getContext().flush(); await nghi(); }
+net = dong; for (const c of [.5, 2.5, 4.5, 0]) { s = dich = c; ve(); R.getContext().flush(); await nghi(); }
 net = NET; W = 0; ve(); await nghi();
 new ResizeObserver(() => { dirty = 1; goi(); }).observe(canvas);
 return {
   toi(n, ngay) { if (ngay) { s = dich = n; dirty = 1; } if (n !== dich || dirty) { dich = n; goi(); } },
-  dat(n) { s = dich = n; ve(); }, xem(v) { xem = v; doNet(v ? dong : NET); for (const q of san) q.visible = !v; if (!v) { cam.near = 5; cam.far = 3000; cam.up.set(0, 0, 1); pack.visible = true; } dirty = 1; goi(); }, veLai() { dirty = 1; goi(); }, get s() { return s; }, goi,
+  dat(n) { s = dich = n; ve(); }, xem(v) { xem = v; doNet(v ? dong : NET); for (const q of san) q.visible = !v; if (!v) { cam.near = 5; cam.far = 3000; cam.up.set(0, 0, 1); pack.visible = true; } dirty = 1; goi(); }, veLai() { dirty = 1; goi(); }, nghi(v) { if (v === ngu) return; ngu = v; if (v) R.setSize(2, 2, false); else { W = 0; dirty = 1; ve(); } }, get s() { return s; }, goi,
 };
 }

@@ -20,9 +20,26 @@ const G=[[80,160,.70,.60,.725],[170,140,.97,.62,.56],[158,178,.97,.66,.56],[200,
 let step=-1,M=null,tai3d=null;
 /* ảnh đứng của từng cảnh: hiện ngay khi mở trang, thay bằng mô hình 3D khi tải xong (máy không chạy được 3D thì dùng luôn) */
 const PX=[6,5.6471,5.3933,4.8,4.898,5.4545,6];
-const datAnh=()=>{if(M)return;const W=stage.clientWidth,H=stage.clientHeight,i=Math.max(0,step),g=G[i],px=Math.min(W*g[2]/g[0],H*g[3]/g[1]),c=1200/PX[i]*px;
+const datAnh=()=>{if(M||PH.dang)return;const W=stage.clientWidth,H=stage.clientHeight,i=Math.max(0,step),g=G[i],px=Math.min(W*g[2]/g[0],H*g[3]/g[1]),c=1200/PX[i]*px;
   const src=`may3d/canh-${i}.webp${V}`;if(anh.getAttribute("src")!==src)anh.src=src;anh.style.cssText=`width:${c}px;height:${c}px;left:${W/2-c/2}px;top:${H*g[4]-c/2}px`};
-const datCanh=n=>{if(n===step)return;step=n;caps.forEach((c,i)=>c.classList.toggle("on",i===n-1));stage.dataset.canh=n;$("minihead").classList.toggle("show",n>0||scrollY>hero.offsetHeight*.9);M?M.toi(n):datAnh()};
+const datCanh=n=>{if(n===step)return;step=n;caps.forEach((c,i)=>c.classList.toggle("on",i===n-1));stage.dataset.canh=n;$("minihead").classList.toggle("show",n>0||scrollY>hero.offsetHeight*.9);M?M.toi(n):(PH.toi(n),datAnh())};
+/* Phim các cảnh tháo máy, thay pin: chụp sẵn từ chính mô hình 3D (may3d/doan-1..6.bin, mỗi đoạn 20 khung). Mở trang là lướt xem được ngay,
+   mô hình 3D tải xong thì thay vào. Máy hết bộ nhớ, không chạy được 3D thì vẫn còn phim này */
+const PH={s:0,dich:0,dang:0,cu:0,kho:{},GIAY:[1.35,1.35,2,1.9,1.45,1.6],cv:document.createElement("canvas"),
+  tai(i){return this.kho[i]??=(async()=>{const b=await(await fetch(`may3d/doan-${i}.bin${V}`)).arrayBuffer(),d=new DataView(b),o=[];let p=80;for(let k=0;k<20;k++){const n=d.getUint32(k*4,true);o.push(new Blob([new Uint8Array(b,p,n)],{type:"image/webp"}));p+=n}
+    this.kho[i].anh=await Promise.all(o.map(async x=>{const m=new Image;m.src=URL.createObjectURL(x);await m.decode().catch(()=>{});return m}))})().catch(()=>{this.kho[i]=null})},
+  async taiHet(){for(let i=1;i<7;i++)await this.tai(i)},
+  toi(n){this.dich=n;if(!this.dang&&this.s!==n){this.dang=1;this.cu=0;requestAnimationFrame(t=>this.chay(t))}},
+  ve(){const s=this.s,i=Math.min(5,Math.floor(s-1e-6<0?0:s-1e-6)),f=s-i,m=this.kho[i+1]?.anh?.[Math.max(0,Math.min(19,Math.round(f*20)-1))];if(!m?.naturalWidth)return false;
+    const W=stage.clientWidth,H=stage.clientHeight,e=f*f*(3-2*f),c=j=>{const g=G[j];return Math.log(1200/PX[j]*Math.min(W*g[2]/g[0],H*g[3]/g[1]))},k=Math.exp(c(i)+(c(i+1)-c(i))*e),y=H*(G[i][4]+(G[i+1][4]-G[i][4])*e),r=Math.min(2,devicePixelRatio||1),v=this.cv,x=v.getContext("2d");
+    /* kích thước: khung phim chụp ở tỉ lệ nội suy theo log, giống hệt máy quay của mô hình */
+    if(v.width!==Math.round(W*r)||v.height!==Math.round(H*r)){v.width=Math.round(W*r);v.height=Math.round(H*r)}x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,H);x.drawImage(m,W/2-k/2,y-k/2,k,k);return true},
+  chay(t){const dt=Math.min(.05,this.cu?(t-this.cu)/1000:.016);this.cu=t;const d=this.dich-this.s;
+    if(d&&!M){const i=Math.min(5,Math.max(0,d>0?Math.floor(this.s+1e-6):Math.ceil(this.s-1e-6)-1)),b=dt/this.GIAY[i]*Math.max(1,Math.abs(d)*.9);this.s=Math.abs(d)<=b?this.dich:this.s+Math.sign(d)*b;
+      const ok=this.s>0&&this.ve();if(!ok)this.s=this.s>0&&!this.kho[Math.ceil(this.s)]?.anh?this.dich:this.s;stage.classList.toggle("co-phim",ok);if(this.s!==this.dich)return requestAnimationFrame(t=>this.chay(t))}
+    /* tới nơi: hiện ảnh nét của cảnh đó rồi mới cất phim */
+    this.dang=0;this.s=this.dich;if(M){stage.classList.remove("co-phim");return}datAnh();anh.decode().catch(()=>{}).then(()=>{if(!this.dang)stage.classList.remove("co-phim")})}};
+window.PH=PH;PH.cv.id="m3dP";PH.cv.setAttribute("aria-hidden","true");anh.after(PH.cv);
 /* màn hình khoá vẽ thẳng lên mặt kính của mô hình nên máy nghiêng thì chữ nghiêng theo */
 const taiAnh=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=u});
 const manKhoa=(nen,logo,chu,ds,cuoi)=>{const c=document.createElement("canvas");c.width=1440;c.height=3072;const x=c.getContext("2d"),F='-apple-system,"SF Pro Text","Be Vietnam Pro",system-ui,sans-serif';
@@ -35,28 +52,30 @@ const manKhoa=(nen,logo,chu,ds,cuoi)=>{const c=document.createElement("canvas");
     x.textAlign="right";x.fillStyle="#ffffff99";x.font=`400 50px ${F}`;x.fillText(b,1325,y+88);x.textAlign="left";x.fillStyle="#fff";x.font=`700 62px ${F}`;x.fillText(a,305,y+90);x.fillStyle="#fffffff0";x.font=`400 60px ${F}`;dg.forEach((l,i)=>x.fillText(l,305,y+166+i*74));y+=h+34}
   if(cuoi){hopAnh(logo,520,2210,400);hopAnh(chu,190,2480,1060)}return c};
 /* chờ khách ngừng lướt rồi mới làm việc nặng, để không khựng giữa cú vuốt */
-const ranh=async()=>{for(let i=0;i<60&&performance.now()-luotLuc<260;i++)await hen(80)};
+let choHet=0;const ranh=async()=>{while(choHet<5000&&(PH.dang||performance.now()-luotLuc<200)){await hen(60);choHet+=60}};
 const mo3d=async()=>{if(heroLite)return;for(let i=1;i<7;i++)new Image().src=`may3d/canh-${i}.webp${V}`;try{
   const[mod,nen,logo,chu]=await Promise.all([import("./may3d/may3d.js"+V),taiAnh("may3d/tex/front_on.jpg"),taiAnh("logo-mark.png"),taiAnh("logo-text.png"),document.fonts?.ready]);
   const N=[["TrungHieuStore","bây giờ","Máy của bạn đã sửa xong ✓"],["Quà tặng","5 phút trước","Tặng cường lực cho mọi dịch vụ."],["Đang sửa","20 phút trước","Sửa trước mặt khách, lấy liền 30–45 phút."],["Báo giá","28 phút trước","Thay pin iPhone 11: 550k, bảo hành 12 tháng."],["Đã nhận máy","30 phút trước","Kiểm tra miễn phí, báo giá trước rồi mới sửa."]];
   const X=[["TrungHieuStore","bây giờ","Máy của bạn đã sửa xong ✓"],["Pin mới","bây giờ","Pin nguyên quả, bảo hành 12 tháng, lỗi là đổi."],["Quà tặng","bây giờ","Tặng cường lực cho mọi dịch vụ."]];
   const m=await mod.default(cv,{manDau:manKhoa(nen,logo,chu,N),manCuoi:manKhoa(nen,logo,chu,X,1),ranh});
-  await ranh();M=m;M.toi(Math.max(0,step),1);stage.classList.add("co3d");window.MAY=M;
-  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();M=null;stage.classList.remove("co3d");datAnh()});
+  choHet=0;await ranh();M=m;M.toi(Math.max(0,step),1);stage.classList.add("co3d");window.MAY=M;
+  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();M=null;PH.s=PH.dich=Math.max(0,step);stage.classList.remove("co3d");datAnh()});
+  cv.addEventListener("webglcontextrestored",()=>{M=m;M.toi(Math.max(0,step),1);stage.classList.add("co3d")});
+  new IntersectionObserver(e=>{if(!x3.open)m.nghi(!e[e.length-1].isIntersecting)},{rootMargin:"30% 0px"}).observe(stage);
 }catch(e){console.warn("3D",e)}};
 
 /* ===== Khối bung linh kiện ===== */
-const bs=$("bung"),bh=$("bungHop"),DUNG=[0,.67],MA_BENH=[[/^XS?( Max)?$/,"x"],[/^XR$|^SE/,"xr"],[/^11/,"11"],[/^12/,"12"],[/^1[34]/,"14"],[/^15/,"15"],[/^16 Pro/,"16p"],[/^1[67]e/,"16e"],[/^17 Pro|^18/,"17p"],[/^Air/,"air"],[/^1[67]/,"16"]];
+const bs=$("bung"),bh=$("bungHop"),DUNG=[0,.67,1],MA_BENH=[[/^XS?( Max)?$/,"x"],[/^XR$|^SE/,"xr"],[/^11/,"11"],[/^12/,"12"],[/^1[34]/,"14"],[/^15/,"15"],[/^16 Pro/,"16p"],[/^1[67]e/,"16e"],[/^17 Pro|^18/,"17p"],[/^Air/,"air"],[/^1[67]/,"16"]];
 let K=null,DL=null,dang=0,bp=0,bn=0,maNay="",bt0=0;
 const maCua=()=>{if(!DL||(st.b!=="iphone"&&st.b!=="ipad")||!st.chon||st.mi<0)return"";const n=model().n;return Object.keys(DL).find(k=>DL[k].ten===n)||""};
 const coBung=()=>!!maCua()&&!bh.hidden&&!document.body.classList.contains("mua");
 const hienBung=()=>!bh.hidden&&!document.body.classList.contains("mua");
-/* mỗi lướt một chặng: máy nguyên, bung ra kèm giá. Bảng giá là phần thường ngay bên dưới. Từng chặng tự chạy theo thời gian */
-const tienDo=()=>{const t=performance.now(),dt=Math.min(.05,(t-bt0)/1000);bt0=t;const d=DUNG[bn]-bp;if(d){const toc=(bp<.36?.17:.21)*(d<0?1.25:1);bp=Math.abs(d)<=toc*dt?DUNG[bn]:bp+Math.sign(d)*toc*dt}return bp};
+/* mỗi lướt một chặng: máy nguyên, bung ra kèm giá. từng món bay vào ô thành bảng giá. Lướt lên thì gom lại đúng như vậy. Từng chặng tự chạy theo thời gian */
+const tienDo=()=>{if(el.classList.contains("co-o")){bt0=performance.now();return bp}const t=performance.now(),dt=Math.min(.05,(t-bt0)/1000);bt0=t;const d=DUNG[bn]-bp;if(d){const toc=(bp<.36?.17:bp<(d>0?.67:.68)?.21:.11)*(d<0?1.25:1);bp=Math.abs(d)<=toc*dt?DUNG[bn]:bp+Math.sign(d)*toc*dt}return bp};
 window.DAT_BUNG=(n)=>{bn=n;bp=DUNG[n]};
 const doiMay=async()=>{const ma=maCua(),cu=bh.hidden;bh.hidden=!ma;document.body.classList.toggle("co-bung",!!ma);veLoi(ma);if(cu!==bh.hidden)xin();if(dang===3){bh.hidden=true;document.body.classList.remove("co-bung");veLoi("");return}if(!ma||ma===maNay)return;maNay=ma;if(K&&dang===2)await K.may(ma);else if(!dang&&gan)moBung()};
 let gan=0;
-const moBung=async()=>{if(dang||!maNay)return;dang=1;const ma=maNay;try{K=await(await import("./bung/bung.js"+V)).default(bs,ma,{gia:window.GIA_SUA||{},tienDo,nhom:nhomCua,bang:$("bungBang")});dang=2;window.K=K;window.NHOM=nhomCua;if(maNay!==ma)await K.may(maNay)}catch(e){console.warn("bung",e);dang=3;bh.hidden=true;document.body.classList.remove("co-bung");veLoi("")}};
+const moBung=async()=>{if(dang||!maNay)return;dang=1;const ma=maNay;try{K=await(await import("./bung/bung.js"+V)).default(bs,ma,{gia:window.GIA_SUA||{},tienDo,nhom:nhomCua});dang=2;window.K=K;window.NHOM=nhomCua;if(maNay!==ma)await K.may(maNay)}catch(e){console.warn("bung",e);dang=3;bh.hidden=true;document.body.classList.remove("co-bung");veLoi("")}};
 Promise.all([import("./bung/du-lieu.js"+V),import("./bung/anh-them.js"+V),import("./bung/du-lieu-ipad.js"+V)]).then(([m,t,p])=>{DL={...m.default,...p.default};CO=t.default;doiMay();new IntersectionObserver(e=>{if(e[0].isIntersecting){gan=1;moBung()}},{rootMargin:"120% 0px"}).observe($("s2"))}).catch(()=>{});
 {const f=renderFrom;renderFrom=l=>{document.body.classList.toggle("chua-chon",!st.chon);f(l);doiMay()}}
 document.body.classList.toggle("chua-chon",!st.chon);
@@ -89,8 +108,8 @@ const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",m=mayTen(DL[ma].ten,b),d=n=
 /* ảnh theo màu máy: lưng hoặc hình nền */
 const anhMau=(ma,loai)=>DL[ma].mau.map(([c])=>`bung/anh/${ma}/${loai==="lung"?"lung-"+c:CO[ma]?.man.includes(c)?"man-"+c:"man"}.webp`);
 /* bấm thẳng vào linh kiện, nhãn giá hoặc ô ảnh: mở ô thông tin của đúng món đang hiện */
-const bg=$("bungBang"),bamMon=e=>{const x=e.target.closest(".bung-o li,.n"),li=x&&x.matches("li"),m=x?x.dataset.m:e.currentTarget===bg?null:K&&K.cham(e.clientX,e.clientY);if(m)moO(m,K&&(li||m==="man")?K.muc(m):0,li?[...x.querySelectorAll("img")].sort((a,b)=>getComputedStyle(b).opacity-getComputedStyle(a).opacity)[0]?.getBoundingClientRect():K&&K.khung(m))};bs.addEventListener("click",bamMon);bg.addEventListener("click",bamMon);
-bg.addEventListener("keydown",e=>{const x=e.target.closest(".bung-o li");if(x&&(e.key==="Enter"||e.key===" ")){e.preventDefault();moO(x.dataset.m,K?K.muc(x.dataset.m):0)}});
+const bamMon=e=>{const x=e.target.closest(".bung-o li,.n"),li=x&&x.matches("li"),m=x?(li&&bp<.9?null:x.dataset.m):K&&K.cham(e.clientX,e.clientY);if(m)moO(m,K&&(li||m==="man")?K.muc(m):0,li?[...x.querySelectorAll("img")].sort((a,b)=>getComputedStyle(b).opacity-getComputedStyle(a).opacity)[0]?.getBoundingClientRect():K&&K.khung(m))};bs.addEventListener("click",bamMon);
+bs.addEventListener("keydown",e=>{const x=e.target.closest(".bung-o li");if(x&&(e.key==="Enter"||e.key===" ")){e.preventDefault();moO(x.dataset.m,K?K.muc(x.dataset.m):0)}});
 
 /* ô thông tin: dùng đúng phần giá có sẵn của trang, xếp lại cho vừa một màn điện thoại, đóng thì trả về chỗ cũ */
 const om=document.createElement("dialog");om.id="oMon";om.setAttribute("aria-labelledby","omT");
@@ -183,17 +202,15 @@ addEventListener("scroll",()=>{luotLuc=performance.now()},{passive:true});
 
 /* ===== Lướt: chọn cảnh + nấc dừng ===== */
 let tk=0,nghiS=0;
-const luot=()=>{tk=0;const y=scrollY,H=innerHeight,hv=stage.offsetHeight||H,b=hv*BUOC;
+const luot=()=>{tk=0;if(el.classList.contains("co-o"))return;const y=scrollY,H=innerHeight,hv=stage.offsetHeight||H,b=hv*BUOC;
   if(!heroLite){const ut=y/b;let n=Math.max(0,step);while(n<CUOI&&ut>n+.35)n++;while(n>0&&ut<n-.65)n--;if(y<hero.offsetHeight+H)datCanh(n)}
   $("minihead").classList.toggle("show",step>0||y>hv*.5);
   document.body.classList.toggle("o-dau0",y<hero.offsetHeight-H*.35);document.body.classList.toggle("o-dau",!heroLite&&y>b*.4&&y<hero.offsetHeight-H*.35);
   let trong=false,cuoi=!heroLite&&y>=NAN*b-3&&y<hero.offsetHeight,vung=!heroLite&&y<hero.offsetHeight-4;
-  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/(H*BUOC);trong=t<H*.4&&t+cao>H*.45;while(bn<1&&u>bn+.35)bn++;while(bn>0&&u<bn-.65)bn--;vung=vung||(t<H*.22&&t+cao>H-6);cuoi=cuoi||(u>=.99&&t+cao>4)}
+  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/(H*BUOC);trong=t<H*.4&&t+cao>H*.45;while(bn<2&&u>bn+.35)bn++;while(bn>0&&u<bn-.65)bn--;vung=vung||(t<H*.22&&t+cao>H-6);cuoi=cuoi||(u>=1.99&&t+cao>4)}
   /* đứng ở nấc cuối một nhịp thì thả nấc, vuốt nhẹ cũng qua được phần dưới */
   if(!cuoi)nghiS=0;else if(!nghiS){nghiS=performance.now();setTimeout(xin,680)}else if(performance.now()-nghiS>650)vung=false;
   document.body.classList.toggle("trong-bung",trong);
-  /* đang xem bảng giá thì cất ô tìm đang dính trên đầu, để bảng nằm trọn trong màn */
-  const rb=!bh.hidden&&bg.getBoundingClientRect();document.body.classList.toggle("trong-bang",!!rb&&rb.top<H*.6&&rb.bottom>H*.35);
   const sn=cham&&motionOK&&vung&&performance.now()>snapOff;if(sn!==el.classList.contains("snap"))el.classList.toggle("snap",sn)};
 const xin=()=>{if(!tk)tk=requestAnimationFrame(luot)};
 addEventListener("scroll",xin,{passive:true});addEventListener("resize",()=>{datAnh();xin()});
@@ -215,8 +232,8 @@ x3.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("b
   if(b.dataset.g==="mo"){V3.mo=V3.mo?0:1;V3.sangD=1-V3.mo;b.setAttribute("aria-pressed",!!V3.mo);b.textContent=V3.mo?"Đóng máy":"Mở máy";if(V3.mo)dich3={x:Math.round(V3.x/360)*360+22,y:16,z:1}}
   else{const[x,y]=b.dataset.g.split(",").map(Number);dich3={x:x+Math.round((V3.x-x)/360)*360,y,z:1}}M.veLai()});
 const mo3=async()=>{x3.showModal();el.classList.add("co-o");if(!M)await(tai3d??=mo3d());if(!x3.open)return;if(!M){x3.querySelector(".x3-cho").textContent="Máy này chưa mở được hình 3D.";return}
-  Object.assign(V3,{x:-28,y:10,z:1});vx=vy=0;tuXoay=motionOK?1:0;xs.append(cv);x3.classList.add("co");M.xem(V3)};
-x3.addEventListener("close",()=>{el.classList.remove("co-o");x3.classList.remove("co");V3.mo=V3.o=V3.b=0;V3.sang=V3.sangD=1;const b=x3.querySelector('[data-g="mo"]');b.textContent="Mở máy";b.setAttribute("aria-pressed",false);anh.after(cv);M&&M.xem(null)});
+  Object.assign(V3,{x:-28,y:10,z:1});vx=vy=0;tuXoay=motionOK?1:0;xs.append(cv);x3.classList.add("co");M.nghi(false);M.xem(V3)};
+x3.addEventListener("close",()=>{el.classList.remove("co-o");x3.classList.remove("co");V3.mo=V3.o=V3.b=0;V3.sang=V3.sangD=1;const b=x3.querySelector('[data-g="mo"]');b.textContent="Mở máy";b.setAttribute("aria-pressed",false);anh.after(cv);if(M){M.xem(null);M.nghi(stage.getBoundingClientRect().bottom<0)}});
 x3.addEventListener("click",e=>{if(e.target===x3||e.target.closest(".om-x"))x3.close()});
 $("sskip").addEventListener("click",mo3);if(heroLite)$("sskip").hidden=true;
 /* nút ba gạch: bung ra mọi dịch vụ. Mỗi dòng: tên, dịch vụ, nhóm món, tên món trong nhóm, ảnh thật */
@@ -231,6 +248,15 @@ const veMn=()=>{let k=0;const o=(c,t,anh,thuoc)=>`<button type="button" class="$
    DV.map(([ten,ds],i)=>`<h3 style="--k:${k}">${ten}</h3><div class="mn-luoi">${ds.map((d,j)=>o("mn-o",d[0],d[4],`data-dv="${i},${j}"`)).join("")}</div>`).join("")+
    `<h3 style="--k:${k}">Sửa theo hãng</h3><div class="mn-luoi">${[...document.querySelectorAll("#brands .brand")].map(b=>o("mn-o",b.querySelector(".bn").textContent,b.querySelector("img")?.getAttribute("src"),`data-hang="${b.dataset.k}"`)).join("")}</div>`+
    `<h3 style="--k:${k}">Bán máy và cửa hàng</h3><div class="mn-hang">${[["Bán máy cũ","cu"],["Bán xác máy","xac"],["Kiểm tra máy miễn phí","kt"],["Quy trình sửa máy","qt"],["Liên hệ, chỉ đường","lh"]].map(([t,g])=>o("mn-c",t,"",`data-go="${g}"`)).join("")}</div></div>`};
+/* đang mở ô thông tin, menu, xem 3D: trang phía sau đứng yên tuyệt đối. iPhone không nghe overflow:hidden nên phải chặn ngay cú vuốt,
+   chỉ cho cuộn phần bên trong ô khi phần đó còn cuộn được */
+let chamY=0,chamX=0;
+const cuonDuoc=(t,dy,dx)=>{for(let e=t;e&&e.nodeType===1&&e!==document.body;e=e.parentElement){const c=getComputedStyle(e);
+  if(Math.abs(dy)>=Math.abs(dx)?/auto|scroll/.test(c.overflowY)&&e.scrollHeight>e.clientHeight+1&&(dy>0?e.scrollTop>0:e.scrollTop+e.clientHeight<e.scrollHeight-1):/auto|scroll/.test(c.overflowX)&&e.scrollWidth>e.clientWidth+1)return true;if(e.tagName==="DIALOG")break}return false};
+const dangMo=()=>document.querySelector("dialog[open]");
+document.addEventListener("touchstart",e=>{chamY=e.touches[0].clientY;chamX=e.touches[0].clientX},{passive:true});
+document.addEventListener("touchmove",e=>{if(!dangMo()||e.touches.length>1)return;const t=e.touches[0];if(e.cancelable&&!cuonDuoc(e.target,t.clientY-chamY,t.clientX-chamX))e.preventDefault()},{passive:false});
+document.addEventListener("wheel",e=>{if(dangMo()&&!cuonDuoc(e.target,-e.deltaY,-e.deltaX))e.preventDefault()},{passive:false});
 const moMn=()=>{veMn();mn.classList.remove("dong");mn.showModal();el.classList.add("co-o")};
 const dongMn=()=>new Promise(r=>{if(!mn.open)return r();if(!motionOK){mn.close();return r()}mn.classList.add("dong");setTimeout(()=>{mn.close();r()},300)});
 nutMn.addEventListener("click",moMn);
@@ -253,5 +279,5 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
 
 datCanh(0);datAnh();luot();
 /* tải mô hình 3D sau khi logo đã bung xong để hai việc không giành máy */
-if(!heroLite)Promise.all([logoXong,document.readyState==="complete"?0:new Promise(r=>addEventListener("load",r,{once:true}))]).then(()=>tai3d??=mo3d());
+if(!heroLite){const phim=PH.taiHet();Promise.all([logoXong,phim,document.readyState==="complete"?0:new Promise(r=>addEventListener("load",r,{once:true}))]).then(()=>tai3d??=mo3d())}
 })();
