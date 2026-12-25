@@ -41,8 +41,8 @@ const tien=(v,tu)=>v==null?'Liên hệ':v<0?'Tạm hết hàng':(tu?'từ ':'')+
 const NHIP=3400; // cứ 3,4 giây một lượt đổi: màu máy, loại màn, camera, loa, main...
 // thứ tự ô giá: món hay sửa đứng trước
 const OTU=['man','pin','lung','sac','cam','loa','rung','nut','face','main'];
-// trượt êm: khởi hành từ từ, tới chỗ thì chậm lại rồi dừng, không vọt quá, không dội
-const em=x=>x<=0?0:x>=1?1:x*x*x*(x*(6*x-15)+10);
+// trượt êm: khởi hành từ từ, tới chỗ thì chậm lại rồi dừng, không vọt quá, không dội, giữa đường không phóng nhanh
+const em=x=>x<=0?0:x>=1?1:.5-Math.cos(Math.PI*x)/2;
 // sắc hình trên màn theo loại: LCD nhạt hơn, OLED và zin đậm đủ màu
 const SAC={LCD:[.8,.86,.96],OLED:[1,1,1],'Zin tháo máy':[1.06,1.04,1.02]};
 
@@ -112,22 +112,27 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
       else{s[0].innerHTML=`<u></u>`;s[0].firstChild.style.background=D.mau[i][2][3];s[0].append(D.mau[i][1])}}}
   // ô giá: ghi mục thứ j của nhóm m (tên, giá)
   function ghiO(m,j){const e=theo[m].userData.o,g=nh[m]?.[j];e.j=j;if(!g)return;const s=e.querySelectorAll('.doi');s[0].textContent=g.ten;s[1].textContent=g.gia}
-  const urlO=e=>{const m=e.dataset.m;return m=='man'?tim(ma,nenCua(mau0)):m=='lung'?tim(ma,'lung-'+D.mau[mau0][0]):nh[m]?.[e.j]?.anh||tim(ma,m)};
+  const urlO=e=>{const m=e.dataset.m;return m=='man'?tim(ma,nenCua(mau0)):m=='lung'?tim(ma,'lung-'+D.mau[mau0][0]):(!e.j&&nh[m]?.[0]?.kin?'':nh[m]?.[e.j]?.anh)||tim(ma,m)};
   // bề ngang của món trong ô (px): theo cỡ thật, ảnh gốc nhỏ thì không phóng quá để khỏi nhoè. Hình 3D bay vào cũng dừng đúng cỡ này
   const vuaO=(m,rong)=>{const u=theo[m].userData,[,,ow,oh]=u.o.r;return Math.min(ow*.84,oh*.88*u.w/u.h,oh*.88/42*u.w,m=='man'||m=='lung'?1e4:rong/1.25)};
-  const coAnh=(e,i)=>{const m=e.dataset.m,g=nh[m]?.[e.j],u=theo[m].userData,goc=m=='man'||m=='lung'||!g||(e.j==0&&!g.kin),w=vuaO(m,i.naturalWidth||1e4),t=i.style;
+  const coAnh=(e,i)=>{const m=e.dataset.m,g=nh[m]?.[e.j],u=theo[m].userData,goc=m=='man'||m=='lung'||!g||!e.j,w=vuaO(m,i.naturalWidth||1e4),t=i.style;
     i.className=goc?'':g?.kin?'kin':'vua';t.width=goc?w+'px':'';t.height=goc?w*u.h/u.w+'px':'';t.filter=goc?`brightness(${m=='man'?1:Math.min(u.sang,1.08)})`:'';t.maxWidth=goc||g.kin?'':i.naturalWidth/1.25+'px';t.maxHeight=goc||g.kin?'':i.naturalHeight/1.25+'px'};
   // đổi ảnh một ô: ảnh mới giải mã xong thì hiện dần lên trên ảnh cũ
   const napO=async e=>{const i=e.im[1-e.lat];i.src=urlO(e);await i.decode().catch(()=>{})};
   const thayO=e=>{const i=e.im[1-e.lat],c=e.im[e.lat];coAnh(e,i);e.lat=1-e.lat;i.style.zIndex=2;c.style.zIndex=1;i.style.opacity=1;c.style.opacity=0};
   let xep=0,dangXep=0,nh={},DAY=70,DINH=46;
   // món bay tới ô xong: ảnh thật hiện lên đúng chỗ rồi mới tắt hình 3D, nên không có lúc nào ô bị trắng
+  // nạp và giải mã sẵn 9 ảnh ô khi máy còn đứng yên, tới lúc món vào ô chỉ việc thay hình, không phải chờ
+  const datO=e=>{const i=e.im[e.lat],u=urlO(e);if(i.getAttribute('src')!=u)i.src=u;return i};
+  const chuanBi=()=>{for(const e of o9)datO(e).decode().catch(()=>{})};
   async function xepXong(b){
-    if(!b){if(xep||dangXep){xep=dangXep=0;el.classList.remove('xep');for(const e of o9){const m=e.dataset.m;e.classList.remove('an');if(m!='man'&&m!='lung')ghiO(m,0)}ghi('man',loai0);ghi('lung',mau0)}return}
+    if(!b){if(xep||dangXep){xep=dangXep=0;el.classList.remove('xep');for(const e of o9){const m=e.dataset.m;e.classList.toggle('mo',e.j>0);e.classList.remove('an');if(m!='man'&&m!='lung')ghiO(m,0)}ghi('man',loai0);ghi('lung',mau0)}return}
     if(xep||dangXep)return;const ma1=dangXep={},ph=phien;ketDoi();
-    const ok=await Promise.all(o9.map(async e=>{const i=e.im[e.lat];i.src=urlO(e);return i.decode().then(()=>1,()=>i.complete&&i.naturalWidth>0)}));
+    const ok=await Promise.all(o9.map(async e=>{const i=datO(e);return i.decode().then(()=>1,()=>i.complete&&i.naturalWidth>0)}));
     if(ph!=phien||dangXep!==ma1)return;if(ok.includes(false)){setTimeout(()=>{if(dangXep===ma1)dangXep=0},800);return}
-    for(const e of o9){coAnh(e,e.im[e.lat]);e.im[e.lat].style.opacity=1;e.im[1-e.lat].style.opacity=0}xep=1;dangXep=0;el.classList.add('xep')}
+    for(const e of o9){const i=e.im[e.lat],j=e.im[1-e.lat];coAnh(e,i);i.style.transition=j.style.transition='none';i.style.opacity=1;j.style.opacity=0}xep=1;dangXep=0;el.classList.add('xep');
+    // ảnh hiện ngay, không mờ dần; từ lượt đổi sau mới mờ dần như thường
+    void el.offsetWidth;for(const e of o9)for(const i of e.im)i.style.transition=''}
   const ketDoi=()=>{for(const n of['lung','vien','man']){const u=theo[n].userData;if(!u.moi)continue;u.tren.material.map=u.moi;u.sau.visible=false;u.sau.material.opacity=0;u.moi=0;if(n!='man')mauVien(u,D.mau[mau0][2])}luotDoi=0};
   // sang màu máy kế tiếp: lưng, viền, hình nền đổi cùng nhau. Tên, giá thì đổi lần lượt từ trên xuống dưới, cả lượt chừng 1,3 giây
   async function nhay(){
@@ -135,6 +140,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     loai0=(loai0+1)%D.gia.man.length;const nhieu=D.mau.length>1,n=m=>nhan.find(x=>x.n==m).e;if(nhieu)mau0=mm;
     const oq=xep?o9.filter(e=>{const m=e.dataset.m;if(m=='man')return 1;if(m=='lung')return nhieu;if(!(nh[m]?.length>1))return 0;e.j=(e.j+1)%(nh[m].quay||nh[m].length);return 1}):[];
     await Promise.all(oq.map(napO));if(ph!=phien||!S){ban=0;return}
+    if(!xep)chuanBi();
     if(nhieu){if(!xep&&!yen){for(const[x,t]of[['lung',k.t],['vien',k.v],['man',k.m]]){const u=theo[x].userData;u.sau.material.map=t;u.sau.visible=true;u.moi=t}luotDoi=.001}
       else{for(const[x,t]of[['lung',k.t],['vien',k.v],['man',k.m]])theo[x].userData.tren.material.map=t;for(const x of['lung','vien'])mauVien(theo[x].userData,D.mau[mm][2])}}
     const lat=(e,cho,f)=>setTimeout(()=>{if(ph!=phien||(!xep&&e.matches('li')))return;e.classList.add('an');setTimeout(()=>{if(ph!=phien)return;f();e.classList.remove('an')},yen?0:220)},yen?0:cho);
@@ -166,16 +172,16 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
       const u=o.userData,xt=u.o?Math.min(1,Math.max(0,(L-.3*o9.indexOf(u.o)/o9.length)/.7)):0,x=u.o?em(xt):muot(L/.4);
       if(x>0){
         if(u.o){const[ox,oy]=u.o.r,px=2*d*tg/H,vua=vuaO(m.n,u.tren.material.map.image.width)/u.w*px;
-          v3.set((ox-W/2)*px,(H/2-oy)*px,-d).applyQuaternion(C.quaternion).add(C.position);
+          v3.set((ox-W/2)*px,(H/2-oy-(DAY-DINH)/2*K)*px,-d).applyQuaternion(C.quaternion).add(C.position);
           o.position.lerp(v3,x);o.quaternion.slerp(qM.copy(C.quaternion).multiply(NGUA),Math.min(1,x));cc=pha(cc,vua,x)}
         else{cc*=1-x;o.visible=x<.99}}
-      const c=pha(u.sang,m.n=='man'?1:Math.min(u.sang,1.08),Math.max(0,x));if(u.o){u.l.visible=xt<=.8;u.o.style.opacity=muot(L/.22)}
+      const c=pha(u.sang,m.n=='man'?1:Math.min(u.sang,1.08),Math.max(0,x));if(u.o){u.l.visible=xt<=.8}
       if(m.n=='man'){const z=Math.max(K,0);u.tren.material.color.setRGB(c*pha(1,sac[0],z),c*pha(1,sac[1],z),c*pha(1,sac[2],z));vet.material.opacity=.4*muot((k-.1)/.5)*(1-muot((x-.3)/.5))}else u.tren.material.color.setScalar(c);
       if(u.sau)u.sau.material.color.copy(u.tren.material.color);
       o.scale.setScalar(Math.max(.001,cc))
     });
     S.updateMatrixWorld();R.render(S,C);
-    an($('.bung-dau'),1-muot((p-.005)/.05));an($('.bung-nhac'),1-muot((p-.04)/.05));$('.bung-luoi').style.visibility=L>0?'visible':'hidden';$('.bung-luoi h3').style.opacity=muot((L-.5)/.4);
+    an($('.bung-dau'),1-muot((p-.005)/.05));an($('.bung-nhac'),1-muot((p-.04)/.05));$('.bung-luoi').style.visibility=L>0?'visible':'hidden';an($('.bung-o'),muot(L/.22));$('.bung-luoi h3').style.opacity=muot((L-.5)/.4);
     an($('.bung-bam'),muot((p-.3)/.05)*(1-muot((p-.68)/.03)));const tat=1-muot((p-.68)/.03),mo=p>.35&&tat>0;svg.style.visibility=mo?'visible':'hidden';$('.bung-nhan').style.display=mo?'':'none';
     if(!mo)return;svg.style.opacity=tat;if(nhan[0]&&!nhan[0].rong)doNhan();
     const le=mob?4:Math.max(24,W/2-Math.min(W/2-24,H*.6));
@@ -210,7 +216,10 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
   if(!window.TINH){
     if(yen){addEventListener('scroll',ve,{passive:true});var hg=setInterval(()=>{if(hien&&((tien_do()>.36&&tien_do()<=.671)||xep))nhay().then(ve)},4000)}
     else{let t0=0;const chay=t=>{if(!song)return;const dt=Math.min(250,t-t0);t0=t;gio=t/1000;if(hien&&S&&!document.documentElement.classList.contains('co-o')){const p=tien_do(),dong=p!==cuP||luotDoi>0;buoc(dt);
-      if(dong&&cuP>=0&&dt>30&&dt<200){if(++nangT>14&&!giam){giam=1;R.setPixelRatio(2);R.setSize(W,H,false)}}
+      if(dong&&cuP>=0&&dt>30&&dt<200){nangT++}
+      // chỉ giảm độ nét lúc hình đứng yên, giảm giữa đường thì khựng một nhịp
+      if(!dong&&nangT>14&&!giam){giam=1;R.setPixelRatio(2);R.setSize(W,H,false);cuVe=0}
+      if((p>.36)!=(cuP>.36)&&p>.36)chuanBi();
       cuP=p;if(dong||t-cuVe>200){cuVe=t;ve()}}requestAnimationFrame(chay)};requestAnimationFrame(chay)}}
   return{may,san:x=>!!S&&ma===x,ve,cham,trung,khung,nhay,buoc,muc:m=>m=='man'?loai0:theo?.[m]?.userData.o?.j||0,mau:()=>mau0,go(){song=0;doK.disconnect();clearInterval(hg);removeEventListener('resize',co);removeEventListener('scroll',ve);io.disconnect();phien++;bo(S);R.dispose();el.innerHTML=''}};
 }

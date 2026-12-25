@@ -20,13 +20,13 @@
 .bung .loai u{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.4em;vertical-align:-.06em;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #0004;text-decoration:none}
 .bung-luoi{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px);padding:clamp(14px,2.6vh,34px) max(10px,calc(50% - 520px));visibility:hidden}
 .bung-luoi h3,.bung-nut{text-align:center;opacity:0}.bung-luoi h3{font-size:clamp(22px,3vw,38px)}
-.bung-o{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:clamp(7px,1.2vw,16px);list-style:none;padding:0}
-.bung-o li{display:flex;flex-direction:column;min-height:0;border-radius:14px;overflow:hidden;background:#fff;color:#17181b;opacity:0}
+.bung-o{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:clamp(7px,1.2vw,16px);list-style:none;padding:0;opacity:0}
+.bung-o li{display:flex;flex-direction:column;min-height:0;border-radius:14px;overflow:hidden;background:#fff;color:#17181b}
 .bung-o li>i{flex:1;min-height:0;background:radial-gradient(80% 80% at 50% 40%,#f4f6f8,#cfd5dc)}
 .bung-o li>i{position:relative;overflow:hidden}
 .bung-o img{position:absolute;inset:0;margin:auto;opacity:0;transition:opacity .45s}.bung-o img.vua{width:84%;height:88%;object-fit:contain}.bung-o img.kin{width:100%;height:100%;object-fit:cover}
-/* xếp ô xong: ảnh thật hiện trước, hình 3D tắt sau */
-.bung.xep canvas{opacity:0;transition:opacity .15s .5s}.bung:not(.xep) .bung-o img{opacity:0!important;transition:opacity .22s}
+/* xếp ô xong: ảnh thật hiện ngay bên dưới đúng chỗ, hình 3D tan nhẹ. Lướt ngược: hai hình trùng nhau nên đổi ngay, ô đang ở món khác (.mo) thì mờ dần */
+.bung.xep canvas{opacity:0;transition:opacity .2s .12s}.bung:not(.xep) .bung-o img{opacity:0!important;transition:none}.bung:not(.xep) .bung-o .mo img{transition:opacity .22s}
 .bung .bung-o b.doi{display:block}.bung-o b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bung-o p{padding:6px 4px 8px;line-height:1.25;text-align:center;font-weight:600;font-size:clamp(13px,1.3vw,17px)}
 .bung-o em{display:block;font-style:normal;font-weight:500;font-size:clamp(12px,1.1vw,15px);color:#4a515b;white-space:nowrap}
