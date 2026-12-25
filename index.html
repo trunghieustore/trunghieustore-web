@@ -783,7 +783,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=6"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
-<link rel="stylesheet" href="ao-moi.css?v=6">
+<link rel="stylesheet" href="ao-moi.css?v=7">
 <div id="moMan" aria-hidden="true"><i></i><i></i><b></b><div class="mm"><img src="logo-mark.png" alt=""><span></span></div><div class="mt"><img src="logo-text.png" alt=""></div></div>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
@@ -1242,8 +1242,10 @@ for(const[k,v]of Object.entries(window.GIA_SUA||{})){const a=k.split("|");if(a[0
 function cuP(b,m){const k=BR[b].kind;if(k==="ip")return ECU[m.n]??null;if(b==="ipad"){const t=types0(b,m,"epkinh").find(x=>/cảm ứng/.test(x.n));return t?t.p:null;}return null;}
 /* Ảnh linh kiện, kèm ảnh thêm anh tải trong /quan-tri (mặt trước, mặt sau…) tự chuyển */
 /* quà kèm mỗi lần sửa: ảnh cường lực và ron áp suất đúng đời máy, đời chưa có ảnh thì dùng biểu tượng */
-const TANG={};
-const tangAnh=(k,m,bt)=>{const f=TANG[k]&&TANG[k][m.n];return f?`<img src="${f}" alt="">`:`<i aria-hidden="true">${bt}</i>`};
+/* quà tặng kèm khi sửa: ảnh thật ron áp suất đúng đời, kính cường lực theo kiểu mặt máy (qua/) */
+const TANG={"kinh":{"iPhone X":"tai-tho-x","iPhone XR":"tai-tho-11","iPhone XS":"tai-tho-x","iPhone XS Max":"tai-tho-x","iPhone 11":"tai-tho-11","iPhone 11 Pro":"tai-tho-x","iPhone 11 Pro Max":"tai-tho-x","iPhone SE 2020":"nut-home","iPhone 12 mini":"tai-tho-12","iPhone 12":"tai-tho-12","iPhone 12 Pro":"tai-tho-12","iPhone 12 Pro Max":"tai-tho-12","iPhone 13 mini":"tai-tho-13","iPhone 13":"tai-tho-13","iPhone 13 Pro":"tai-tho-13","iPhone 13 Pro Max":"tai-tho-13","iPhone SE 2022":"nut-home","iPhone 14":"tai-tho-13","iPhone 14 Plus":"tai-tho-13","iPhone 14 Pro":"dao-15","iPhone 14 Pro Max":"dao-15","iPhone 15":"dao-15","iPhone 15 Plus":"dao-15","iPhone 15 Pro":"dao-15","iPhone 15 Pro Max":"dao-15","iPhone 16e":"tai-tho-13","iPhone 16":"dao-16","iPhone 16 Plus":"dao-16","iPhone 16 Pro":"dao-16","iPhone 16 Pro Max":"dao-16","iPhone 17e":"tai-tho-13","iPhone 17":"dao-16","iPhone Air":"dao-16","iPhone 17 Pro":"dao-16","iPhone 17 Pro Max":"dao-16","iPhone 18 Pro":"dao-16","iPhone 18 Pro Max":"dao-16","iPhone 6s":"nut-home","iPhone 6s Plus":"nut-home","iPhone 7":"nut-home","iPhone 7 Plus":"nut-home","iPhone 8":"nut-home","iPhone 8 Plus":"nut-home"},"ron":{"iPhone X":"x","iPhone XR":"xr","iPhone XS":"xs","iPhone XS Max":"xs-max","iPhone 11":"11","iPhone 11 Pro":"11-pro","iPhone 11 Pro Max":"11-pro-max","iPhone SE 2020":"8-se-2020","iPhone 12 mini":"12-mini","iPhone 12":"12-12-pro","iPhone 12 Pro":"12-12-pro","iPhone 12 Pro Max":"12-pro-max","iPhone 13 mini":"13-mini","iPhone 13":"13","iPhone 13 Pro":"13-pro","iPhone 13 Pro Max":"13-pro-max","iPhone SE 2022":"8-se-2020","iPhone 14":"14","iPhone 14 Plus":"14-plus","iPhone 14 Pro":"14-pro","iPhone 14 Pro Max":"14-pro-max","iPhone 15":"15","iPhone 15 Plus":"15-plus","iPhone 15 Pro":"15-pro","iPhone 15 Pro Max":"15-pro-max","iPhone 16e":"14","iPhone 16":"16","iPhone 16 Plus":"16-plus","iPhone 16 Pro":"16-pro","iPhone 16 Pro Max":"16-pro-max","iPhone 17e":"14","iPhone 17":"17","iPhone Air":"air","iPhone 17 Pro":"17-pro","iPhone 17 Pro Max":"17-pro-max","iPhone 18 Pro":"18","iPhone 18 Pro Max":"18","iPhone 6s":"6s","iPhone 6s Plus":"6s-plus","iPhone 7":"7","iPhone 7 Plus":"7-plus","iPhone 8":"8-se-2020","iPhone 8 Plus":"8-plus"}};
+const tangAnh=(k,m)=>{const f=TANG[k][m.n];return f?`<img src="qua/${k}/${f}.webp" alt="${k==="ron"?"Ron áp suất":"Kính cường lực"} ${m.n}" decoding="async">`:""};
+const tangO=m=>`<div class="tang"><div>${tangAnh("kinh",m)||'<i aria-hidden="true">🎁</i>'}<span><b>Tặng kính cường lực</b>khi sửa tại tiệm</span></div>${TANG.ron[m.n]?`<div>${tangAnh("ron",m)}<span><b>Tặng ron áp suất zin</b>đóng kín như xuất xưởng</span></div>`:`<div><i aria-hidden="true">🛡️</i><span><b>Đóng lại ron áp suất</b>kín như xuất xưởng</span></div>`}</div>`;
 function phStack(f,alt,cls){const A=(window.WEB_ANH_THEM||{})[f],c=cls?` class="${cls}"`:"";
   if(!A||!A.length)return `<img${c} src="ph/${f}.webp" alt="${alt}" loading="lazy">`;
   return `<span class="ph-sl${cls?" "+cls:""}">`+[`ph/${f}.webp`].concat(A.map(u=>"/"+u)).map((u,i)=>`<img src="${u}" alt="${i?"":alt}"${i?"":' class="on"'}>`).join("")+`</span>`;}
@@ -1536,7 +1538,7 @@ function renderResult(pop){
     <div class="price${price==null?" na":""}">${price==null?(typeof na!=="undefined"&&na||"Liên hệ báo giá"):price===0?"Miễn phí":`${from?"<small>từ </small>":""}${vnd(price)}<small> đ</small>`}</div>${price?`<div class="r-old"><s>${vnd(oldP(price,m.n+name))} đ</s><b>Giảm ${offOf(price,m.n+name)}%</b></div>`:""}
     <span class="tmp">● Đang cập nhật, giá tham khảo</span>
     <div class="facts"><div class="fact"><div class="k">Bảo hành</div><div class="v">${bh}</div></div><div class="fact"><div class="k">Thời gian sửa</div><div class="v">${time}</div></div></div>
-    <div class="tang"><div>${tangAnh("cl",m,"🎁")}<span><b>Tặng kính cường lực</b>khi sửa tại tiệm</span></div><div>${tangAnh("ron",m,"🛡️")}<span><b>Ron áp suất mới</b>đóng kín như xuất xưởng</span></div></div>
+    ${tangO(m)}
     <p class="rdesc">${desc}</p>
     <div class="r-cta"><a class="btn btn-call" href="tel:0372659937">Gọi đặt lịch</a><a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Hỏi qua Zalo</a>
     <button class="btn btn-ghost" type="button" id="copyq">Sao chép câu hỏi giá để dán vào Zalo</button></div>`;
