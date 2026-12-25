@@ -700,7 +700,8 @@ const grid = (list) => `<div class="mgrid">${list.map((h) => `<a href="${h.url}"
     fs.writeFileSync(path.join(dir, 'index.html'), shell(p, p.main));
   }
   // sitemap
-  const urls = [['', '1.0', 'weekly']].concat(PAGES.map((p) => [p.slug + '/', '0.8', 'weekly']));
+  // mỗi địa chỉ chỉ ghi 1 lần (máy có dấu "+" trùng trang với máy thường)
+  const urls = [['', '1.0', 'weekly']].concat([...new Set(PAGES.map((p) => p.slug))].map((s) => [s + '/', '0.8', 'weekly']));
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, pr, cf]) => `  <url>
