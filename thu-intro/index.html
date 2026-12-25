@@ -1,0 +1,117 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Thử 4 kiểu intro · Trung Hieu Store</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#050506;color:#fff;font:15px/1.45 -apple-system,"Be Vietnam Pro",system-ui,sans-serif;padding:16px 14px 40px}
+h1{font-size:19px;margin:6px 2px 4px}p.n{color:#9a9ba3;font-size:13px;margin:0 2px 16px}
+.card{margin:0 0 26px}.top{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.top b{font-size:16px}.top b i{font-style:normal;color:#ff6a00;margin-right:6px}
+.top button{background:#ff6a00;color:#fff;border:0;border-radius:99px;padding:8px 16px;font:600 14px inherit;font-family:inherit}
+.st{position:relative;width:100%;aspect-ratio:9/15;max-height:78vh;border-radius:18px;overflow:hidden;background:radial-gradient(70% 45% at 50% 48%,#24252b,#0c0c0e 60%,#040405);isolation:isolate}
+.st canvas{position:absolute;inset:0;width:100%;height:100%}
+.tx{position:absolute;left:7%;width:86%;top:50%;aspect-ratio:10/1;translate:0 -50%;opacity:0}
+.tx img{display:block;width:100%}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.sheen{position:absolute;inset:0;-webkit-mask:url(../logo-text.png) center/100% 100% no-repeat;mask:url(../logo-text.png) center/100% 100% no-repeat;background:linear-gradient(100deg,transparent 42%,#fff 50%,transparent 58%) 170% 0/260% 100% no-repeat}
+.go .sheen{animation:sheen .8s ease-in-out var(--sd,1.4s) both}@keyframes sheen{to{background-position:-80% 0}}
+.d{color:#9a9ba3;font-size:13px;margin:8px 2px 0}
+
+/* 1. Chém đôi */
+.k1 .blade{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);box-shadow:0 0 14px 4px #ff6a00,0 0 40px 10px #ff6a0066;transform:scaleX(0);transform-origin:0 50%;opacity:0}
+.k1 .h{position:absolute;inset:0}.k1 .h1{clip-path:inset(-20% 0 50% 0)}.k1 .h2{clip-path:inset(50% 0 -20% 0)}
+.k1.go .blade{animation:blade .32s cubic-bezier(.7,0,.3,1) .1s both,bladeOut .5s ease-out .75s forwards}
+.k1.go .tx{animation:op .01s .4s both}
+.k1.go .h1{animation:hL .45s cubic-bezier(.2,.9,.1,1) .4s both}.k1.go .h2{animation:hR .45s cubic-bezier(.2,.9,.1,1) .4s both}
+.k1.go{animation:shake .35s linear .82s}
+.k1.go .flash{animation:fl .5s ease-out .82s}
+.k1 .spk{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#ffb070;box-shadow:0 0 6px #ff6a00;opacity:0}
+.k1.go .spk{animation:spk .7s cubic-bezier(.1,.7,.3,1) .84s both}
+@keyframes blade{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes bladeOut{to{opacity:0;transform:scaleX(1) scaleY(6)}}
+@keyframes hL{from{translate:-130% 0;filter:blur(10px)}to{translate:0 0;filter:blur(0)}}
+@keyframes hR{from{translate:130% 0;filter:blur(10px)}to{translate:0 0;filter:blur(0)}}
+@keyframes shake{20%{translate:-6px 3px}40%{translate:5px -4px}60%{translate:-3px 2px}80%{translate:2px -1px}}
+@keyframes fl{0%{opacity:.75}100%{opacity:0}}
+@keyframes spk{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+@keyframes op{to{opacity:1}}
+
+/* 2. Nhiễu số */
+.k2 .tx>*{position:absolute;inset:0}
+.k2 .c{-webkit-mask:url(../logo-text.png) center/100% 100% no-repeat;mask:url(../logo-text.png) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:0}
+.k2 .cr{background:#ff2a2a}.k2 .cb{background:#00e5ff}
+.k2 .scan{position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#ffffff10 2px 3px);opacity:0;pointer-events:none}
+.k2 .bar{position:absolute;left:0;right:0;height:14%;background:#ff6a00;mix-blend-mode:screen;opacity:0}
+.k2.go .tx{animation:gOn 1.3s steps(1) .15s both}
+.k2.go .im{animation:gSlice 1.2s steps(1) .15s both}
+.k2.go .cr{animation:gR 1.25s steps(1) .15s both}.k2.go .cb{animation:gB 1.25s steps(1) .15s both}
+.k2.go .scan{animation:gScan 1.6s steps(1) 0s both}
+.k2.go .bar{animation:gBar 1.1s steps(1) .2s both}
+.k2.go .flash{animation:fl .35s ease-out 1.38s}
+@keyframes gOn{0%{opacity:1}8%{opacity:0}12%{opacity:1}30%{opacity:.2}34%{opacity:1}100%{opacity:1}}
+@keyframes gSlice{0%{clip-path:inset(10% 0 60% 0);translate:-14% 0}10%{clip-path:inset(55% 0 5% 0);translate:9% 0}20%{clip-path:inset(0 0 70% 0);translate:-4% 0}30%{clip-path:inset(30% 0 30% 0);translate:18% 0}42%{clip-path:inset(0);translate:-3% 0}52%{clip-path:inset(60% 0 0 0);translate:6% 0}62%{clip-path:inset(0);translate:0 0}78%{clip-path:inset(20% 0 50% 0);translate:-8% 0}86%,100%{clip-path:inset(0);translate:0 0}}
+@keyframes gR{0%{opacity:1;translate:-5% 0}15%{translate:4% 0}30%{translate:-2% 0}45%{translate:3% 0}60%{translate:-1% 0}80%{translate:2% 0}92%{opacity:1;translate:0 0}100%{opacity:0}}
+@keyframes gB{0%{opacity:1;translate:5% 0}15%{translate:-4% 0}30%{translate:3% 0}45%{translate:-3% 0}60%{translate:1% 0}80%{translate:-2% 0}92%{opacity:1;translate:0 0}100%{opacity:0}}
+@keyframes gScan{0%{opacity:1}90%{opacity:1}100%{opacity:0}}
+@keyframes gBar{0%{opacity:.8;top:20%}14%{top:62%}28%{opacity:0}40%{opacity:.6;top:40%}52%{opacity:0}70%{opacity:.5;top:70%}80%,100%{opacity:0}}
+
+/* 3. Hạt sáng & 4. Phóng tốc độ: vẽ bằng canvas */
+.k4 .ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid #ff6a00;box-shadow:0 0 24px #ff6a00,inset 0 0 18px #ff6a00;opacity:0}
+.k4.go .ring{animation:ring .8s cubic-bezier(.1,.7,.3,1) 1.05s both}
+.k4.go .tx{animation:punch .5s cubic-bezier(.2,.9,.2,1.15) .75s both}
+.k4.go .flash{animation:fl .5s ease-out 1.05s}
+@keyframes ring{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(14)}}
+@keyframes punch{0%{opacity:0;scale:3.2;filter:blur(16px)}60%{opacity:1}100%{opacity:1;scale:1;filter:blur(0)}}
+.k3.xong .tx{opacity:1;transition:opacity .25s}.k3.xong .flash{animation:fl .45s ease-out}
+@media(prefers-reduced-motion:reduce){.st *{animation-duration:.01s!important}}
+</style></head><body>
+<h1>Thử 4 kiểu intro mở trang</h1>
+<p class="n">Mỗi kiểu chạy khoảng 2 giây. Bấm “Xem lại” để chạy lại. Anh ưng kiểu nào thì nhắn số kiểu đó.</p>
+
+<div class="card"><div class="top"><b><i>1</i>Chém đôi</b><button data-k="k1">Xem lại</button></div>
+<div class="st k1" id="k1"><div class="blade"></div><div class="tx"><div class="h h1"><img src="../logo-text.png" alt=""></div><div class="h h2"><img src="../logo-text.png" alt=""></div><div class="sheen" style="--sd:1.1s"></div></div><div class="flash"></div></div>
+<p class="d">Lưỡi sáng chém ngang màn, hai nửa chữ lao vào từ hai bên, đập vào nhau rung màn, toé lửa.</p></div>
+
+<div class="card"><div class="top"><b><i>2</i>Nhiễu số</b><button data-k="k2">Xem lại</button></div>
+<div class="st k2" id="k2"><div class="tx"><img class="im" src="../logo-text.png" alt=""><div class="c cr"></div><div class="c cb"></div><div class="bar"></div><div class="sheen" style="--sd:1.45s"></div></div><div class="scan"></div><div class="flash"></div></div>
+<p class="d">Chữ hiện ra kiểu màn hình bị nhiễu: tách màu đỏ xanh, giật lát cắt, sọc quét, rồi khoá lại nét căng.</p></div>
+
+<div class="card"><div class="top"><b><i>3</i>Hạt sáng hội tụ</b><button data-k="k3">Xem lại</button></div>
+<div class="st k3" id="k3"><canvas></canvas><div class="tx"><img src="../logo-text.png" alt=""><div class="sheen" style="--sd:.2s"></div></div><div class="flash"></div></div>
+<p class="d">Hàng nghìn hạt sáng cam trắng bay từ khắp màn hình, xoáy lại ghép thành chữ, loé sáng.</p></div>
+
+<div class="card"><div class="top"><b><i>4</i>Phóng tốc độ ánh sáng</b><button data-k="k4">Xem lại</button></div>
+<div class="st k4" id="k4"><canvas></canvas><div class="tx"><img src="../logo-text.png" alt=""><div class="sheen" style="--sd:1.35s"></div></div><div class="ring"></div><div class="flash"></div></div>
+<p class="d">Lao vút qua đường hầm ánh sáng, chữ đập thẳng ra màn hình, sóng xung kích cam loang ra.</p></div>
+
+<script>
+const img=new Image();img.src="../logo-text.png";
+const fit=c=>{const r=Math.min(2,devicePixelRatio||1),b=c.getBoundingClientRect();c.width=b.width*r;c.height=b.height*r;const x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);return[x,b.width,b.height]};
+const ease=t=>1-Math.pow(1-t,3);
+/* tia lửa kiểu 1 */
+const k1=document.getElementById("k1");for(let i=0;i<18;i++){const s=document.createElement("i");s.className="spk";const a=Math.random()*6.28,d=60+Math.random()*120;s.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d*.6}px;left:${44+Math.random()*12}%`;k1.append(s)}
+/* kiểu 3: hạt lấy màu từ chính chữ */
+let raf3;function k3(){const st=document.getElementById("k3"),c=st.querySelector("canvas"),[x,W,H]=fit(c);st.classList.remove("xong");cancelAnimationFrame(raf3);
+  const tw=W*.86,th=tw/10,ox=W*.07,oy=H/2-th/2,o=document.createElement("canvas");o.width=Math.round(tw);o.height=Math.round(th);const ox2=o.getContext("2d");ox2.drawImage(img,0,0,o.width,o.height);
+  const d=ox2.getImageData(0,0,o.width,o.height).data,P=[],step=W<500?2:3;
+  for(let y=0;y<o.height;y+=step)for(let X=0;X<o.width;X+=step){const k=(y*o.width+X)*4;if(d[k+3]>140){const a=Math.random()*6.28,r=Math.max(W,H)*(.5+Math.random()*.6);P.push({tx:ox+X,ty:oy+y,sx:W/2+Math.cos(a)*r,sy:H/2+Math.sin(a)*r,sw:(Math.random()-.5)*2.4,del:Math.random()*.45,c:`rgb(${d[k]},${d[k+1]},${d[k+2]})`})}}
+  const t0=performance.now(),T=1.15;
+  const f=n=>{const t=(n-t0)/1000;x.clearRect(0,0,W,H);let xong=true;
+    for(const p of P){let u=Math.min(1,Math.max(0,(t-p.del)/T));if(u<1)xong=false;const e=ease(u),sw=(1-e)*p.sw;
+      const dx=p.sx-W/2,dy=p.sy-H/2,cx=W/2+dx*Math.cos(sw)-dy*Math.sin(sw),cy=H/2+dx*Math.sin(sw)+dy*Math.cos(sw);
+      const px=cx+(p.tx-cx)*e,py=cy+(p.ty-cy)*e;x.globalAlpha=.25+.75*e;x.fillStyle=p.c;x.fillRect(px,py,step*.9,step*.9)}
+    x.globalAlpha=1;if(!xong)raf3=requestAnimationFrame(f);else{st.classList.add("xong");setTimeout(()=>x.clearRect(0,0,W,H),300)}};
+  raf3=requestAnimationFrame(f)}
+/* kiểu 4: đường hầm sao */
+let raf4;function k4(){const st=document.getElementById("k4"),c=st.querySelector("canvas"),[x,W,H]=fit(c);cancelAnimationFrame(raf4);
+  const S=Array.from({length:260},()=>({a:Math.random()*6.28,r:.05+Math.random(),z:Math.random()*1+.2,o:Math.random()<.3}));const t0=performance.now();let last=t0;
+  const f=n=>{const t=(n-t0)/1000,dt=(n-last)/1000;last=n;const v=t<.85?.4+t*3.6:Math.max(0,3.46-(t-.85)*7);
+    x.fillStyle="rgba(5,5,6,.35)";x.fillRect(0,0,W,H);const R=Math.hypot(W,H)/2;
+    for(const s of S){const z0=s.z;s.z-=v*dt;if(s.z<=.02){s.z=1.2;continue}const p0=s.r/z0*R*.25,p1=s.r/s.z*R*.25;
+      x.strokeStyle=s.o?"#ff7a1a":"#fff";x.globalAlpha=Math.min(1,(1.2-s.z));x.lineWidth=s.o?2:1.3;x.beginPath();x.moveTo(W/2+Math.cos(s.a)*p0,H/2+Math.sin(s.a)*p0);x.lineTo(W/2+Math.cos(s.a)*p1,H/2+Math.sin(s.a)*p1);x.stroke()}
+    x.globalAlpha=1;if(t<1.6)raf4=requestAnimationFrame(f);else{let a=1;const fo=()=>{a-=.08;x.fillStyle="rgba(5,5,6,.25)";x.fillRect(0,0,W,H);if(a>0)requestAnimationFrame(fo);else x.clearRect(0,0,W,H)};fo()}};
+  x.clearRect(0,0,W,H);raf4=requestAnimationFrame(f)}
+const chay=id=>{const st=document.getElementById(id);st.classList.remove("go");void st.offsetWidth;st.classList.add("go");if(id==="k3")k3();if(id==="k4")k4()};
+document.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>chay(b.dataset.k));
+document.querySelectorAll(".st").forEach(s=>s.onclick=()=>chay(s.id));
+img.decode().catch(()=>{}).then(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.da){e.target.dataset.da=1;chay(e.target.id)}}),{threshold:.6});document.querySelectorAll(".st").forEach(s=>io.observe(s))});
+</script></body></html>
