@@ -2,9 +2,9 @@
 // Dùng: import bung from './bung.js'; const k = await bung(document.querySelector('#cho'), 'iphone-15-pro'); await k.may('iphone-13'); k.go();
 // Tuỳ chọn thứ ba: {anh:'đường dẫn thư mục ảnh/', gia:'/api/gia' (lấy giá mới nhất đang chạy trên web)}
 import * as T from './three.module.min.js';
-import DLIP from './du-lieu.js';
-import DLPAD from './du-lieu-ipad.js';
-import THEM from './anh-them.js';
+import DLIP from './du-lieu.js?v=17';
+import DLPAD from './du-lieu-ipad.js?v=17';
+import THEM from './anh-them.js?v=17';
 const DL={...DLIP,...DLPAD};
 export {DL};
 const GOC=new URL('.',import.meta.url).href,NS='http://www.w3.org/2000/svg',R1=Math.PI/180;
