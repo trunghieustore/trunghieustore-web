@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><title>Thử 5 kiểu intro · Trung Hieu Store</title>
+<meta name="robots" content="noindex,nofollow"><title>Thử 6 kiểu intro · Trung Hieu Store</title>
 <style>
 *{box-sizing:border-box;margin:0}
 body{background:#050506;color:#fff;font:15px/1.45 -apple-system,"Be Vietnam Pro",system-ui,sans-serif;padding:16px 14px 40px}
@@ -79,10 +79,32 @@ h1{font-size:19px;margin:6px 2px 4px}p.n{color:#9a9ba3;font-size:13px;margin:0 2
 .k5 .lg5 .t{position:relative}.k5 .lg5 .t img{display:block;width:100%;filter:drop-shadow(0 4px 10px #000)}
 .k5 .flash{z-index:5}
 .k5.full{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;z-index:100}
+/* 6. Giọt kim loại lỏng: giọt rơi, tách giọt, chảy thành chữ, co lại thành iPhone xoay */
+.k6{perspective:900px}
+.k6 svg.lq{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.k6 .crisp{position:absolute;left:7%;width:86%;opacity:0;pointer-events:none}
+.k6 .crisp img{display:block;width:100%}
+.k6 .flip{position:absolute;left:50%;top:50%;transform-style:preserve-3d;opacity:0;will-change:transform}
+.k6 .flip>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.k6 .flip img.f{display:block;width:100%;height:100%;filter:drop-shadow(0 18px 24px #000c)}
+.k6 .flip .bk{transform:rotateY(180deg)}
+.k6 .flip .scr{position:absolute;left:7%;right:7.4%;top:3%;bottom:3%;border-radius:11%/5.3%;background:radial-gradient(70% 45% at 50% 45%,#26272d,#0b0b0d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%}
+.k6 .flip .scr::before{content:"";position:absolute;left:36%;top:2.2%;width:28%;height:3.4%;border-radius:99px;background:#000}
+.k6 .flip .scr .m{width:70%}.k6 .flip .scr .t{width:90%}
 @media(prefers-reduced-motion:reduce){.st *{animation-duration:.01s!important}}
 </style></head><body>
-<h1>Thử 5 kiểu intro mở trang</h1>
-<p class="n">Kiểu 5 là ý của anh: rèm che kín cả màn hình điện thoại, chạy khoảng 4 giây. Các kiểu khác khoảng 2 giây. Bấm “Xem lại” để chạy lại. Anh ưng kiểu nào thì nhắn số kiểu đó.</p>
+<h1>Thử 6 kiểu intro mở trang</h1>
+<p class="n">Kiểu 6 theo video anh gửi, khoảng 5 giây. Kiểu 5 là ý của anh: rèm che kín cả màn hình điện thoại, chạy khoảng 4 giây. Các kiểu khác khoảng 2 giây. Bấm “Xem lại” để chạy lại. Anh ưng kiểu nào thì nhắn số kiểu đó.</p>
+
+<div class="card"><div class="top"><b><i>6</i>Giọt kim loại lỏng (theo video anh gửi)</b><button data-k="k6">Xem lại</button></div>
+<div class="st k6" id="k6"><svg class="lq"><defs><filter id="liq6" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 .6  0 0 0 0 .58  0 0 0 0 .55  0 0 0 24 -10" result="goo"/>
+<feGaussianBlur in="goo" stdDeviation="4" result="gb"/><feSpecularLighting in="gb" surfaceScale="7" specularConstant="1.15" specularExponent="26" lighting-color="#fff" result="sp"><fePointLight x="-100" y="-200" z="260"/></feSpecularLighting>
+<feComposite in="sp" in2="goo" operator="in" result="spi"/><feComposite in="goo" in2="spi" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/></filter></defs>
+<g filter="url(#liq6)" class="gg"></g><path class="sm" fill="none" stroke="#ff6a00" stroke-linecap="round"/></svg>
+<div class="crisp"><img src="../logo-text.png" alt=""></div>
+<div class="flip"><div><img class="f" src="may.webp" alt=""><div class="scr"><img class="m" src="../logo-mark.png" alt=""><img class="t" src="../logo-text.png" alt=""></div></div><div class="bk"><img class="f" src="sau.webp" alt=""></div></div><div class="flash"></div></div>
+<p class="d">Một giọt kim loại bóng rơi xuống, tách thành nhiều giọt rồi chảy thành chữ Trung Hieu Store, vạch cam vẽ ra. Chữ co lại thành giọt, hoá thành chiếc iPhone 15 Pro Max xoay một vòng, màn hình hiện logo. Khoảng 5 giây.</p></div>
 
 <div class="card"><div class="top"><b><i>5</i>Xé rèm ló mắt (ý của anh)</b><button data-k="k5">Xem lại</button></div>
 <div class="st k5" id="k5"><svg class="sau"></svg><div class="ph"><img src="may.webp" alt=""><div class="scr"></div><div class="eye l"><i></i></div><div class="eye r"><i></i></div></div><canvas class="rem"></canvas><svg class="truoc"></svg>
@@ -192,7 +214,46 @@ function k5(tF){const st=document.getElementById("k5"),cv=st.querySelector("canv
     const lp=t-3.0;if(lp>0){const sc=spring(lp);lg.style.opacity=cl(lp/.1);lg.style.transform=`translateY(${H*.46-lg.offsetHeight/2}px) scale(${sc})`}else lg.style.opacity=0;
     if(tF||DUNG5)return;if(t<4.6)raf5=requestAnimationFrame(f);else setTimeout(()=>{st.classList.remove("full");requestAnimationFrame(()=>k5(4.6))},700)};
   raf5=requestAnimationFrame(f)}
-const chay=id=>{const st=document.getElementById(id);st.classList.remove("go");void st.offsetWidth;st.classList.add("go");if(id==="k3")k3();if(id==="k4")k4();if(id==="k5"){st.classList.add("full");requestAnimationFrame(()=>k5())}};
+/* kiểu 6: giọt kim loại lỏng (lọc SVG làm dính giọt + ánh bóng) */
+let raf6;const DUNG6=+new URLSearchParams(location.search).get("t6")||0;
+function k6(tF){const st=document.getElementById("k6"),sv=st.querySelector("svg.lq"),W=st.clientWidth,H=st.clientHeight,gg=sv.querySelector(".gg"),bl=sv.querySelector("feGaussianBlur"),lt=sv.querySelector("fePointLight"),sm=sv.querySelector(".sm"),
+  cr=st.querySelector(".crisp"),fp=st.querySelector(".flip"),fl=st.querySelector(".flash");cancelAnimationFrame(raf6);sv.setAttribute("viewBox",`0 0 ${W} ${H}`);lt.setAttribute("x",W*.25);lt.setAttribute("y",H*.1);
+  const cy=H*.45,tw=W*.86,th=tw/10,tx0=W*.07,pw=Math.min(W*.4,H*.55*470/970),phh=pw*970/470,R=W*.085,ND=7;
+  cr.style.top=(cy-th/2)+"px";fp.style.width=pw+"px";fp.style.height=phh+"px";fp.style.marginLeft=-pw/2+"px";fp.style.marginTop=-phh/2+"px";
+  gg.innerHTML=`<ellipse class="b0"/>${Array.from({length:ND},(_,i)=>`<circle class="d"/>`).join("")}<image class="im" href="../logo-text.png" preserveAspectRatio="none"/><rect class="rc"/>`;
+  const b0=gg.querySelector(".b0"),ds=[...gg.querySelectorAll(".d")],im=gg.querySelector(".im"),rc=gg.querySelector(".rc");
+  const sw=`M${W*.3},${cy+th*.85} Q${W/2},${cy+th*1.9} ${W*.72},${cy+th*.85}`;sm.setAttribute("d",sw);sm.setAttribute("stroke-width",Math.max(3,W*.012));const SL=sm.getTotalLength();sm.style.strokeDasharray=SL;
+  const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),e3=t=>1-Math.pow(1-t,3),ei=t=>t*t,io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,mix=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>cl((t-a)/(b-a));
+  const set=(el,o)=>{for(const k in o)el.setAttribute(k,o[k])};
+  const t0=performance.now();
+  const f=n=>{const t=tF||DUNG6||(n-t0)/1000;
+    /* giọt rơi rồi nảy dẹt */
+    const fall=seg(t,0,.55),land=seg(t,.55,.8),split=io(seg(t,.75,1.3)),form=io(seg(t,1.25,1.9)),coll=io(seg(t,2.9,3.4)),toPh=io(seg(t,3.4,3.85)),swap=seg(t,3.8,4.05),spin=io(seg(t,3.85,4.9));
+    let by=mix(-R*2,cy,ei(fall)),sq=land>0&&land<1?Math.sin(land*Math.PI):0,rb=R*(1-split*.55)*(1-form)+R*1.15*coll*(1-toPh);
+    if(t>2.9)by=cy;
+    set(b0,{cx:W/2,cy:by+sq*R*.25,rx:rb*(1+sq*.35)+.01,ry:rb*(1-sq*.3)+.01});
+    /* tách thành 7 giọt dàn theo chữ, rồi chìm vào chữ */
+    ds.forEach((d,i)=>{const u=(i+.5)/ND,txp=tx0+tw*u,wob=Math.sin(t*9+i*1.7)*th*.12*(1-form);
+      const r=split>0?R*(.42+.12*Math.sin(i*2.3))*split*(1-form*.95)*(1-coll):0;
+      set(d,{cx:mix(W/2,txp,split),cy:cy+wob*(split),r:r+.01})});
+    /* chữ lỏng */
+    const io2=form*(1-coll),sc=mix(.82,1,form)*mix(1,.12,coll);
+    set(im,{x:W/2-tw*sc/2,y:cy-th*mix(1,.6,coll)/2,width:tw*sc,height:th*mix(1,.6,coll),opacity:io2});
+    /* giọt hoá máy */
+    const rw=mix(R*1.6,pw*.97,toPh),rh=mix(R*1.6,phh*.97,toPh);
+    set(rc,{x:W/2-rw/2,y:cy-rh/2+mix(0,H*.05-cy+H*.45,toPh)*0,width:t>3.4?rw:0,height:t>3.4?rh:0,rx:mix(R*.8,pw*.14,toPh),opacity:1-swap});
+    if(t>3.4)set(b0,{rx:R*1.15*(1-toPh)+.01,ry:R*1.15*(1-toPh)+.01});
+    bl.setAttribute("stdDeviation",(mix(8,2.4,form)+coll*5.6).toFixed(2));
+    /* vạch cam vẽ ra rồi rút lại */
+    sm.style.strokeDashoffset=SL*(1-e3(seg(t,1.85,2.3))+coll);
+    /* chữ thật hiện màu thương hiệu */
+    cr.style.opacity=seg(t,2.2,2.55)*(1-seg(t,2.85,3.0));
+    /* iPhone xoay */
+    fp.style.opacity=swap;fp.style.transform=`rotateY(${180+spin*180}deg) rotateZ(${(1-spin)*-8}deg) scale(${mix(.97,1,swap)})`;
+    if(t>=4.85&&!st.dataset.no){st.dataset.no=1;fl.style.animation="none";void fl.offsetWidth;fl.style.animation="fl .4s ease-out"}
+    if(tF||DUNG6)return;if(t<5.2)raf6=requestAnimationFrame(f)};
+  delete st.dataset.no;raf6=requestAnimationFrame(f)}
+const chay=id=>{const st=document.getElementById(id);st.classList.remove("go");void st.offsetWidth;st.classList.add("go");if(id==="k3")k3();if(id==="k4")k4();if(id==="k6")k6();if(id==="k5"){st.classList.add("full");requestAnimationFrame(()=>k5())}};
 document.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{const st=document.getElementById(b.dataset.k);st.dataset.da=1;st.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>chay(b.dataset.k),350)});
 document.querySelectorAll(".st").forEach(s=>s.onclick=()=>chay(s.id));
 img.decode().catch(()=>{}).then(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.da){e.target.dataset.da=1;chay(e.target.id)}}),{threshold:.6});document.querySelectorAll(".st").forEach(s=>io.observe(s))});
