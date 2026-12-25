@@ -163,7 +163,7 @@ dialog:is(#oMon,#x3d)::backdrop{background:#0b1a2e99}
 #moMan .mm,#moMan .mt{position:absolute;left:0;top:0;opacity:0;transform-origin:0 0;transition:transform .8s cubic-bezier(.6,0,.2,1)}
 #moMan .mm img,#moMan .mt img,#moMan .pc img{display:block;width:100%}
 #moMan .mm{filter:drop-shadow(0 14px 22px #000)}#moMan .mt{filter:drop-shadow(0 4px 10px #000)}
-#moMan .pc{position:absolute;left:0;top:0;opacity:0;transform-origin:50% 0;-webkit-mask:linear-gradient(transparent 30%,#000);mask:linear-gradient(transparent 30%,#000);filter:blur(1.5px);transition:opacity .4s}
+#moMan .pc{position:absolute;left:0;top:0;opacity:0;transform-origin:50% 50%;-webkit-mask:linear-gradient(transparent 30%,#000);mask:linear-gradient(transparent 30%,#000);filter:blur(1.5px);transition:opacity .4s}
 #moMan .pc img{margin:0 auto}
 #moMan.mo>:is(.nen,.tia,canvas,.san,.hat,.vien){opacity:0}#moMan.mo .pc{opacity:0!important}
 #moMan.mo .mm,#moMan.mo .mt{filter:none}
