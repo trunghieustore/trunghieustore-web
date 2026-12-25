@@ -71,7 +71,7 @@ const maCua=()=>{if(!DL||(st.b!=="iphone"&&st.b!=="ipad")||!st.chon||st.mi<0)ret
 const coBung=()=>!!maCua()&&!bh.hidden&&!document.body.classList.contains("mua");
 const hienBung=()=>!bh.hidden&&!document.body.classList.contains("mua");
 /* mỗi lướt một chặng: máy nguyên, bung ra kèm giá. từng món bay vào ô thành bảng giá. Lướt lên thì gom lại đúng như vậy. Từng chặng tự chạy theo thời gian */
-const tienDo=()=>{if(el.classList.contains("co-o")){bt0=performance.now();return bp}const t=performance.now(),dt=Math.min(.05,(t-bt0)/1000);bt0=t;const d=DUNG[bn]-bp;if(d){const toc=(bp<.36?.17:bp<(d>0?.67:.68)?.21:.11)*(d<0?1.25:1);bp=Math.abs(d)<=toc*dt?DUNG[bn]:bp+Math.sign(d)*toc*dt}return bp};
+const tienDo=()=>{if(el.classList.contains("co-o")){bt0=performance.now();return bp}const t=performance.now(),dt=Math.min(.05,(t-bt0)/1000);bt0=t;const d=DUNG[bn]-bp;if(d){const toc=(bp<.36?.17:bp<(d>0?.67:.68)?.21:.11)*(d<0?1.7:1);bp=Math.abs(d)<=toc*dt?DUNG[bn]:bp+Math.sign(d)*toc*dt}return bp};
 window.DAT_BUNG=(n)=>{bn=n;bp=DUNG[n]};
 const doiMay=async()=>{const ma=maCua(),cu=bh.hidden;bh.hidden=!ma;document.body.classList.toggle("co-bung",!!ma);veLoi(ma);if(cu!==bh.hidden)xin();if(dang===3){bh.hidden=true;document.body.classList.remove("co-bung");veLoi("");return}if(!ma||ma===maNay)return;maNay=ma;if(K&&dang===2)await K.may(ma);else if(!dang&&gan)moBung()};
 let gan=0;
@@ -140,7 +140,7 @@ const veO=()=>{clearInterval(oT);if(!oN)return;const x=oN[oJ],ma=maCua(),r=$("re
   if(x.ek)return veEk(big,ma);
   const ds=x.mau?anhMau(ma,x.mau):x.anh?[x.anh,...(x.anh2?[x.anh2]:[])]:null;if(!ds)return;
   if(x.lk){big.className="big om-anh doi";big.innerHTML=`<figure><span><img src="${ds[0]}" alt="${model().n}"><img alt=""></span><figcaption>Máy của bạn</figcaption></figure><figure><span><img src="${x.lk}" alt="${x.ten} ${model().n}"></span><figcaption>${x.ten}</figcaption></figure>`}else{  big.className="big om-anh"+(x.kin?" kin":"");big.innerHTML=`<img src="${ds[0]}" alt="${x.ten} ${model().n}"><img alt="">`}
-  if(ds.length>1&&motionOK){let i=0,f=0;const im=x.lk?big.querySelectorAll("figure:first-child img"):big.children;oT=setInterval(async()=>{i=(i+1)%ds.length;const n=im[1-f],c=im[f];n.src=ds[i];await n.decode().catch(()=>{});n.style.opacity=1;c.style.opacity=0;f=1-f},2100)}};
+  if(ds.length>1&&motionOK){let i=0,f=0;const im=x.lk?big.querySelectorAll("figure:first-child img"):big.children;oT=setInterval(async()=>{i=(i+1)%ds.length;const n=im[1-f],c=im[f];n.src=ds[i];await n.decode().catch(()=>{});if(!x.mau&&!x.lk){n.style.transition="opacity .4s .2s";c.style.transition="opacity .22s"}n.style.opacity=1;c.style.opacity=0;f=1-f},2100)}};
 {const f=renderResult;renderResult=p=>{f(p);if(oN){veO();if(om.open)vuaMan()}}}
 /* món vừa bấm trồi lên từ chỗ cũ, bay lớn dần vào ô thông tin, chạm chỗ rồi chữ và giá mới lần lượt bung ra */
 const bayVao=tu=>{om.querySelectorAll(".bay").forEach(x=>x.remove());om.classList.remove("vao","bat");void om.offsetWidth;if(!motionOK)return;om.classList.add("vao");
@@ -235,12 +235,22 @@ const luot=()=>{tk=0;if(el.classList.contains("co-o"))return;const y=scrollY,H=i
   const sn=cham&&motionOK&&vung&&performance.now()>snapOff;if(sn!==el.classList.contains("snap"))el.classList.toggle("snap",sn)};
 /* đang ở bảng giá mà khách đặt tay lướt tiếp thì thả nấc liền, không giữ khách lại */
 addEventListener("touchstart",()=>{if(hienBung()&&bn===2&&-bh.getBoundingClientRect().top>=stage.offsetHeight*BUOC*1.9)el.classList.remove("snap")},{passive:true});
+/* vuốt lên trong khối bung: trang tự giữ, không giao cho trình duyệt cuộn (iPhone cuộn theo đà rồi hút về nấc cũ nên hình chạy ngược lại bảng giá).
+   Một cú vuốt lùi đúng một chặng: bảng giá, linh kiện rời, máy nguyên. Đã là máy nguyên thì vuốt nữa mới cuộn lên phía trên như thường */
+let nam=0,vX=0,vY=0,luiLuc=0;
+addEventListener("touchstart",e=>{nam=e.touches.length>1?2:0;vX=e.touches[0].clientX;vY=e.touches[0].clientY},{passive:true});
+addEventListener("touchmove",e=>{if(nam===2||e.touches.length>1)return;const t=e.touches[0],dy=t.clientY-vY,dx=t.clientX-vX;
+  if(!nam){if(!dy&&!dx)return;const u=hienBung()?uBung():9,dangGom=bn===0&&bp>.3;
+    if(dy<=0||Math.abs(dx)>dy||!e.cancelable||el.classList.contains("co-o")||window.DANG_TROI||u<-.05||u>2.42||(!bn&&!dangGom)){nam=2;return}nam=1}
+  if(e.cancelable)e.preventDefault();
+  if(nam===1&&dy>14){nam=3;const luc=performance.now();if(bn&&luc-luiLuc>350&&bp-DUNG[bn]<.12){luiLuc=luc;bn--;san=0;clearTimeout(tDung);el.classList.remove("snap");snapOff=luc+250;setTimeout(xin,270);
+    scrollTo({top:bh.getBoundingClientRect().top+scrollY+bn*stage.offsetHeight*BUOC,behavior:"instant"})}}},{passive:false});
 /* đứng ở máy nguyên mà vuốt lên lại thì thả nấc: nấc phía trên nằm tận đầu trang, còn giữ nấc là trang bắn vượt cả phần chọn máy */
 let chY=0,oDau=false;
 addEventListener("touchstart",e=>{vuotLen=false;chY=e.touches[0].clientY;oDau=hienBung()&&uBung()<.35&&bn===0},{passive:true});
 addEventListener("touchstart",()=>{clearTimeout(tDung);tay=0;if(san)veNac();tay=1;san=0},{passive:true});
 for(const n of["touchend","touchcancel"])addEventListener(n,e=>{if(e.touches.length)return;tay=0;if(san){clearTimeout(tDung);tDung=setTimeout(veNac,240)}},{passive:true});
-addEventListener("touchmove",e=>{if(!san&&bn&&hienBung()&&!el.classList.contains("co-o")&&e.touches[0].clientY-chY>3)san=uBung()>2.45?2:bn-1;if(!oDau)return;const d=e.touches[0].clientY-chY;if(Math.abs(d)<3)return;if(d>0!==vuotLen){vuotLen=d>0;if(vuotLen)el.classList.remove("snap");else xin()}},{passive:true});
+addEventListener("touchmove",e=>{if(!san&&bn&&nam===2&&hienBung()&&!el.classList.contains("co-o")&&e.touches[0].clientY-chY>3)san=uBung()>2.45?2:bn-1;if(!oDau)return;const d=e.touches[0].clientY-chY;if(Math.abs(d)<3)return;if(d>0!==vuotLen){vuotLen=d>0;if(vuotLen)el.classList.remove("snap");else xin()}},{passive:true});
 const xin=()=>{if(!tk)tk=requestAnimationFrame(luot)};
 addEventListener("scroll",xin,{passive:true});addEventListener("resize",()=>{datAnh();xin()});
  

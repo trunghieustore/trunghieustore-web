@@ -119,7 +119,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     i.className=goc?'':g?.kin?'kin':'vua';t.width=goc?w+'px':'';t.height=goc?w*u.h/u.w+'px':'';t.filter=goc?`brightness(${m=='man'?1:Math.min(u.sang,1.08)})`:'';t.maxWidth=goc||g.kin?'':i.naturalWidth/1.25+'px';t.maxHeight=goc||g.kin?'':i.naturalHeight/1.25+'px'};
   // đổi ảnh một ô: ảnh mới giải mã xong thì hiện dần lên trên ảnh cũ
   const napO=async e=>{const i=e.im[1-e.lat];i.src=urlO(e);await i.decode().catch(()=>{})};
-  const thayO=e=>{const i=e.im[1-e.lat],c=e.im[e.lat];coAnh(e,i);e.lat=1-e.lat;i.style.zIndex=2;c.style.zIndex=1;i.style.opacity=1;c.style.opacity=0};
+  const thayO=e=>{const i=e.im[1-e.lat],c=e.im[e.lat];coAnh(e,i);e.lat=1-e.lat;if(!/man|lung/.test(e.dataset.m)){i.style.transition='opacity .4s .2s';c.style.transition='opacity .22s'}i.style.zIndex=2;c.style.zIndex=1;i.style.opacity=1;c.style.opacity=0};
   let xep=0,dangXep=0,nh={},DAY=70,DINH=46;
   // món bay tới ô xong: ảnh thật hiện lên đúng chỗ rồi mới tắt hình 3D, nên không có lúc nào ô bị trắng
   // nạp và giải mã sẵn 9 ảnh ô khi máy còn đứng yên, tới lúc món vào ô chỉ việc thay hình, không phải chờ
