@@ -86,9 +86,11 @@ const hangMa=ma=>ma.startsWith("ipad")?"ipad":"iphone";
 const mayTen=(n,b)=>{for(const l of Object.values(BR[b].series))for(const m of l)if(m.n===n)return m};
 let CO={},CHO=null; /* CHO: dịch vụ khách chọn trong menu ba gạch trước khi chọn đời máy */
 const anhIpad=(ten,n)=>{const a=partImg(ten,n,"man"),u=Array.isArray(a)?a[0]:a;return u?(/[\/.]/.test(u)?u:`ph/${u}.webp`):""};
+/* ảnh màn riêng từng loại: zin chụp từ máy zin mở ra (iFixit), LCD và OLED là ảnh màn thay thế. Đời dưới đây chưa có ảnh LCD, OLED riêng */
+const MANLO=new Set(["iphone-17e","iphone-18-pro","iphone-18-pro-max"]);
 const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",m=mayTen(DL[ma].ten,b),d=n=>`bung/anh/${ma}/${n}.webp`,co=CO[ma]||{},o={},ds={},L=s=>ds[s]??=types(b,m,s);
   const M=(s,re,ten,anh,k)=>{const i=L(s).findIndex(t=>re.test(t.n));return i<0?null:{ten:ten||L(s)[i].nn||L(s)[i].n,gia:giaChu(L(s)[i]),s,t:i,anh,...k}},loc=a=>a.filter(Boolean);
-  o.man=L("man").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"man",t:i,mau:"man",lk:pad?anhIpad(t.n,m.n)||d("den"):d("manlk")}));
+  o.man=L("man").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"man",t:i,mau:"man",lk:pad?anhIpad(t.n,m.n)||d("den"):d(MANLO.has(ma)&&!/zin/i.test(t.n)?"manlk":/zin/i.test(t.n)?"manzin":/OLED/i.test(t.n)?"manoled":ma==="iphone-air"?"manoled":"manlcd")}));
   o.pin=L("pin").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"pin",t:i,anh:d("pin")}));
   o.lung=loc([M("lung",/./,"Kính lưng","",{mau:"lung"})]);
   if(pad)o.lung=[{ten:"Vỏ lưng",gia:"Liên hệ",s:"vo",t:0,mau:"lung"}];
@@ -119,13 +121,18 @@ const than=om.lastChild,chon=than.firstChild,NHN={man:"Màn hình",cam:"Camera",
 let oN=null,oJ=0,oG="",oT=0;
 const doiMuc=j=>{oJ=j;const x=oN[j];st.s=x.s;st.t=x.t;[...chon.children].forEach((b,i)=>b.setAttribute("aria-pressed",i===j));renderResult(true)};
 /* phần giá vẽ xong thì thay ảnh thật đúng món, đúng bệnh; lưng và màn đổi màu theo máy */
+/* hình lấy phần chỗ còn lại của màn hình (màn hình thì luôn to để thấy khác nhau giữa các loại), nút gọi và Zalo dính ở đáy ô */
+const vuaMan=()=>{const r=$("result"),b=r.querySelector(".big"),m=r.querySelector(".tang")||r.querySelector(".facts"),c=r.querySelector(".r-cta");if(!b||!m||!c||!than.clientHeight)return;b.style.setProperty("--cao","0px");const du=than.clientHeight-(m.getBoundingClientRect().bottom-than.getBoundingClientRect().top+than.scrollTop)-c.offsetHeight-44;b.style.setProperty("--cao",than.classList.contains("main")?"0px":Math.max(oG==="man"?224:140,Math.min(320,du))+"px")};
+addEventListener("resize",()=>{if(om.open)vuaMan()});
 const veO=()=>{clearInterval(oT);if(!oN)return;const x=oN[oJ],ma=maCua(),r=$("result"),big=r.querySelector(".big");om.querySelector("h3").textContent=NHN[oG]||x.ten;
   r.querySelector("h3").textContent=x.ten;
+  {const cu=r.querySelector(".lydo"),moi=lyDo(x.s,x.ten)||lyDo(x.s,types(st.b,model(),x.s)[x.t]?.n||"");if(cu&&moi)cu.outerHTML=moi}
+  {const c=r.querySelector("#copyq"),l=r.querySelector(".lydo");if(c&&l)l.after(c);const d=r.querySelector(".rdesc"),f=r.querySelector(".facts");if(d&&f)f.before(d)}
   if(x.p!==undefined&&oJ){const p=r.querySelector(".price");p.classList.toggle("na",x.p==null);p.innerHTML=x.p==null?"Liên hệ báo giá":`<small>từ </small>${vnd(x.p)}<small> đ</small>`;const c=r.querySelector(".r-old");if(c&&x.p==null)c.remove();else if(c)c.innerHTML=`<s>${vnd(oldP(x.p,model().n+x.ten))} đ</s><b>Giảm ${offOf(x.p,model().n+x.ten)}%</b>`}
   const ds=x.mau?anhMau(ma,x.mau):x.anh?[x.anh]:null;if(!ds)return;
   if(x.lk){big.className="big om-anh doi";big.innerHTML=`<figure><span><img src="${ds[0]}" alt="${model().n}"><img alt=""></span><figcaption>Máy của bạn</figcaption></figure><figure><span><img src="${x.lk}" alt="${x.ten} ${model().n}"></span><figcaption>${x.ten}</figcaption></figure>`}else{  big.className="big om-anh"+(x.kin?" kin":"");big.innerHTML=`<img src="${ds[0]}" alt="${x.ten} ${model().n}"><img alt="">`}
   if(ds.length>1&&motionOK){let i=0,f=0;const im=x.lk?big.querySelectorAll("figure:first-child img"):big.children;oT=setInterval(async()=>{i=(i+1)%ds.length;const n=im[1-f],c=im[f];n.src=ds[i];await n.decode().catch(()=>{});n.style.opacity=1;c.style.opacity=0;f=1-f},2100)}};
-{const f=renderResult;renderResult=p=>{f(p);if(oN)veO()}}
+{const f=renderResult;renderResult=p=>{f(p);if(oN){veO();if(om.open)vuaMan()}}}
 /* món vừa bấm trồi lên từ chỗ cũ, bay lớn dần vào ô thông tin, chạm chỗ rồi chữ và giá mới lần lượt bung ra */
 const bayVao=tu=>{om.querySelectorAll(".bay").forEach(x=>x.remove());om.classList.remove("vao","bat");void om.offsetWidth;if(!motionOK)return;om.classList.add("vao");
   const dich=om.querySelector(".om-than.main .om-chon [aria-pressed=true] img,.om-than:not(.main) .om-anh img")||om.querySelector(".big>svg");if(!tu||!dich)return om.classList.add("bat");
@@ -140,7 +147,7 @@ const moO=(g,j=0,tu=null)=>{const ma=maCua();if(!ma)return;const N=nhomCua(ma)[g
   if(oN){const coAnh=/^(main|cam|loa|rung|sac)$/.test(g);chon.dataset.n=oN.length;chon.innerHTML=oN.map((x,i)=>`<button type="button" data-j="${i}">${coAnh?`<img class="${x.kin?"kin":""}" src="${x.lk||x.anh}" alt="">`:""}<b>${x.ten}</b><span>${x.gia}</span></button>`).join("");doiMuc(oJ)}
   else{st.s="khac";st.t=0;renderFrom(3);om.querySelector("h3").textContent="Lỗi khác"}
   om.querySelector("p").textContent=model().n;
-  if(!om.open){than.append($("stage4"),$("result"));om.showModal();el.classList.add("co-o")}than.scrollTop=0;bayVao(tu)};
+  if(!om.open){than.append($("stage4"),$("result"));om.showModal();el.classList.add("co-o")}than.scrollTop=0;if(oN)vuaMan();bayVao(tu)};
 chon.addEventListener("click",e=>{const b=e.target.closest("button");if(b)doiMuc(+b.dataset.j)});
 /* tới từ thanh tìm kiếm, banner: mở đúng món theo dịch vụ đang chọn */
 const moMon=()=>{const s=st.s,N=nhomCua(maCua()),g={faceid:"face",camung:"epkinh"}[s]||s;moO(N[g]?g:"khac",Math.max(0,(N[g]||[]).findIndex(x=>x.t===st.t)))};
@@ -237,7 +244,7 @@ x3.addEventListener("close",()=>{el.classList.remove("co-o");x3.classList.remove
 x3.addEventListener("click",e=>{if(e.target===x3||e.target.closest(".om-x"))x3.close()});
 $("sskip").addEventListener("click",mo3);if(heroLite)$("sskip").hidden=true;
 /* nút ba gạch: bung ra mọi dịch vụ. Mỗi dòng: tên, dịch vụ, nhóm món, tên món trong nhóm, ảnh thật */
-const LK="bung/anh/iphone-15-pro-max/",DV=[["Thay linh kiện",[["Thay màn hình","man","man",/./,LK+"manlk.webp"],["Thay pin","pin","pin",/./,LK+"pin.webp"],["Thay kính lưng","lung","lung",/./,LK+"lung-naturaltitanium.webp"],["Camera sau","cam","cam",/camera sau/i,LK+"cam.webp"],["Camera trước","cam","cam",/camera trước/i,LK+"face.webp"],["Kính camera","cam","cam",/kính camera/i,LK+"kinhcam.webp"],["Chân sạc","sac","sac",/sạc/i,LK+"sac.webp"],["Loa ngoài","loa","loa",/loa ngoài|^loa, mic/i,LK+"loa.webp"],["Loa trong","loa","loa",/loa trong|^loa, mic/i,LK+"loatrong.webp"],["Mic","loa","loa",/mic/i,LK+"mic.webp"],["Rung","loa","loa",/rung/i,LK+"rung.webp"],["Nút nguồn, âm lượng, đèn flash","nut","nut",/./,LK+"nut.webp"],["Thay vỏ","vo","vo",/./,LK+"long.webp"]]],
+const LK="bung/anh/iphone-15-pro-max/",DV=[["Thay linh kiện",[["Thay màn hình","man","man",/./,LK+"manzin.webp"],["Thay pin","pin","pin",/./,LK+"pin.webp"],["Thay kính lưng","lung","lung",/./,LK+"lung-naturaltitanium.webp"],["Camera sau","cam","cam",/camera sau/i,LK+"cam.webp"],["Camera trước","cam","cam",/camera trước/i,LK+"face.webp"],["Kính camera","cam","cam",/kính camera/i,LK+"kinhcam.webp"],["Chân sạc","sac","sac",/sạc/i,LK+"sac.webp"],["Loa ngoài","loa","loa",/loa ngoài|^loa, mic/i,LK+"loa.webp"],["Loa trong","loa","loa",/loa trong|^loa, mic/i,LK+"loatrong.webp"],["Mic","loa","loa",/mic/i,LK+"mic.webp"],["Rung","loa","loa",/rung/i,LK+"rung.webp"],["Nút nguồn, âm lượng, đèn flash","nut","nut",/./,LK+"nut.webp"],["Thay vỏ","vo","vo",/./,LK+"long.webp"]]],
  ["Ép kính, sửa Face ID, sửa main",[["Ép kính màn hình","epkinh","epkinh",/ép kính/i,LK+"den.webp"],["Ép cảm ứng","epkinh","epkinh",/cảm ứng/i,LK+"man.webp"],["Sửa Face ID","faceid","face",/face/i,LK+"face.webp"],...[["Lỗi nhẹ trên main",/lỗi (nhẹ|cơ bản)/i],["Hư IC",/hư ic/i],["Mất sóng",/mất sóng/i],["Mất wifi",/wifi/i],["Mất nguồn",/nguồn$/i],["Nóng, tự tắt nguồn",/tắt/i],["Lỗi ổ cứng",/ổ cứng/i],["Treo táo",/treo/i]].map(([t,r],i)=>[t,"main","main",r,`bung/anh/benh/15-${i}.webp`]),["Máy vào nước","nuoc","nuoc",/./,LK+"main.webp"],["Lỗi khác","khac","khac",/./,""]]]];
 const mn=document.createElement("dialog");mn.id="mnDv";mn.setAttribute("aria-labelledby","mnT");
 const NUT3=dong=>`<button type="button" class="ba-gach${dong?" x":""}" aria-label="${dong?"Đóng danh sách dịch vụ":"Mở danh sách dịch vụ"}"><i></i><i></i><i></i></button>`;

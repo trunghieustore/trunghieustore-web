@@ -783,7 +783,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=8"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
-<link rel="stylesheet" href="ao-moi.css?v=9">
+<link rel="stylesheet" href="ao-moi.css?v=10">
 <div id="moMan" aria-hidden="true"><i></i><i></i><b></b><div class="mm"><img src="logo-mark.png" alt=""><span></span></div><div class="mt"><img src="logo-text.png" alt=""></div></div>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
@@ -1529,6 +1529,40 @@ function renderStage4(){
      ${t.p==null?`<span class="tp na">${t.na||"Liên hệ báo giá"}</span>`:t.p===0?`<span class="tp">Miễn phí</span>`:`<span class="tp-o"><s>${vnd(oldP(t.p,m.n+t.n))}đ</s><b>-${offOf(t.p,m.n+t.n)}%</b></span><span class="tp">${money(t.p,t.from)}</span>`}
      <span class="tp-tag"><i></i>Giá tham khảo</span><span class="td">${t.d}</span><span class="tb">Bảo hành ${t.bh}</span></button>`).join("")+`</div>`+note;
 }
+/* Khi nào cần thay và vì sao phải thay, hiện dưới mỗi dịch vụ. Tìm theo tên món trước, không có thì theo nhóm */
+const LYDO=[
+ ["man",/phụ|ngoài/i,["Màn ngoài nứt, sọc, chảy mực hoặc tối đen","Chạm không ăn, tự nhảy"],["Rơi, va đập vào cạnh cứng","Cấn đồ trong túi, máy vào nước"]],
+ ["man",/./,["Màn sọc, chảy mực, loang màu, đốm đen hoặc tối đen","Cảm ứng liệt, loạn, tự bấm","Mặt kính vỡ kèm hình bị lỗi"],["Rơi, va đập, ngồi đè hoặc cấn trong túi","Máy vào nước, ẩm lâu ngày","Dùng nhiều năm, màn OLED có thể bị ám hình, ngả màu"]],
+ ["epkinh",/cảm ứng/i,["Chạm không ăn, liệt một vùng, tự nhảy","Hình bên trong vẫn hiện rõ, không sọc"],["Kính vỡ làm hỏng lớp cảm ứng","Máy vào nước hoặc bị đè, cấn"]],
+ ["epkinh",/./,["Mặt kính nứt, vỡ, trầy nặng","Màn vẫn lên hình đẹp, cảm ứng vẫn ăn"],["Rơi, va đập vào cạnh cứng","Để lâu, bụi và nước lọt qua vết nứt dễ làm hỏng luôn màn"]],
+ ["pin",/./,["Dung lượng pin tối đa còn dưới 80%","Mau hết pin, đang dùng thì tụt phần trăm hoặc sập nguồn","Pin phồng, đội màn hình lên: nên ngưng dùng và mang tới ngay"],["Pin chai dần theo số lần sạc, thường sau 2 đến 3 năm","Hay để máy nóng, vừa sạc vừa chơi game","Dùng củ, cáp sạc kém chất lượng"]],
+ ["lung",/./,["Kính lưng nứt, vỡ, có mảnh dăm dễ đứt tay","Kính bong, hở viền"],["Rơi, va đập, vì lưng máy là kính","Để lâu, nước và bụi lọt vào làm hỏng pin, sạc không dây, main"]],
+ ["cam",/kính/i,["Kính camera nứt, vỡ, trầy","Ảnh loá, có vệt mờ, đốm sáng"],["Rơi, va vào vật cứng, vì cụm camera lồi ra ngoài","Để lâu, bụi và nước lọt vào làm hỏng cả cụm camera"]],
+ ["cam",/trước/i,["Ảnh tự chụp mờ, nhoè, có đốm","Mở camera trước thì đen, bị treo"],["Rơi mạnh, máy vào nước hoặc ẩm","Đứt cáp khi máy từng tháo sửa"]],
+ ["cam",/./,["Camera rung, kêu rè rè, không lấy nét","Ảnh mờ, có đốm đen, mở lên đen màn hình"],["Rơi, va đập làm hỏng bộ chống rung, lấy nét","Rung mạnh lâu ngày, như gắn máy trên xe máy","Kính camera vỡ làm bụi, nước lọt vào"]],
+ ["sac",/mic/i,["Người nghe không nghe rõ mình nói, ghi âm nhỏ, rè","Quay phim không có tiếng"],["Bụi bẩn bít lỗ mic lâu ngày","Máy vào nước, mồ hôi làm oxy hoá","Mic nằm chung cáp với chân sạc nên hư theo"]],
+ ["sac",/./,["Cắm sạc không vào, chập chờn, phải giữ nghiêng","Sạc chậm, báo có nước hoặc phụ kiện không hỗ trợ","Máy tính không nhận cáp"],["Cắm rút nhiều lâu ngày, chân tiếp xúc bị mòn","Bụi vải, mồ hôi, nước làm oxy hoá","Giật dây sạc hoặc dùng cáp kém chất lượng"]],
+ ["loa",/^mic/i,["Người nghe không nghe rõ mình nói, ghi âm nhỏ, rè","Quay phim, gọi video không có tiếng"],["Bụi bẩn bít lỗ mic lâu ngày","Máy vào nước, mồ hôi làm oxy hoá","Rơi, va đập làm đứt cáp"]],
+ ["loa",/^rung/i,["Máy không rung hoặc rung yếu","Rung kêu rè, kêu lạch cạch"],["Rơi, va đập làm lệch bộ rung","Vào nước, dùng lâu ngày nên bộ rung mòn"]],
+ ["loa",/^(thay )?loa ngoài/i,["Nghe nhạc, chuông nhỏ, rè hoặc mất tiếng","Bật loa ngoài khi gọi không nghe"],["Bụi bẩn bít màng loa lâu ngày","Máy vào nước làm rách, ẩm màng loa","Hay mở lớn hết cỡ trong thời gian dài"]],
+ ["loa",/^loa trong$/i,["Áp tai nghe gọi thấy nhỏ, rè hoặc mất tiếng","Bật loa ngoài thì vẫn nghe bình thường"],["Bụi, dầu da bít lưới loa lâu ngày","Máy vào nước, rơi mạnh"]],
+ ["loa",/./,["Nghe gọi nhỏ, rè, mất tiếng","Người nghe không nghe mình nói","Máy không rung hoặc rung kêu"],["Bụi bẩn bít lưới loa, lỗ mic lâu ngày","Máy vào nước, mồ hôi làm oxy hoá","Rơi, va đập"]],
+ ["faceid",/hồng ngoại/i,["Báo Face ID không khả dụng, không quét được khuôn mặt","Đèn hồng ngoại không sáng khi quét"],["Máy vào nước, ẩm ở phần tai thỏ","Rơi mạnh hoặc đứt cáp khi từng tháo màn"]],
+ ["faceid",/./,["Báo Face ID không khả dụng","Báo đưa máy lên cao hoặc xuống thấp hoài mà không nhận"],["Máy vào nước, ẩm ở phần tai thỏ","Rơi mạnh, hoặc cụm cảm biến hư khi từng thay màn"]],
+ ["main",/sóng/i,["Báo không có dịch vụ, mất sóng, không nhận sim","Đã thử sim khác mà vẫn không được"],["Rơi mạnh làm hở chân IC sóng","Máy vào nước, main bị oxy hoá"]],
+ ["main",/wifi/i,["Nút wifi xám, không bật được","Bluetooth không dò thấy thiết bị"],["Rơi mạnh, máy nóng nhiều làm hở chân IC wifi","Máy vào nước"]],
+ ["main",/nguồn, nóng|tắt nguồn/i,["Dùng một lúc là tự tắt, khởi động lại","Nóng bất thường dù không chơi game"],["Có linh kiện trên main bị chạm, rò điện","Từng vào nước, hoặc pin đã yếu nên cần đo để biết chắc"]],
+ ["main",/nguồn/i,["Bấm nguồn không lên, cắm sạc không có gì","Đã sạc 30 phút bằng củ cáp tốt mà vẫn im"],["IC nguồn hỏng, main bị chạm chập","Máy vào nước, dùng củ sạc kém chất lượng","Cũng có khi chỉ do pin hoặc màn, tiệm đo miễn phí trước"]],
+ ["main",/ổ cứng/i,["Báo đầy bộ nhớ, máy chậm, treo","Khôi phục máy bị báo lỗi, treo táo liên tục"],["Chip nhớ hư do dùng lâu, vào nước, rơi mạnh","Hoặc cần thêm dung lượng để chứa ảnh, video"]],
+ ["main",/treo/i,["Kẹt ở logo, khởi động lại hoài","Không vào được màn hình chính"],["Lỗi phần mềm khi cập nhật, bộ nhớ đầy","Lỗi chip nhớ, cáp hoặc cảm biến trong máy"]],
+ ["main",/IC/,["Sạc không vào dù đã thay chân sạc, pin","Mất tiếng, không ghi âm được, mất đèn màn hình"],["Dùng củ, cáp sạc kém chất lượng","Rơi mạnh, máy vào nước, nóng lâu ngày"]],
+ ["main",/./,["Máy lỗi vặt, chập chờn mà thay linh kiện không hết"],["Rơi, vào nước hoặc nóng lâu ngày làm hư linh kiện trên main"]],
+ ["nuoc",/./,["Máy rơi nước, dính mưa, đổ nước, mồ hôi thấm vào","Loa rè, màn ố, camera có hơi nước sau khi dính nước"],["Ron chống nước lão hoá theo thời gian hoặc máy từng bung ra","Để càng lâu, main càng dễ bị oxy hoá. Nên tắt nguồn, đừng cắm sạc"]],
+ ["nut",/flash/i,["Đèn pin không sáng, chập chờn","Chụp ảnh không nháy đèn"],["Đứt cáp do rơi hoặc từng tháo máy","Máy vào nước"]],
+ ["nut",/home/i,["Bấm không ăn, phải bấm mạnh","Nút lún, kẹt"],["Bấm nhiều lâu ngày nên mòn","Bụi bẩn, nước lọt vào"]],
+ ["nut",/./,["Bấm không ăn, phải bấm mạnh mới được","Nút lún, kẹt hoặc tự nhảy"],["Bấm nhiều lâu ngày nên mòn","Rơi làm móp khung, cấn nút","Bụi bẩn, nước lọt vào"]],
+ ["vo",/./,["Vỏ móp, cong, trầy nặng, bung mối","Khung cong làm kênh màn hoặc hở viền"],["Rơi, va đập, ngồi đè lên máy","Để khung cong lâu, màn mới thay dễ bị vỡ lại"]]];
+const lyDo=(s,n)=>{const x=LYDO.find(([k,r])=>k===s&&r.test(n));if(!x)return"";const ds=a=>`<ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`;return `<div class="lydo"><section><h4>Khi nào cần ${/^(main|nuoc|faceid)$/.test(s)?"sửa":s==="epkinh"?"ép":"thay"}</h4>${ds(x[2])}</section><section><h4>Vì sao bị hư</h4>${ds(x[3])}</section></div>`};
 function renderResult(pop){
   if(st.s==="khac")return;
   const m=model(),s=st.s;let name,price,from=false,bh,time,desc;
@@ -1544,7 +1578,7 @@ function renderResult(pop){
     ${tangO(m)}
     <p class="rdesc">${desc}</p>
     <div class="r-cta"><a class="btn btn-call" href="tel:0372659937">Gọi đặt lịch</a><a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Hỏi qua Zalo</a>
-    <button class="btn btn-ghost" type="button" id="copyq">Sao chép câu hỏi giá để dán vào Zalo</button></div>`;
+    <button class="btn btn-ghost" type="button" id="copyq">Sao chép câu hỏi giá để dán vào Zalo</button></div>${lyDo(s,name)}`;
   if(pop&&motionOK){const r=$("result");r.classList.remove("pop");void r.offsetWidth;r.classList.add("pop");}
   try{thLater("gia",m.n+" · "+name)}catch(e){}
 }
@@ -1978,7 +2012,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="ao-moi.js?v=8"></script>
+<script src="ao-moi.js?v=9"></script>
 
 </body>
 </html>
