@@ -136,7 +136,7 @@ function k5(){const st=document.getElementById("k5"),c=st.querySelector("canvas"
   const pw0=Math.min(W*.38,H*.58*470/970),ph0=pw0*970/470;ph.style.width=pw0+"px";ph.style.height=ph0+"px";
   /* đường cắt răng cưa giữa màn */
   const Z=[];for(let i=0;i<=14;i++)Z.push([49+(i%2?3.5:-3.5)*(i%3?1:.5),2.5+i*95/14]);
-  hl.style.clipPath="polygon(0 0,"+Z.map(p=>p[0]+"% "+p[1]+"%").join(",")+",0 100%)";hr.style.clipPath="polygon(100% 0,"+Z.map(p=>p[0]+"% "+p[1]+"%").join(",")+",100% 100%)";
+  hl.style.clipPath="polygon(6.6% 2.6%,"+Z.map(p=>(p[0]+.8)+"% "+p[1]+"%").join(",")+",6.6% 97.4%)";hr.style.clipPath="polygon(93% 2.6%,"+Z.map(p=>p[0]+"% "+p[1]+"%").join(",")+",93% 97.4%)";
   const sx=[];for(let i=0;i<46;i++){const a=Math.random()*6.28,v=80+Math.random()*260;sx.push({a,v,c:Math.random()<.6?"#ff7a1a":"#fff",s:1.5+Math.random()*2.5})}
   const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),e3=t=>1-Math.pow(1-t,3),ei=t=>t*t*t,mix=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>cl((t-a)/(b-a));
   const spring=t=>t<=0?0:1-Math.exp(-5.5*t)*Math.cos(13*t);
