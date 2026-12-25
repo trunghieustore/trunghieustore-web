@@ -4,7 +4,7 @@
 import * as T from './three.module.min.js';
 import DLIP from './du-lieu.js?v=23';
 import DLPAD from './du-lieu-ipad.js?v=23';
-import DLAN from './du-lieu-android.js?v=24';
+import DLAN from './du-lieu-android.js?v=25';
 import THEM from './anh-them.js?v=23';
 const DL={...DLIP,...DLPAD,...DLAN};
 for(const k in DLAN)THEM[k]=DLAN[k].co;
