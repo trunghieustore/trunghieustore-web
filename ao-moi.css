@@ -156,7 +156,7 @@ dialog:is(#oMon,#x3d)::backdrop{background:#0b1a2e99}
 #moMan>i:first-child{clip-path:polygon(0 0,64% 0,36% 100%,0 100%)}#moMan>i+i{clip-path:polygon(64% 0,100% 0,100% 100%,36% 100%)}
 #moMan>b,#moMan>u{position:absolute;inset:0;background:#ff6a00;opacity:0}
 #moMan>b{clip-path:polygon(calc(64% - 2px) 0,calc(64% + 2px) 0,calc(36% + 2px) 100%,calc(36% - 2px) 100%)}
-#moMan>u{clip-path:polygon(calc(64% - 13px) 0,calc(64% + 13px) 0,calc(36% + 13px) 100%,calc(36% - 13px) 100%);background:linear-gradient(90deg,#ff6a0000,#ff6a0055 50%,#ff6a0000)}
+#moMan>u{clip-path:polygon(calc(64% - 9px) 0,calc(64% + 9px) 0,calc(36% + 9px) 100%,calc(36% - 9px) 100%);background:#ff6a0030}
 #moMan>em{position:absolute;left:64%;top:0;width:6px;height:min(34vh,260px);margin:calc(min(34vh,260px)*-1) 0 0 -3px;border-radius:6px;transform-origin:50% 100%;transform:rotate(var(--goc));opacity:0;
   background:linear-gradient(#ff6a0000,#ff6a00 70%,#ffd2a8 92%,#fff);filter:drop-shadow(0 0 6px #ff7a1a) drop-shadow(0 0 16px #ff6a00)}
 #moMan>s{position:absolute;left:-10%;right:-10%;top:48%;height:2px;margin-top:-1px;opacity:0;transform:scaleX(0);
