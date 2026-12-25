@@ -41,8 +41,8 @@ const tien=(v,tu)=>v==null?'Liên hệ':v<0?'Tạm hết hàng':(tu?'từ ':'')+
 const NHIP=3400; // cứ 3,4 giây một lượt đổi: màu máy, loại màn, camera, loa, main...
 // thứ tự ô giá: món hay sửa đứng trước
 const OTU=['man','pin','lung','sac','cam','loa','rung','nut','face','main'];
-// bật nảy: vọt quá một chút rồi dội về
-const nay=x=>x<=0?0:x>=1?1:(x=x**1.25,1-Math.exp(-6.6*x)*Math.cos(9.6*x));
+// trượt êm: khởi hành từ từ, tới chỗ thì chậm lại rồi dừng, không vọt quá, không dội
+const em=x=>x<=0?0:x>=1?1:x*x*x*(x*(6*x-15)+10);
 // sắc hình trên màn theo loại: LCD nhạt hơn, OLED và zin đậm đủ màu
 const SAC={LCD:[.8,.86,.96],OLED:[1,1,1],'Zin tháo máy':[1.06,1.04,1.02]};
 
@@ -159,17 +159,17 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     if(luotDoi){const t=Math.min(1,luotDoi);if(t>=1)ketDoi();else for(const n of['lung','vien','man'])if(theo[n].userData.moi)theo[n].userData.sau.material.opacity=muot(t)}
     const sac=SAC[D.gia.man[loai0][0]]||[1,1,1];
     theo.ds.forEach((m,i)=>{
-      const tre=m.n=='man'?0:m.n=='lung'?.05:.05+.2*(i/theo.ds.length),q=nay((k-tre)/.75),o=theo[m.n],n=yen?0:Math.sin(gio*1.1+i*1.7)*1.1*q;
+      const tre=m.n=='man'?0:m.n=='lung'?.05:.05+.2*(i/theo.ds.length),q=em((k-tre)/.75),o=theo[m.n],n=0;
       o.position.set(pha(m.that[0],m.bung[0],q),pha(m.that[1],m.bung[1],q)+n,pha(m.that[2],m.bung[2],q));
       let cc=pha(1,m.to||1,q);o.visible=m.n=='man'||m.n=='vien'||q>.004;if(m.n=='lung')o.visible=true;
       o.quaternion.setFromAxisAngle(TRUC,m.lat?Math.PI*(1-muot((k-.3)/.6)):0);
-      const u=o.userData,xt=u.o?Math.min(1,Math.max(0,(L-.6*o9.indexOf(u.o)/o9.length)/.4)):0,x=u.o?nay(xt):muot(L/.4);
+      const u=o.userData,xt=u.o?Math.min(1,Math.max(0,(L-.3*o9.indexOf(u.o)/o9.length)/.7)):0,x=u.o?em(xt):muot(L/.4);
       if(x>0){
         if(u.o){const[ox,oy]=u.o.r,px=2*d*tg/H,vua=vuaO(m.n,u.tren.material.map.image.width)/u.w*px;
           v3.set((ox-W/2)*px,(H/2-oy)*px,-d).applyQuaternion(C.quaternion).add(C.position);
           o.position.lerp(v3,x);o.quaternion.slerp(qM.copy(C.quaternion).multiply(NGUA),Math.min(1,x));cc=pha(cc,vua,x)}
         else{cc*=1-x;o.visible=x<.99}}
-      const c=pha(u.sang,m.n=='man'?1:Math.min(u.sang,1.08),Math.max(0,x));if(u.o){u.l.visible=xt<=.62;u.o.style.opacity=muot((xt-.3)/.25)}
+      const c=pha(u.sang,m.n=='man'?1:Math.min(u.sang,1.08),Math.max(0,x));if(u.o){u.l.visible=xt<=.8;u.o.style.opacity=muot(L/.22)}
       if(m.n=='man'){const z=Math.max(K,0);u.tren.material.color.setRGB(c*pha(1,sac[0],z),c*pha(1,sac[1],z),c*pha(1,sac[2],z));vet.material.opacity=.4*muot((k-.1)/.5)*(1-muot((x-.3)/.5))}else u.tren.material.color.setScalar(c);
       if(u.sau)u.sau.material.color.copy(u.tren.material.color);
       o.scale.setScalar(Math.max(.001,cc))
@@ -211,6 +211,6 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     if(yen){addEventListener('scroll',ve,{passive:true});var hg=setInterval(()=>{if(hien&&((tien_do()>.36&&tien_do()<=.671)||xep))nhay().then(ve)},4000)}
     else{let t0=0;const chay=t=>{if(!song)return;const dt=Math.min(250,t-t0);t0=t;gio=t/1000;if(hien&&S&&!document.documentElement.classList.contains('co-o')){const p=tien_do(),dong=p!==cuP||luotDoi>0;buoc(dt);
       if(dong&&cuP>=0&&dt>30&&dt<200){if(++nangT>14&&!giam){giam=1;R.setPixelRatio(2);R.setSize(W,H,false)}}
-      cuP=p;if(dong||t-cuVe>30){cuVe=t;ve()}}requestAnimationFrame(chay)};requestAnimationFrame(chay)}}
+      cuP=p;if(dong||t-cuVe>200){cuVe=t;ve()}}requestAnimationFrame(chay)};requestAnimationFrame(chay)}}
   return{may,san:x=>!!S&&ma===x,ve,cham,trung,khung,nhay,buoc,muc:m=>m=='man'?loai0:theo?.[m]?.userData.o?.j||0,mau:()=>mau0,go(){song=0;doK.disconnect();clearInterval(hg);removeEventListener('resize',co);removeEventListener('scroll',ve);io.disconnect();phien++;bo(S);R.dispose();el.innerHTML=''}};
 }

@@ -26,7 +26,7 @@
 .bung-o li>i{position:relative;overflow:hidden}
 .bung-o img{position:absolute;inset:0;margin:auto;opacity:0;transition:opacity .45s}.bung-o img.vua{width:84%;height:88%;object-fit:contain}.bung-o img.kin{width:100%;height:100%;object-fit:cover}
 /* xếp ô xong: ảnh thật hiện trước, hình 3D tắt sau */
-.bung.xep canvas{opacity:0;transition:opacity .15s .5s}.bung:not(.xep) .bung-o img{opacity:0!important;transition:none}
+.bung.xep canvas{opacity:0;transition:opacity .15s .5s}.bung:not(.xep) .bung-o img{opacity:0!important;transition:opacity .22s}
 .bung .bung-o b.doi{display:block}.bung-o b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bung-o p{padding:6px 4px 8px;line-height:1.25;text-align:center;font-weight:600;font-size:clamp(13px,1.3vw,17px)}
 .bung-o em{display:block;font-style:normal;font-weight:500;font-size:clamp(12px,1.1vw,15px);color:#4a515b;white-space:nowrap}

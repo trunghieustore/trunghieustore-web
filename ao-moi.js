@@ -214,11 +214,13 @@ const luot=()=>{tk=0;if(el.classList.contains("co-o"))return;const y=scrollY,H=i
   $("minihead").classList.toggle("show",step>0||y>hv*.5);
   document.body.classList.toggle("o-dau0",y<hero.offsetHeight-H*.35);document.body.classList.toggle("o-dau",!heroLite&&y>b*.4&&y<hero.offsetHeight-H*.35);
   let trong=false,cuoi=!heroLite&&y>=NAN*b-3&&y<hero.offsetHeight,vung=!heroLite&&y<hero.offsetHeight-4;
-  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/(H*BUOC);trong=t<H*.4&&t+cao>H*.45;while(bn<2&&u>bn+.35)bn++;while(bn>0&&u<bn-.65)bn--;vung=vung||(t<H*.22&&t+cao>H-6);cuoi=cuoi||(u>=1.99&&t+cao>4)}
+  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/b;/* đo theo đúng khoảng cách nấc dừng: innerHeight của iPhone to ra khi thanh địa chỉ thu lại, đo theo nó thì không bao giờ tới nấc cuối */trong=t<H*.4&&t+cao>H*.45;while(bn<2&&u>bn+.35)bn++;while(bn>0&&u<bn-.65)bn--;vung=vung||(t<H*.22&&t+cao>H-6);cuoi=cuoi||((u>=1.97||(nghiS&&bn===2))&&t+cao>4)}
   /* đứng ở nấc cuối một nhịp thì thả nấc, vuốt nhẹ cũng qua được phần dưới */
   if(!cuoi)nghiS=0;else if(!nghiS){nghiS=performance.now();setTimeout(xin,680)}else if(performance.now()-nghiS>650)vung=false;
   document.body.classList.toggle("trong-bung",trong);
   const sn=cham&&motionOK&&vung&&performance.now()>snapOff;if(sn!==el.classList.contains("snap"))el.classList.toggle("snap",sn)};
+/* đang ở bảng giá mà khách đặt tay lướt tiếp thì thả nấc liền, không giữ khách lại */
+addEventListener("touchstart",()=>{if(hienBung()&&bn===2&&-bh.getBoundingClientRect().top>=stage.offsetHeight*BUOC*1.9)el.classList.remove("snap")},{passive:true});
 const xin=()=>{if(!tk)tk=requestAnimationFrame(luot)};
 addEventListener("scroll",xin,{passive:true});addEventListener("resize",()=>{datAnh();xin()});
  

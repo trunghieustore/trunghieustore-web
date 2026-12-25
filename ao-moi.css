@@ -59,7 +59,7 @@ footer{background:#08264a;color:#b5cdea}footer.wrap{max-width:none}
 #tmB{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:1rem}
 @media (max-width:560px){#tmB{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#tmB>.brand{width:auto;border-radius:16px;padding:10px 4px 9px;gap:2px}#tmB>.brand :is(img.bimg,svg){height:74px}#tmB>.brand .bn{font-size:.9rem}#tmB>.brand .bs{font-size:.64rem}}
 /* khối bung linh kiện */
-#bungHop{position:relative;padding:0;margin-top:4.2rem;height:250vh;height:calc(var(--hv,1svh)*150 + 100dvh)}
+#bungHop{position:relative;padding:0;margin-top:4.2rem;height:250vh;height:calc(var(--hv,1svh)*132 + 100dvh)}
 body.mua #bungHop{display:none}
 #bung{--bung-nen:var(--quang),#fff;--bung-nhan:#0a5cff;--bung-gia:#0a4bd0;color:var(--ink);height:100%;font-family:var(--f-body)}
 #bung .bung-san{top:0;height:calc(var(--hv,1svh)*100);height:100dvh;background:var(--bung-nen);padding-top:0}
