@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#1f1e23">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:site_name" content="TrungHieuStore">
@@ -783,15 +783,29 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
-<link rel="stylesheet" href="ao-moi.css?v=17">
-<div id="moMan" aria-hidden="true"><i></i><i></i><u></u><b></b><em></em><s></s><div class="mt"><img src="logo-text.png" alt=""><span></span></div></div>
+<link rel="stylesheet" href="ao-moi.css?v=18">
+<div id="moMan" aria-hidden="true"><div class="mm-cat"><div class="mm-nguoc"><div class="nen-k"><picture><source media="(min-width:701px) and (min-aspect-ratio:4/5)" srcset="phong/intro-ngang.webp"><img src="phong/intro-doc.webp" alt="" fetchpriority="high"></picture><video muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback></video></div></div></div><b class="mm-tia"></b></div>
+<script>/* Video intro: tải ngay từ đầu trang, tải xong mới chạy để không giật giữa chừng (I.pt: đã tải được mấy phần). Phần chạy và nhập vào logo nằm ở ao-moi.js */
+window.INTRO=(function(){var m=document.getElementById("moMan"),v=m.querySelector("video"),c=navigator.connection;
+if(matchMedia("(prefers-reduced-motion: reduce)").matches||c&&c.saveData||location.hash.length>1||self!==top){m.remove();return null}
+try{history.scrollRestoration="manual"}catch(e){}document.documentElement.classList.add("dang-intro");
+var ng=matchMedia("(min-width:701px) and (min-aspect-ratio:4/5)").matches,bo=window.AbortController?new AbortController:null,I={ng:ng,v:v,m:m,t0:performance.now(),huy:function(){bo&&bo.abort()}};
+v.muted=true;v.defaultMuted=true;
+I.tai=fetch("phong/intro-"+(ng?"ngang":"doc")+".mp4?v=1",{priority:"high",signal:bo?bo.signal:undefined}).then(function(r){if(!r.ok)throw r.status;var n=+r.headers.get("content-length"),d=n&&r.body&&r.body.getReader&&r.body.getReader(),m=[],c=0;
+return d?d.read().then(function k(x){if(!x.done){m.push(x.value);c+=x.value.length;I.pt=c/n;return d.read().then(k)}
+var b=new Uint8Array(c),o=0;m.forEach(function(q){b.set(q,o);o+=q.length});return b.buffer}):r.arrayBuffer()}).then(function(b){I.xong=1;I.b=b;
+var s=document.createElement("source");s.type="video/mp4";s.onerror=function(){I.hong=1;I.loi&&I.loi()};I.u=s.src=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));v.appendChild(s)});
+I.tai.catch(function(){});
+/* ao-moi.js không tải được thì 12 giây sau tự gỡ màn mở, không bao giờ che mất trang */
+setTimeout(function(){if(!I.nhan){window.INTRO=null;I.huy();m.remove();var c=document.documentElement.classList;c.remove("dang-intro");c.add("lg-on")}},12000);return I})()</script>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
 
 <header class="hero" id="hero">
  <div class="stage" data-canh="0">
+  <div class="nen" aria-hidden="true"><div class="nen-k"><picture><source media="(min-width:701px) and (min-aspect-ratio:4/5)" srcset="phong/nen-ngang.webp"><img class="nen-t" src="phong/nen-doc.webp" alt=""></picture><i class="tia"></i><i class="tia duoi"></i><picture><source media="(min-width:701px) and (min-aspect-ratio:4/5)" srcset="phong/kinh-ngang.webp"><img class="nen-g" src="phong/kinh-doc.webp" alt=""></picture></div></div>
   <img id="m3dAnh" alt="" decoding="async"><canvas id="m3d" aria-hidden="true"></canvas>
-  <div class="brandline" id="brandline">
+  <div class="brandline" id="brandline"><span class="bien" id="bien" aria-hidden="true"><picture><source media="(min-width:701px)" srcset="phong/bien-ngang.webp"><img src="phong/bien-doc.webp" alt=""></picture><i></i></span>
     <h1 class="logo" id="logo"><span class="lg-mark-w" id="lgMark"><img class="lg-mark" src="logo-mark.png" alt="" width="420" height="247"></span><span class="lg-text-w" id="lgText"><img class="lg-text" src="logo-text.png" alt="TrungHieuStore, mua bán, sửa chữa, thu cũ đổi mới" width="900" height="90"><span class="lg-shine" aria-hidden="true"></span></span></h1>
     <p class="brandtag">Sửa chữa chuyên sâu <b>iPhone, iPad</b>.<br>Samsung, Vivo, Xiaomi, OPPO, Realme: <b>sửa main, thay màn, thay pin</b>.</p>
       </div>
@@ -2031,7 +2045,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="ao-moi.js?v=28"></script>
+<script src="ao-moi.js?v=29"></script>
 
 </body>
 </html>
