@@ -18,7 +18,7 @@ const logoXong=(async()=>{await Promise.race([Promise.all([...document.querySele
   await hen(950);el.classList.add("lg-on");await hen(60);mo.remove()})();
 
 /* ===== Đầu trang ===== */
-const hero=$("hero"),stage=hero.querySelector(".stage"),cv=$("m3d"),anh=$("m3dAnh"),caps=[...$("scap").children],BUOC=.55,BD=.3,CUOI=6,NAN=7;/* BD: mỗi cảnh đầu trang chừng 0,3 màn hình, hai cú vuốt là thay pin xong */
+const hero=$("hero"),stage=hero.querySelector(".stage"),cv=$("m3d"),anh=$("m3dAnh"),caps=[...$("scap").children],BUOC=.55,BD=.3,CUOI=6,NAN=7,DD=[0,3,7],DS=[0,3,6];let jd=0;/* BD: mỗi cảnh đầu trang chừng 0,3 màn hình, hai cú vuốt là thay pin xong */
 const G=[[80,160,.70,.60,.725],[170,140,.97,.62,.56],[158,178,.97,.66,.56],[200,170,.98,.66,.56],[196,170,.98,.66,.56],[126,176,.94,.66,.56],[80,160,.9,.78,.525]];
 let step=-1,M=null,tai3d=null;
 /* ảnh đứng của từng cảnh: hiện ngay khi mở trang, thay bằng mô hình 3D khi tải xong (máy không chạy được 3D thì dùng luôn) */
@@ -237,7 +237,7 @@ const uBung=()=>-bh.getBoundingClientRect().top/(stage.offsetHeight*BUOC);
 const veNac=()=>{if(tay||!san||el.classList.contains("co-o"))return;const u=uBung(),lech=u<bn-.12;if(!lech||!hienBung())return;
   el.classList.remove("snap");snapOff=performance.now()+(u<-.02?900:200);scrollTo({top:bh.getBoundingClientRect().top+scrollY+bn*stage.offsetHeight*BUOC,behavior:u<-.02?"smooth":"instant"})};
 const luot=()=>{tk=0;if(el.classList.contains("co-o"))return;const y=scrollY,H=innerHeight,hv=stage.offsetHeight||H,b=hv*BUOC,bd=hv*BD;
-  if(!heroLite){const ut=y/bd;let n=Math.max(0,step);while(n<CUOI&&ut>n+.35)n++;while(n>0&&ut<n-.65)n--;if(y<hero.offsetHeight+H)datCanh(n)}
+  if(!heroLite){const ut=y/bd;/* ba nấc: máy nguyên, nhấc pin, xong. Chạm qua nấc là cảnh tự chạy hết chặng theo thời gian, lướt nhanh hay chậm đều như nhau */while(jd<2&&ut>DD[jd]+.35)jd++;while(jd>0&&ut<DD[jd]-.65)jd--;if(y<hero.offsetHeight+H)datCanh(DS[jd])}
   $("minihead").classList.toggle("show",step>0||y>hv*.5);
   document.body.classList.toggle("o-dau0",y<hero.offsetHeight-H*.35);document.body.classList.toggle("o-dau",!heroLite&&y>bd*.4&&y<hero.offsetHeight-H*.35);
   let trong=false,cuoi=!heroLite&&y>=NAN*bd-3&&y<hero.offsetHeight,vung=!heroLite&&y<hero.offsetHeight-4;
