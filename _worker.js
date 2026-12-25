@@ -501,9 +501,24 @@ function fakeDB() {
   return { prepare: st, async batch(l) { const out = []; for (const x of l) out.push({ results: await x._r() }); return out; } };
 }
 
+// Khách vào bằng http:// thì chuyển sang https:// để trình duyệt hiện ổ khóa (không còn dấu chấm than "không an toàn")
 export default {
   async fetch(request, env, ctx) {
+    const res = await handle(request, env, ctx);
+    if (new URL(request.url).protocol !== 'https:') return res;
+    const hd = new Headers(res.headers);
+    hd.set('strict-transport-security', 'max-age=31536000');
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: hd });
+  },
+};
+async function handle(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.protocol === 'http:' && url.hostname !== 'localhost') {
+      url.protocol = 'https:';
+      url.port = '';
+      if (url.hostname !== MAIN && !isPreview(url.hostname)) url.hostname = MAIN;
+      return Response.redirect(url.toString(), 301);
+    }
     if (url.hostname !== MAIN && url.hostname !== 'localhost' && !isPreview(url.hostname)) {
       url.hostname = MAIN;
       url.protocol = 'https:';
@@ -543,5 +558,4 @@ export default {
       try { return await servePage(request, env, ns, url); } catch { return env.ASSETS.fetch(request); }
     }
     return env.ASSETS.fetch(request);
-  }
-};
+}
