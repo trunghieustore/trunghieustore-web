@@ -156,6 +156,8 @@ dialog:is(#oMon,#x3d)::backdrop{background:#0b1a2e99}
    Phần chuyển động ngoài khung vẽ chỉ dùng transform, opacity nên mượt trên iPhone */
 #moMan{position:fixed;inset:0 0 -140px;z-index:90;overflow:hidden;touch-action:none;--cao:calc(100vh + var(--vat) + 180px)}/* thò xuống dưới 140px để che cả khoảng dưới thanh công cụ của Safari */
 @supports(height:100lvh){#moMan{--cao:calc(100lvh + var(--vat) + 180px)}}
+/* Safari trên iOS 26 tô thanh trạng thái, thanh địa chỉ theo màu nền của khối cố định và để lộ nền trang sau thanh địa chỉ, nên lúc giọt nước rơi hai chỗ đó cũng phải tối */
+html.dang-intro:not(.lg-may) :is(#moMan,.hero){background:#070608}
 .mm-man,.mm-tam{position:absolute;left:0;right:0;top:0;height:var(--cao)}.mm-man,.mm-nen,.mm-l{will-change:transform,opacity}
 .mm-vien{position:absolute;left:0;right:0;bottom:-5px;height:calc(var(--bh) + 5px)}
 .mm-tam,.mm-vien{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--vat)),0 100%)}

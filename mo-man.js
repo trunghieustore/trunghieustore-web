@@ -139,7 +139,7 @@ return(async()=>{
     cv.remove();ve&&ve.don();
     if(!dung){
       /* nhập vào biển hiệu: nền đen rút lên, từng mảnh logo bay về đúng chỗ. Đo chỗ của logo ngay lúc này vì phông chữ tải xong có thể làm nó xê dịch */
-      const S=document.querySelector("#hero .stage"),D=mo.querySelector(".mm-tam").offsetHeight-parseFloat(getComputedStyle(S,"::after").height)-S.getBoundingClientRect().top,nhip={duration:BAY,easing:`cubic-bezier(${NHAP})`,fill:"forwards"};
+      const S=document.querySelector("#hero .stage"),D=mo.querySelector(".mm-tam").offsetHeight-mo.querySelector(".mm-vien").getBoundingClientRect().height+5-S.getBoundingClientRect().top,nhip={duration:BAY,easing:`cubic-bezier(${NHAP})`,fill:"forwards"};
       mo.querySelector(".mm-man").animate([{transform:"translateY(0)"},{transform:`translateY(${-D}px)`}],nhip);
       const nen=mo.querySelector(".mm-nen"),c=getComputedStyle(nen),q=new DOMMatrix(c.transform);
       nen.animate([{transform:`translateY(${q.f}px) scale(${q.a})`,opacity:c.opacity},{transform:`translateY(${D}px) scale(1)`,opacity:1}],nhip);
