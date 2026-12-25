@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#08264a">
+<meta name="theme-color" content="#0b0b0d">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:site_name" content="TrungHieuStore">
@@ -476,11 +476,6 @@ body.mua .free,body.mua #s1,body.mua #s2,body.mua #s3,body.mua #s4,body.mua #quy
 .tm-tab[aria-selected="false"] .ti{animation:swBob 2.6s ease-in-out infinite}
 .tm-tab .live{position:absolute;top:9px;right:9px;width:12px;height:12px;border-radius:50%;background:#ff2d2d;border:2px solid #fff;animation:liveDot 1.4s ease-in-out infinite}
 .tm-tab .live::after{content:"";position:absolute;inset:0;border-radius:50%;background:#ff2d2d;animation:liveRing 1.4s ease-out infinite}
-:is(.wv:not(.done),.need)>:is(.brand,.ser,.model:not(.other):not(.xb),.svc,button):not([aria-pressed="true"]),.wv:not(.done) .types>.type:not([aria-pressed="true"]){animation:needWave 2.4s ease-in-out infinite;animation-delay:calc(var(--k,0)*.11s)}
-:is(.wv:not(.done),.need)>.ani:not([aria-pressed="true"]){animation:aniIn 1s var(--ease) both,needWave 2.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*90ms),calc(var(--k,0)*.11s)}
-.wv:not(.done) .types>.type.ani:not([aria-pressed="true"]){animation:flipIn 1.1s var(--ease) both,needWave 2.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*160ms),calc(var(--k,0)*.11s)}
-body.scrl :is(.wv,.need) :is(.brand,.ser,.model,.svc,.type,button){animation:none!important;transition:translate .45s cubic-bezier(.3,1.4,.5,1),border-color .45s,box-shadow .45s}
-body.scrl .lit{translate:0 -5px;border-color:#16c8f0!important;box-shadow:0 0 0 2px rgba(22,200,240,.3)!important}
 @media (hover:hover) and (pointer:fine){
  :is(.wv,.need)>:is(.brand,.ser,.model,button):not(.ani){animation:none!important}
  :is(.wv,.need)>.ani{animation:aniIn 1s var(--ease) both!important;animation-delay:calc(var(--i,0)*90ms)!important}
@@ -491,10 +486,6 @@ body.scrl .lit{translate:0 -5px;border-color:#16c8f0!important;box-shadow:0 0 0 
 }
 .rip{position:absolute;border-radius:50%;background:rgba(22,200,240,.45);transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none;z-index:0}
 @keyframes rip{to{transform:scale(1);opacity:0}}
-/* Ô to (dịch vụ, loại linh kiện): chỉ viền đổi màu nhẹ, không nhô, không sóng lướt */
-.wv:not(.done)>.svc:not([aria-pressed="true"]),.wv:not(.done) .types>.type:not([aria-pressed="true"]){animation:cardEdge 3.2s ease-in-out infinite!important;animation-delay:calc(var(--k,0)*.35s)!important}
-@keyframes cardEdge{0%,100%{border-color:var(--line)}50%{border-color:#16c8f0}}
-@keyframes needWave{0%,46%,100%{translate:0 0;border-color:var(--line)}14%{translate:0 -5px;border-color:#16c8f0}28%{translate:0 1px;border-color:rgba(22,200,240,.45)}}
 .go-up{cursor:pointer}.go-up .go-hint{display:inline-block;margin-top:.7rem;padding:7px 16px;border-radius:999px;background:#16c8f0;color:#04202b;font-weight:800;font-size:.9rem;animation:goBob 1.6s ease-in-out infinite}
 @keyframes goBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .crumb.go-up span:last-child{background:#16c8f0;color:#04202b}
@@ -791,8 +782,9 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs .gs-h,.gs .gs-chips{transition:opacity .45s ease}
 .gs.gsup .gs-h{opacity:0}
 </style>
-<link rel="stylesheet" href="bung/bung.css?v=3"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
-<link rel="stylesheet" href="ao-moi.css?v=3">
+<link rel="stylesheet" href="bung/bung.css?v=6"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp">
+<link rel="stylesheet" href="ao-moi.css?v=6">
+<div id="moMan" aria-hidden="true"><i></i><i></i><b></b><div class="mm"><img src="logo-mark.png" alt=""><span></span></div><div class="mt"><img src="logo-text.png" alt=""></div></div>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
 
@@ -804,9 +796,9 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
     <p class="brandtag">Sửa chữa chuyên sâu <b>iPhone, iPad</b>.<br>Samsung, Vivo, Xiaomi, OPPO, Realme: <b>sửa main, thay màn, thay pin</b>.</p>
       </div>
   <div class="scap" id="scap" aria-hidden="true"><p>iPhone 15 Pro Max<small>Kiểm tra máy miễn phí</small></p><p>Mở màn hình<small>Làm trước mặt khách</small></p><p>Nhấc pin cũ ra<small>Làm trong 20–30 phút</small></p><p>Đưa pin mới vào<small>Pin nguyên quả, bảo hành 12 tháng</small></p><p>Úp màn hình lại<small>Đóng ron áp suất như xuất xưởng</small></p></div>
-  <button type="button" class="sskip" id="sskip">Xem giá ngay ↓</button>
+  <button type="button" class="sskip" id="sskip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 20 7v10l-8 4.4L4 17V7z M4 7l8 4.6L20 7 M12 11.6v9.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Xem máy 3D</button>
  </div>
- <i class="snp" style="top:calc(var(--hv,1svh)*0)"></i><i class="snp" style="top:calc(var(--hv,1svh)*55)"></i><i class="snp" style="top:calc(var(--hv,1svh)*110)"></i><i class="snp" style="top:calc(var(--hv,1svh)*165)"></i><i class="snp" style="top:calc(var(--hv,1svh)*220)"></i><i class="snp" style="top:calc(var(--hv,1svh)*275)"></i><i class="snp" style="top:calc(var(--hv,1svh)*330)"></i><i class="snp" style="top:100%"></i>
+ <i class="snp" style="top:calc(var(--hv,1svh)*0)"></i><i class="snp" style="top:calc(var(--hv,1svh)*55)"></i><i class="snp" style="top:calc(var(--hv,1svh)*110)"></i><i class="snp" style="top:calc(var(--hv,1svh)*165)"></i><i class="snp" style="top:calc(var(--hv,1svh)*220)"></i><i class="snp" style="top:calc(var(--hv,1svh)*275)"></i><i class="snp" style="top:calc(var(--hv,1svh)*330)"></i><i class="snp" style="top:calc(var(--hv,1svh)*385)"></i><i class="snp" style="top:100%"></i>
 </header>
 <main class="wrap">
   <div class="gs" id="gs" role="search">
@@ -865,7 +857,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 
 
 </main>
-<section id="bungHop" hidden aria-label="Giá từng linh kiện"><div id="bung"></div><i class="snp" style="top:calc(var(--hv,1svh)*0)"></i><i class="snp" style="top:calc(var(--hv,1svh)*55)"></i><i class="snp" style="top:calc(var(--hv,1svh)*110)"></i><i class="snp" style="top:calc(var(--hv,1svh)*165)"></i><i class="snp" style="top:100%"></i></section>
+<section id="bungHop" hidden aria-label="Giá từng linh kiện"><div id="bung"></div><i class="snp" style="top:calc(var(--hv,1svh)*0)"></i><i class="snp" style="top:calc(var(--hv,1svh)*55)"></i><i class="snp" style="top:calc(var(--hv,1svh)*110)"></i><i class="snp" style="top:100%"></i></section>
 <main class="wrap">
   <section id="s3">
     <div class="sec-head" data-r><span class="n">3</span><h2>Máy bị hư ở đâu?</h2><p>Dịch vụ khách sửa nhiều nhất xếp trước.</p><div class="crumb" id="crumb3"></div></div>
@@ -1102,7 +1094,7 @@ function services(b,m){
   if(m.other)return ["khac"];
   const k=BR[b].kind;
   if(k==="ip"){/* món hay sửa xếp trước */const o=["man","pin"];if(!/iPhone (6|6s|7)( Plus)?$/.test(m.n))o.push("lung");o.push("sac","cam","epkinh");if(m.fid)o.push("faceid");o.push("main","nuoc","loa");if(!/iPhone (6|6s|7|8)( Plus)?$|Duo/.test(m.n))o.push("nut","vo");o.push("khac");return o;}
-  if(k==="pad")return ["man"].concat(b==="ipad"?["epkinh"]:[],["pin","sac","cam"],m.fid?["faceid"]:[],["main","nuoc","loa","khac"]);
+  if(k==="pad")return ["man"].concat(b==="ipad"?["epkinh"]:[],["pin","sac","cam"],m.fid?["faceid"]:[],["main","nuoc","loa"],b==="ipad"?["nut","vo"]:[],["khac"]);
   return ["man","pin","lung","sac","cam","epkinh","main","nuoc","loa","khac"];
 }
 /* Sau khi đổi giá: chạy  node tools/dich-vu/gen.js  để cập nhật các trang dịch vụ riêng (sua-face-id-iphone/ ...) */
@@ -1203,10 +1195,10 @@ function types0(b,m,s){
     const het=k!=="pad"&&HETPIN.has(m.n);
     return [T("Thay pin",het?null:k==="pad"?B:pinA(B),3,"12 tháng","30–45 phút","Pin dung lượng chuẩn theo máy, kiểm tra dòng sạc trước khi giao.",false,het?"Tạm hết hàng":undefined),CH];
   }
-  if(s==="cam"&&(m.F||m.CAM)){const base=B||800;return [T("Thay kính camera (giá mỗi kính)",r50(150+base*.1),2,"3 tháng","20–30 phút","Kính camera nứt, vỡ. Chỉ thay mặt kính bị vỡ, giữ nguyên cụm camera."),T("Thay cụm camera sau",m.F?m.F[2]:m.CAM,3,"6 tháng","30–60 phút","Camera rung, mờ, không lấy nét, đen camera.")];}
+  if(s==="cam"&&(m.F||m.CAM)){const base=B||800;return [T("Thay kính camera (giá mỗi kính)",r50(150+base*.1),2,"3 tháng","20–30 phút","Kính camera nứt, vỡ. Chỉ thay mặt kính bị vỡ, giữ nguyên cụm camera."),T("Thay cụm camera sau",m.F?m.F[2]:m.CAM,3,"6 tháng","30–60 phút","Camera rung, mờ, không lấy nét, đen camera.")].concat(b==="ipad"?[T("Thay camera trước",null,3,"6 tháng","1–2 giờ","Camera trước mờ, nhoè, đen, không mở được camera selfie.")]:[]);}
   if(s==="cam"){const base=B||800,big=/1[4-9] Pro|17|18/.test(m.n)&&/Pro|Air|17$|17e/.test(m.n),pro3=/1[4-9] Pro/.test(m.n);
     return [T("Thay kính camera (giá mỗi kính)",k==="ip"?(pro3?200:150):r50(150+base*.1),2,"3 tháng","20–30 phút","Kính camera nứt, vỡ. Chỉ thay mặt kính bị vỡ, giữ nguyên cụm camera."),
-            T("Thay cụm camera sau",P?P[3]:Z&&r50(Z*.45),3,"6 tháng","30–60 phút","Camera rung, mờ, không lấy nét, đen camera.")].concat(k==="ip"&&!/Duo/.test(m.n)?[T("Thay camera trước",CAMT[m.n]??null,3,"6 tháng","30–60 phút","Camera trước mờ, nhoè, không lấy nét, đen, không mở được camera selfie.")]:[]);}
+            T("Thay cụm camera sau",P?P[3]:Z&&r50(Z*.45),3,"6 tháng","30–60 phút","Camera rung, mờ, không lấy nét, đen camera.")].concat(k==="ip"&&!/Duo/.test(m.n)?[T("Thay camera trước",CAMT[m.n]??null,3,"6 tháng","30–60 phút","Camera trước mờ, nhoè, không lấy nét, đen, không mở được camera selfie.")]:b==="ipad"?[T("Thay camera trước",null,3,"6 tháng","1–2 giờ","Camera trước mờ, nhoè, đen, không mở được camera selfie.")]:[]);}
   if(s==="sac"&&k==="and"){const cum=B&&r50(250+B*.4);
     return [T("Thay chân sạc (đầu cắm Type-C)",sacA(B,m.n),2,"3 tháng","30–60 phút","Đầu cắm lỏng, sạc chập chờn, phải cắm nghiêng mới vào. Nếu lỗi do cả cụm thì phải thay cả cụm (gồm mic) mới hết, xem giá thay cụm bên dưới."),
             T("Thay cả cụm chân sạc (gồm mic)",cum,3,"6 tháng","30–60 phút","Không nhận sạc, sạc chậm, mic không nghe. Thay nguyên cụm gồm chân sạc và mic dưới, hết lỗi triệt để.")];}
@@ -1231,6 +1223,7 @@ function types0(b,m,s){
   if(s==="nuoc")return [T("Sấy khô, vệ sinh máy vào nước",0,3,"Không áp dụng","2–24 giờ","Máy rơi nước mang đến sớm nhất có thể, tắt nguồn, không sạc. Tiệm sấy và vệ sinh miễn phí."),
       T("Xử lý main sau vào nước",B&&Math.max(500,r50((Z||3000)*.15)),3,"1 tháng","1–3 ngày","Máy đã sấy vẫn lỗi, cần vệ sinh và thay linh kiện trên main.",true)];
   if(s==="loa"&&k==="ip"&&!/Duo/.test(m.n))return [T("Thay loa ngoài",LOAN[m.n]??null,3,"3 tháng","30–60 phút","Loa ngoài (loa dưới) rè, nhỏ, mất tiếng, nghe nhạc, loa ngoài không có tiếng."),T("Loa trong, mic, rung",B&&r50(200+B*.25),3,"3 tháng","30–60 phút","Loa trong (loa nghe gọi) nhỏ, rè, mic không nghe, không rung.")];
+  if(s==="nut"&&k==="pad")return [T("Nút nguồn",null,3,"3 tháng","1–2 giờ","Nút nguồn liệt, lún, bấm không ăn, phải bấm mạnh mới tắt mở được máy.")].concat(/Pro (9\.7|10\.5|12\.9 \(201[57]\))|Air [123]$|Gen [5-9]$|mini [45]$/.test(m.n)?[T("Nút Home",null,3,"3 tháng","1–2 giờ","Nút Home liệt, bấm không ăn, lún, không về được màn hình chính.")]:[],[T("Nút âm lượng",null,3,"3 tháng","1–2 giờ","Nút tăng giảm âm lượng liệt, lún, tự nhảy âm lượng.")]);
   if(s==="nut")return [T("Nút nguồn",null,3,"3 tháng","30–60 phút","Nút nguồn liệt, lún, bấm không ăn, phải bấm mạnh mới tắt mở được máy."),
       T("Nút âm lượng",null,3,"3 tháng","30–60 phút","Nút tăng giảm âm lượng hoặc gạt rung liệt, lún, tự nhảy âm lượng."),
       T("Đèn flash",null,3,"3 tháng","30–60 phút","Đèn flash không sáng, chập chờn, đèn pin bị mờ.")];
@@ -1248,6 +1241,9 @@ types0=function(b,m,s){const r=__t0(b,m,s),G=window.GIA_SUA,T=window.WEB_TEN;if(
 for(const[k,v]of Object.entries(window.GIA_SUA||{})){const a=k.split("|");if(a[0]==="s"&&a[2]==="epkinh"&&a[3]==="Ép cảm ứng"&&ECU[a[1]]!=null&&v>0)ECU[a[1]]=v;}
 function cuP(b,m){const k=BR[b].kind;if(k==="ip")return ECU[m.n]??null;if(b==="ipad"){const t=types0(b,m,"epkinh").find(x=>/cảm ứng/.test(x.n));return t?t.p:null;}return null;}
 /* Ảnh linh kiện, kèm ảnh thêm anh tải trong /quan-tri (mặt trước, mặt sau…) tự chuyển */
+/* quà kèm mỗi lần sửa: ảnh cường lực và ron áp suất đúng đời máy, đời chưa có ảnh thì dùng biểu tượng */
+const TANG={};
+const tangAnh=(k,m,bt)=>{const f=TANG[k]&&TANG[k][m.n];return f?`<img src="${f}" alt="">`:`<i aria-hidden="true">${bt}</i>`};
 function phStack(f,alt,cls){const A=(window.WEB_ANH_THEM||{})[f],c=cls?` class="${cls}"`:"";
   if(!A||!A.length)return `<img${c} src="ph/${f}.webp" alt="${alt}" loading="lazy">`;
   return `<span class="ph-sl${cls?" "+cls:""}">`+[`ph/${f}.webp`].concat(A.map(u=>"/"+u)).map((u,i)=>`<img src="${u}" alt="${i?"":alt}"${i?"":' class="on"'}>`).join("")+`</span>`;}
@@ -1443,18 +1439,6 @@ function renderBrands(){
 const WV=["brands","series","models","svcs","stage4","tmB","tmS","tmM","tmG","tmC"];
 function waveIdx(){WV.forEach(id=>{const e=$(id);if(e)e.classList.add("wv")});
   document.querySelectorAll(".wv,.need,.wv .types").forEach(c=>{let k=0;for(const x of c.children)x.style.setProperty("--k",k++)})}
-const WVSEL=':is(.wv:not(.done),.need)>:is(.brand,.ser,.model:not(.other):not(.xb),button):not([aria-pressed="true"])';
-let wvT=0,wvRaf=0;
-function wvScroll(){wvRaf=0;const hb=document.querySelector(".hero");if(hb&&hb.getBoundingClientRect().bottom>innerHeight*.7)return;const c=innerHeight*.52,band=Math.max(70,innerHeight*.11);
-  const on=new Set();document.querySelectorAll(WVSEL).forEach(x=>{const r=x.getBoundingClientRect();if(Math.abs(r.top+r.height/2-c)<band)on.add(x)});
-  document.querySelectorAll(".lit").forEach(x=>{if(!on.has(x))x.classList.remove("lit")});on.forEach(x=>x.classList.add("lit"));}
-if(motionOK&&!matchMedia("(hover:hover) and (pointer:fine)").matches)addEventListener("scroll",()=>{if(!document.body.classList.contains("scrl"))document.querySelectorAll(".wv .ani,.need .ani").forEach(aniDone);document.body.classList.add("scrl");if(!wvRaf)wvRaf=requestAnimationFrame(wvScroll);
-  clearTimeout(wvT);wvT=setTimeout(()=>{document.body.classList.remove("scrl");document.querySelectorAll(".lit").forEach(x=>x.classList.remove("lit"))},700);},{passive:true});
-if(motionOK)document.addEventListener("pointerdown",e=>{const b=e.target.closest(".ser,.model,.brand,.tm-cond>button");if(!b)return;
-  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement("span");sp.className="rip";
-  sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
-  if(getComputedStyle(b).position==="static")b.style.position="relative";if(getComputedStyle(b).overflow!=="hidden")b.style.overflow="hidden";
-  b.appendChild(sp);setTimeout(()=>sp.remove(),750);},{passive:true});
 function wvReset(...ids){ids.forEach(id=>{const e=$(id);if(e)e.classList.remove("done")})}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const c=b.closest(".wv");if(c)c.classList.add("done");},true);
 /* Hiện xong thì bỏ class ani: rê chuột/chọn máy không làm ô chạy lại hiệu ứng hiện (mờ mất) */
@@ -1552,8 +1536,7 @@ function renderResult(pop){
     <div class="price${price==null?" na":""}">${price==null?(typeof na!=="undefined"&&na||"Liên hệ báo giá"):price===0?"Miễn phí":`${from?"<small>từ </small>":""}${vnd(price)}<small> đ</small>`}</div>${price?`<div class="r-old"><s>${vnd(oldP(price,m.n+name))} đ</s><b>Giảm ${offOf(price,m.n+name)}%</b></div>`:""}
     <span class="tmp">● Đang cập nhật, giá tham khảo</span>
     <div class="facts"><div class="fact"><div class="k">Bảo hành</div><div class="v">${bh}</div></div><div class="fact"><div class="k">Thời gian sửa</div><div class="v">${time}</div></div></div>
-    <div class="giftline">🎁 Tặng kính cường lực khi sửa tại tiệm</div>
-    <div class="giftline ronline">🛡️ Mọi dịch vụ đều đóng lại ron áp suất như xuất xưởng</div>
+    <div class="tang"><div>${tangAnh("cl",m,"🎁")}<span><b>Tặng kính cường lực</b>khi sửa tại tiệm</span></div><div>${tangAnh("ron",m,"🛡️")}<span><b>Ron áp suất mới</b>đóng kín như xuất xưởng</span></div></div>
     <p class="rdesc">${desc}</p>
     <div class="r-cta"><a class="btn btn-call" href="tel:0372659937">Gọi đặt lịch</a><a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Hỏi qua Zalo</a>
     <button class="btn btn-ghost" type="button" id="copyq">Sao chép câu hỏi giá để dán vào Zalo</button></div>`;
@@ -1568,7 +1551,7 @@ function renderFrom(level){ // 0 brand,1 series,2 model,3 service,4 type
 /* ===== Cuộn chậm, mượt ===== */
 let glideId=0;
 function glide(el,off=-16){
-  const start=scrollY,end=Math.max(0,el.getBoundingClientRect().top+scrollY+off),d=motionOK?Math.min(700,320+Math.abs(end-start)*.2):0,t0=performance.now(),id=++glideId;
+  const start=scrollY,end=Math.max(0,el.getBoundingClientRect().top+scrollY+off),d=motionOK?Math.min(1500,650+Math.abs(end-start)*.5):0,t0=performance.now(),id=++glideId;
   if(!d){scrollTo(0,end);return}
   const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   (function step(t){if(id!==glideId)return;const k=Math.min(1,(t-t0)/d);scrollTo(0,start+(end-start)*ease(k));if(k<1)requestAnimationFrame(step)})(t0);
@@ -1977,7 +1960,7 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="ao-moi.js?v=4"></script>
+<script src="ao-moi.js?v=6"></script>
 
 </body>
 </html>

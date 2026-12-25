@@ -15,7 +15,7 @@ export const GOC = [
 ];
 // điện thoại: lưới ruột máy và bóng đổ nhẹ hơn cho lướt mượt
 const NHE = matchMedia('(pointer:coarse)').matches;
-const GIAY = [.95, .95, 1.5, 1.4, .95, 1];
+const GIAY = [1.35, 1.35, 2, 1.9, 1.45, 1.6];
 const XA = 720, em = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x)), khoang = (x, a, b) => em((x - a) / (b - a)), tron = (a, b, k) => a + (b - a) * k;
 
 export default async function may3d(canvas, {manDau, manCuoi, sauKhi} = {}) {
@@ -59,10 +59,11 @@ const faceDown = g => { g.index.array.reverse(); const n = g.attributes.normal; 
 const phone = new T.Group(); S.add(phone);
 
 // soft floor shadow, only visible from above
-{ const f = new T.Mesh(new T.PlaneGeometry(1600, 1600), new T.ShadowMaterial({opacity: .2})); f.position.z = -3.7; f.receiveShadow = true; S.add(f);
+const san = [];
+{ const f = san[0] = new T.Mesh(new T.PlaneGeometry(1600, 1600), new T.ShadowMaterial({opacity: .2})); f.position.z = -3.7; f.receiveShadow = true; S.add(f);
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), k = 256;
   const d = x.createImageData(k, k); for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const u = Math.max(Math.abs(i / k - .5) - .24, 0), v = Math.max(Math.abs(j / k - .5) - .30, 0); d.data[(j * k + i) * 4 + 3] = 120 * Math.max(0, 1 - Math.hypot(u, v) / .19) ** 2; } x.putImageData(d, 0, 0);
-  const q = new T.Mesh(new T.PlaneGeometry(PW * 2, PL * 1.56), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false})); q.position.z = -3.6; S.add(q); }
+  const q = san[1] = new T.Mesh(new T.PlaneGeometry(PW * 2, PL * 1.56), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false})); q.position.z = -3.6; S.add(q); }
 
 // ---------- titanium frame ----------
 { const pts = rr(PW, PL, 13).getPoints(28), n = pts.length;
@@ -164,7 +165,16 @@ let W = 0, H = 0, s = 0, dich = 0, cu = 0, dirty = 1, chay = 0;
 const NET = window.CHUP || Math.min(devicePixelRatio || 1, 3); let net = NET, dong = Math.min(NET, 2), nang = 0, hen = 0;
 const doNet = v => { if (v === net) return; net = v; if (W) { R.setPixelRatio(v); R.setSize(W, H, false); dirty = 1; } };
 function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; R.setPixelRatio(net); R.setSize(W, H, false); dirty = 1; }
+// xem tự do: ngón tay xoay máy đủ mọi góc, chụm để phóng to. x: ngang, y: dọc (độ), z: phóng, mo: 0 đóng, 1 mở máy
+let xem = null;
+function datXem() {
+  const v = xem; now.lit = v.sang; now.open = v.o; now.batt = v.o * v.b; now.bay = 0; if (glass.emissiveMap !== mCuoi) glass.emissiveMap = mCuoi; pose(); pack.visible = true;
+  const px = Math.min(W * tron(.62, .96, v.o) / tron(80, 150, v.o), H * .74 / 162) * v.z, a = v.x * Math.PI / 180, p = v.y * Math.PI / 180, n = [-34 * v.o, 0, tron(3, 14, v.o)];
+  cam.up.set(0, 1, 0); cam.fov = 2 * Math.atan(H / 2 / (px * XA)) * 180 / Math.PI; cam.aspect = W / H;
+  cam.position.set(n[0] + XA * Math.sin(a) * Math.cos(p), n[1] + XA * Math.sin(p), n[2] + XA * Math.cos(a) * Math.cos(p)); cam.lookAt(...n); cam.clearViewOffset(); cam.near = XA - 190; cam.far = XA + 190; cam.updateProjectionMatrix();
+}
 function dat() {
+  if (xem) return datXem();
   const i = Math.min(GOC.length - 2, Math.floor(s)), f = s - i, A = GOC[i], B = GOC[i + 1], e = em(f), t = k => tron(A[k], B[k], e);
   now.lit = A.lit === B.lit ? A.lit : A.lit ? 1 - khoang(f, .02, .42) : khoang(f, .5, .95);
   now.open = A.open === B.open ? A.open : A.open ? 1 - khoang(f, 0, .92) : khoang(f, .08, 1);
@@ -185,7 +195,9 @@ function dat() {
 function ve() { size(); if (!W) return; dat(); cam.updateMatrixWorld(); rig.quaternion.copy(cam.quaternion); R.render(S, cam); dirty = 0; }
 function khung(ts) {
   chay = 0; const dt = Math.min(.05, cu ? (ts - cu) / 1000 : .016); cu = ts; const d = dich - s;
-  if (d) { const i = Math.min(GIAY.length - 1, Math.max(0, d > 0 ? Math.floor(s + 1e-6) : Math.ceil(s - 1e-6) - 1)), b = dt / GIAY[i] * Math.max(1, Math.abs(d) * 1.15); s = Math.abs(d) <= b ? dich : s + Math.sign(d) * b; dirty = 1; }
+  if (d) { const i = Math.min(GIAY.length - 1, Math.max(0, d > 0 ? Math.floor(s + 1e-6) : Math.ceil(s - 1e-6) - 1)), b = dt / GIAY[i] * Math.max(1, Math.abs(d) * .9); s = Math.abs(d) <= b ? dich : s + Math.sign(d) * b; dirty = 1; }
+  if (xem) { let dg = 0; for (const [k, m, t] of [['o', 'mo', 1.5], ['b', 'mo', 1.5], ['sang', 'sangD', .5]]) { const e = xem[m] - xem[k]; if (e) { xem[k] = Math.abs(e) < .002 ? xem[m] : xem[k] + e * Math.min(1, dt * 3 / t); dg = 1; } }
+    if (xem.nhip && xem.nhip(dt)) dg = 1; if (dg || dirty) { ve(); dirty = 0; } if (dg) goi(); else cu = 0; return; }
   if (s !== dich) { clearTimeout(hen); hen = 0; if (!window.CHUP) doNet(dong); if (dt > .03 && dt < .05 && ++nang === 12) dong = Math.min(dong, 1.5); }
   if (dirty) ve(); if (s !== dich) goi(); else { cu = 0; if (net !== NET && !hen) hen = setTimeout(() => { hen = 0; if (s === dich) { doNet(NET); goi(); } }, 260); sauKhi && sauKhi(s); }
 }
@@ -194,6 +206,6 @@ new ResizeObserver(() => { dirty = 1; goi(); }).observe(canvas);
 ve();
 return {
   toi(n, ngay) { if (ngay) { s = dich = n; dirty = 1; } if (n !== dich || dirty) { dich = n; goi(); } },
-  dat(n) { s = dich = n; ve(); }, get s() { return s; }, goi,
+  dat(n) { s = dich = n; ve(); }, xem(v) { xem = v; doNet(v ? dong : NET); for (const q of san) q.visible = !v; if (!v) { cam.near = 5; cam.far = 3000; cam.up.set(0, 0, 1); pack.visible = true; } dirty = 1; goi(); }, veLai() { dirty = 1; goi(); }, get s() { return s; }, goi,
 };
 }
