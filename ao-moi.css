@@ -254,3 +254,20 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
 .om-than #result>.r-cta{order:3;position:sticky;bottom:calc(-12px - env(safe-area-inset-bottom,0px));z-index:4;max-width:none;width:calc(100% + 24px);margin:0 -12px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #d5e2f4;box-shadow:0 -14px 22px -18px #0b254599}
 @media(min-width:700px){#s4 .lydo{grid-template-columns:1fr 1fr}}
 .om-than .r-cta .btn{white-space:nowrap}@media(max-width:380px){.om-than .r-cta .btn{font-size:.9rem;gap:5px}}
+/* bảng giá mọi đời máy trong nút ba gạch */
+.mn-hang+.mn-may{margin-top:20px}.mn-nha{display:block;width:100%;border:0;border-radius:14px;background:#0b0b0d;color:#fff;font:700 1rem var(--f-body);padding:13px 16px;margin:0 0 4px;cursor:pointer}
+.mn-c.gia{background:#e6f0ff;border-color:#8fb8f7;color:#0b3f9c}.mn-c.mua{background:var(--accent);border-color:var(--accent);color:#fff}
+.mn-lui{display:none;border:0;background:none;width:44px;height:44px;margin:-8px 0 -8px -12px;padding:0;place-items:center;cursor:pointer}.mn-lui i{width:12px;height:12px;border:solid #fff;border-width:0 0 3px 3px;rotate:45deg;margin-left:5px}
+#mnDv.bang .mn-lui{display:grid}#mnDv.bang header{display:flex;align-items:center;gap:4px}#mnDv.bang .mn-than{padding-top:10px}
+.bg-chon{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 8px}.bg-chon::-webkit-scrollbar{display:none}
+.bg-chon button{flex:none;border:1.5px solid #bcd3f5;border-radius:999px;background:#fff;color:var(--ink);font:700 .9rem var(--f-body);padding:10px 14px;cursor:pointer}.bg-chon [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.bg-chon.hang button{border-color:transparent;background:none;padding:8px 10px;color:#3c5677}.bg-chon.hang [aria-pressed=true]{background:#dbe9ff;color:#0b3f9c}
+.bg-tim{width:100%;box-sizing:border-box;border:1.5px solid #bcd3f5;border-radius:12px;background:#fff;color:var(--ink);font:500 16px var(--f-body);padding:10px 14px;margin:2px 0 10px}
+.bg-bang{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:14px;box-shadow:var(--bong);table-layout:fixed;font-variant-numeric:tabular-nums}
+.bg-bang th,.bg-bang td{padding:11px 5px;text-align:center;border-bottom:1px solid #e3ecf9;font-size:.86rem;line-height:1.25}.bg-bang td{font-weight:700;font-size:.95rem;color:var(--accent)}.bg-bang td i{font-style:normal;font-weight:500;color:#5b6f8a}.bg-bang td small{font-weight:500;color:#5b6f8a}.bg-bang td small.d{display:block}
+.bg-bang thead th{position:sticky;top:-10px;z-index:1;background:#0b3f9c;color:#fff;font-size:.8rem;font-weight:700}.bg-bang thead th:first-child{border-radius:14px 0 0 0}.bg-bang thead th:last-child{border-radius:0 14px 0 0}
+.bg-bang th:first-child{text-align:left;padding-left:12px;width:32%}.bg-bang.c1 th:first-child{width:55%}.bg-bang.c2 th:first-child{width:38%}.bg-bang.c4 th:first-child{width:27%}
+.bg-bang .nhom th{background:#eef5ff;color:#3c5677;font-size:.8rem;font-weight:700;padding:7px 12px}
+.bg-bang tr[data-n]{cursor:pointer}.bg-bang tr[data-n]:active{background:#eaf2fe}.bg-bang tr button{border:0;background:none;color:var(--ink);font:700 .88rem/1.25 var(--f-body);padding:0;text-align:left;cursor:pointer}
+@media(hover:hover){.bg-bang tr[data-n]:hover{background:#eaf2fe}}
+.bg-ghi,.bg-khong{font-size:.86rem;line-height:1.45;color:#3c5677;margin:12px 2px 0;text-align:left}
