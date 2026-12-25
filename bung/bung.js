@@ -2,10 +2,10 @@
 // Dùng: import bung from './bung.js'; const k = await bung(document.querySelector('#cho'), 'iphone-15-pro'); await k.may('iphone-13'); k.go();
 // Tuỳ chọn thứ ba: {anh:'đường dẫn thư mục ảnh/', gia:'/api/gia' (lấy giá mới nhất đang chạy trên web)}
 import * as T from './three.module.min.js';
-import DLIP from './du-lieu.js?v=18';
-import DLPAD from './du-lieu-ipad.js?v=18';
-import DLAN from './du-lieu-android.js?v=18';
-import THEM from './anh-them.js?v=18';
+import DLIP from './du-lieu.js?v=19';
+import DLPAD from './du-lieu-ipad.js?v=19';
+import DLAN from './du-lieu-android.js?v=19';
+import THEM from './anh-them.js?v=19';
 const DL={...DLIP,...DLPAD,...DLAN};
 for(const k in DLAN)THEM[k]=DLAN[k].co;
 export {DL};
