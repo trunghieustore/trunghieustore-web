@@ -1,5 +1,6 @@
 // Ảnh có thêm của từng đời: hình nền theo màu máy (man-<màu>.webp), cáp nút (nut.webp), loa trong (loatrong.webp). Thiếu thì dùng ảnh gốc.
 export default {
+"iphone-duo":{"man":["dem","sao"],"nut":0,"loatrong":1},
 "iphone-11":{"man":["black","green","purple","red","yellow"],"nut":0,"loatrong":1},
 "iphone-11-pro":{"man":["gold","midnight-green","silver","space"],"nut":1,"loatrong":1},
 "iphone-11-pro-max":{"man":["gold","midnight-green","silver","space"],"nut":1,"loatrong":1},
