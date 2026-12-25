@@ -148,44 +148,29 @@ dialog:is(#oMon,#x3d)::backdrop{background:#0b1a2e99}
 .nghi,.nghi::before,.nghi::after,.nghi *,.nghi *::before,.nghi *::after,.trong-bung :is(.fabs,.updating,.gs) *,.trong-bung :is(.fabs,.updating,.gs) *::before,.trong-bung :is(.fabs,.updating,.gs) *::after,html.co-o main *,html.co-o main *::before,html.co-o main *::after{animation-play-state:paused!important}
 #m3dAnh{-webkit-mask:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 
-/* màn mở (25/12/2026, làm lại): không còn dấu TH to. Vệt sáng cam lướt chéo vẽ nét chéo của logo, tia sáng ngang loé ra,
-   chữ TRUNG HIEU STORE lướt vào có nhoè chuyển động, vệt sáng quét qua chữ, nét chéo loé trắng rồi màn tách đôi, chữ bay về biển hiệu.
-   Chạm hoặc vuốt là mở ngay. Chỉ dùng transform, opacity, filter, clip-path nên mượt trên iPhone */
-#moMan{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;--goc:7deg}
-#moMan>i{position:absolute;inset:0;background:radial-gradient(70% 40% at 50% 48%,#26272d 0,#111215 55%,#060607 100%);transition:transform .95s cubic-bezier(.7,0,.2,1)}
-#moMan>i:first-child{clip-path:polygon(0 0,64% 0,36% 100%,0 100%)}#moMan>i+i{clip-path:polygon(64% 0,100% 0,100% 100%,36% 100%)}
-#moMan>b,#moMan>u{position:absolute;inset:0;background:#ff6a00;opacity:0}
-#moMan>b{clip-path:polygon(calc(64% - 2px) 0,calc(64% + 2px) 0,calc(36% + 2px) 100%,calc(36% - 2px) 100%)}
-#moMan>u{clip-path:polygon(calc(64% - 9px) 0,calc(64% + 9px) 0,calc(36% + 9px) 100%,calc(36% - 9px) 100%);background:#ff6a0030}
-#moMan>em{position:absolute;left:64%;top:0;width:6px;height:min(34vh,260px);margin:calc(min(34vh,260px)*-1) 0 0 -3px;border-radius:6px;transform-origin:50% 100%;transform:rotate(var(--goc));opacity:0;
-  background:linear-gradient(#ff6a0000,#ff6a00 70%,#ffd2a8 92%,#fff);filter:drop-shadow(0 0 6px #ff7a1a) drop-shadow(0 0 16px #ff6a00)}
-#moMan>s{position:absolute;left:-10%;right:-10%;top:48%;height:2px;margin-top:-1px;opacity:0;transform:scaleX(0);
-  background:linear-gradient(90deg,transparent,#ff6a0099 22%,#fff 50%,#ff6a0099 78%,transparent);box-shadow:0 0 14px 3px #ff6a0055}
-#moMan>s::after{content:"";position:absolute;left:25%;right:25%;top:-46px;height:94px;background:radial-gradient(50% 50%,#ff6a0040,transparent 70%)}
-#moMan>div{position:absolute;left:50%;transition:transform .95s cubic-bezier(.6,0,.2,1)}
-#moMan .mt{width:min(88vw,520px);margin-left:calc(min(88vw,520px)/-2);top:calc(48% - min(4.4vw,26px));opacity:0}
-#moMan img{display:block;width:100%}#moMan .mt img{filter:drop-shadow(0 6px 14px #000)}
-#moMan .mt span{position:absolute;inset:0;-webkit-mask:url(logo-text.png) center/100% 100% no-repeat;mask:url(logo-text.png) center/100% 100% no-repeat;background:linear-gradient(100deg,transparent 42%,#fff 50%,transparent 58%) 170% 0/260% 100% no-repeat}
-#moMan.chay>em{animation:vtLuot .55s cubic-bezier(.55,0,.85,.4) .1s both}
-#moMan.chay>b{animation:vtVe .55s cubic-bezier(.55,0,.85,.4) .1s both,vtNhay .3s ease-out 1.85s}
-#moMan.chay>u{animation:vtVe .55s cubic-bezier(.55,0,.85,.4) .1s both,vtHalo 2.2s ease-in-out .1s both}
-#moMan.chay>s{animation:chLoe 1.3s cubic-bezier(.2,.8,.2,1) .55s both}
-#moMan.chay .mt{animation:mtLuot 1s cubic-bezier(.16,1,.3,1) .6s both}
-#moMan.chay .mt span{animation:mtSang .8s ease-in-out 1.3s both}
-@keyframes vtLuot{0%{left:64%;top:0;opacity:1}90%{opacity:1}100%{left:36%;top:100%;opacity:0}}
-@keyframes vtVe{from{opacity:1;clip-path:polygon(calc(64% - 2px) 0,calc(64% + 2px) 0,calc(64% + 2px) 0,calc(64% - 2px) 0)}to{opacity:1}}
-@keyframes vtHalo{0%{opacity:0}30%{opacity:1}70%{opacity:.5}100%{opacity:1}}
-@keyframes vtNhay{50%{background:#fff;box-shadow:none}}
-@keyframes chLoe{0%{opacity:0;transform:scaleX(0)}25%{opacity:1}60%{opacity:.8;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.15) scaleY(.4)}}
-@keyframes mtLuot{0%{opacity:0;translate:42% 0;scale:1.12 1;filter:blur(14px)}35%{opacity:1}100%{opacity:1;translate:0 0;scale:1;filter:blur(0)}}
-@keyframes mtSang{to{background-position:-80% 0}}
-#moMan.mo>i:first-child{transform:translateX(-66%)}#moMan.mo>i+i{transform:translateX(66%)}
-#moMan.mo>:is(b,u,em,s){animation:none;opacity:0!important;transition:opacity .25s}
-#moMan.mo .mt{animation:none;opacity:1}#moMan.mo img{filter:none}#moMan.mo .mt span{display:none}
+/* màn mở (25/12/2026, bản giọt cam): giọt cam bóng rơi lấp lánh, nhập làm một, chảy thành logo, logo bay về đúng chỗ trên biển hiệu.
+   Nền có chiều sâu: đèn rọi, tia sáng, hạt sáng nhoè gần xa, sàn bóng phản chiếu, hạt phim. Chạm hoặc vuốt là mở ngay */
+#moMan{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;background:#050506}
+#moMan>.nen,#moMan>.tia,#moMan>canvas,#moMan>.san,#moMan>.hat,#moMan>.vien{position:absolute;inset:0;transition:opacity .7s ease}
+#moMan>.nen{background:radial-gradient(55% 32% at 50% 46%,#2a2522 0,#141314 45%,#070708 80%);animation:mmDolly 2.6s cubic-bezier(.2,.7,.3,1) both}
+#moMan>.tia{left:-40%;right:-40%;top:-25%;bottom:-10%;transform-origin:50% 0;mix-blend-mode:screen;opacity:.9;
+  background:conic-gradient(from 180deg at 50% 0,transparent 0 150deg,#ff8a3a1c 158deg,transparent 166deg,#ffffff12 173deg,transparent 179deg,#ff8a3a24 185deg,transparent 192deg,#ffffff0e 199deg,transparent 206deg,#ff8a3a16 212deg,transparent 220deg 360deg);
+  -webkit-mask:linear-gradient(#000 20%,transparent 75%);mask:linear-gradient(#000 20%,transparent 75%);animation:mmTia 6s ease-in-out infinite alternate}
+#moMan>.san{background:linear-gradient(transparent calc(var(--san,62%) - 1px),#ff6a0026 var(--san,62%),#ffffff08 calc(var(--san,62%) + 2px),transparent calc(var(--san,62%) + 22%))}
+#moMan>.vien{background:radial-gradient(120% 80% at 50% 45%,transparent 55%,#000c 100%)}
+#moMan>.hat{opacity:.08;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");animation:mmHat .5s steps(4) infinite}
+#moMan>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:opacity .3s}
+#moMan .mm,#moMan .mt{position:absolute;left:0;top:0;opacity:0;transform-origin:0 0;transition:transform .8s cubic-bezier(.6,0,.2,1)}
+#moMan .mm img,#moMan .mt img,#moMan .pc img{display:block;width:100%}
+#moMan .mm{filter:drop-shadow(0 14px 22px #000)}#moMan .mt{filter:drop-shadow(0 4px 10px #000)}
+#moMan .pc{position:absolute;left:0;top:0;opacity:0;transform-origin:50% 0;-webkit-mask:linear-gradient(transparent 30%,#000);mask:linear-gradient(transparent 30%,#000);filter:blur(1.5px);transition:opacity .4s}
+#moMan .pc img{margin:0 auto}
+#moMan.mo>:is(.nen,.tia,canvas,.san,.hat,.vien){opacity:0}#moMan.mo .pc{opacity:0!important}
+#moMan.mo .mm,#moMan.mo .mt{filter:none}
+@keyframes mmDolly{from{transform:scale(1.08)}to{transform:none}}
+@keyframes mmTia{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes mmHat{25%{background-position:30px 50px}50%{background-position:-40px 20px}75%{background-position:10px -30px}}
 .lg-on :is(.lg-mark-w,.lg-text-w){animation:none!important}
-/* màn tách xong: dấu TH nhỏ trên biển hiệu lướt vào theo nét chéo, không bật to */
-html.lg-vao.lg-on .lg-mark-w{animation:mkLuot .9s cubic-bezier(.16,1,.3,1) .2s both!important}
-@keyframes mkLuot{from{opacity:0;translate:-36px 10px;filter:blur(8px)}to{opacity:1;translate:0 0;filter:blur(0)}}
 /* trong lúc màn mở chạy, ẩn ảnh máy và khung 3D bên dưới để trình duyệt điện thoại không vẽ đè lên màn mở */
 html.js:not(.lg-on) #hero .stage>:is(#m3dAnh,#m3d,#m3dP){visibility:hidden}
 @media(prefers-reduced-motion:reduce){#moMan{display:none}}
