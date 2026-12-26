@@ -204,7 +204,7 @@ const luot=()=>{tk=0;if(el.classList.contains("co-o"))return;const y=scrollY,H=i
   const sn=cham&&motionOK&&vung&&performance.now()>snapOff&&(ghim||el.classList.contains("snap"));if(sn!==el.classList.contains("snap"))el.classList.toggle("snap",sn)};
 /* đang ở bảng giá mà khách đặt tay lướt tiếp thì thả nấc liền, không giữ khách lại */
 /* máy đang bung hoặc đang gom: chặn lướt tới khi chạy xong, khách lướt 2, 3 lần cũng phải đợi */
-const bungChay=()=>{if(!hienBung()||dang!==2||Math.abs(bp-DUNG[bn])<.004)return false;const r=bh.getBoundingClientRect();return r.top<=4&&r.bottom>=innerHeight-4};
+const bungChay=()=>{if(el.classList.contains("xa-mo")||!hienBung()||dang!==2||Math.abs(bp-DUNG[bn])<.004)return false;const r=bh.getBoundingClientRect();return r.top<=4&&r.bottom>=innerHeight-4};
 document.addEventListener("touchmove",e=>{if(e.cancelable&&!document.querySelector("dialog[open]")&&bungChay())e.preventDefault()},{passive:false});
 addEventListener("wheel",e=>{if(bungChay())e.preventDefault()},{passive:false});
 addEventListener("touchstart",()=>{if(hienBung()&&bn===2&&-bh.getBoundingClientRect().top>=manHinh()*BUOC*1.9)el.classList.remove("snap")},{passive:true});
@@ -365,7 +365,7 @@ const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${
   ["mua","Mua máy",[["Loại máy", [{t:"Máy mới",a:MAY("natural"),d:'data-mua="moi"'},{t:"Máy 99%",a:MAY("white"),d:'data-mua="99"'},{t:"Máy cũ thanh lý",a:MAY("black"),d:'data-mua="cu"'}]],
    ["Mua theo hãng",hangs.filter(h=>h.k!=="khac"&&BR[h.k]).map(h=>({t:h.t,a:h.a,d:`data-muah="${h.k}"`}))],
    ["Hỏi máy đang có",[{...ZL,t:"Hỏi máy qua Zalo"},{...goi,t:"Gọi hỏi máy"},{t:"Thu cũ đổi mới",i:"doi",d:'data-go="cu"'}]]]],
-  ["ban","Bán máy",[["Bạn muốn bán gì",[{t:"Bán máy cũ",a:MAY("black"),d:'data-go="cu"'},{t:"Bán xác máy hư",a:XAC,d:'data-go="xac"'},{t:"Bảng giá thu mua",a:MAY("white"),d:'data-bg="mua"'},{...ZL,t:"Gửi ảnh định giá qua Zalo"}]],
+  ["ban","Thu mua",[["Bạn muốn bán gì",[{t:"Bán máy cũ",a:MAY("black"),d:'data-go="cu"'},{t:"Bán xác máy hư",a:XAC,d:'data-go="xac"'},{t:"Bảng giá thu mua",a:MAY("white"),d:'data-bg="mua"'},{...ZL,t:"Gửi ảnh định giá qua Zalo"}]],
    ["Bán theo hãng",hangs.filter(h=>coThu(h.k)).map(h=>({t:"Bán "+h.t,a:h.a,d:`data-banh="${h.k}"`}))]]],
   ["tiem","Cửa hàng",[["Trung Hieu Store",[{t:"Kiểm tra máy miễn phí",i:"kt",d:'data-go="kt"'},{t:"Quy trình sửa máy",i:"qt",d:'data-go="qt"'},{t:"Chỉ đường tới tiệm",a:"logo/maps.webp",lg:1,h:lkLh("lh-map")},goi]],
    ["Theo dõi tiệm",[ZL,{t:"Facebook",a:"logo/facebook.webp",lg:1,h:lkLh("lh-fb")},{t:"TikTok",a:"logo/tiktok.webp",lg:1,h:lkLh("lh-tt")}]]]]]};
@@ -627,7 +627,7 @@ luot();
 (()=>{const ms=document.getElementById("modeSw");if(ms){const h=document.createElement("div");h.className="sec-head sua-dau";h.id="suaDau";h.innerHTML='<div class="eyebrow">Sửa chữa</div><h2>Báo giá <span>sửa máy</span></h2><p>Chọn hãng, đời máy và lỗi cần sửa để xem giá.</p>';ms.after(h)}
  const nav=document.querySelector("nav.thanh");if(!nav)return;const T=["nha","dv","ban","mua"];
  const hien=()=>{const o=nav.querySelector("[data-tb].on");return o?.dataset.tb||"nha"};
- const keo=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches?.("input,textarea,select,.kmx,.nm-ds,.tm2-anh,.tm2-mau,.tm2-chip,.chips,table"))return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+4)return true}return false};
+ const keo=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches?.("input,textarea,select,.kmx,.nm-ds,.tm2-anh,.tm2-mau,.tm2-chip,.chips,table,.xa-xem"))return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+4)return true}return false};
  let x0=0,y0=0,t0=0,bo=1,khoa=0,dx=0,L=[],raf=0,chay=0;
  const lop=()=>!tr.hidden?[tr]:[...document.querySelectorAll("body>header.hero,body>main,body>.band,body>nav.dvlinks,body>footer")];
  const dat=(ls,x,o,tt)=>ls.forEach(e=>{e.style.transition=tt||"none";e.style.transform=x?`translate3d(${x}px,0,0)`:"";e.style.opacity=o==null||o>=1?"":o});
@@ -650,6 +650,32 @@ luot();
    requestAnimationFrame(()=>{dat(moi,0,1,"transform .32s cubic-bezier(.2,.85,.25,1),opacity .26s");setTimeout(()=>{xoa(moi);el.classList.remove("vt-tay");chay=0},340)})},175)};
  document.addEventListener("touchstart",bat,{passive:true});document.addEventListener("touchmove",keoTay,{passive:false});document.addEventListener("touchend",tha,{passive:true});
  document.addEventListener("touchcancel",()=>{if(khoa&&!chay){khoa=0;dat(L,0,1,"transform .25s");const cu=L;setTimeout(()=>{xoa(cu);el.classList.remove("vt-tay")},280)}},{passive:true})})();
+/* ===== Xem ảnh máy: chạm ảnh để mở, lướt qua lại giữa các ảnh, chụm 2 ngón hoặc chạm đúp để phóng to ===== */
+{const xv=document.createElement("div");xv.className="xa-xem";xv.hidden=true;xv.setAttribute("role","dialog");xv.setAttribute("aria-label","Xem ảnh máy");
+ xv.innerHTML=`<div class="xa-ds"></div><div class="xa-dem"></div><button type="button" class="xa-dong" aria-label="Đóng xem ảnh">×</button>`;document.body.append(xv);
+ const ds=xv.querySelector(".xa-ds"),dem=xv.querySelector(".xa-dem");let N=0,z=1,tx=0,ty=0,d0=0,z0=1,p0=[0,0],img=null,cham0=0;
+ const anhCua=()=>{const x=KHO()?.[tm2.k];if(!x)return[];if(x.anh?.length)return x.anh.map((a,i)=>["/"+a,x.n+", ảnh "+(i+1)]);const M=mauK(x)||[],m=M[tm2.mau]||M[0],o=[];
+  if(m){o.push([m.src,x.n+" "+m.ten+(m.truoc?", mặt sau":"")]);if(m.truoc)o.push([m.truoc,x.n+", mặt trước"])}M.forEach(c=>{if(c!==m&&c.src)o.push([c.src,x.n+" "+c.ten])});return o};
+ const soDem=()=>{dem.textContent=N>1?`${Math.round(ds.scrollLeft/Math.max(1,ds.clientWidth))+1} / ${N}`:""};
+ const ap=()=>{if(img)img.style.transform=z>1.01?`translate(${tx}px,${ty}px) scale(${z})`:"";ds.classList.toggle("zoom",z>1.01)};
+ const moXem=i=>{const A=anhCua();if(!A.length)return;N=A.length;z=1;tx=ty=0;img=null;ds.innerHTML=A.map(([s,a])=>`<div class="xa-o"><img src="${s}" alt="${a}" draggable="false"></div>`).join("");
+  xv.hidden=false;el.classList.add("xa-mo");requestAnimationFrame(()=>{ds.scrollLeft=i*ds.clientWidth;soDem()});history.pushState({...(history.state||{}),xem:1},"")};
+ const dongXem=lui=>{if(xv.hidden)return;xv.hidden=true;el.classList.remove("xa-mo");ds.innerHTML="";img=null;if(!lui&&history.state?.xem)history.back()};
+ ds.addEventListener("scroll",()=>requestAnimationFrame(soDem),{passive:true});
+ xv.querySelector(".xa-dong").onclick=()=>dongXem();addEventListener("popstate",()=>dongXem(true));addEventListener("keydown",e=>{if(e.key==="Escape")dongXem()});
+ tr.addEventListener("click",e=>{const im=e.target.closest(".tm2-anh img");if(!im)return;const f=im.closest(".tm2-anh");moXem(Math.max(0,[...f.querySelectorAll("img")].indexOf(im)))});
+ const lay=o=>{const im=o.querySelector("img");if(im!==img){if(img)img.style.transform="";img=im;z=1;tx=ty=0;ap()}};
+ const gioi=()=>{const mx=(z-1)*img.clientWidth/2,my=(z-1)*img.clientHeight/2;tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))};
+ const dup=(cx,cy)=>{if(z>1.01){z=1;tx=ty=0}else{z=2.5;const r=img.getBoundingClientRect();tx=(r.left+r.width/2-cx)*1.5;ty=(r.top+r.height/2-cy)*1.5;gioi()}img.style.transition="transform .25s";ap();setTimeout(()=>img&&(img.style.transition=""),260)};
+ ds.addEventListener("touchstart",e=>{const o=e.target.closest(".xa-o");if(!o)return;lay(o);
+  if(e.touches.length===2){const[a,b]=e.touches;d0=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);z0=z}
+  else if(e.touches.length===1){const t=e.touches[0];p0=[t.clientX-tx,t.clientY-ty];const n=Date.now();if(n-cham0<300){dup(t.clientX,t.clientY);cham0=0}else cham0=n}},{passive:true});
+ ds.addEventListener("touchmove",e=>{if(!img)return;if(e.touches.length===2){e.preventDefault();const[a,b]=e.touches;z=Math.min(5,Math.max(1,z0*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/d0));if(z<=1.01){tx=ty=0}gioi();ap()}
+  else if(e.touches.length===1&&z>1.01){e.preventDefault();tx=e.touches[0].clientX-p0[0];ty=e.touches[0].clientY-p0[1];gioi();ap()}},{passive:false});
+ ds.addEventListener("touchend",e=>{if(!e.touches.length&&z<1.05&&img){z=1;tx=ty=0;ap()}if(e.touches.length===1){const t=e.touches[0];p0=[t.clientX-tx,t.clientY-ty]}},{passive:true});
+ ds.addEventListener("dblclick",e=>{const o=e.target.closest(".xa-o");if(!o)return;lay(o);dup(e.clientX,e.clientY)});
+ ds.addEventListener("wheel",e=>{if(!e.ctrlKey)return;const o=e.target.closest(".xa-o");if(!o)return;e.preventDefault();lay(o);z=Math.min(5,Math.max(1,z*(e.deltaY<0?1.1:.9)));if(z<=1.01){tx=ty=0}gioi();ap()},{passive:false});
+}
 })();
 
 /* ===== Lướt xuống: ô tìm kiếm trượt lên thay chỗ logo, nút 3 gạch nằm trong ô tìm kiếm, ở cuối ô. Lướt lên: logo co giãn trở lại ===== */
