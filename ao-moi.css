@@ -526,3 +526,11 @@ html.co-trang body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,dialog,script,style,
 .tm2-hang button:active,.tm2-dong button:active{transform:scale(.95)}
 #series .ser{background:#fff;border:1.5px solid #d6dde8;border-radius:12px;min-height:50px;color:#0b1a2e;box-shadow:none}
 #series .ser[aria-pressed="true"]{background:#fff;color:#0b1a2e;border:2px solid var(--accent);box-shadow:0 6px 16px -10px var(--accent)}
+
+/* dòng chữ dưới ô tìm chạy liền mạch */
+.gs-chips.chay{overflow:hidden}
+.gs-chips.chay .gs-rail{gap:0;padding:0;animation:gsChay var(--t,40s) linear infinite!important;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
+.gs-chips.chay .gs-rail button{margin-right:8px}
+.gs-chips.chay.dung .gs-rail{animation-play-state:paused!important}
+@keyframes gsChay{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+html.co-o .gs-chips.chay .gs-rail{animation-play-state:paused!important}

@@ -464,6 +464,16 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(d.tm){tm2.mau=+d.tm;return veNoi()}
   if(d.go==="cu"){dongTrang();return setTimeout(()=>setMode("mua",true),60)}});
 
+/* dòng chữ dưới ô tìm: chạy liền mạch bằng transform (GPU), không cuộn từng nấc nữa nên iPhone không khựng.
+   Thay hộp cũ bằng bản sao để vòng cuộn cũ ngừng hẳn; chạm vào thì dừng, buông 2,5 giây chạy tiếp */
+{const cu=$("gsChips");if(cu&&motionOK&&cu.querySelector(".gs-rail button")){const box=cu.cloneNode(true);cu.replaceWith(box);const r=box.querySelector(".gs-rail");r.classList.remove("bnc");
+  [...r.children].forEach(b=>{const c=b.cloneNode(true);c.setAttribute("aria-hidden","true");c.tabIndex=-1;r.append(c)});box.classList.add("chay");
+  const dat=()=>{const w=r.scrollWidth/2;if(w)r.style.setProperty("--t",Math.max(18,w/38).toFixed(1)+"s")};dat();document.fonts?.ready.then(dat);
+  let ht=0;const dung=()=>{clearTimeout(ht);box.classList.add("dung")},chay=()=>{clearTimeout(ht);ht=setTimeout(()=>box.classList.remove("dung"),2500)};
+  box.addEventListener("touchstart",dung,{passive:true});box.addEventListener("touchend",chay,{passive:true});box.addEventListener("touchcancel",chay,{passive:true});
+  box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")dung()});box.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")chay()});
+  box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("gq").value=b.dataset.q+" ";$("gq").focus();gsRender()})}}
+
 /* thanh dưới: Trang chủ, Mua máy, nút Liên hệ bung ra, Bán máy, Dịch vụ */
 {const nav=document.querySelector("nav.thanh"),phu=document.querySelector(".lh-mo"),lhW=document.querySelector("nav.thanh .lh");if(nav&&phu&&lhW){const nut=lhW.querySelector(".lh-nut");
   const lh=v=>{lhW.classList.toggle("mo-lh",v);nav.classList.toggle("co-lh",v);phu.classList.toggle("on",v);nut.setAttribute("aria-expanded",v);nut.setAttribute("aria-label",v?"Đóng liên hệ":"Liên hệ: gọi, Zalo, Facebook, TikTok, chỉ đường")};
@@ -471,15 +481,18 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&lhW.classList.contains("mo-lh"))lh(false)});
   lhW.querySelectorAll(".lh-o").forEach(a=>a.addEventListener("click",()=>setTimeout(()=>lh(false),300)));
   nav.addEventListener("click",e=>{const t=e.target.closest("[data-tb]");if(!t)return;lh(false);const k=t.dataset.tb,dangTrang=!tr.hidden;
-    if(k==="nha"){if(mn.open)dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);return scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
+    if(k==="nha"){const v=!tr.hidden;if(mn.open)dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);
+      /* Trang chủ: về ô Tìm nhanh giá sửa & thu mua, ngay trên Tôi cần sửa / Tôi muốn bán */
+      return setTimeout(()=>{const g=$("gs");scrollTo({top:g?Math.max(0,g.getBoundingClientRect().top+scrollY-62):0,behavior:motionOK?"smooth":"auto"})},v?120:0)}
     if(k==="mua"){if(mn.open)dongMn();return moTrang()}
     if(k==="ban"){if(mn.open)dongMn();dongTrang();return setTimeout(()=>setMode("mua",true),dangTrang?80:0)}
     tabTam=k==="dv"?"dv":null;moMn(k==="dv"?"sua":k,t);datTab()});
   /* ô đang mở: Trang chủ, Giá tận kho (đang ở trang mua), Bán máy (đang ở phần bán), Dịch vụ (đang mở danh mục sửa hoặc đã chọn máy để sửa) */
   let tabTam=null;
-  const datTab=()=>{const k=tabTam&&mn.open?tabTam:!tr.hidden?"mua":document.body.classList.contains("mua")?"ban":(typeof st==="object"&&st.chon)?"dv":"nha";
+  const datTab=()=>{const k=tabTam&&mn.open?tabTam:!tr.hidden?"mua":document.body.classList.contains("mua")?"ban":(()=>{const a=$("s1");return a&&a.getBoundingClientRect().top<innerHeight*.35})()?"dv":"nha";
     nav.querySelectorAll("[data-tb]").forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
   document.addEventListener("click",()=>setTimeout(datTab,60),true);mn.addEventListener("close",()=>{tabTam=null;datTab()});addEventListener("popstate",()=>setTimeout(datTab,30));window.__datTab=datTab;datTab();
+  let tkT=0;addEventListener("scroll",()=>{if(tkT)return;tkT=requestAnimationFrame(()=>{tkT=0;datTab()})},{passive:true});
   }}
 luot();
 })();
