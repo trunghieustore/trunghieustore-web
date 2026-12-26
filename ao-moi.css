@@ -500,7 +500,7 @@ html.co-trang body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,dialog,script,style,
 .thanh .lh-bung{left:auto;right:50%;top:0;margin-right:-24px}
 .thanh .lh-o{--x:0px;--y:calc(-66px - var(--i)*58px);left:auto;right:0;top:-24px;width:auto;flex-direction:row-reverse;gap:8px;transform-origin:calc(100% - 24px) 50%}
 .thanh .lh-o .lh-ic{width:48px;height:48px}
-@media(max-width:760px){.thanh .lh-bung{margin-right:-24px}.thanh .lh-o{right:max(-6px,calc(-50vw/5 + 30px))}}
+.fabs.thanh.co-lh{z-index:23!important}
 /* máy tính: Liên hệ là nút tròn trắng góc phải */
 @media(min-width:761px){.thanh .lh-nut{display:block;width:52px;height:52px;border:0;border-radius:50%;background:#fff;box-shadow:0 8px 20px -8px #0b254566,0 0 0 1px #dbe6f5;cursor:pointer}
  .thanh .lh-nut .lh-ic{width:28px;height:28px;margin:auto}.thanh .lh-nut .lh-4{width:28px;height:28px}.thanh .lh-nut .lh-4>*{width:13px;height:13px}

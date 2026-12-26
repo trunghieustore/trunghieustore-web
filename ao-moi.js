@@ -463,7 +463,7 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 
 /* thanh dưới: Trang chủ, Mua máy, nút Liên hệ bung ra, Bán máy, Dịch vụ */
 {const nav=document.querySelector("nav.thanh"),phu=document.querySelector(".lh-mo"),lhW=document.querySelector("nav.thanh .lh");if(nav&&phu&&lhW){const nut=lhW.querySelector(".lh-nut");
-  const lh=v=>{lhW.classList.toggle("mo-lh",v);phu.classList.toggle("on",v);nut.setAttribute("aria-expanded",v);nut.setAttribute("aria-label",v?"Đóng liên hệ":"Liên hệ: gọi, Zalo, Facebook, TikTok, chỉ đường")};
+  const lh=v=>{lhW.classList.toggle("mo-lh",v);nav.classList.toggle("co-lh",v);phu.classList.toggle("on",v);nut.setAttribute("aria-expanded",v);nut.setAttribute("aria-label",v?"Đóng liên hệ":"Liên hệ: gọi, Zalo, Facebook, TikTok, chỉ đường")};
   nut.addEventListener("click",()=>lh(!lhW.classList.contains("mo-lh")));phu.addEventListener("click",()=>lh(false));
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&lhW.classList.contains("mo-lh"))lh(false)});
   lhW.querySelectorAll(".lh-o").forEach(a=>a.addEventListener("click",()=>setTimeout(()=>lh(false),300)));
