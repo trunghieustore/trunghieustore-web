@@ -379,14 +379,14 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
 .lh-nut:active .lh-ic{transform:scale(.9)}
 .thanh .lh-nut .fl{position:static;opacity:1;background:none;padding:0;translate:none;color:inherit}
 .lh-bung{position:absolute;left:50%;top:var(--ay);width:0;height:0;z-index:2;pointer-events:none}
-.lh-o{--x:0px;--y:calc(-84px - var(--i)*78px);position:absolute;left:-40px;top:-27px;width:80px;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;color:#fff;opacity:0;transform:scale(.3);transition:transform .28s cubic-bezier(.5,0,.75,0),opacity .2s;transition-delay:calc((4 - var(--i))*22ms);-webkit-tap-highlight-color:transparent}
+.lh-o{--x:0px;--y:calc(-84px - var(--i)*78px);position:absolute;left:-40px;top:-27px;width:80px;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;color:#fff;opacity:0;visibility:hidden;transform:scale(.3);transition:transform .28s cubic-bezier(.5,0,.75,0),opacity .2s,visibility 0s .3s;transition-delay:calc((4 - var(--i))*22ms),calc((4 - var(--i))*22ms),.3s;-webkit-tap-highlight-color:transparent}
 .lh-o .lh-ic{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;overflow:hidden;box-shadow:0 12px 24px -10px #000c;transition:transform .45s var(--lo)}
 .lh-o:active .lh-ic{transform:scale(.88)}
 .lh-o img{width:100%;height:100%;object-fit:cover}
 .lh-goi .lh-ic{background:var(--call);color:#fff}.lh-goi svg{width:26px;height:26px}
 .lh-t{white-space:nowrap;background:#0b1a2ee0;border-radius:99px;padding:3px 9px;font:700 .72rem/1.2 var(--f-body)}
 .mo-lh .lh-bung{pointer-events:auto}
-.mo-lh .lh-o{opacity:1;transform:translate(var(--x),var(--y)) scale(1);transition:transform .7s var(--lo),opacity .18s;transition-delay:calc(var(--i)*45ms)}
+.mo-lh .lh-o{opacity:1;visibility:visible;transform:translate(var(--x),var(--y)) scale(1);transition:transform .7s var(--lo),opacity .18s,visibility 0s;transition-delay:calc(var(--i)*45ms),calc(var(--i)*45ms),0s}
 @media(min-width:761px){.thanh .lh-nut .fl{color:var(--ink);background:#fff;border-radius:99px;padding:2px 8px;box-shadow:0 4px 10px -6px #0006}.thanh.mo-lh{z-index:23}}
 @media(max-width:760px){
  .fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{align-items:end;overflow:visible}
@@ -397,7 +397,7 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
  .thanh .lh{height:50px;--ay:2px}
  .thanh .lh-nut{height:50px;justify-content:flex-end;padding-bottom:3px}
  .thanh .lh-nut .lh-ic{margin-top:-25px;box-shadow:0 0 0 4px #fff,0 10px 22px -8px #e05a00c0,inset 0 -3px 0 #0000002e}
- .lh-o:nth-child(1){--x:-128px;--y:-70px}.lh-o:nth-child(2){--x:-70px;--y:-128px}.lh-o:nth-child(3){--x:0px;--y:-150px}.lh-o:nth-child(4){--x:70px;--y:-128px}.lh-o:nth-child(5){--x:128px;--y:-70px}
+ .lh-o:nth-child(1){--x:-128px;--y:-70px}.lh-o:nth-child(2){--x:-74px;--y:-130px}.lh-o:nth-child(3){--x:0px;--y:-150px}.lh-o:nth-child(4){--x:74px;--y:-130px}.lh-o:nth-child(5){--x:128px;--y:-70px}
 }
 @media(max-width:350px){.lh-o:nth-child(1){--x:-112px}.lh-o:nth-child(5){--x:112px}.thanh .tb{font-size:.64rem}}
 @media(prefers-reduced-motion:reduce){.lh-o,.mo-lh .lh-o,.lh-nut svg{transition-duration:.01s!important;transition-delay:0s!important}.lh-nut .lh-ic::before{animation:none}}
