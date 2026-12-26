@@ -3,7 +3,7 @@
 (()=>{
 const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=29";
 const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r,ms));
-let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap","nac");henNac()};
+let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
 {const g=glide;glide=(t,...a)=>{if(CHO&&st.chon&&t===$("s3"))return moDv(CHO);if(!st.chon&&(t===$("s3")||t===$("s4")||t===$("result")))t=$("s2");if(coBung()){if(t===$("s4")||t===$("result"))return moMon();if(t===$("s3"))return chayBung()}nhaSnap(1000);const n=cham&&nacCua(t);if(n!=null)a=[n-t.getBoundingClientRect().top-scrollY];g(t,...a)}}
 /* màn mở giọt nước nằm ở mo-man.js, chạy xong mới tải phần 3D. File đó không tải được thì gỡ màn mở ngay */
@@ -244,7 +244,7 @@ const luot=()=>{tk=0;if(el.classList.contains("co-o"))return;const y=scrollY,H=i
   const gb=hienBung()?bh.getBoundingClientRect():null,ghim=!heroLite&&y<=hv*2.1+2||!!gb&&gb.top<=2&&gb.bottom>=H-2;
   const sn=cham&&motionOK&&vung&&performance.now()>snapOff&&(ghim||el.classList.contains("snap"));if(sn!==el.classList.contains("snap"))el.classList.toggle("snap",sn)};
 /* đang ở bảng giá mà khách đặt tay lướt tiếp thì thả nấc liền, không giữ khách lại */
-addEventListener("touchstart",()=>{if(hienBung()&&bn===2&&-bh.getBoundingClientRect().top>=stage.offsetHeight*BUOC*1.9)el.classList.remove("snap")},{passive:true});
+addEventListener("touchstart",()=>{if(hienBung()&&bn===2&&-bh.getBoundingClientRect().top>=stage.offsetHeight*BUOC*1.9||scrollY>=stage.offsetHeight*2.1-8&&scrollY<hero.offsetHeight)el.classList.remove("snap")},{passive:true});
 /* vuốt lên trong khối bung: trang tự giữ, không giao cho trình duyệt cuộn (iPhone cuộn theo đà rồi hút về nấc cũ nên hình chạy ngược lại bảng giá).
    Một cú vuốt lùi đúng một chặng: bảng giá, linh kiện rời, máy nguyên. Đã là máy nguyên thì vuốt nữa mới cuộn lên phía trên như thường */
 let nam=0,vX=0,vY=0,luiLuc=0;
@@ -264,23 +264,21 @@ addEventListener("touchmove",e=>{if(!san&&bn&&nam===2&&hienBung()&&!el.classList
 const xin=()=>{if(!tk)tk=requestAnimationFrame(luot)};
 
 /* ===== Dừng nhẹ ở chỗ cần chọn (điện thoại): tìm kiếm, chọn hãng, các lỗi khác =====
-   Mốc .nc nằm sẵn trên trang, trình duyệt tự hút nhẹ khi trang sắp dừng gần đó, vuốt mạnh thì đi luôn (scroll-snap proximity).
-   Tuyệt đối không bật nấc hay dời mốc giữa cú vuốt: trình duyệt dời trang ngay lập tức, nhìn là khựng */
+   KHÔNG dùng scroll-snap ở đây: iPhone kéo trang về mốc ngay khi khách mới vuốt nhẹ (video 26/12/2026), nhìn là khựng.
+   Trang lướt tự do. Chỉ khi trang đã tự dừng mà còn thiếu một chút là tới tiêu đề thì trôi nốt cho ngay ngắn, theo đúng chiều vừa lướt, không bao giờ kéo ngược. Chạm tay là thôi liền */
 const dinh=x=>{let y=0;for(;x;x=x.offsetParent)y+=x.offsetTop;return y},thay=x=>!!x&&x.offsetParent!==null&&x.offsetHeight>0;
 /* mép dưới của logo + ô tìm kiếm đang ghim ở trên */
 const mepTren=()=>$("minihead").offsetHeight+78;
 /* phần đang hiện → vị trí trang khi tiêu đề nằm gọn ngay dưới ô tìm kiếm */
 const nacCua=t=>{const h=t&&/^(s[1-4]|thu-mua)$/.test(t.id)&&t.querySelector("h2");return thay(h)?Math.max(0,Math.round(dinh(h)-mepTren())):null};
-const nacM=[];let nacH=0;
-/* chỉ gọi lúc trang đứng yên và không có ngón tay: đặt lại mốc rồi bật. Đang đứng lưng chừng gần một mốc thì chưa bật, kẻo trang tự nhích */
-const batNac=()=>{if(tay||performance.now()<snapOff||window.DANG_TROI||el.classList.contains("co-o"))return henNac();
-  const ds=[hero.offsetHeight,...["thu-mua","s1","s3"].map(id=>nacCua($(id))).filter(y=>y!=null)],y=scrollY;
-  const doi=ds.length!==nacM.filter(x=>!x.hidden).length||ds.some((v,i)=>nacM[i].style.top!==v+"px");
-  const luc=[...ds,...(hienBung()?[0,1,2].map(i=>dinh(bh)+i*BUOC*stage.offsetHeight):[])].map(v=>Math.abs(v-y)),sat=luc.some(l=>l>2&&l<innerHeight*.36)&&!luc.some(l=>l<=2);
-  if(doi){el.classList.remove("nac");ds.forEach((v,i)=>{const x=nacM[i]||(nacM[i]=document.body.appendChild(Object.assign(document.createElement("i"),{className:"nc"})));x.hidden=false;x.style.top=v+"px"});for(let i=ds.length;i<nacM.length;i++)nacM[i].hidden=true}
-  if(!sat)el.classList.add("nac")};
-const henNac=()=>{if(!cham||!motionOK)return;clearTimeout(nacH);nacH=setTimeout(batNac,220)};
-if(cham&&motionOK){for(const n of["touchend","touchcancel","scroll"])addEventListener(n,henNac,{passive:true});new ResizeObserver(henNac).observe(document.body);henNac()}
+if(cham&&motionOK){let tu=null,cho=0;const THEM=110;
+  const troiNot=()=>{if(tay||tu==null||performance.now()<snapOff||window.DANG_TROI||el.classList.contains("snap")||el.classList.contains("co-o"))return;
+    const y=scrollY,d=Math.sign(y-tu),xa=Math.abs(y-tu);tu=null;if(xa<60)return;
+    const n=[hero.offsetHeight,...["thu-mua","s1","s3"].map(id=>nacCua($(id)))].find(v=>v!=null&&(v-y)*d>3&&(v-y)*d<=THEM);if(n==null)return;
+    const id=++glideId,t0=performance.now(),LAU=420+Math.abs(n-y)*3,f=t=>{if(id!==glideId)return;const k=kep((t-t0)/LAU,0,1);scrollTo(0,y+(n-y)*(.5-Math.cos(Math.PI*k)/2));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+  const hoan=()=>{clearTimeout(cho);if(tu!=null)cho=setTimeout(troiNot,110)};
+  addEventListener("touchstart",e=>{clearTimeout(cho);tu=e.touches.length>1?null:scrollY},{passive:true});
+  for(const n of["touchend","touchcancel","scroll"])addEventListener(n,hoan,{passive:true})}
 addEventListener("scroll",xin,{passive:true});addEventListener("resize",()=>{datAnh();xin()});
  
 /* ===== Xem máy 3D: mượn đúng mô hình ở đầu trang, khách xoay bằng ngón tay ===== */

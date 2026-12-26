@@ -6,10 +6,6 @@
 body{background:var(--bg)}
 html.snap{scroll-snap-type:y mandatory}
 .snp{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
-/* chỗ cần chọn: mốc .nc nằm sẵn, chỉ hút nhẹ khi trang sắp dừng gần đó */
-html.nac:not(.snap){scroll-snap-type:y proximity}
-.nc{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
-html.nac:not(.snap) .nc{scroll-snap-align:start}
 /* điện thoại: đặt tay lướt ngang qua ô thì ô đứng yên, không nhô lên */
 @media(hover:none){:is(.brand,.svc,.type,.card):hover,.proc li:hover{transform:none}.brand[aria-pressed="false"]:hover{border-color:var(--line);box-shadow:0 10px 26px -20px #08264a80}.brand:hover svg,.svc:hover .ill{transform:none}}
 /* đầu trang */
