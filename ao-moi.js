@@ -327,8 +327,11 @@ const veBang=()=>{const k=BGIA.find(x=>x[0]===bg.k),hs=hangBg(k);if(!hs.includes
    <p class="bg-khong" hidden>Không thấy máy này, anh chị thử gõ tên khác.</p>
    <p class="bg-ghi">${mua?"Máy cũ tính bản dung lượng thấp nhất. Xác tính máy vỡ màn, còn lên nguồn. Bấm vào máy để định giá theo tình trạng thật.":"Bấm vào máy để xem bảo hành và đặt sửa."}${B.het.length?` ${B.het.join(", ")} đang tạm hết hàng.`:""} ${mua?"":"Giá tham khảo."}</p>`;
   for(const x of than.querySelectorAll(".bg-chon [aria-pressed=true]")){const h=x.parentElement;h.scrollLeft=x.offsetLeft-h.offsetLeft-(h.clientWidth-x.offsetWidth)/2}
+  for(const h of than.querySelectorAll(".bg-chon")){const w=document.createElement("div");w.className="bg-cuon";h.before(w);w.append(h);const n=document.createElement("button");n.type="button";n.className="bg-toi";n.setAttribute("aria-label","Xem thêm");n.innerHTML="<i></i>";w.append(n);
+   const cap=()=>{const het=h.scrollLeft+h.clientWidth>=h.scrollWidth-4;w.classList.toggle("het",het);w.classList.toggle("ngan",h.scrollWidth<=h.clientWidth+4)};
+   n.addEventListener("click",e=>{e.stopPropagation();w.classList.contains("het")?h.scrollTo({left:0,behavior:"smooth"}):h.scrollBy({left:h.clientWidth*.7,behavior:"smooth"})});h.addEventListener("scroll",()=>requestAnimationFrame(cap),{passive:true});requestAnimationFrame(cap)}
   than.querySelector(".bg-tim").addEventListener("input",e=>{const q=e.target.value.trim();let c=0;for(const tb of than.querySelectorAll("tbody")){let n=0;for(const r of tb.querySelectorAll("[data-n]")){const ok=!q||qMatch(r.dataset.n,qTerm(q));r.hidden=!ok;n+=ok}tb.hidden=!n;c+=n}than.querySelector(".bg-khong").hidden=c>0})};
-const moBang=k=>{bg={k,b:bg?.b||"iphone"};mn.classList.add("bang");mn.classList.toggle("mua",k==="mua");mn.querySelector(".mn-than").scrollTop=0;veBang()};
+let dmCuon=0;const moBang=k=>{if(!mn.classList.contains("bang"))dmCuon=mn.querySelector(".dm-phai")?.scrollTop||0;bg={k,b:bg?.b||"iphone"};mn.classList.add("bang");mn.classList.toggle("mua",k==="mua");mn.querySelector(".mn-than").scrollTop=0;veBang()};
 const mn=document.createElement("dialog");mn.id="mnDv";mn.setAttribute("aria-labelledby","mnT");
 const NUT3=dong=>`<button type="button" class="ba-gach${dong?" x":""}" aria-label="${dong?"Đóng danh sách dịch vụ":"Mở danh sách dịch vụ"}"><i></i><i></i><i></i></button>`;
 {const t=document.createElement("template");t.innerHTML=NUT3();document.body.append(t.content);document.body.append(mn)}
@@ -392,7 +395,7 @@ const vePhai=(ds=DM())=>{const c=ds.find(c=>c[0]===dmK)||ds[0],p=mn.querySelecto
   p.scrollTop=0;mn.querySelectorAll("[data-dm]").forEach(b=>b.setAttribute("aria-selected",b.dataset.dm===c[0]));p.classList.remove("doi");void p.offsetWidth;p.classList.add("doi")};
 const veMn=cat=>{if(cat)dmK=cat;const ds=DM();if(!ds.some(c=>c[0]===dmK))dmK="noi";
   bg=null;mn.classList.remove("bang","mua");
-  mn.innerHTML=`<header><button type="button" class="mn-lui" data-go="lui" aria-label="Quay lại danh mục"><i></i></button><h2 id="mnT">Danh mục</h2>${NUT3(1)}</header><div class="mn-than dm" tabindex="-1" autofocus>
+  mn.innerHTML=`<header><button type="button" class="mn-lui" data-go="lui" aria-label="Quay lại danh mục"><i></i><span>Quay lại</span></button><h2 id="mnT">Danh mục</h2>${NUT3(1)}</header><div class="mn-than dm" tabindex="-1" autofocus>
    <div class="dm-trai" role="tablist" aria-label="Nhóm danh mục">${ds.map(c=>`<button type="button" role="tab" data-dm="${c[0]}" aria-selected="${c[0]===dmK}">${c[1]}</button>`).join("")}</div><div class="dm-phai" role="tabpanel"></div></div>
    <div class="bg-nhan"><p>Giá trong bảng chỉ là tham khảo. Nhắn tình trạng máy và vài ảnh để có giá chính xác nhất.</p><a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Nhắn tin hỏi giá chính xác nhất</a></div>`;
   vePhai(ds)};
@@ -425,7 +428,8 @@ mc.addEventListener("click",e=>{if(e.target===mc||e.target.closest(".mc-x"))retu
  dongMc();if(k==="moi"||k==="sao"){moTrang(k==="moi"?"moi":"99");return}
  dongTrang();setTimeout(()=>{if(k==="nha"){setMode("sua");toi("gs")}else if(k==="thu")setMode("mua",true);else toi(k==="bh"?"quy-trinh":"lien-he");window.__datTab?.()},60)});
 nutMn.setAttribute("aria-label","Mở menu");nutMn.addEventListener("click",()=>{if(mn.open)mn.close();mc.showModal()});
-mn.addEventListener("cancel",e=>{e.preventDefault();dongMn()});
+const luiDm=()=>{veMn();const t=mn.querySelector(".mn-than"),p=mn.querySelector(".dm-phai");t?.classList.add("ve");if(p)requestAnimationFrame(()=>{p.scrollTop=dmCuon})};
+mn.addEventListener("cancel",e=>{e.preventDefault();if(mn.classList.contains("bang"))return luiDm();dongMn()});
 mn.addEventListener("close",()=>{mn.classList.remove("dong");if(!om.open&&!el.classList.contains("co-trang"))el.classList.remove("co-o")});
 /* mở đúng món của máy đã chọn; máy chưa có hình bung thì tới phần chọn loại */
 const moDv=(d,tu=null)=>{CHO=null;nhacCho();const[,s,g,re]=d;setMode("sua");
@@ -442,7 +446,7 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
   if(b.dataset.mua||b.dataset.muah){const{mua,muah}=b.dataset;await dongMn();return moTrang(mua,muah)}
   if(b.dataset.banh){const h=b.dataset.banh;await dongMn();dongTrang();setMode("mua",true);return setTimeout(()=>document.querySelector(`#tmB [data-b="${h}"]`)?.click(),140)}
   if(b.dataset.bg){if(b.dataset.bgb)bg={b:b.dataset.bgb};return moBang(b.dataset.bg)}if(b.dataset.bh){bg.b=b.dataset.bh;return veBang()}
-  if(go==="lui")return veMn();
+  if(go==="lui")return luiDm();
   if(go==="nha"){await dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);return scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
   if(dv){const[i,j]=dv.split(","),d=DV[i][1][j],r=b.querySelector("img")?.getBoundingClientRect();b.classList.add("chon");dongTrang();
     CHO=d;await dongMn();setMode("sua");nhacCho();return glide($("s2"),-70)}
