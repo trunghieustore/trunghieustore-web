@@ -606,3 +606,23 @@ html.an-dau:not(.co-o) .fabs.thanh:not(.co-lh),html.tm2-an .fabs.thanh:not(.co-l
 
 .band.bam .track>span{cursor:pointer;-webkit-tap-highlight-color:transparent}.band.bam .track>span:active{opacity:.6}
 .tm2-hang button[data-th="khac"] .tm2-lg{display:none}
+
+/* nút quay lại nổi ở trang Mua máy */
+.tm2-luinoi{position:fixed;z-index:5;left:max(10px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 10px);width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:#0b0b0dE6;color:#fff;box-shadow:0 6px 18px -6px #0008;
+ transform:translateY(-70px);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.4,.5,1),opacity .3s}
+html.tm2-an .tm2-luinoi{transform:none;opacity:1;pointer-events:auto}.tm2-luinoi:active{transform:scale(.9)!important}
+/* trang chủ: chỉ còn 2 trang riêng, bỏ hai nút Tôi cần sửa / Tôi muốn bán */
+#modeSw{display:none}body.mua #suaDau{display:none}.sua-dau{margin-top:6px}
+/* vuốt ngang đổi trang */
+@keyframes vtL{from{transform:translateX(42px);opacity:.3}to{transform:none;opacity:1}}@keyframes vtR{from{transform:translateX(-42px);opacity:.3}to{transform:none;opacity:1}}
+html.vt-l body>main,html.vt-l #trangMua{animation:vtL .42s cubic-bezier(.25,1,.4,1)}html.vt-r body>main,html.vt-r #trangMua{animation:vtR .42s cubic-bezier(.25,1,.4,1)}
+@media (prefers-reduced-motion:reduce){html.vt-l body>main,html.vt-r body>main,html.vt-l #trangMua,html.vt-r #trangMua{animation:none}}
+/* trang chủ: phần Mua máy */
+.nha-mua{max-width:1100px;margin:3.2rem auto 0;padding:0 16px}
+.nm-e{display:inline-block;font:800 .72rem var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:#2f7bff}
+.nha-mua h2{margin:.2rem 0 .3rem;font-size:clamp(1.5rem,5vw,2.2rem)}.nha-mua h2 span{color:#2f7bff}.nha-mua p{margin:0;color:var(--muted);font-size:.92rem}
+.nm-ds{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 10px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}.nm-ds::-webkit-scrollbar{display:none}
+.nm-ds .tm2-may{flex:0 0 46%;max-width:220px;scroll-snap-align:start}
+.nm-nut{display:flex;gap:8px;flex-wrap:wrap}.nm-nut button{border:0;border-radius:99px;background:#2f7bff;color:#fff;font:700 .9rem var(--f-body);padding:10px 16px;cursor:pointer}.nm-nut button+button{background:#e8f0ff;color:#1f5fd6}
+.nm-ban{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin-top:14px;text-align:left;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(120deg,#0e7a43,#12a150);color:#fff;cursor:pointer}
+.nm-ban b{font-size:1.05rem}.nm-ban span{font-size:.88rem;opacity:.92}

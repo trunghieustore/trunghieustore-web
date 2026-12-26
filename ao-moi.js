@@ -524,17 +524,23 @@ const doiLoaiK=l=>{const K=KHO(),x=K&&tm2.k!=null?K[tm2.k]:null;tm2.loai=l;if(!x
   tm2.tv={k:tm2.k,l:x.l,n:goc(x.n)===x.n.toLowerCase()?x.n:x.n.split(",")[0]};tm2.k=null;tm2.b=x.b;tm2.q=""};
 const baoTv=()=>tm2.tv&&tm2.k==null?`<div class="tm2-tv"><p>Hiện chưa có <b>${tm2.tv.n}</b> ở mục ${tenLoai(tm2.loai)}. ${KHO().some(y=>y.l===tm2.loai&&y.c.length)?`Các ${tenLoai(tm2.loai).toLowerCase()} khác ở bên dưới.`:""}</p><button type="button" data-tv="1">‹ Quay lại ${tm2.tv.n} ${tenLoai(tm2.tv.l).toLowerCase()}</button></div>`:"";
 const noiTrang=()=>KHO()?(tm2.k!=null?veMayK():baoTv()+veDsK()):(tm2.m?veMay():veDs());
-const veTrang=()=>{tr.innerHTML=`<header class="tm2-dau"><button type="button" class="tm2-ve" data-tg="dong" aria-label="Về trang chủ">‹</button><h1>Mua máy</h1><span class="tm2-logo"><img src="logo-mark.png" alt=""> Trung Hieu Store</span></header>
+const veTrang=()=>{const ln=tr.querySelector(".tm2-luinoi");tr.innerHTML=`<header class="tm2-dau"><button type="button" class="tm2-ve" data-tg="dong" aria-label="Về trang chủ">‹</button><h1>Mua máy</h1><span class="tm2-logo"><img src="logo-mark.png" alt=""> Trung Hieu Store</span></header>
   <div class="tm2-than"><div class="tm2-noibat"><b>Máy mới giá tận kho</b><span>${KHO()?"Máy mới và máy 99% đang có ở tiệm. Giá tận kho cập nhật "+(window.MUA_KHO_NGAY||"")+".":"Máy mới, máy 99% và máy cũ thanh lý. Nhắn Zalo để có giá mới nhất."}</span></div><div class="tm2-loai" role="tablist" aria-label="Loại máy">${LOAI.map(([id,t,mt])=>`<button type="button" role="tab" data-tl="${id}" aria-selected="${id===tm2.loai}"><b>${t}</b><span>${mt}</span></button>`).join("")}</div>
   ${(tm2.m||tm2.k!=null)?"":`<input class="tm2-tim" type="search" placeholder="Tìm máy muốn mua, ví dụ 15 Pro Max" aria-label="Tìm máy muốn mua" autocomplete="off" value="${tm2.q.replace(/"/g,"&quot;")}">`}
-  <div class="tm2-noi">${noiTrang()}</div></div>`};
+  <div class="tm2-noi">${noiTrang()}</div></div>`;if(ln)tr.appendChild(ln)};
 const veNoi=()=>{const n=tr.querySelector(".tm2-noi");if(n)n.innerHTML=noiTrang()};
 const moTrang=(loai,b)=>{if(loai)tm2.loai=loai;if(b){tm2.b=b;tm2.ser=null;tm2.m=null;tm2.q=""}if(b)tm2.k=null;if(!loai&&!b&&tr.hidden){tm2.m=null;tm2.k=null}
   const moi=tr.hidden;tr.hidden=false;veTrang();if(moi){tr.scrollTop=0;el.classList.add("co-o","co-trang")}
   if(location.hash!=="#mua-may"){history.pushState({trang:"mua"},"","#mua-may");trDay=1}window.__datTab?.()};
 const dongTrang=lui=>{if(tr.hidden)return;tr.hidden=true;el.classList.remove("co-trang","tm2-an");if(!om.open&&!mn.open)el.classList.remove("co-o");
   if(!lui&&location.hash==="#mua-may"){if(trDay){trDay=0;history.back()}else history.replaceState(null,"",location.pathname+location.search)}window.__datTab?.()};
-addEventListener("popstate",()=>{if(location.hash==="#mua-may")moTrang();else{trDay=0;dongTrang(1)}});
+/* mở một máy trong trang Mua máy, có ghi lịch sử */
+const moMayK=i=>{const x=KHO()?.[i];if(!x)return;Object.assign(tm2,{loai:x.l,k:i,b:x.b,ser:x.s,mau:0,gb:0,pb:0,tv:null});moTrang(x.l);
+  if(history.state?.may!==i)history.pushState({trang:"mua",may:i},"","#mua-may");tr.scrollTo({top:0})};
+addEventListener("popstate",()=>{if(location.hash==="#mua-may"){const m=history.state?.may;if(m!=null&&KHO()?.[m]){if(tm2.k!==m){Object.assign(tm2,{loai:KHO()[m].l,k:m,b:KHO()[m].b,mau:0,gb:0,pb:0,tv:null});if(!tr.hidden){veTrang();tr.scrollTo({top:0})}}}else if(tm2.k!=null){tm2.k=null;if(!tr.hidden){veTrang();tr.scrollTo({top:0})}}moTrang()}else{trDay=0;dongTrang(1)}});
+/* nút quay lại nổi: hiện khi thanh trên cùng đã ẩn lúc lướt */
+{const b=document.createElement("button");b.type="button";b.className="tm2-luinoi";b.setAttribute("aria-label","Quay lại");b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+ tr.appendChild(b);b.addEventListener("click",e=>{e.stopPropagation();if(tm2.k!=null||tm2.m){if(history.state?.may!=null)return history.back();tm2.k=null;tm2.m=null;veTrang();tr.scrollTo({top:0})}else dongTrang()})}
 /* trang Mua máy: lướt xuống ẩn thanh logo trên đầu, lướt lên hiện lại */
 {let y0=0,don=0,tk=0;tr.addEventListener("scroll",()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const y=tr.scrollTop,d=y-y0;y0=y;
   if(y<80){don=0;el.classList.remove("tm2-an");return}if(d&&Math.sign(d)!==Math.sign(don))don=0;don+=d;
@@ -543,7 +549,7 @@ if(location.hash==="#mua-may")setTimeout(()=>moTrang(),0);
 tr.addEventListener("input",e=>{if(!e.target.matches(".tm2-tim"))return;tm2.q=e.target.value.trim();veNoi()});
 tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.tg==="dong")return dongTrang();
-  if(d.tg==="ds"){tm2.m=null;tm2.k=null;veTrang();return tr.scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
+  if(d.tg==="ds"){if(history.state?.may!=null)return history.back();tm2.m=null;tm2.k=null;veTrang();return tr.scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
   if(d.tl){const xem=tm2.k!=null;if(KHO())doiLoaiK(d.tl);else{tm2.loai=d.tl;tm2.k=null}const y=tr.scrollTop;veTrang();tr.scrollTop=xem&&tm2.k!=null?y:Math.min(y,tr.querySelector(".tm2-tv")?.offsetTop-80||y);return}
   if(d.tv&&tm2.tv){tm2.loai=tm2.tv.l;tm2.k=tm2.tv.k;tm2.tv=null;veTrang();return}
   if(d.th){tm2.tv=null;tm2.b=d.th;tm2.ser=null;tm2.q="";const i=tr.querySelector(".tm2-tim");if(i)i.value="";return veNoi()}
@@ -551,7 +557,7 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(d.may){const f=timMay(d.may);if(!f)return;Object.assign(tm2,{b:f.b,ser:f.ser,m:f.m,mau:0,gb:0});veTrang();return tr.scrollTo({top:0})}
   if(d.tgb){tm2.gb=+d.tgb;tm2.pb=0;return veNoi()}
   if(d.tpb){tm2.pb=+d.tpb;return veNoi()}
-  if(d.mk){const x=KHO()?.[+d.mk];if(!x)return;Object.assign(tm2,{k:+d.mk,b:x.b,ser:x.s,mau:0,gb:0,pb:0,tv:null});veTrang();return tr.scrollTo({top:0})}
+  if(d.mk){const x=KHO()?.[+d.mk];if(!x)return;moMayK(+d.mk);return}
   if(d.tm){tm2.mau=+d.tm;return veNoi()}
   if(d.go==="cu"){dongTrang();return setTimeout(()=>setMode("mua",true),60)}});
 
@@ -595,3 +601,29 @@ luot();
   if(!g.classList.contains("pin")){don=0;dat(false);return}
   if(d&&Math.sign(d)!==Math.sign(don))don=0;don+=d;if(don>18)dat(true);else if(don<-14)dat(false)};
  addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(up)},{passive:true})})();
+
+/* ===== Trang chủ: phần Mua máy giá tận kho chen ngay sau phần sửa (sau 2 dải chữ chạy), rồi tới phần Bán máy cũ ===== */
+(()=>{const mc=document.querySelector(".band.b2");if(!mc||!KHO())return;const K=KHO(),thu=["iphone","samsung","oppo","xiaomi","vivo","realme","ipad","tablet"],chon=[];
+ const gia=x=>Math.max(...x.c.map(c=>c[2]));
+ for(const b of thu){const l=K.map((x,i)=>[x,i]).filter(([x])=>x.l==="moi"&&x.b===b&&x.c.length&&mauK(x)[0]).sort((a,c)=>gia(c[0])-gia(a[0])).slice(0,b==="iphone"?3:2);chon.push(...l.map(z=>z[1]))}
+ const n99=K.filter(x=>x.l==="99"&&x.c.length).length,sec=document.createElement("section");sec.className="nha-mua";sec.id="nhaMua";
+ sec.innerHTML=`<div class="nm-dau"><div><span class="nm-e">Mua máy</span><h2>Máy mới <span>giá tận kho</span></h2><p>Giá cập nhật ${window.MUA_KHO_NGAY||""}. Bấm máy để xem màu, dung lượng, thông số.</p></div></div>
+  <div class="nm-ds">${chon.map(i=>oMayK(i)).join("")}</div>
+  <div class="nm-nut"><button type="button" data-nm="moi">Xem tất cả máy mới ›</button>${n99?`<button type="button" data-nm="99">Máy 99% đẹp như mới ›</button>`:""}</div>
+  <button type="button" class="nm-ban" data-nm="ban"><b>Bán máy cũ, thu xác máy hư</b><span>Máy còn dùng hay đã hư vỡ đều thu. Xem giá thu ›</span></button>`;
+ mc.after(sec);
+ sec.addEventListener("click",e=>{const m=e.target.closest("[data-mk]");if(m)return moMayK(+m.dataset.mk);const b=e.target.closest("[data-nm]");if(!b)return;const k=b.dataset.nm;
+  if(k==="ban")return setMode("mua",true);moTrang(k)})})();
+
+/* ===== Trang chủ: tách riêng Sửa chữa và Thu mua; vuốt ngang để đổi trang theo thanh dưới: Trang chủ ⇄ Dịch vụ ⇄ Bán máy (thu mua) ⇄ Giá tận kho ===== */
+(()=>{const ms=document.getElementById("modeSw");if(ms){const h=document.createElement("div");h.className="sec-head sua-dau";h.id="suaDau";h.innerHTML='<div class="eyebrow">Sửa chữa</div><h2>Báo giá <span>sửa máy</span></h2><p>Chọn hãng, đời máy và lỗi cần sửa để xem giá.</p>';ms.after(h)}
+ const nav=document.querySelector("nav.thanh");if(!nav)return;const T=["nha","dv","ban","mua"];
+ const hien=()=>{const o=nav.querySelector("[data-tb].on");return o?.dataset.tb||"nha"};
+ const keo=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches?.("input,textarea,select,.kmx,.nm-ds,.tm2-anh,.tm2-mau,.tm2-chip,.chips,table"))return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+4)return true}return false};
+ let x0=0,y0=0,t0=0,bo=1;
+ const bat=e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();bo=e.touches.length>1||keo(e.target)||document.querySelector("dialog[open]")||x0<16||x0>innerWidth-16};
+ const tha=e=>{if(bo)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6||Date.now()-t0>700)return;
+  if(!tr.hidden&&(tm2.k!=null||tm2.m))return;const i=T.indexOf(hien()),j=i+(dx<0?1:-1);if(j<0||j>=T.length)return;
+  el.classList.remove("vt-l","vt-r");void el.offsetWidth;el.classList.add(dx<0?"vt-l":"vt-r");setTimeout(()=>el.classList.remove("vt-l","vt-r"),500);
+  nav.querySelector(`[data-tb="${T[j]}"]`)?.click()};
+ document.addEventListener("touchstart",bat,{passive:true});document.addEventListener("touchend",tha,{passive:true})})();
