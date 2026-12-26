@@ -661,7 +661,7 @@ luot();
  const ap=()=>{if(img)img.style.transform=z>1.01?`translate(${tx}px,${ty}px) scale(${z})`:"";ds.classList.toggle("zoom",z>1.01)};
  const moXem=i=>{const A=anhCua();document.title="DBG moXem "+A.length+" k="+tm2.k;if(!A.length)return;N=A.length;z=1;tx=ty=0;img=null;ds.innerHTML=A.map(([s,a])=>`<div class="xa-o"><img src="${s}" alt="${a}" draggable="false"></div>`).join("");
   xv.hidden=false;el.classList.add("xa-mo");requestAnimationFrame(()=>{ds.scrollLeft=i*ds.clientWidth;soDem()});history.pushState({...(history.state||{}),xem:1},"")};
- const dongXem=lui=>{if(xv.hidden)return;xv.hidden=true;el.classList.remove("xa-mo");ds.innerHTML="";img=null;if(!lui&&history.state?.xem)history.back()};
+ const dongXem=lui=>{if(xv.hidden)return;document.title="DBG dong "+lui+" "+(new Error().stack||"").split("\n").slice(1,4).map(x=>x.trim().replace(/https?:\/\/[^/]+\//,"").slice(0,60)).join(" < ");xv.hidden=true;el.classList.remove("xa-mo");ds.innerHTML="";img=null;if(!lui&&history.state?.xem)history.back()};
  ds.addEventListener("scroll",()=>requestAnimationFrame(soDem),{passive:true});
  xv.querySelector(".xa-dong").onclick=()=>dongXem();addEventListener("popstate",()=>dongXem(true));addEventListener("keydown",e=>{if(e.key==="Escape")dongXem()});
  tr.addEventListener("click",e=>{document.title="DBG click "+e.target.tagName;const im=e.target.closest(".tm2-anh img");if(!im)return;const f=im.closest(".tm2-anh");moXem(Math.max(0,[...f.querySelectorAll("img")].indexOf(im)))});
