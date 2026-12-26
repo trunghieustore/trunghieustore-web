@@ -405,7 +405,7 @@ const dangMo=()=>document.querySelector("dialog[open]");
 document.addEventListener("touchstart",e=>{chamY=e.touches[0].clientY;chamX=e.touches[0].clientX},{passive:true});
 document.addEventListener("touchmove",e=>{if(!dangMo()||e.touches.length>1)return;const t=e.touches[0];if(e.cancelable&&!cuonDuoc(e.target,t.clientY-chamY,t.clientX-chamX))e.preventDefault()},{passive:false});
 document.addEventListener("wheel",e=>{if(dangMo()&&!cuonDuoc(e.target,-e.deltaY,-e.deltaX))e.preventDefault()},{passive:false});
-const moMn=(cat,tu)=>{{const f=document.querySelector(".fabs.thanh");el.style.setProperty("--thH",(f&&f.offsetParent!==null&&innerWidth<=760?Math.round(innerHeight-f.getBoundingClientRect().top):0)+"px")}veMn(cat||"noi");mn.classList.remove("dong");mn.style.removeProperty("--ox");mn.style.removeProperty("--oy");mn.showModal();el.classList.add("co-o");
+const moMn=(cat,tu)=>{{const f=document.querySelector(".fabs.thanh");el.style.setProperty("--thH",(f&&getComputedStyle(f).display!=="none"&&innerWidth<=760?f.offsetHeight:0)+"px")}veMn(cat||"noi");mn.classList.remove("dong");mn.style.removeProperty("--ox");mn.style.removeProperty("--oy");mn.showModal();el.classList.add("co-o");
   if(tu){const r=tu.getBoundingClientRect(),d=mn.getBoundingClientRect();mn.style.setProperty("--ox",Math.round(r.left+r.width/2-d.left)+"px");mn.style.setProperty("--oy",Math.round(r.top+r.height/2-d.top)+"px")}};
 const dongMn=()=>new Promise(r=>{if(!mn.open)return r();if(!motionOK){mn.close();return r()}mn.classList.add("dong");setTimeout(()=>{mn.close();r()},300)});
 nutMn.addEventListener("click",()=>moMn("noi"));
