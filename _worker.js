@@ -256,19 +256,22 @@ async function qtInit(db, ns) {
 async function state(env, ns, fresh) {
   const c = C[ns];
   if (!fresh && c && Date.now() - c.at < 20e3) return c;
-  if (!env.DB) return { gia: {}, web: {}, anh: {}, at: Date.now() };
+  if (!env.DB) return { gia: {}, web: {}, anh: {}, mm: {}, at: Date.now() };
   await qtInit(env.DB, ns);
-  const [g, w, a] = (await env.DB.batch([
+  const [g, w, a, m] = (await env.DB.batch([
     env.DB.prepare(`SELECT k, v FROM gia${ns}`),
     env.DB.prepare(`SELECT v FROM cfg${ns} WHERE k='web'`),
     env.DB.prepare(`SELECT k, ts FROM anh${ns}`),
+    env.DB.prepare(`SELECT v FROM cfg${ns} WHERE k='muamay'`),
   ])).map((r) => r.results);
+  let mm = {};
+  try { mm = JSON.parse(m[0]?.v || '{}') || {}; } catch {}
   const gia = {}, anh = {};
   for (const r of g) gia[r.k] = r.v;
   for (const r of a) anh[r.k] = r.ts;
   let web = {};
   try { web = JSON.parse(w[0]?.v || '{}') || {}; } catch {}
-  return (C[ns] = { gia, web, anh, at: Date.now() });
+  return (C[ns] = { gia, web, anh, mm, at: Date.now() });
 }
 async function pwOk(env, ns, pw) {
   if (!pw || pw.length > 100) return false;
@@ -284,13 +287,13 @@ async function api(request, env, ns) {
   if (!env.DB) return J({ ok: false, err: 'Chưa nối kho dữ liệu (biến DB).' }, 500);
   await qtInit(env.DB, ns);
   const db = env.DB;
-  if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, thu: !!ns }); }
+  if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, mm: s.mm, thu: !!ns }); }
   if (request.method !== 'POST') return J({ ok: false }, 405);
   let b;
   try { b = JSON.parse((await request.text()).slice(0, 3e6)); } catch { return J({ ok: false, err: 'Dữ liệu lỗi' }, 400); }
   if (!(await pwOk(env, ns, b.pw))) { await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
   const now = Date.now(), log = (k, cu, moi) => db.prepare(`INSERT INTO gia_ls${ns}(ts,k,cu,moi) VALUES(?,?,?,?)`).bind(now, k, String(cu).slice(0, 300), String(moi).slice(0, 300));
-  const done = async () => { delete C[ns]; const s = await state(env, ns, true); return J({ ok: true, gia: s.gia, web: s.web, anh: s.anh }); };
+  const done = async () => { delete C[ns]; const s = await state(env, ns, true); return J({ ok: true, gia: s.gia, web: s.web, anh: s.anh, mm: s.mm }); };
   if (b.act === 'login') return J({ ok: true });
   if (b.act === 'pw') {
     const n = String(b.moi || '');
@@ -310,6 +313,24 @@ async function api(request, env, ns) {
     const old = (await state(env, ns, true)).web;
     await db.batch([db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('web',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(s), db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES(?,?)`).bind('web@' + now, JSON.stringify(old)), log('web', 'sửa trang', b.ghi || 'lưu')]);
     return done();
+  }
+  if (b.act === 'mm') {
+    // trang Mua máy: giá bán sửa theo máy, máy ẩn, máy 99% và thanh lý chủ tiệm đăng
+    const mm = { gia: b.mm?.gia || {}, an: b.mm?.an || {}, may: Array.isArray(b.mm?.may) ? b.mm.may.slice(0, 500) : [] };
+    const s = JSON.stringify(mm);
+    if (s.length > 600000) return J({ ok: false, err: 'Dữ liệu quá lớn' }, 400);
+    await db.batch([db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('muamay',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(s), log('muamay', 'mua máy', S(b.ghi || 'lưu', 200))]);
+    return done();
+  }
+  if (b.act === 'mm-bac') {
+    // bậc tiền lời: chỉ lưu trong kho, không đưa ra trang khách
+    if (Array.isArray(b.bac)) {
+      const bac = b.bac.slice(0, 10).map((x) => [Math.max(0, Math.min(1e6, +x[0] || 0)), Math.max(0, Math.min(1e5, +x[1] || 0))]);
+      await db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('muamay_bac',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(JSON.stringify(bac)).run();
+    }
+    let bac = null;
+    try { bac = JSON.parse((await db.prepare(`SELECT v FROM cfg${ns} WHERE k='muamay_bac'`).first())?.v || 'null'); } catch {}
+    return J({ ok: true, bac });
   }
   if (b.act === 'nhap') {
     // bản nháp để xem trước & so sánh (chưa lên web thật): {gia, web}
@@ -447,7 +468,7 @@ async function servePage(request, env, ns, url) {
   const home = url.pathname === '/' || url.pathname === '/index.html';
   if (!home) return new Response(text, { status: res.status, headers: hd });
   const jj = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
-  const js = `${jj(s.gia)};window.WEB_TEN=${jj(tenOf(w))};window.WEB_ANH_THEM=${jj(anhThemOf(w))};window.WEB_TG=${jj(tgOf(w))}`;
+  const js = `${jj(s.gia)};window.MUA_SUA=${jj(s.mm || {})};window.WEB_TEN=${jj(tenOf(w))};window.WEB_ANH_THEM=${jj(anhThemOf(w))};window.WEB_TG=${jj(tgOf(w))}`;
   let rw = new HTMLRewriter().on('head', { element(e) {
     e.prepend(`<script>window.GIA_SUA=${js}</script>`, { html: true });
     e.append(`<style id="qt-css">${cssOf(w).replace(/<\//g, '<\\/')}</style>`, { html: true });
