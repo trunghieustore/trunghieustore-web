@@ -214,10 +214,13 @@ const STATS_CSS = `
 .tk .pw ul{list-style:none;margin:0;padding:0;flex:1;min-width:0;font-size:13px}.tk .pw li{display:flex;gap:6px;align-items:center;padding:3px 0;border:0}.tk .pw li i{flex:none;width:10px;height:10px;border-radius:3px}.tk .pw li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk .pw li b{font-size:13px}.tk .pw li small{color:var(--mu);min-width:24px;text-align:right}
 `;
 
-async function stats(url, env) {
+async function stats(url, env, request) {
   const k = url.searchParams.get('k') || '';
-  if ((await sha(k)) !== KEY_HASH) return html(page('Thống kê', '<p class="note">Link không đúng. Dùng đúng link thống kê tiệm đã được gửi.</p>'), 403);
   if (!env.DB) return html(page('Thống kê', '<p class="note">Chưa nối kho dữ liệu (biến DB) trong Cloudflare Pages.</p>'));
+  await qtInit(env.DB, '');
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  if (await saiDoc(env.DB, '', ip)) return html(page('Thống kê', '<p class="note">Thử sai nhiều lần, tạm khóa. Thử lại sau.</p>'), 429);
+  if (!sameStr(await sha(k), KEY_HASH)) { await saiGhi(env.DB, '', ip); return html(page('Thống kê', '<p class="note">Link không đúng. Dùng đúng link thống kê tiệm đã được gửi.</p>'), 403); }
   const n = [1, 7, 30, 90].includes(+url.searchParams.get('n')) ? +url.searchParams.get('n') : 7;
   const body = statsBody(await statsData(env.DB, n), n, (v) => `?k=${esc(k)}&n=${v}`) + '<script>try{localStorage.setItem("thno","1")}catch(e){}</script>';
   return html(page('Thống kê khách – TrungHieuStore', body));
@@ -250,6 +253,7 @@ async function qtInit(db, ns) {
     db.prepare(`CREATE TABLE IF NOT EXISTS gia_ls${ns}(id INTEGER PRIMARY KEY, ts INTEGER, k TEXT, cu TEXT, moi TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS cfg${ns}(k TEXT PRIMARY KEY, v TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS anh${ns}(k TEXT PRIMARY KEY, mime TEXT, data BLOB, ts INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS qt_sai${ns}(ip TEXT PRIMARY KEY, n INTEGER, ts INTEGER)`),
   ]);
   qtReady[ns] = true;
 }
@@ -273,14 +277,71 @@ async function state(env, ns, fresh) {
   try { web = JSON.parse(w[0]?.v || '{}') || {}; } catch {}
   return (C[ns] = { gia, web, anh, mm, at: Date.now() });
 }
-async function pwOk(env, ns, pw) {
-  if (!pw || pw.length > 100) return false;
-  const h = await sha('apple49:' + pw), h0 = await sha(pw);
-  let saved = null;
-  try { saved = (await env.DB.prepare(`SELECT v FROM cfg${ns} WHERE k='pw'`).first())?.v; } catch {}
-  return saved ? h === saved : h0 === PW_HASH;
+// ----- Đăng nhập quản trị -----
+// Mật khẩu mới lưu kiểu PBKDF2 có muối ngẫu nhiên (p2$...). Kiểu cũ (SHA-256) vẫn nhận, đăng nhập đúng là tự đổi sang kiểu mới.
+// Đăng nhập xong máy chủ cấp cookie phiên (HttpOnly, 30 ngày), trình duyệt không giữ mật khẩu nữa.
+// Sai mật khẩu: 1 máy sai 5 lần trong 15 phút thì khóa 15 phút; cả web sai 100 lần trong 1 giờ thì tạm khóa đăng nhập bằng mật khẩu 1 giờ (máy đã đăng nhập sẵn vẫn dùng được).
+const enc = new TextEncoder();
+const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const sameStr = (a, b) => { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0); return d === 0; };
+const P2_IT = 100000;
+async function p2(pw, salt, it) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: it }, k, 256));
 }
-const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+async function p2Tao(pw) { const salt = crypto.getRandomValues(new Uint8Array(16)); return `p2$${P2_IT}$${b64u(salt)}$${b64u(await p2(pw, salt, P2_IT))}`; }
+async function cfgGet(db, ns, k) { try { return (await db.prepare(`SELECT v FROM cfg${ns} WHERE k='${k}'`).first())?.v ?? null; } catch { return null; } }
+const cfgSet = (db, ns, k, v) => db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('${k}',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(v);
+async function pwOk(env, ns, pw) {
+  if (typeof pw !== 'string' || !pw || pw.length > 100) return false;
+  const saved = await cfgGet(env.DB, ns, 'pw');
+  if (saved && saved.startsWith('p2$')) {
+    const [, it, salt, h] = saved.split('$');
+    try { return sameStr(b64u(await p2(pw, unb64u(salt), Math.min(+it, P2_IT))), h); } catch { return false; }
+  }
+  const ok = saved ? sameStr(await sha('apple49:' + pw), saved) : sameStr(await sha(pw), PW_HASH);
+  if (ok) { try { await cfgSet(env.DB, ns, 'pw', await p2Tao(pw)).run(); } catch {} } // đổi sang kiểu lưu mới
+  return ok;
+}
+// cookie phiên: hạn.chữ-ký (HMAC bằng khóa ngẫu nhiên lưu trong kho, đổi mật khẩu là đổi khóa nên mọi phiên cũ hết hiệu lực)
+const PHIEN_NGAY = 30;
+async function phienKey(db, ns, moi) {
+  let k = moi ? null : await cfgGet(db, ns, 'phien');
+  if (!k) { k = b64u(crypto.getRandomValues(new Uint8Array(32))); await cfgSet(db, ns, 'phien', k).run(); }
+  return crypto.subtle.importKey('raw', unb64u(k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+}
+async function kyPhien(key, het) { return b64u(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode('qt|' + het)))); }
+async function taoPhien(db, ns, moi) {
+  const het = Date.now() + PHIEN_NGAY * 864e5;
+  const v = `${het}.${await kyPhien(await phienKey(db, ns, moi), het)}`;
+  return `qt=${v}; Path=/api/gia; Max-Age=${PHIEN_NGAY * 86400}; HttpOnly; Secure; SameSite=Strict`;
+}
+const XOA_PHIEN = 'qt=; Path=/api/gia; Max-Age=0; HttpOnly; Secure; SameSite=Strict';
+async function phienOk(request, db, ns) {
+  const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)qt=(\d{13})\.([A-Za-z0-9_-]{43})(?:;|$)/);
+  if (!m || +m[1] < Date.now()) return false;
+  if (!(await cfgGet(db, ns, 'phien'))) return false;
+  return sameStr(await kyPhien(await phienKey(db, ns), m[1]), m[2]);
+}
+// đếm lần sai
+const SAI = { may: [5, 15 * 60e3], tong: [100, 60 * 60e3] };
+async function saiDoc(db, ns, ip) {
+  try {
+    const r = (await db.prepare(`SELECT ip, n, ts FROM qt_sai${ns} WHERE ip IN (?, '*')`).bind(ip).all()).results || [];
+    const now = Date.now();
+    for (const x of r) {
+      const [lim, w] = x.ip === '*' ? SAI.tong : SAI.may;
+      if (x.n >= lim && now - x.ts < w) return Math.ceil((w - (now - x.ts)) / 60e3);
+    }
+  } catch {}
+  return 0;
+}
+async function saiGhi(db, ns, ip) {
+  const now = Date.now(), up = (key, w) => db.prepare(`INSERT INTO qt_sai${ns}(ip,n,ts) VALUES(?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN ?-ts>${w} THEN 1 ELSE n+1 END, ts=?`).bind(key, now, now, now);
+  try { await db.batch([up(ip, SAI.may[1]), up('*', SAI.tong[1]), db.prepare(`DELETE FROM qt_sai${ns} WHERE ts<?`).bind(now - 864e5)]); } catch {}
+}
+const J = (o, status = 200, ck) => { const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); if (ck) h.append('set-cookie', ck); return new Response(JSON.stringify(o), { status, headers: h }); };
 const KEY_OK = /^(s\|[^|]{1,80}\|[a-z]{2,8}\|[^|]{1,120}|t\|[^|]{1,80}(\|[a-z0-9]{1,3})?|f\|[a-z0-9]{1,4}\|[01])$/;
 const ANH_OK = /^(ph|img|u)\/[A-Za-z0-9._-]{1,120}\.(webp|png|jpe?g)$/;
 async function api(request, env, ns) {
@@ -289,17 +350,37 @@ async function api(request, env, ns) {
   const db = env.DB;
   if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, mm: s.mm, thu: !!ns }); }
   if (request.method !== 'POST') return J({ ok: false }, 405);
+  // chỉ nhận lệnh gửi từ chính trang của web (chặn trang lạ gửi lệnh thay)
+  const og = request.headers.get('origin');
+  if (og && og !== new URL(request.url).origin) return J({ ok: false, err: 'Không được phép' }, 403);
+  if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return J({ ok: false, err: 'Dữ liệu lỗi' }, 415);
   let b;
   try { b = JSON.parse((await request.text()).slice(0, 3e6)); } catch { return J({ ok: false, err: 'Dữ liệu lỗi' }, 400); }
-  if (!(await pwOk(env, ns, b.pw))) { await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+  if (!b || typeof b !== 'object') return J({ ok: false, err: 'Dữ liệu lỗi' }, 400);
+  if (b.act === 'logout') return J({ ok: true }, 200, XOA_PHIEN);
+  let ck = null;
+  if (!(await phienOk(request, db, ns))) {
+    if (!b.pw) return J({ ok: false, err: 'Cần đăng nhập' }, 403);
+    const ip = request.headers.get('cf-connecting-ip') || 'x';
+    const phut = await saiDoc(db, ns, ip);
+    if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429);
+    if (!(await pwOk(env, ns, b.pw))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+    try { await db.prepare(`DELETE FROM qt_sai${ns} WHERE ip=?`).bind(ip).run(); } catch {}
+    ck = await taoPhien(db, ns);
+  }
+  const res = await apiLam(b, env, ns, db);
+  if (ck && !res.headers.has('set-cookie')) res.headers.append('set-cookie', ck);
+  return res;
+}
+async function apiLam(b, env, ns, db) {
   const now = Date.now(), log = (k, cu, moi) => db.prepare(`INSERT INTO gia_ls${ns}(ts,k,cu,moi) VALUES(?,?,?,?)`).bind(now, k, String(cu).slice(0, 300), String(moi).slice(0, 300));
   const done = async () => { delete C[ns]; const s = await state(env, ns, true); return J({ ok: true, gia: s.gia, web: s.web, anh: s.anh, mm: s.mm }); };
   if (b.act === 'login') return J({ ok: true });
   if (b.act === 'pw') {
     const n = String(b.moi || '');
-    if (n.length < 6 || n.length > 60) return J({ ok: false, err: 'Mật khẩu mới phải từ 6 ký tự' }, 400);
-    await db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('pw',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(await sha('apple49:' + n)).run();
-    return J({ ok: true });
+    if (n.length < 8 || n.length > 60) return J({ ok: false, err: 'Mật khẩu mới phải từ 8 ký tự' }, 400);
+    await cfgSet(db, ns, 'pw', await p2Tao(n)).run();
+    return J({ ok: true }, 200, await taoPhien(db, ns, true)); // đổi khóa phiên: máy khác đang đăng nhập phải đăng nhập lại
   }
   if (b.act === 'thong-ke') {
     const n = [1, 7, 30, 90].includes(+b.n) ? +b.n : 7;
@@ -522,13 +603,39 @@ function fakeDB() {
   return { prepare: st, async batch(l) { const out = []; for (const x of l) out.push({ results: await x._r() }); return out; } };
 }
 
+// Lớp bảo vệ trình duyệt: chỉ cho chạy mã của chính web (chặn mã lạ chèn quảng cáo tải từ ngoài), không cho trang lạ nhúng web vào khung, v.v.
+// Trang quản trị (và trang chủ mở trong khung của trang quản trị, ?qt=1) cần thêm 'unsafe-eval' vì đọc bảng giá bằng eval.
+function cspOf(url) {
+  const qt = url.pathname.startsWith('/quan-tri') || url.searchParams.get('qt') === '1';
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${qt ? " 'unsafe-eval'" : ''} https://static.cloudflareinsights.com`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' data: blob: https:",
+    "connect-src 'self' https://cloudflareinsights.com",
+    "worker-src 'self' blob:",
+    "frame-src 'self'",
+    "frame-ancestors 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    'upgrade-insecure-requests',
+  ].join('; ');
+}
 // Khách vào bằng http:// thì chuyển sang https:// để trình duyệt hiện ổ khóa (không còn dấu chấm than "không an toàn")
 export default {
   async fetch(request, env, ctx) {
     const res = await handle(request, env, ctx);
-    if (new URL(request.url).protocol !== 'https:') return res;
+    const url = new URL(request.url);
     const hd = new Headers(res.headers);
-    hd.set('strict-transport-security', 'max-age=31536000');
+    if (url.protocol === 'https:') hd.set('strict-transport-security', 'max-age=31536000');
+    hd.set('x-content-type-options', 'nosniff');
+    hd.set('x-frame-options', 'SAMEORIGIN');
+    hd.set('referrer-policy', 'strict-origin-when-cross-origin');
+    hd.set('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+    if ((hd.get('content-type') || '').includes('text/html')) hd.set('content-security-policy', cspOf(url));
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: hd });
   },
 };
@@ -560,7 +667,7 @@ async function handle(request, env, ctx) {
       return new Response(null, { status: 204 });
     }
     if (url.pathname === '/thong-ke' || url.pathname === '/thong-ke/') {
-      try { return await stats(url, env); } catch (e) { return html(page('Thống kê', `<p class="note">Lỗi đọc dữ liệu: ${esc(e.message)}</p>`), 500); }
+      try { return await stats(url, env, request); } catch (e) { return html(page('Thống kê', `<p class="note">Lỗi đọc dữ liệu: ${esc(e.message)}</p>`), 500); }
     }
     if (url.pathname === '/api/gia') {
       try { return await api(request, env, ns); } catch (e) { return J({ ok: false, err: 'Lỗi: ' + e.message }, 500); }
