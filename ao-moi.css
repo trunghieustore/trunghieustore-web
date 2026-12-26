@@ -561,3 +561,7 @@ html.an-dau:not(.co-o) .ba-gach i:not(:nth-child(2)){background:#0b2545}
 .tm2-anh.tm2-2mat img{width:100%;height:auto;max-height:340px;object-fit:contain;filter:drop-shadow(0 14px 18px #0b25452e)}
 .tm2-anh.tm2-2mat figcaption{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;text-align:center;font:600 .74rem var(--f-body);color:#4c6482}
 .tm2-may img[src*="/lung-"]{object-fit:contain}
+
+/* nền khung ảnh đổi theo màu máy đang chọn */
+.tm2-anh[style*="--mc"]{background:radial-gradient(90% 80% at 50% 35%,color-mix(in srgb,var(--mc) 18%,#fff),color-mix(in srgb,var(--mc) 42%,#e9eef6));transition:background .5s}
+.tm2-anh.tm2-2mat img{max-height:300px}
