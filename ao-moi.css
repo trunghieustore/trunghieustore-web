@@ -432,7 +432,7 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
 @media(max-width:400px){.dm-luoi{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:340px){.dm-a{width:46px;height:46px}.dm-o{font-size:.74rem;min-height:100px}}
 /* ---------- TRANG MUA MÁY: trang riêng phủ kín, thanh dưới vẫn nằm trên ---------- */
-html.co-trang body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,.tm2-luinoi,dialog,script,style,link){visibility:hidden}
+html.co-trang body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,.tm2-luinoi,.xa-xem,dialog,script,style,link){visibility:hidden}
 #trangMua{position:fixed;inset:0;z-index:21;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#f3f6fb;color:var(--ink);text-align:left;animation:tm2Vao .5s cubic-bezier(.25,1,.4,1) both}
 #trangMua[hidden]{display:none}
 @keyframes tm2Vao{from{opacity:0;transform:translateX(40px)}}
