@@ -2,10 +2,10 @@
 // Dùng: import bung from './bung.js'; const k = await bung(document.querySelector('#cho'), 'iphone-15-pro'); await k.may('iphone-13'); k.go();
 // Tuỳ chọn thứ ba: {anh:'đường dẫn thư mục ảnh/', gia:'/api/gia' (lấy giá mới nhất đang chạy trên web)}
 import * as T from './three.module.min.js';
-import DLIP from './du-lieu.js?v=28';
-import DLPAD from './du-lieu-ipad.js?v=28';
-import DLAN from './du-lieu-android.js?v=28';
-import THEM from './anh-them.js?v=28';
+import DLIP from './du-lieu.js?v=29';
+import DLPAD from './du-lieu-ipad.js?v=29';
+import DLAN from './du-lieu-android.js?v=29';
+import THEM from './anh-them.js?v=29';
 const DL={...DLIP,...DLPAD,...DLAN};
 for(const k in DLAN)THEM[k]=DLAN[k].co;
 export {DL};
@@ -94,7 +94,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
     try{await R.compileAsync(Sm,C)}catch{}if(ph!=phien)return;S=Sm;
     $('.bung-dau p').textContent=D.ten;$('.bung-luoi h3').textContent='Giá sửa '+D.ten;
     svg.innerHTML='';$('.bung-nhan').innerHTML='';$('.bung-o').innerHTML='';
-    const chu=(m,ten,loi)=>{const doi=m=='man'||m=='lung';return`<b>${m=='face'&&!D.face?'Camera trước':m=='lung'&&D.mon.nut&&!D.hang?'Vỏ lưng':m=='loa'&&D.mon.nut&&!D.hang?'Loa, mic':ten}</b><em class="${doi?'loai':''}"><span class="doi">${m=='face'&&!D.face?'Mờ, đen hình':loi}</span></em><strong><span class="${m=='man'?'doi':''}">${m=='man'?'':tien(...lay(D.gia[m]))}</span></strong>`};
+    const chu=(m,ten,loi)=>{const doi=m=='man'||m=='lung';return`<b>${m=='face'&&!D.face?'Camera trước':m=='lung'&&/^iPhone (6|6s|7)( Plus)?$/.test(D.ten)?'Thay vỏ lưng':m=='lung'&&D.mon.nut&&!D.hang?'Vỏ lưng':m=='loa'&&D.mon.nut&&!D.hang?'Loa, mic':ten}</b><em class="${doi?'loai':''}"><span class="doi">${m=='face'&&!D.face?'Mờ, đen hình':loi}</span></em><strong><span class="${m=='man'?'doi':''}">${m=='man'?'':tien(...lay(D.gia[m]))}</span></strong>`};
     const CH=CHI.filter(c=>theo[c[0]]);nhan=CH.map(([m,ten,loi,ben,u,v],i)=>{const e=document.createElement('div');e.className='n '+ben;e.dataset.m=m;e.innerHTML=chu(m,ten,loi);$('.bung-nhan').append(e);
       const l=document.createElementNS(NS,'g'),c=document.createElementNS(NS,'circle');l.innerHTML='<polyline pathLength="1"/><polyline pathLength="1"/>';svg.append(l,c);return{n:m,m:theo[m],e,l,c,ben,u,v,i}});
     // ô giá: mỗi ô một nhóm món liên quan, tự đổi tên, ảnh, giá
