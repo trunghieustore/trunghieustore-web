@@ -99,13 +99,7 @@ button{font-family:inherit}
 
 /* ---------- HERO ---------- */
 .hero{position:relative;background:var(--hero);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));height:calc(var(--hv,1svh)*260)}
-.hero.static{height:auto}
 .stage{position:sticky;top:0;height:calc(var(--hv,1svh)*100);overflow:hidden;background:radial-gradient(120% 70% at 50% 35%,#2a1300 0%,var(--hero) 62%);text-align:center}
-.hero.static .stage{position:relative;height:auto;min-height:calc(var(--hv,1svh)*100)}
-.hero.static .stage{display:flex;flex-direction:column;align-items:center;padding:calc(var(--hv,1svh)*9) 0 calc(var(--hv,1svh)*5)}
-.hero.static .brandline{position:relative;top:auto;order:1;transform:none!important}
-.hero.static .phone-wrap{position:relative;order:2;transform:none!important;padding-top:28px;width:100%}
-.hero.static .dropw,.hero.static .scrollhint{display:none}
 .hero .stars{position:absolute;inset:0;background-image:radial-gradient(#3a2a1e 1px,transparent 1.5px);background-size:24px 24px;opacity:.5;
   -webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
 .hero .halo{position:absolute;left:50%;top:38%;width:min(90vw,620px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
@@ -775,8 +769,8 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs .gs-h,.gs .gs-chips{transition:opacity .45s ease}
 .gs.gsup .gs-h{opacity:0}
 </style>
-<link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp"><link rel="preload" as="image" href="mo-man.webp?v=1">
-<link rel="stylesheet" href="ao-moi.css?v=26">
+<link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp"><link rel="preload" as="image" href="mo-man.webp?v=2">
+<link rel="stylesheet" href="ao-moi.css?v=27">
 <div id="moMan" aria-hidden="true" hidden><div class="mm-man"><i class="mm-vien"></i><div class="mm-tam"><i class="mm-nen"></i></div></div></div>
 <script>/* Màn mở giọt nước, phần chạy ở mo-man.js. Bỏ qua khi khách tắt hiệu ứng, mở link có #, bấm nút lùi về, hoặc trang nằm trong khung xem thử của /quan-tri. mo-man.js không tải được thì 8 giây sau tự gỡ, không bao giờ che mất trang */
 (function(){var m=document.getElementById("moMan"),d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
@@ -787,16 +781,14 @@ setTimeout(function(){if(!window.MOMAN){m.remove();d.classList.remove("dang-intr
 <div class="minihead" id="minihead" aria-hidden="true"><img src="logo-mark.png" alt=""><img class="mt" src="logo-text.png" alt=""></div>
 
 <header class="hero" id="hero">
- <div class="stage" data-canh="0">
-  <img id="m3dAnh" alt="" decoding="async"><canvas id="m3d" aria-hidden="true"></canvas>
+ <div class="stage">
+  <img id="m3dAnh" src="may3d/canh-0.webp" alt="" decoding="async">
   <div class="brandline" id="brandline">
     <h1 class="logo" id="logo"><span class="lg-mark-w" id="lgMark"><img class="lg-mark" src="logo-mark.png" alt="" width="420" height="247"></span><span class="lg-text-w" id="lgText"><img class="lg-text" src="logo-text.png" alt="TrungHieuStore, mua bán, sửa chữa, thu cũ đổi mới" width="900" height="90"><span class="lg-shine" aria-hidden="true"></span></span></h1>
     <p class="brandtag">Sửa chữa chuyên sâu <b>iPhone, iPad</b>.<br>Samsung, Vivo, Xiaomi, OPPO, Realme: <b>sửa main, thay màn, thay pin</b>.</p>
       </div>
-  <div class="scap" id="scap" aria-hidden="true"><p>iPhone 15 Pro Max<small>Kiểm tra máy miễn phí</small></p><p>Mở màn hình<small>Làm trước mặt khách</small></p><p>Nhấc pin cũ ra<small>Làm trong 20–30 phút</small></p><p>Đưa pin mới vào<small>Pin nguyên quả, bảo hành 12 tháng</small></p><p>Úp màn hình lại<small>Đóng ron áp suất như xuất xưởng</small></p></div>
   <button type="button" class="sskip" id="sskip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 20 7v10l-8 4.4L4 17V7z M4 7l8 4.6L20 7 M12 11.6v9.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Xem máy 3D</button>
  </div>
- <i class="snp" style="top:calc(var(--hv,1svh)*0)"></i><i class="snp" style="top:calc(var(--hv,1svh)*90)"></i><i class="snp" style="top:calc(var(--hv,1svh)*210)"></i><i class="snp" style="top:100%"></i>
 </header>
 <main class="wrap">
   <div class="gs" id="gs" role="search">
@@ -976,7 +968,6 @@ document.documentElement.classList.add("js");
 const $=id=>document.getElementById(id);
 const motionOK=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Điện thoại: đầu trang đứng yên (không hiệu ứng theo lướt) cho lướt nhanh không khựng */
-const heroLite=!motionOK||!!(navigator.connection&&navigator.connection.saveData);
 const r50=v=>v==null?null:Math.round(v/50)*50;
 const vnd=v=>(v*1000).toLocaleString("vi-VN");
 /* Giá gạch: giá bán giữ nguyên, giá gạch cao hơn để hiện mức giảm 8–15% khác nhau theo máy/dịch vụ (anh hiếu 29/11/2026) */
@@ -2069,7 +2060,6 @@ const prog=$("progress"),hero=$("hero"),marquees=[...document.querySelectorAll("
 function frame(){ticking=false;const h=document.documentElement.scrollHeight-innerHeight;prog.style.setProperty("--p",h>0?scrollY/h:0);
   marquees.forEach(m=>{const r=m.parentNode.getBoundingClientRect(),k=+m.dataset.marquee;if(r.top<innerHeight+50&&r.bottom>-50)m.style.translate=`${(r.top-innerHeight)*k-600}px 0`;});}
 function req(){if(!ticking){ticking=true;requestAnimationFrame(frame);}}
-if(heroLite)hero.classList.add("static");
 addEventListener("scroll",req,{passive:true});addEventListener("resize",req);req();
 
 /* Icon cho các nút liên hệ để khách biết bấm được */
@@ -2088,8 +2078,8 @@ if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",to
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
-<script src="mo-man.js?v=3"></script>
-<script src="ao-moi.js?v=44"></script>
+<script src="mo-man.js?v=4"></script>
+<script src="ao-moi.js?v=45"></script>
 
 </body>
 </html>

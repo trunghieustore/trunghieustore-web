@@ -11,7 +11,7 @@ Web tĩnh báo giá sửa điện thoại, không có bước build. Cloudflare 
 - Đọc đoạn cũng cắt dòng: `sed -n '1491,1533p' index.html | cut -c1-400`.
 - Xem một mục trong dòng dữ liệu dài: `grep -oE '"iPhone 13 Pro Max":[^]]*\]' index.html | head`.
 - Sửa trong dòng dài: dùng Python `replace` kèm kiểm tra chuỗi cũ chỉ có đúng 1 lần, không in lại cả dòng.
-- KHÔNG đọc, không quét: `ph/` `img/` `bung/anh/` (gần 10.000 ảnh), `*.min.js`, `may3d/*.bin`, `audit.json`, `sitemap.xml`, `quan-tri/anh.json`.
+- KHÔNG đọc, không quét: `ph/` `img/` `bung/anh/` (gần 10.000 ảnh), `*.min.js`, `audit.json`, `sitemap.xml`, `quan-tri/anh.json`.
 - KHÔNG đọc các trang `sua-*/`, `thay-*/`, `ep-kinh-iphone/`, `thu-mua-iphone-cu/`: gần 800 trang do script tạo ra.
 - KHÔNG chạy `/graphify .` ở thư mục này: gần như toàn ảnh và HTML nên quét rất tốn.
 - `git diff` cũng dài: dùng `git diff --stat`, cần xem thì thêm `| cut -c1-300`.
@@ -21,11 +21,12 @@ Web tĩnh báo giá sửa điện thoại, không có bước build. Cloudflare 
 | Cần sửa | Chỗ sửa |
 |---|---|
 | Giao diện đang chạy (đè lên CSS cũ) | `ao-moi.css` |
-| Màn mở giọt nước (chạy mỗi lần mở trang, xong bay vào logo trên banner) | `mo-man.js`; CSS ở mục "màn mở" và `.mm-nen` trong `ao-moi.css`; khuôn chữ `mo-man.webp` do `tools/mo-man/khuon.py` tạo từ hai file logo |
+| Màn mở giọt nước (chạy mỗi lần mở trang, xong bay vào logo trên banner) | `mo-man.js`; CSS ở mục "màn mở" và `.mm-nen` trong `ao-moi.css`; `mo-man.webp` (khuôn chữ và 12 hình nặn giọt lớn thành dấu TL) do `tools/mo-man/khuon.py` tạo từ hai file logo |
+| Màn đầu: biển hiệu và ảnh đứng yên chiếc 15 Pro Max (`may3d/canh-0.webp`) | `.stage`, `#m3dAnh` trong `ao-moi.css`. Cảnh lướt thay pin chủ tiệm đã cho bỏ 26/12/2026, đừng đưa lại |
 | Đầu trang, lướt, khối bung linh kiện, ô thông tin món, nút ba gạch, bảng giá mọi đời | `ao-moi.js` |
 | CSS cũ, khung HTML, dữ liệu giá, cách chọn máy, tìm kiếm, thu mua | `index.html` |
 | Hình bung linh kiện | `bung/bung.js`, `bung/bung.css`; dữ liệu ở `bung/du-lieu.js` (iPhone), `du-lieu-ipad.js`, `du-lieu-android.js` |
-| Mô hình 3D | `may3d/may3d.js` |
+| Mô hình 3D, chỉ tải khi bấm nút "Xem máy 3D" (nút này chủ tiệm đang ẩn ở `/quan-tri`) | `may3d/may3d.js` |
 | Trang quản trị `/quan-tri` | `quan-tri/index.html` |
 | Máy chủ: chuyển tên miền, `/api/gia`, `/thong-ke`, áp phần sửa của chủ tiệm vào trang | `_worker.js` |
 | Trang dịch vụ (SEO) | sửa `tools/dich-vu/gen.js` rồi chạy lại, CSS ở `dich-vu.css` |
