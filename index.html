@@ -770,7 +770,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp"><link rel="preload" as="image" href="mo-man.webp?v=2">
-<link rel="stylesheet" href="ao-moi.css?v=28">
+<link rel="stylesheet" href="ao-moi.css?v=29">
 <div id="moMan" aria-hidden="true" hidden><div class="mm-man"><i class="mm-vien"></i><div class="mm-tam"><i class="mm-nen"></i></div></div></div>
 <script>/* Màn mở giọt nước, phần chạy ở mo-man.js. Bỏ qua khi khách tắt hiệu ứng, mở link có #, bấm nút lùi về, hoặc trang nằm trong khung xem thử của /quan-tri. mo-man.js không tải được thì 8 giây sau tự gỡ, không bao giờ che mất trang */
 (function(){var m=document.getElementById("moMan"),d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
@@ -955,13 +955,23 @@ setTimeout(function(){if(!window.MOMAN){m.remove();d.classList.remove("dang-intr
   <button class="btn btn-ghost" type="button" id="csClose">Đóng</button></div>
 </div>
 <div class="updating" role="status"><span class="rdot" aria-hidden="true"></span><span><b>Bảng giá đang cập nhật.</b> Giá hiện tại chỉ mang tính tham khảo.</span></div>
-<nav class="fabs" aria-label="Liên hệ nhanh">
-  <a class="fab fab-map" href="https://www.google.com/maps/dir/?api=1&destination=32%2F9D%20Phan%20V%C4%83n%20%C4%90%E1%BB%91i%2C%20B%C3%A0%20%C4%90i%E1%BB%83m%2C%20H%C3%B3c%20M%C3%B4n%2C%20TP.HCM" target="_blank" rel="noopener" aria-label="Chỉ đường tới tiệm"><img src="logo/maps.webp" alt=""><span class="fl">Chỉ đường</span></a>
-  <a class="fab fab-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><img src="logo/zalo.webp" alt=""><span class="fl">Zalo</span></a>
-  <a class="fab fab-fb" href="https://www.facebook.com/share/1CiXipCWGW/" target="_blank" rel="noopener" aria-label="Facebook của tiệm"><img src="logo/facebook.webp" alt=""><span class="fl">Facebook</span></a>
-  <a class="fab fab-tt" href="https://www.tiktok.com/@trunghieu.apple49" target="_blank" rel="noopener" aria-label="TikTok của tiệm"><img src="logo/tiktok.webp" alt=""><span class="fl">TikTok</span></a>
-  <a class="fab fab-call" data-i="call" href="tel:0372659937" aria-label="Gọi 0372 659 937"><span class="fl">Gọi ngay</span></a>
+<nav class="fabs thanh" aria-label="Thanh điều hướng">
+  <button type="button" class="tb" data-tb="nha"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="fl">Trang chủ</span></button>
+  <button type="button" class="tb" data-tb="mua"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="M3 9h3M3 13h3"/></svg><span class="fl">Mua máy</span></button>
+  <div class="lh">
+    <div class="lh-bung lh-bar" id="lhBung">
+      <a class="lh-o lh-goi" style="--i:0" href="tel:0372659937" aria-label="Gọi 0372 659 937"><span class="lh-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg></span><span class="lh-t">Gọi ngay</span></a>
+      <a class="lh-o lh-zl" style="--i:1" href="https://zalo.me/0372659937" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><span class="lh-ic"><img src="logo/zalo.webp" alt=""></span><span class="lh-t">Zalo</span></a>
+      <a class="lh-o lh-fb" style="--i:2" href="https://www.facebook.com/share/1CiXipCWGW/" target="_blank" rel="noopener" aria-label="Facebook của tiệm"><span class="lh-ic"><img src="logo/facebook.webp" alt=""></span><span class="lh-t">Facebook</span></a>
+      <a class="lh-o lh-tt" style="--i:3" href="https://www.tiktok.com/@trunghieu.apple49" target="_blank" rel="noopener" aria-label="TikTok của tiệm"><span class="lh-ic"><img src="logo/tiktok.webp" alt=""></span><span class="lh-t">TikTok</span></a>
+      <a class="lh-o lh-map" style="--i:4" href="https://www.google.com/maps/dir/?api=1&destination=32%2F9D%20Phan%20V%C4%83n%20%C4%90%E1%BB%91i%2C%20B%C3%A0%20%C4%90i%E1%BB%83m%2C%20H%C3%B3c%20M%C3%B4n%2C%20TP.HCM" target="_blank" rel="noopener" aria-label="Chỉ đường tới tiệm"><span class="lh-ic"><img src="logo/maps.webp" alt=""></span><span class="lh-t">Chỉ đường</span></a>
+    </div>
+    <button type="button" class="lh-nut" aria-expanded="false" aria-controls="lhBung" aria-label="Liên hệ: gọi, Zalo, Facebook, TikTok, chỉ đường"><span class="lh-ic"><svg class="lh-chat" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21l3.4-1.8c1.1.3 2.3.5 3.6.5 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg><svg class="lh-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="fl">Liên hệ</span></button>
+  </div>
+  <button type="button" class="tb" data-tb="ban"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg><span class="fl">Bán máy</span></button>
+  <button type="button" class="tb" data-tb="dv"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.4-.4-2.4z"/></svg><span class="fl">Dịch vụ</span></button>
 </nav>
+<div class="lh-mo" aria-hidden="true"></div>
 
 <script>
 document.documentElement.classList.add("js");
@@ -2079,7 +2089,7 @@ const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{p
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
 <script src="mo-man.js?v=4"></script>
-<script src="ao-moi.js?v=46"></script>
+<script src="ao-moi.js?v=47"></script>
 
 </body>
 </html>

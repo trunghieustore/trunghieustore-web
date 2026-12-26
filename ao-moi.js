@@ -329,15 +329,38 @@ const mn=document.createElement("dialog");mn.id="mnDv";mn.setAttribute("aria-lab
 const NUT3=dong=>`<button type="button" class="ba-gach${dong?" x":""}" aria-label="${dong?"Đóng danh sách dịch vụ":"Mở danh sách dịch vụ"}"><i></i><i></i><i></i></button>`;
 {const t=document.createElement("template");t.innerHTML=NUT3();document.body.append(t.content);document.body.append(mn)}
 const nutMn=document.querySelector("body>.ba-gach");nutMn.setAttribute("aria-haspopup","dialog");
-const veMn=()=>{let k=0;const o=(c,t,anh,thuoc)=>`<button type="button" class="${c}" style="--k:${k++}" ${thuoc}>${anh?`<img src="${anh}" alt="" decoding="async">`:""}<span>${t}</span></button>`;
+/* bảng danh mục: cột trái là nhóm lớn, bên phải là các ô nhánh. Nút ba gạch và các ô ở thanh dưới đều mở bảng này */
+const ICD={kt:'<path d="M9 11l2 2 4-4"/><circle cx="12" cy="12" r="9"/>',ban:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',xac:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 7l2 3-2 2 3 4"/>',gia:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',goi:'<path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/>',doi:'<path d="M4 9h13l-3-3M20 15H7l3 3"/>',qt:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'};
+let dmK="noi";
+const lkLh=c=>document.querySelector("#lhBung ."+c)?.getAttribute("href")||"";
+const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${i},${j}"`}),
+  tim=re=>{for(let i=0;i<DV.length;i++){const j=DV[i][1].findIndex(d=>re.test(d[0]));if(j>=0)return dv(i,j)}},
+  hangs=[...document.querySelectorAll("#brands .brand")].map(b=>({t:b.querySelector(".bn")?.textContent||"",a:b.querySelector("img")?.getAttribute("src"),k:b.dataset.k})),
+  coThu=k=>BR[k]&&Object.values(BR[k].series).some(l=>l.some(m=>BUY[m.n])),
+  ZL={t:"Zalo",a:"logo/zalo.webp",lg:1,h:lkLh("lh-zl")},goi={t:"Gọi 0372 659 937",i:"goi",h:"tel:0372659937"};
+ return[
+  ["noi","Nổi bật",[["Hay sửa nhất",[tim(/^thay màn/i),tim(/^thay pin/i),tim(/face id/i),tim(/^ép kính/i),tim(/camera sau/i),tim(/kính lưng/i)]],
+   ["Của tiệm",[{t:"Kiểm tra máy miễn phí",i:"kt",d:'data-go="kt"'},{t:"Bán máy cũ giá cao",i:"ban",d:'data-go="cu"'},{t:"Thu xác máy hư",i:"xac",d:'data-go="xac"'}]]]],
+  ["sua","Sửa chữa",DV.map(([ten,ds],i)=>[ten,ds.map((_,j)=>dv(i,j))])],
+  ["hang","Sửa theo hãng",[["Chọn hãng máy",hangs.map(h=>({t:h.t,a:h.a,d:`data-hang="${h.k}"`}))]]],
+  ["gia","Bảng giá",[["Bảng giá tất cả các đời",dsBg().map(x=>({t:x[1],i:x[0]==="mua"?"ban":"gia",d:`data-bg="${x[0]}"`}))]]],
+  ["mua","Mua máy",[["Hỏi máy đang bán",[{...ZL,t:"Hỏi máy qua Zalo"},{...goi,t:"Gọi hỏi máy"},{t:"Thu cũ đổi mới",i:"doi",d:'data-go="cu"'}]]],"Danh sách máy đang bán sẽ được cập nhật tại đây. Anh chị nhắn Zalo hoặc gọi để hỏi máy đang có và giá."],
+  ["ban","Bán máy",[["Bạn muốn bán gì",[{t:"Bán máy cũ",i:"ban",d:'data-go="cu"'},{t:"Bán xác máy hư",i:"xac",d:'data-go="xac"'},{t:"Bảng giá thu mua",i:"gia",d:'data-bg="mua"'},{...ZL,t:"Gửi ảnh định giá qua Zalo"}]],
+   ["Bán theo hãng",hangs.filter(h=>coThu(h.k)).map(h=>({t:"Bán "+h.t,a:h.a,d:`data-banh="${h.k}"`}))]]],
+  ["tiem","Cửa hàng",[["Trung Hieu Store",[{t:"Kiểm tra máy miễn phí",i:"kt",d:'data-go="kt"'},{t:"Quy trình sửa máy",i:"qt",d:'data-go="qt"'},{t:"Chỉ đường tới tiệm",a:"logo/maps.webp",lg:1,h:lkLh("lh-map")},goi]],
+   ["Theo dõi tiệm",[ZL,{t:"Facebook",a:"logo/facebook.webp",lg:1,h:lkLh("lh-fb")},{t:"TikTok",a:"logo/tiktok.webp",lg:1,h:lkLh("lh-tt")}]]]]]};
+const oDm=(x,k)=>{if(!x)return"";const nd=`<span class="dm-a">${x.a?`<img src="${x.a}" alt="" decoding="async"${x.lg?' class="lg"':""}>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICD[x.i]||""}</svg>`}</span><span class="dm-t">${x.t}</span>`;
+  return x.h?`<a class="dm-o" style="--k:${k}" href="${x.h}"${/^http/.test(x.h)?' target="_blank" rel="noopener"':" data-nosheet"}>${nd}</a>`:`<button type="button" class="dm-o" style="--k:${k}" ${x.d}>${nd}</button>`};
+const vePhai=(ds=DM())=>{const c=ds.find(c=>c[0]===dmK)||ds[0],p=mn.querySelector(".dm-phai");if(!p)return;let k=0;
+  p.innerHTML=(c[3]?`<p class="dm-ghi">${c[3]}</p>`:"")+(/^(noi|sua)$/.test(c[0])?`<p class="mn-may">${st.chon?`Giá cho <b>${st.mi<0?"máy của bạn":model().n}</b> <button type="button" data-go="doi">Đổi máy</button>`:"Bấm dịch vụ, chọn đời máy là có giá."}</p>`:"")+
+   c[2].map(([t,xs])=>`<h3 style="--k:${k}">${t}</h3><div class="dm-luoi">${xs.filter(Boolean).map(x=>oDm(x,k++)).join("")}</div>`).join("");
+  p.scrollTop=0;mn.querySelectorAll("[data-dm]").forEach(b=>b.setAttribute("aria-selected",b.dataset.dm===c[0]));p.classList.remove("doi");void p.offsetWidth;p.classList.add("doi")};
+const veMn=cat=>{if(cat)dmK=cat;const ds=DM();if(!ds.some(c=>c[0]===dmK))dmK="noi";
   bg=null;mn.classList.remove("bang","mua");
-  mn.innerHTML=`<header><button type="button" class="mn-lui" data-go="lui" aria-label="Quay lại danh sách"><i></i></button><h2 id="mnT">Tất cả dịch vụ</h2>${NUT3(1)}</header><div class="mn-than" tabindex="-1" autofocus>
-   <button type="button" class="mn-nha" data-go="nha" style="--k:${k++}">Về trang chủ</button>
-   <h3 style="--k:${k}">Xem bảng giá tất cả các đời</h3><div class="mn-hang">${dsBg().map(x=>o("mn-c gia"+(x[0]==="mua"?" mua":""),x[1],"",`data-bg="${x[0]}"`)).join("")}</div><p class="mn-may">${st.chon?`Giá cho <b>${st.mi<0?"máy của bạn":model().n}</b> <button type="button" data-go="doi">Đổi máy</button>`:"Bấm dịch vụ, chọn đời máy là có giá."}</p>`+
-   DV.map(([ten,ds],i)=>`<h3 style="--k:${k}">${ten}</h3><div class="mn-luoi">${ds.map((d,j)=>o("mn-o",d[0],d[4],`data-dv="${i},${j}"`)).join("")}</div>`).join("")+
-   `<h3 style="--k:${k}">Sửa theo hãng</h3><div class="mn-luoi">${[...document.querySelectorAll("#brands .brand")].map(b=>o("mn-o",b.querySelector(".bn").textContent,b.querySelector("img")?.getAttribute("src"),`data-hang="${b.dataset.k}"`)).join("")}</div>`+
-   `<h3 style="--k:${k}">Bán máy và cửa hàng</h3><div class="mn-hang">${[["Bán máy cũ","cu"],["Bán xác máy","xac"],["Kiểm tra máy miễn phí","kt"],["Quy trình sửa máy","qt"],["Liên hệ, chỉ đường","lh"]].map(([t,g])=>o("mn-c",t,"",`data-go="${g}"`)).join("")}</div></div>
-   <div class="bg-nhan"><p>Giá trong bảng chỉ là tham khảo. Nhắn tình trạng máy và vài ảnh để có giá chính xác nhất.</p><a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Nhắn tin hỏi giá chính xác nhất</a></div>`};
+  mn.innerHTML=`<header><button type="button" class="mn-lui" data-go="lui" aria-label="Quay lại danh mục"><i></i></button><h2 id="mnT">Danh mục</h2>${NUT3(1)}</header><div class="mn-than dm" tabindex="-1" autofocus>
+   <div class="dm-trai" role="tablist" aria-label="Nhóm danh mục">${ds.map(c=>`<button type="button" role="tab" data-dm="${c[0]}" aria-selected="${c[0]===dmK}">${c[1]}</button>`).join("")}</div><div class="dm-phai" role="tabpanel"></div></div>
+   <div class="bg-nhan"><p>Giá trong bảng chỉ là tham khảo. Nhắn tình trạng máy và vài ảnh để có giá chính xác nhất.</p><a class="btn btn-zalo" href="https://zalo.me/0372659937" target="_blank" rel="noopener">Nhắn tin hỏi giá chính xác nhất</a></div>`;
+  vePhai(ds)};
 /* đang mở ô thông tin, menu, xem 3D: trang phía sau đứng yên tuyệt đối. iPhone không nghe overflow:hidden nên phải chặn ngay cú vuốt,
    chỉ cho cuộn phần bên trong ô khi phần đó còn cuộn được */
 let chamY=0,chamX=0;
@@ -347,9 +370,10 @@ const dangMo=()=>document.querySelector("dialog[open]");
 document.addEventListener("touchstart",e=>{chamY=e.touches[0].clientY;chamX=e.touches[0].clientX},{passive:true});
 document.addEventListener("touchmove",e=>{if(!dangMo()||e.touches.length>1)return;const t=e.touches[0];if(e.cancelable&&!cuonDuoc(e.target,t.clientY-chamY,t.clientX-chamX))e.preventDefault()},{passive:false});
 document.addEventListener("wheel",e=>{if(dangMo()&&!cuonDuoc(e.target,-e.deltaY,-e.deltaX))e.preventDefault()},{passive:false});
-const moMn=()=>{veMn();mn.classList.remove("dong");mn.showModal();el.classList.add("co-o")};
+const moMn=(cat,tu)=>{veMn(cat||"noi");mn.classList.remove("dong");mn.style.removeProperty("--ox");mn.style.removeProperty("--oy");mn.showModal();el.classList.add("co-o");
+  if(tu){const r=tu.getBoundingClientRect(),d=mn.getBoundingClientRect();mn.style.setProperty("--ox",Math.round(r.left+r.width/2-d.left)+"px");mn.style.setProperty("--oy",Math.round(r.top+r.height/2-d.top)+"px")}};
 const dongMn=()=>new Promise(r=>{if(!mn.open)return r();if(!motionOK){mn.close();return r()}mn.classList.add("dong");setTimeout(()=>{mn.close();r()},300)});
-nutMn.addEventListener("click",moMn);
+nutMn.addEventListener("click",()=>moMn("noi"));
 mn.addEventListener("cancel",e=>{e.preventDefault();dongMn()});
 mn.addEventListener("close",()=>{mn.classList.remove("dong");if(!om.open)el.classList.remove("co-o")});
 /* mở đúng món của máy đã chọn; máy chưa có hình bung thì tới phần chọn loại */
@@ -362,6 +386,8 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
     if(k[2]==="mua")return gsGo({s:"mua",b:br,ser,n});
     gsGo({b:br,ser,mi:+mi,s:k[2]});return}
   if(!b)return;const{dv,hang,go}=b.dataset;
+  if(b.dataset.dm){dmK=b.dataset.dm;return vePhai()}
+  if(b.dataset.banh){const h=b.dataset.banh;await dongMn();setMode("mua",true);return setTimeout(()=>document.querySelector(`#tmB [data-b="${h}"]`)?.click(),140)}
   if(b.dataset.bg)return moBang(b.dataset.bg);if(b.dataset.bh){bg.b=b.dataset.bh;return veBang()}
   if(go==="lui")return veMn();
   if(go==="nha"){await dongMn();setMode("sua");nhaSnap?.(1200);return scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
@@ -374,5 +400,14 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
   if(go==="cu")return setMode("mua",true);if(go==="xac")return gsGo({info:{xac:1}});
   setMode("sua");const t=go==="lh"?$("lien-he"):go==="qt"?$("quy-trinh"):[...document.querySelectorAll("h2")].find(x=>/^Kiểm tra máy/.test(x.textContent.trim()))?.closest("section");if(t)glide(t,-70)});
 
+/* thanh dưới: Trang chủ, Mua máy, nút Liên hệ bung ra, Bán máy, Dịch vụ */
+{const nav=document.querySelector("nav.thanh"),phu=document.querySelector(".lh-mo");if(nav&&phu){const nut=nav.querySelector(".lh-nut");
+  const lh=v=>{nav.classList.toggle("mo-lh",v);phu.classList.toggle("on",v);nut.setAttribute("aria-expanded",v);nut.setAttribute("aria-label",v?"Đóng liên hệ":"Liên hệ: gọi, Zalo, Facebook, TikTok, chỉ đường")};
+  nut.addEventListener("click",()=>lh(!nav.classList.contains("mo-lh")));phu.addEventListener("click",()=>lh(false));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("mo-lh"))lh(false)});
+  nav.querySelectorAll(".lh-o").forEach(a=>a.addEventListener("click",()=>setTimeout(()=>lh(false),300)));
+  nav.addEventListener("click",e=>{const t=e.target.closest("[data-tb]");if(!t)return;lh(false);const k=t.dataset.tb;
+    if(k==="nha"){if(mn.open)dongMn();setMode("sua");nhaSnap?.(1200);return scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
+    moMn(k==="dv"?"sua":k,t)})}}
 luot();
 })();
