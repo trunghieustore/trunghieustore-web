@@ -1,7 +1,7 @@
 /* Áo mới trắng xanh (25/12/2026): đầu trang thay pin 3D theo từng lướt, khối bung linh kiện, bấm món nào chạy tới giá món đó.
    Nội dung, giá, cách chọn máy vẫn dùng mã cũ trong index.html (st, renderFrom, glide...). */
 (()=>{
-const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=29";
+const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=30";
 const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r,ms));
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
@@ -102,7 +102,7 @@ const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",an=!!DL[ma].hang,m=mayTen(D
   o.cam=loc([M("cam",/camera sau/i,"Camera sau",d("cam")),M("cam",/camera trước/i,"Camera trước",d("face")),M("cam",/kính camera/i,"Kính camera",d("kc"),KC[ma]?{ek:1,kc:1}:{})]);
   o.loa=loc([pad?M("loa",/./,"Loa, mic",d("loa")):M("loa",an?/./:/loa ngoài/i,"Loa ngoài",d("loa")),trong,rung,mic]);
   o.rung=loc([rung,mic,o.loa[0],trong]);o.loa.quay=o.rung.quay=2; /* trên lưới mỗi ô nhảy hai món đầu để các ô không hiện trùng nhau, bấm vào thì đủ */
-  o.face=m.fid&&FID[m.fid]?["Face ID","Lỗi hồng ngoại"].map((ten,i)=>{const p=FID[m.fid][1][i];return{ten,gia:p==null?"Liên hệ":"từ "+vnd(p)+"đ",s:"faceid",t:0,p,anh:d("face")}}):an?[M("cam",/camera trước/i,"Camera trước",d("face"))||{ten:"Camera trước",gia:"Liên hệ",s:"cam",t:0,p:null,mo:"Camera trước mờ, đen hình, chụp không được. Tiệm xem máy miễn phí rồi báo giá đúng đời.",anh:d("face")}]:ma==="iphone-duo"?[{ten:"Camera trước",gia:"Liên hệ",s:"cam",t:0,p:null,mo:"Camera trước mờ, đen hình, chụp không được. Tiệm xem máy miễn phí rồi báo giá đúng đời.",anh:d("face")}]:[o.cam[1]];
+  o.face=m.fid&&FID[m.fid]?["Face ID","Lỗi hồng ngoại"].map((ten,i)=>{const p=FID[m.fid][1][i];return{ten,gia:p==null?"Liên hệ":"từ "+vnd(p)+"đ",s:"faceid",t:0,p,anh:d("face")}}):an?[M("cam",/camera trước/i,"Camera trước",d("face"))||{ten:"Camera trước",gia:"Liên hệ",s:"cam",t:0,p:null,mo:"Camera trước mờ, đen hình, chụp không được. Tiệm xem máy miễn phí rồi báo giá đúng đời.",anh:d("face")}]:[o.cam[1]];
   const bo=an?"sam":pad?/M4|M5|Air.*M[23]/.test(m.n)?"pm4":/Pro.*20(18|2\d)/.test(m.n)?"p18":/mini [67]/.test(m.n)?"p17":/Air [45]$|Gen 1[01]/.test(m.n)?"p14":/Air 3|mini 5|Gen [89]/.test(m.n)?"p12":"p10":MA_BENH.find(([r])=>r.test(m.n.replace("iPhone ","")))?.[1]||"14";
   o.main=loc([[/Lỗi cơ bản/,"Lỗi nhẹ"],[/Hư IC/,"Hư IC"],[/Mất sóng/,"Mất sóng"],[/Mất wifi/,"Mất wifi"],[/Không lên nguồn/,"Mất nguồn"],[/tắt nguồn/,"Nóng, tự tắt"],[/ổ cứng/,"Ổ cứng"],[/Treo logo/,an?"Treo logo":"Treo táo"]].map(([r,t],i)=>M("main",r,t,an&&DL[ma].hang!=="samsung"?d("main"):`bung/anh/benh/${bo}-${i}.webp`,{kin:!an||DL[ma].hang==="samsung"?1:0})));
   o.epkinh=loc([M("epkinh",/ép kính/i,"",d("den"),{ek:1}),M("epkinh",/cảm ứng/i,"",d("man"))]);
@@ -317,10 +317,11 @@ const BGIA=[["man","Màn hình","man",[["Màn LCD",/^màn lcd(?!.*linh kiện)/i
  ["main1","Main: IC, nguồn, sóng","main",[["Lỗi nhẹ",/lỗi cơ bản/i],["Hư IC",/hư ic/i],["Mất nguồn",/không lên nguồn/i],["Mất sóng",/mất sóng/i]]],
  ["main2","Main: wifi, treo táo","main",[["Mất wifi",/mất wifi/i],["Treo táo",/treo/i],["Nóng, tự tắt",/tắt nguồn/i],["Lỗi ổ cứng",/ổ cứng/i]]],
  ["vo","Thay vỏ","vo",[["Thay vỏ",/./]]],
+ ["nut","Nút, đèn flash","nut",[["Nút nguồn",/nguồn/i],["Nút âm lượng",/âm lượng/i],["Đèn flash",/flash/i]]],
  ["nuoc","Máy vào nước","nuoc",[["Sấy, vệ sinh",/sấy/i],["Xử lý main",/main/i]]],
  ["mua","Giá thu mua","mua",[["Máy đẹp"],["Trầy, móp"],["Xác sạch iCloud"],["Xác dính iCloud"]]]];
-/* bảng vỏ chỉ hiện khi anh đã ghi giá ở /quan-tri, chưa có giá nào thì không bày ra bảng toàn chữ Liên hệ */
-const dsBg=()=>BGIA.filter(k=>k[0]!=="vo"||hangBg(k).some(b=>Object.values(BR[b].series).some(l=>l.some(m=>!m.other&&services(b,m).includes("vo")&&types(b,m,"vo")[0]?.p!=null))));
+/* bảng vỏ, nút chỉ hiện những hãng đã có giá, chưa có giá nào thì không bày ra bảng toàn chữ Liên hệ */
+const dsBg=()=>BGIA.filter(k=>!/^(vo|nut)$/.test(k[0])||hangBg(k).length);
 let bg=null; /* {k: bảng đang xem, b: hãng} */
 /* ghi gọn cho vừa cột: 1tr26, 760k */
 const chuGia=v=>{if(v<1000)return v+"k";const t=Math.floor(v/1000),d=Math.round((v%1000)/10);return d>99?t+1+"tr":t+"tr"+(d?String(d).padStart(2,"0").replace(/0$/,""):"")};
@@ -328,7 +329,7 @@ const oGia=(t,nho)=>!t?"":t.p==null?`<i>${(t.na||"Liên hệ").replace(/Máy m�
 /* giá thu của một máy, tính bằng đúng công thức ở phần thu mua: máy đẹp dung lượng thấp nhất, xác vỡ màn còn lên nguồn */
 const giaThu=(b,n)=>{if(!BUY[n])return null;const cu={...tm};const tinh=(mode,ic,c=0)=>{Object.assign(tm,{mode,b,m:n,g:0,c,f:new Set(),x:{ic}});return tmPrice()};
   try{const a=tinh("cu",0),x=tinh("xac",0),y=/^(iphone|ipad)$/.test(b)?tinh("xac",1):null;return[a,tinh("cu",0,2),x,y].map(p=>p?{p:p[1]}:{p:null})}finally{Object.assign(tm,cu)}};
-const hangBg=k=>Object.keys(BR).filter(b=>b!=="khac"&&Object.values(BR[b].series).some(l=>l.some(m=>!m.other&&(k[2]==="mua"?BUY[m.n]:services(b,m).includes(k[2])))));
+const hangBg=k=>Object.keys(BR).filter(b=>b!=="khac"&&Object.values(BR[b].series).some(l=>l.some(m=>!m.other&&(k[2]==="mua"?BUY[m.n]:services(b,m).includes(k[2])&&(!/^(vo|nut)$/.test(k[2])||types(b,m,k[2]).some(t=>t.p!=null))))));
 const bangBg=(k,b)=>{const[,,s,cots]=k,cot=(s==="faceid"?FID_COLS:cots.map(c=>c[0])).slice(),hang=[];
   for(const[ser,ds]of Object.entries(BR[b].series)){const o=[];ds.forEach((m,mi)=>{if(m.other)return;let g;
     if(s==="mua")g=giaThu(b,m.n);else if(!services(b,m).includes(s))return;else if(s==="faceid")g=(FID[m.fid]?.[1]||cot.map(()=>null)).map(p=>({p}));else{const ts=types(b,m,s);g=cots.map(c=>{const t=ts.find(t=>c[1].test(t.n));return t&&c[2]?.[0].test(t.n)?{...t,nho:c[2][1]}:t})}
