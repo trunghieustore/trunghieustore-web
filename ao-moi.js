@@ -487,8 +487,10 @@ const veMay=()=>{const{b,m}=tm2,M=mauMay(b,m),mau=M[tm2.mau]||M[0],G=BUY[m.n]?.[
    Mỗi máy: l loại (moi/99/cu), b hãng, s dòng, n tên, m tên máy trong BR để lấy ảnh và màu, dh đặt hàng, mau màu còn hàng, g ghi chú, c [[dung lượng, phiên bản, giá]] ===== */
 /* MUA_SUA (từ trang quản trị): gia "loại|tên|dung lượng|phiên bản" = giá bán (-1 là hết), an "loại|tên" = ẩn máy, may = máy 99% và thanh lý chủ tiệm đăng kèm ảnh, tình trạng */
 let KHO_={};const KHO=()=>{const K=window.MUA_KHO,S=window.MUA_SUA||{};if(!Array.isArray(K))return null;if(KHO_.k===K&&KHO_.s===S)return KHO_.l;const G=S.gia||{},A=S.an||{};
-  const l=K.filter(x=>!A[x.l+"|"+x.n]).map(x=>({...x,c:x.c.map(c=>{const k=[x.l,x.n,c[0],c[1]].join("|");return k in G?[c[0],c[1],G[k]]:c}).filter(c=>c[2]!=null&&c[2]>=0)}));
-  for(const u of Array.isArray(S.may)?S.may:[])if(u&&!u.ban&&u.n&&+u.p>0)l.push({l:u.l==="cu"?"cu":"99",b:BR[u.b]?u.b:"khac",s:u.s||"Khác",n:String(u.n),m:u.m||"",dh:0,mau:u.mau||"",g:[],c:[[u.t||"","",+u.p]],tt:u.tt||{},anh:(u.anh||[]).filter(a=>/^u\/[\w.-]+\.(webp|png|jpe?g)$/.test(a))});
+  const okA=a=>/^u\/[\w.-]+\.(webp|png|jpe?g)$/.test(a),M=(Array.isArray(S.moi)?S.moi:[]).filter(x=>x&&x.n&&Array.isArray(x.c)).map(x=>({l:"moi",b:BR[x.b]?x.b:"khac",s:x.s||"Khác",n:String(x.n),m:"",dh:0,mau:x.mau||"",g:[],c:x.c,t:x.t||{},anh:(x.anh||[]).filter(okA)}));
+  const l=[...K,...M].filter(x=>!A[x.l+"|"+x.n]).map(x=>({...x,c:x.c.map(c=>{const k=[x.l,x.n,c[0],c[1]].join("|");return A[k]?null:k in G?[c[0],c[1],G[k]]:c}).filter(c=>c&&c[2]!=null&&c[2]>=0)})).filter(x=>x.c.length);
+  for(const u of Array.isArray(S.may)?S.may:[])if(u&&!u.ban&&!u.an&&u.n&&+u.p>0){const an=(u.anh||[]).filter(okA),ma=/^[\w-]+$/.test(u.ma||"")&&/^[\w-]+$/.test(u.a||"")?u.ma:"";
+    l.push({l:u.l==="cu"?"cu":"99",b:BR[u.b]?u.b:"khac",s:u.s||"Khác",n:String(u.n),m:u.m||"",dh:0,mau:u.mau||"",g:[],c:[[u.t||"","",+u.p]],tt:u.tt||{},anh:an.length?an:undefined,...(!an.length&&ma?{a:u.a,am:[[ma,u.mau||"","","man-"+ma]]}:{})})}
   KHO_={k:K,s:S,l:l.length?l:null};return KHO_.l};
 const SPEC={"iPhone 17 Pro Max":["6.9 inch, ProMotion 120Hz","Apple A19 Pro","3 camera 48MP"],"iPhone 17 Pro":["6.3 inch, ProMotion 120Hz","Apple A19 Pro","3 camera 48MP"],
  "iPhone 17":["6.3 inch, ProMotion 120Hz","Apple A19","2 camera 48MP"],"iPhone 16 Pro Max":["6.9 inch, ProMotion 120Hz","Apple A18 Pro","48MP chính, 48MP góc rộng, 12MP tele 5x"],
