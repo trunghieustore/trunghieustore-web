@@ -343,7 +343,11 @@ const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${
    ["Của tiệm",[{t:"Mua máy mới, 99%, cũ",i:"mua",d:'data-mua="moi"'},{t:"Kiểm tra máy miễn phí",i:"kt",d:'data-go="kt"'},{t:"Bán máy cũ giá cao",i:"ban",d:'data-go="cu"'},{t:"Thu xác máy hư",i:"xac",d:'data-go="xac"'}]]]],
   ["dvg","Giá dịch vụ",[["Bảng giá theo dịch vụ",[...document.querySelectorAll(".dvlinks a")].map(a=>{const t=a.textContent.trim(),h=a.getAttribute("href"),hg=k=>hangs.find(x=>x.k===k)?.a;
     const anh=/từng đời iPhone/i.test(t)?hg("iphone"):/face id/i.test(t)?tim(/face id/i)?.a:/màn hình/i.test(t)?tim(/^thay màn/i)?.a:/pin/i.test(t)?tim(/^thay pin/i)?.a:/ép kính/i.test(t)?tim(/^ép kính/i)?.a:/camera/i.test(t)?tim(/camera sau/i)?.a:/kính lưng/i.test(t)?tim(/kính lưng/i)?.a:/main/i.test(t)?tim(/main/i)?.a:/chân sạc/i.test(t)?tim(/chân sạc/i)?.a:/ipad/i.test(t)?hg("ipad"):/samsung/i.test(t)?hg("samsung"):/xiaomi/i.test(t)?hg("xiaomi"):/oppo/i.test(t)?hg("oppo"):/vivo/i.test(t)?hg("vivo"):/realme/i.test(t)?hg("realme"):/tính bảng/i.test(t)?hg("tablet"):null;
-    return anh?{t,a:anh,h}:{t,i:/thu mua/i.test(t)?"ban":"gia",h}})]]],
+    /* mở bảng giá ngay trong menu (bấm đời máy là chạy tới báo giá), không chuyển trang */
+    const bgk=/face id/i.test(t)?"faceid":/pin/i.test(t)?"pin":/ép kính/i.test(t)?"epkinh":/camera/i.test(t)?"cam":/kính lưng/i.test(t)?"lung":/main/i.test(t)?"main1":/chân sạc/i.test(t)?"sac":/thu mua/i.test(t)?"mua":"man",
+      bgh=/ipad/i.test(t)?"ipad":/samsung/i.test(t)?"samsung":/xiaomi/i.test(t)?"xiaomi":/oppo/i.test(t)?"oppo":/vivo/i.test(t)?"vivo":/realme/i.test(t)?"realme":/tính bảng/i.test(t)?"tablet":"iphone",
+      d=`data-bg="${bgk}" data-bgb="${bgh}"`;
+    return anh?{t,a:anh,d}:{t,i:/thu mua/i.test(t)?"ban":"gia",d}})]]],
   ["sua","Sửa chữa",DV.map(([ten,ds],i)=>[ten,ds.map((_,j)=>dv(i,j))])],
   ["hang","Sửa theo hãng",[["Chọn hãng máy",hangs.map(h=>({t:h.t,a:h.a,d:`data-hang="${h.k}"`}))]]],
   ["gia","Bảng giá",[["Bảng giá tất cả các đời",dsBg().map(x=>({t:x[1],i:x[0]==="mua"?"ban":"gia",d:`data-bg="${x[0]}"`}))]]],
@@ -394,7 +398,7 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
   if(b.dataset.dm){dmK=b.dataset.dm;return vePhai()}
   if(b.dataset.mua||b.dataset.muah){const{mua,muah}=b.dataset;await dongMn();return moTrang(mua,muah)}
   if(b.dataset.banh){const h=b.dataset.banh;await dongMn();dongTrang();setMode("mua",true);return setTimeout(()=>document.querySelector(`#tmB [data-b="${h}"]`)?.click(),140)}
-  if(b.dataset.bg)return moBang(b.dataset.bg);if(b.dataset.bh){bg.b=b.dataset.bh;return veBang()}
+  if(b.dataset.bg){if(b.dataset.bgb)bg={b:b.dataset.bgb};return moBang(b.dataset.bg)}if(b.dataset.bh){bg.b=b.dataset.bh;return veBang()}
   if(go==="lui")return veMn();
   if(go==="nha"){await dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);return scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
   if(dv){const[i,j]=dv.split(","),d=DV[i][1][j],r=b.querySelector("img")?.getBoundingClientRect();b.classList.add("chon");dongTrang();
