@@ -341,6 +341,9 @@ const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${
  return[
   ["noi","Nổi bật",[["Hay sửa nhất",[tim(/^thay màn/i),tim(/^thay pin/i),tim(/face id/i),tim(/^ép kính/i),tim(/camera sau/i),tim(/kính lưng/i)]],
    ["Của tiệm",[{t:"Mua máy mới, 99%, cũ",i:"mua",d:'data-mua="moi"'},{t:"Kiểm tra máy miễn phí",i:"kt",d:'data-go="kt"'},{t:"Bán máy cũ giá cao",i:"ban",d:'data-go="cu"'},{t:"Thu xác máy hư",i:"xac",d:'data-go="xac"'}]]]],
+  ["dvg","Giá dịch vụ",[["Bảng giá theo dịch vụ",[...document.querySelectorAll(".dvlinks a")].map(a=>{const t=a.textContent.trim(),h=a.getAttribute("href"),hg=k=>hangs.find(x=>x.k===k)?.a;
+    const anh=/từng đời iPhone/i.test(t)?hg("iphone"):/face id/i.test(t)?tim(/face id/i)?.a:/màn hình/i.test(t)?tim(/^thay màn/i)?.a:/pin/i.test(t)?tim(/^thay pin/i)?.a:/ép kính/i.test(t)?tim(/^ép kính/i)?.a:/camera/i.test(t)?tim(/camera sau/i)?.a:/kính lưng/i.test(t)?tim(/kính lưng/i)?.a:/main/i.test(t)?tim(/main/i)?.a:/chân sạc/i.test(t)?tim(/chân sạc/i)?.a:/ipad/i.test(t)?hg("ipad"):/samsung/i.test(t)?hg("samsung"):/xiaomi/i.test(t)?hg("xiaomi"):/oppo/i.test(t)?hg("oppo"):/vivo/i.test(t)?hg("vivo"):/realme/i.test(t)?hg("realme"):/tính bảng/i.test(t)?hg("tablet"):null;
+    return anh?{t,a:anh,h}:{t,i:/thu mua/i.test(t)?"ban":"gia",h}})]]],
   ["sua","Sửa chữa",DV.map(([ten,ds],i)=>[ten,ds.map((_,j)=>dv(i,j))])],
   ["hang","Sửa theo hãng",[["Chọn hãng máy",hangs.map(h=>({t:h.t,a:h.a,d:`data-hang="${h.k}"`}))]]],
   ["gia","Bảng giá",[["Bảng giá tất cả các đời",dsBg().map(x=>({t:x[1],i:x[0]==="mua"?"ban":"gia",d:`data-bg="${x[0]}"`}))]]],
