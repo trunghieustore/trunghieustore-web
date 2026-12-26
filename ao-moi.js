@@ -467,9 +467,10 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   nut.addEventListener("click",()=>lh(!lhW.classList.contains("mo-lh")));phu.addEventListener("click",()=>lh(false));
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&lhW.classList.contains("mo-lh"))lh(false)});
   lhW.querySelectorAll(".lh-o").forEach(a=>a.addEventListener("click",()=>setTimeout(()=>lh(false),300)));
-  nav.addEventListener("click",e=>{const t=e.target.closest("[data-tb]");if(!t)return;lh(false);const k=t.dataset.tb;
+  nav.addEventListener("click",e=>{const t=e.target.closest("[data-tb]");if(!t)return;lh(false);const k=t.dataset.tb,dangTrang=!tr.hidden;
     if(k==="nha"){if(mn.open)dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);return scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
     if(k==="mua"){if(mn.open)dongMn();return moTrang()}
+    if(k==="ban"){if(mn.open)dongMn();dongTrang();return setTimeout(()=>setMode("mua",true),dangTrang?80:0)}
     moMn(k==="dv"?"sua":k,t)})}}
 luot();
 })();
