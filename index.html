@@ -394,13 +394,6 @@ body.mua .free,body.mua #s1,body.mua #s2,body.mua #s3,body.mua #s4,body.mua #quy
 .tm-tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);transform:translateY(-2px)}
 .tm-tab[aria-selected="true"] .ti{background:rgba(255,255,255,.18);color:inherit}
 .tm-tab[aria-selected="true"] small{color:inherit;opacity:.85}
-.tm-perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:860px;margin:1rem auto 0;padding:0;list-style:none}
-.tm-perks li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 8px;font-size:.84rem;font-weight:700}
-.tm-perks svg{color:var(--accent)}
-.tm-perks{grid-template-columns:1fr 1fr!important;max-width:640px}
-.tm-perks .tm-zl{grid-column:1/-1;padding:0;background:var(--zalo);border-color:var(--zalo)}
-.tm-perks .tm-zl a{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 10px;color:#fff;text-decoration:none;font-weight:800;font-size:.9rem;white-space:nowrap}
-.tm-perks .tm-zl svg{color:#fff}
 .tm-step{position:relative}
 .tm-step+.tm-step{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
 .tm-step[hidden]{display:none}
@@ -466,7 +459,7 @@ body.mua .free,body.mua #s1,body.mua #s2,body.mua #s3,body.mua #s4,body.mua #quy
 .tm-how li b{display:block;color:var(--ink);font-size:.92rem;margin-bottom:2px}
 .tm-how li::before{content:counter(h);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--accent);font:800 .9rem var(--f-num);margin-bottom:6px}
 .tm-note{max-width:620px;margin:1rem auto 0;color:var(--muted);font-size:.84rem;text-align:center}
-@media (max-width:640px){.tm-perks{grid-template-columns:1fr 1fr}.tm-tab{flex-direction:column;text-align:center;padding:12px 8px;gap:8px}}
+@media (max-width:640px){.tm-tab{flex-direction:column;text-align:center;padding:12px 8px;gap:8px}}
 @media (max-width:560px){.tm-cond{display:flex;gap:6px}.tm-cond button{flex:1 1 0;min-width:0}.tm-cond button{padding:9px 3px;font-size:.78rem;border-radius:12px;line-height:1.2}.tm-cond button small{display:none}.tm-cond button .sh{display:inline}.tm-cond button .lg{display:none}.tm-flags .tf-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:420px){.tm-how li{padding:10px 6px;font-size:.76rem}.tm-how li b{font-size:.82rem}}
 
@@ -783,7 +776,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp"><link rel="preload" as="image" href="mo-man.webp?v=1">
-<link rel="stylesheet" href="ao-moi.css?v=25">
+<link rel="stylesheet" href="ao-moi.css?v=26">
 <div id="moMan" aria-hidden="true" hidden><div class="mm-man"><i class="mm-vien"></i><div class="mm-tam"><i class="mm-nen"></i></div></div></div>
 <script>/* Màn mở giọt nước, phần chạy ở mo-man.js. Bỏ qua khi khách tắt hiệu ứng, mở link có #, bấm nút lùi về, hoặc trang nằm trong khung xem thử của /quan-tri. mo-man.js không tải được thì 8 giây sau tự gỡ, không bao giờ che mất trang */
 (function(){var m=document.getElementById("moMan"),d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
@@ -819,26 +812,24 @@ setTimeout(function(){if(!window.MOMAN){m.remove();d.classList.remove("dang-intr
   </div>
   <section id="thu-mua" hidden>
     <div class="sec-head" data-r><div class="eyebrow">Thu mua</div><h2>Bán máy cũ, <span>bán xác máy</span></h2><p>Máy còn dùng hay đã hư, vỡ, không lên nguồn đều thu. Chọn máy để xem giá thu tham khảo.</p></div>
-    <div class="tm-tabs" role="tablist" data-r>
-      <button class="tm-tab" type="button" role="tab" data-mode="cu" aria-selected="true"><span class="live" aria-hidden="true"></span><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><span><b>Máy cũ còn dùng</b><small>Giá thu cao, nhận tiền ngay</small></span></button>
-      <button class="tm-tab" type="button" role="tab" data-mode="xac" aria-selected="false"><span class="live" aria-hidden="true"></span><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 6l3 4-2 3 4 5"/></svg></span><span><b>Xác máy hư, vỡ</b><small>Vỡ nát, chết nguồn vẫn thu</small></span></button>
-    </div>
-    <ul class="tm-perks" data-r>
-      <li class="tm-zl"><a href="https://zalo.me/0372659937" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21l3.4-1.8c1.1.3 2.3.5 3.6.5 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>Nhắn Zalo định giá nhanh, chính xác ›</a></li>
-    </ul>
-    <div class="panel" data-r>
-      <div class="tm-step"><div class="lbl"><i>1</i>Hãng máy</div><div class="series" id="tmB"></div></div>
-      <div class="tm-step"><div class="lbl"><i>2</i>Đời máy</div><div class="series" id="tmS"></div>
+    <div class="panel tm-khung" id="tmKhung" data-r>
+      <div class="tm-tabs" role="tablist" aria-label="Bạn muốn bán gì">
+        <button class="tm-tab" type="button" role="tab" data-mode="cu" aria-selected="true"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><span><small>Tôi muốn bán</small><b>Máy cũ</b></span></button>
+        <button class="tm-tab" type="button" role="tab" data-mode="xac" aria-selected="false"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 6l3 4-2 3 4 5"/></svg></span><span><small>Tôi muốn bán</small><b>Xác máy hư</b></span></button>
+      </div>
+      <div class="tm-step" id="tmBW"><div class="lbl"><i>1</i>Hãng máy<button type="button" class="tm-doi" data-mo="b" aria-label="Đổi hãng máy"></button></div><div class="series" id="tmB"></div></div>
+      <div class="tm-step" id="tmMW" hidden><div class="lbl"><i>2</i>Đời máy<button type="button" class="tm-doi" data-mo="m" aria-label="Đổi đời máy"></button></div><div class="series" id="tmS"></div>
         <input class="search" id="tmQ" type="search" placeholder="Hoặc gõ tên máy, ví dụ: 13 Pro Max" aria-label="Tìm máy cần bán" autocomplete="off">
         <div class="models" id="tmM"></div>
         <div class="preview tm-pv" id="tmPv" hidden></div></div>
       <div class="tm-step" id="tmGW" hidden><div class="lbl"><i>3</i>Dung lượng</div><div class="models" id="tmG"></div></div>
-      <div class="tm-step"><div class="lbl" id="tmCL"></div><div class="tm-cond" id="tmC"></div>
+      <div class="tm-step" id="tmCW" hidden><div class="lbl" id="tmCL"></div><div class="tm-cond" id="tmC"></div>
         <div class="tm-flags" id="tmF"></div></div>
+      <div class="result tm-res" id="tmR" aria-live="polite" hidden></div>
+      <a class="tm-zl" id="tmZl" href="https://zalo.me/0372659937" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21l3.4-1.8c1.1.3 2.3.5 3.6.5 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>Nhắn Zalo định giá nhanh, chính xác ›</a>
+      <ol class="tm-how"><li><b>Gửi ảnh qua Zalo</b>hoặc mang máy tới tiệm</li><li><b>Kiểm tra, chốt giá</b>báo giá rõ ràng, miễn phí</li><li><b>Nhận tiền ngay</b>tiền mặt hoặc chuyển khoản</li></ol>
+      <p class="tm-note">Giá trên là giá thu tham khảo cho máy quốc tế, giá chốt sau khi tiệm kiểm tra máy. Không thu máy không rõ nguồn gốc. Khi bán vui lòng mang theo CCCD.</p>
     </div>
-    <div class="result tm-res" id="tmR" aria-live="polite"></div>
-    <ol class="tm-how" data-r><li><b>Gửi ảnh qua Zalo</b>hoặc mang máy tới tiệm</li><li><b>Kiểm tra, chốt giá</b>báo giá rõ ràng, miễn phí</li><li><b>Nhận tiền ngay</b>tiền mặt hoặc chuyển khoản</li></ol>
-    <p class="tm-note" data-r>Giá trên là giá thu tham khảo cho máy quốc tế, giá chốt sau khi tiệm kiểm tra máy. Không thu máy không rõ nguồn gốc. Khi bán vui lòng mang theo CCCD.</p>
   </section>
 
   <section id="s1">
@@ -1745,8 +1736,8 @@ function gsGo(x){if(x.info){const i=x.info;$("gsRes").hidden=true;$("gq").blur()
     if(i.xac){setMode("mua");const b=document.querySelector('.tm-tab[data-mode="xac"]');if(b)b.click();setTimeout(()=>{try{glide($("thu-mua"),-70)}catch(e){}},150);return;}
     if(i.go){x={go:i.go};}else{const el=i.sec?$(i.sec):document.querySelector(i.sel);if(el){if(i.sec==="lien-he"||i.sec==="quy-trinh")setMode("sua");setTimeout(()=>glide(el,-70),60);}return;}}
 if(x.s==="camung")x=Object.assign({},x,{s:"epkinh"});if(x.go==="camung")x={go:"epkinh"};$("gsRes").hidden=true;$("gq").blur();
-  if(x.s==="mua"){setMode("mua");tm.mode=x.xac!=null?"xac":"cu";tm.b=x.b;tm.s=x.ser;tm.m=x.n;tm.g=0;tm.c=x.xac||0;tm.x={};tm.z=null;tm.f.clear();$("tmQ").value="";
-    document.querySelectorAll("#thu-mua [data-b]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.b===x.b));tmRender();setTimeout(()=>{try{glide($("tmR"),-80)}catch(e){}},200);return;}
+  if(x.s==="mua"){setMode("mua");tm.mode=x.xac!=null?"xac":"cu";tm.b=x.b;tm.bc=true;tm.mo=null;tm.s=x.ser;tm.m=x.n;tm.g=0;tm.c=x.xac||0;tm.x={};tm.z=null;tm.f.clear();$("tmQ").value="";
+    document.querySelectorAll("#thu-mua [data-b]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.b===x.b));tmRender();setTimeout(()=>{try{glide($("tmR"),-125)}catch(e){}},200);return;}
   if(x.go==="mua"){setMode("mua",true);return;}
   setMode("sua");
   if(x.go){st.s=x.go;glide($("s1"),-70);return;}
@@ -1895,7 +1886,7 @@ const tmXacDat=c=>{tm.x={...tm.x,ng:c===1?1:0,ma:c===0?0:undefined,nu:c===2?1:0,
 const tmXacChu=()=>TMQ.flatMap(([k,,o])=>{const v=tm.x[k];return k==="be"?[...(v||[])].map(i=>o[i]):v==null?[]:[k==="ic"?(/^(iphone|ipad)$/.test(tm.b)?["iCloud sạch","dính iCloud"]:["tài khoản sạch","còn dính tài khoản"])[v]:k==="ma"?"màn "+o[v].toLowerCase():o[v]]}).map(t=>/iCloud/.test(t)?t:t.toLowerCase());
 const tmShort=n=>TMS[n]||n;
 const TMF=[["sua","Đã qua sửa chữa",.1,200],["pin","Pin dưới 85%",.05,150],["man","Đã thay màn",.12,0],["lung","Bể lưng",.08,300],["fid","Lỗi Face ID / vân tay",.2,0],["cn","Lỗi chức năng (loa, mic, camera, sóng...)",.25,300]];
-const tm={mode:"cu",b:"iphone",s:null,m:null,g:0,c:0,f:new Set(),z:null,x:{}};
+const tm={mode:"cu",b:"iphone",s:null,m:null,g:0,c:0,f:new Set(),z:null,x:{},bc:false,mo:null};
 const fmtTr=v=>v>=1000?(v/1000).toLocaleString("vi-VN",{maximumFractionDigits:2})+" <small>triệu</small>":v+" <small>nghìn</small>";
 const tmRange=([a,b])=>{const f=v=>`<span class="pv">${(v*1000).toLocaleString("vi-VN")}<small>đ</small></span>`;return a<b?`${f(a)}<span class="to">đến</span>${f(b)}`:f(b);};
 const gb=v=>v>=1024?(v/1024)+"TB":v+"GB";
@@ -1904,22 +1895,31 @@ function tmModels(){const ser=BR[tm.b].series,t=qTerm($("tmQ").value);
   const all=(t||BR[tm.b].kind==="ip")?Object.values(ser).flat().filter(m=>qMatch(m.n,t)):(ser[tm.s]||[]);return all.filter(m=>!m.other);}
 function tmRender(){
   document.querySelectorAll(".tm-tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.mode===tm.mode));
-  if(!$("tmB").children.length)$("tmB").innerHTML=$("brands").innerHTML.replace(/ ani"/g,'"').replace(/data-k=/g,"data-b=");[...$("tmB").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===tm.b));
+  if(!$("tmB").children.length)$("tmB").innerHTML=$("brands").innerHTML.replace(/ ani"/g,'"').replace(/data-k=/g,"data-b=");[...$("tmB").children].forEach(x=>x.setAttribute("aria-pressed",tmHang()&&x.dataset.b===tm.b));
   const sers=Object.keys(BR[tm.b].series).filter(k=>BR[tm.b].series[k].length);
   if(tm.s&&!sers.includes(tm.s))tm.s=null;if(!tm.s&&(BR[tm.b].kind!=="and"||tm.b==="khac"))tm.s=sers[0]||null;
   $("tmS").innerHTML=sers.length>1&&BR[tm.b].kind!=="ip"?sers.map(k=>`<button class="ser" type="button" data-s="${k}" aria-pressed="${k===tm.s}">${k}</button>`).join(""):"";
   const ms=tmModels();
   $("tmM").innerHTML=ms.length?ms.map(m=>`<button class="model" type="button" data-m="${m.n}" aria-pressed="${tm.m===m.n}">${mName(m.n,tm.b)}</button>`).join(""):`<p class="pv-hint">${tm.b==="khac"?"Ghi tên máy và tình trạng qua Zalo, tiệm báo giá thu cho bạn.":!tm.s&&!$("tmQ").value?"Chọn dòng máy ở trên để hiện danh sách máy.":"Không thấy máy, thử gõ tên khác."}</p>`;
   const bu=BUY[tm.m],sg=tmCoGb();$("tmGW").hidden=!sg;
-  $("tmCL").innerHTML=`<i>${sg?4:3}</i>${tm.mode==="xac"?"Tình trạng xác máy":"Tình trạng máy"}`;
+  $("tmCL").innerHTML=`<i>${sg?4:tm.b==="khac"?2:3}</i>${tm.mode==="xac"?"Tình trạng xác máy":"Tình trạng máy"}`;
   if(sg){if(tm.g>=bu[1].length)tm.g=0;$("tmG").innerHTML=bu[1].map((v,i)=>`<button class="model" type="button" data-g="${i}" aria-pressed="${i===tm.g}">${gb(v)}</button>`).join("");}
   const C=tmCond();if(tm.c>=C.length)tm.c=0;
   $("tmC").innerHTML=C.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===tm.c}"><span class="lg">${c[0]}</span><span class="sh">${tmShort(c[0])}</span><small>${c[1]}</small></button>`).join("");
   if(tm.mode==="xac"&&tm.x.ng==null)tmXacDat(tm.c);$("tmC").hidden=tm.mode==="xac";
   $("tmF").innerHTML=tm.mode==="xac"?TMQ.map(([k,q,o,n])=>`<fieldset class="tx"><legend>${q()}${n?" <small>(chọn nhiều ô)</small>":""}</legend><div>${o.map((t,i)=>k==="ic"&&!/^(iphone|ipad)$/.test(tm.b)?["Tài khoản sạch","Còn dính tài khoản"][i]:t).map((t,i)=>`<button type="button" data-x="${k}:${i}" aria-pressed="${n?!!tm.x[k]?.has(i):tm.x[k]===i}">${t}</button>`).join("")}</div></fieldset>`).join(""):`<div class="tf-zh${tm.z==null?" req":""}">Máy zin hay đã sửa? <b>${tm.z==null?"Bắt buộc chọn":"✓"}</b></div><div class="tf-z${tm.z==null?" need-z":""}" id="tmZ"><button type="button" data-z="0" aria-pressed="${tm.z===0}"><span class="zi">✨</span>Máy zin<small>Chưa sửa, chưa thay gì</small></button><button type="button" data-z="1" aria-pressed="${tm.z===1}"><span class="zi">🔧</span>Đã qua sửa chữa<small>Đã thay màn, pin, linh kiện...</small></button></div><div class="tf-h">Máy có lỗi gì không? <small>(chọn nếu có)</small></div><div class="tf-g">`+TMF.filter(f=>f[0]!=="sua"&&!(f[0]==="fid"&&tm.b!=="iphone"&&tm.b!=="ipad")).map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${tm.f.has(f[0])}" title="${f[1]}">${tmShort(f[1])}</button>`).join("")+"</div>";
   $("tmM").classList.toggle("need",!tm.m);$("tmS").classList.toggle("need",!tm.s&&BR[tm.b].kind==="and");
-  tmResult();waveIdx();tmPvSync();
+  tmGon();tmResult();waveIdx();tmPvSync();
 }
+/* Khung bán máy: bước chọn xong thu lại một dòng, bấm "Đổi" để mở lại. tm.bc: khách đã bấm chọn hãng, tm.mo: bước đang mở lại (b, m) */
+const tmHang=()=>tm.bc||!!tm.m;
+function tmGon(){const co=!!tm.m||tmHang()&&tm.b==="khac";
+  for(const [k,id,ten] of [["b","tmBW",tmHang()&&BR[tm.b].n],["m","tmMW",tm.m]]){const w=$(id),d=w.querySelector(".tm-doi");
+    w.classList.toggle("xong",!!ten&&tm.mo!==k);d.innerHTML=ten?`<b>${ten}</b><span>Đổi</span>`:"";}
+  $("tmMW").hidden=!tmHang()||tm.b==="khac";$("tmCW").hidden=$("tmR").hidden=!co;$("tmZl").hidden=co;}
+/* bước phía trên thu lại thì trang ngắn đi: giữ bước kế tiếp trong tầm mắt, không để trang nhảy */
+function tmToi(id){const el=$(id),y=el.getBoundingClientRect().top;if(y<150)scrollBy({top:y-150,behavior:"instant"});else glide(el,-150);}
+
 /* Ảnh máy thật + chấm màu cho phần thu mua (dùng chung kho ảnh bên sửa chữa) */
 const tpv={m:null,g:null,i:0,timer:0,front:0,b:null};
 const tmFind=n=>n?Object.values(BR[tm.b].series).flat().find(m=>m.n===n):null;
@@ -1978,8 +1978,8 @@ function tmText(){const bu=BUY[tm.m],fl=tmFlags().map(x=>/iCloud/.test(x)?x:x.to
   return `Chào tiệm, em muốn bán ${tm.mode==="xac"?"xác máy ":""}${tm.m||BR[tm.b].n}${tmCoGb()?gbM(bu):""}, tình trạng: ${(tm.mode==="xac"?fl:[C[0].toLowerCase(),...fl]).join(", ")}. Tiệm định giá giúp em.`;}
 function tmResult(){const el=$("tmR");el.classList.toggle("xac",tm.mode==="xac");
   const lab=tm.mode==="xac"?"Giá thu xác tham khảo":"Giá thu tham khảo";
-  if(!tm.m){el.innerHTML=`<div class="rl">${lab}</div><h3>Chọn máy cần bán</h3><p class="rm">Chọn đời máy ở trên để xem giá thu.</p><p class="rdesc tm-ref">Giá thu mua là giá tham khảo. Muốn biết giá chính xác vui lòng liên hệ trực tiếp tiệm.</p>${tm.b==="khac"?tmCta():'<span class="go-hint">↑ Bấm vào đây để chọn máy</span>'}`;el.classList.toggle("go-up",tm.b!=="khac");return;}
-  el.classList.remove("go-up");try{thLater("thu",(tm.mode==="xac"?"Xác ":"")+tm.m)}catch(e){}
+  if(!tm.m){el.innerHTML=tm.b==="khac"?`<div class="rl">${lab}</div><h3>Nhắn tên máy cho tiệm</h3><p class="rm">Tiệm báo giá thu trong vài phút.</p>${tmCta()}`:"";return;}
+  try{thLater("thu",(tm.mode==="xac"?"Xác ":"")+tm.m)}catch(e){}
   const m=Object.values(BR[tm.b].series).flat().find(x=>x.n===tm.m);let img="";
   try{const g=BR[tm.b].kind==="ip"?grpOf(m.n):grpAnd(tm.b,m);if(g&&IMG[g]){const ci=Math.max(0,IMG[g].findIndex(c=>c[1]===tm.col));img=`<img class="tm-img" alt="${m.n}" src="${imgSrc(g,IMG[g][ci][0])}">`;}}catch(e){}
   const pr=tmPrice(),bu=BUY[tm.m],fl=tmFlags();
@@ -1990,23 +1990,23 @@ function tmCta(){return `<div class="r-cta tm-nhan"><p><b>Nhắn tin trực ti�
 $("thu-mua").addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;
   if(t.id==="tmZalo"){try{navigator.clipboard.writeText(tmText()).then(()=>{const h=$("tmHint");if(h)h.textContent="Đã chép thông tin máy, dán vào Zalo và gửi kèm ảnh.";});}catch(err){}return;}
   if(t.dataset.mode){tm.mode=t.dataset.mode;tm.c=0;tm.x={};tmRender();return;}
-  if(t.dataset.b){wvReset("tmS","tmM","tmG","tmC");tm.b=t.dataset.b;tm.s=null;tm.m=null;tm.g=0;$("tmQ").value="";tmRender();return;}
+  if(t.dataset.mo){tm.mo=t.dataset.mo;tmRender();return;}
+  if(t.dataset.b){wvReset("tmS","tmM","tmG","tmC");tm.bc=true;tm.mo=null;tm.b=t.dataset.b;tm.s=null;tm.m=null;tm.g=0;$("tmQ").value="";tmRender();tmToi("tmBW");return;}
   if(t.dataset.s){wvReset("tmM");tm.s=t.dataset.s;$("tmQ").value="";tmRender();return;}
-  if(t.dataset.m){tm.m=t.dataset.m;tm.g=0;tm.z=null;tm.f.delete("sua");tmRender();setTimeout(()=>{try{glide($("tmGW").hidden?$("tmC").closest(".tm-step"):$("tmGW"),-90)}catch(e){}},90);return;}
+  if(t.dataset.m){tm.m=t.dataset.m;tm.g=0;tm.z=null;tm.f.delete("sua");tm.mo=null;$("tmQ").value="";tmRender();tmToi("tmBW");return;}
   if(t.dataset.g){tm.g=+t.dataset.g;tmRender();setTimeout(()=>{try{glide($("tmC").closest(".tm-step"),-90)}catch(e){}},200);return;}
   if(t.dataset.c){tm.c=+t.dataset.c;if(tm.mode==="xac")tmXacDat(tm.c);tmRender();return;}
 });
-$("tmR").addEventListener("click",e=>{if(e.target.closest(".tm-goz")){glide($("tmZ")||$("tmF"),-160);return;}if(e.target.closest("a,button")||!$("tmR").classList.contains("go-up"))return;
-  const to=BR[tm.b].kind==="and"&&!tm.s?$("tmS"):$("tmM");glide(to,-110);});
+$("tmR").addEventListener("click",e=>{if(e.target.closest(".tm-goz")){glide($("tmZ")||$("tmF"),-160);}});
 $("crumb3").addEventListener("click",()=>{if(!st.pick)glide($("s2"));});
-$("tmF").addEventListener("click",e=>{const x=e.target.closest("button[data-x]");if(x){e.stopPropagation();const[k,j]=x.dataset.x.split(":"),i=+j;if(k==="be"){const b=tm.x.be??=new Set,dep=4;b.has(i)?b.delete(i):(i===dep?b.clear():b.delete(dep),b.add(i))}else tm.x[k]=i;tmXacMuc();x.closest(".tx").querySelectorAll("button").forEach((b,n)=>b.setAttribute("aria-pressed",k==="be"?tm.x.be.has(n):n===i));tmResult();return}const z=e.target.closest("button[data-z]");if(z){e.stopPropagation();tm.z=+z.dataset.z;tm.z?tm.f.add("sua"):tm.f.delete("sua");tmRender();setTimeout(()=>{try{glide($("tmR"),-80)}catch(e){}},350);return;}const b=e.target.closest("button[data-f]");if(!b)return;e.stopPropagation();const f=b.dataset.f;tm.f.has(f)?tm.f.delete(f):tm.f.add(f);b.setAttribute("aria-pressed",tm.f.has(f));tmResult();});
+$("tmF").addEventListener("click",e=>{const x=e.target.closest("button[data-x]");if(x){e.stopPropagation();const[k,j]=x.dataset.x.split(":"),i=+j;if(k==="be"){const b=tm.x.be??=new Set,dep=4;b.has(i)?b.delete(i):(i===dep?b.clear():b.delete(dep),b.add(i))}else tm.x[k]=i;tmXacMuc();x.closest(".tx").querySelectorAll("button").forEach((b,n)=>b.setAttribute("aria-pressed",k==="be"?tm.x.be.has(n):n===i));tmResult();return}const z=e.target.closest("button[data-z]");if(z){e.stopPropagation();tm.z=+z.dataset.z;tm.z?tm.f.add("sua"):tm.f.delete("sua");tmRender();setTimeout(()=>{try{glide($("tmR"),-125)}catch(e){}},350);return;}const b=e.target.closest("button[data-f]");if(!b)return;e.stopPropagation();const f=b.dataset.f;tm.f.has(f)?tm.f.delete(f):tm.f.add(f);b.setAttribute("aria-pressed",tm.f.has(f));tmResult();});
 $("tmQ").addEventListener("input",()=>tmRender());
 
 /* ===== Chuyển Sửa chữa / Thu mua ===== */
 function setMode(m,scroll){const mua=m==="mua";document.body.classList.toggle("mua",mua);$("thu-mua").hidden=!mua;
   document.querySelectorAll("[data-mode-sw]").forEach(x=>x.setAttribute("aria-selected",x.dataset.modeSw===m));
   if(mua)$("thu-mua").querySelectorAll("[data-r]").forEach(x=>x.classList.add("in"));
-  if(scroll){try{mua?setTimeout(()=>glide($("tmB").closest(".tm-step"),-90),60):glide($("modeSw"),-70)}catch(e){}}}
+  if(scroll){try{mua?setTimeout(()=>glide($("tmKhung"),-125),60):glide($("modeSw"),-70)}catch(e){}}}
 $("modeSw").addEventListener("click",e=>{const t=e.target.closest("[data-mode-sw]");if(t)setMode(t.dataset.modeSw,true);});
 if(/thu-mua|thu-xac/.test(location.hash))setMode("mua");
 $("result").addEventListener("click",e=>{if(e.target.id!=="copyq")return;try{thLog("chep",model().n)}catch(_){}const m=model();
@@ -2089,7 +2089,7 @@ const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{p
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
 <script src="mo-man.js?v=3"></script>
-<script src="ao-moi.js?v=43"></script>
+<script src="ao-moi.js?v=44"></script>
 
 </body>
 </html>

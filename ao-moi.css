@@ -316,3 +316,29 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
 @keyframes kcMoi{0%,35%{opacity:0;transform:translate(150%,6%) rotate(12deg) scale(1.12);animation-timing-function:cubic-bezier(.3,0,.2,1)}40%{opacity:1}52%,95%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 @media(prefers-reduced-motion:reduce){.chay :is(.ek-cu,.ek-moi,.ek-sang,.ek-loe,.ek-loe::after,.ek-buoc li){animation:none}.ek .ek-cu{opacity:0}.ek .ek-sang{opacity:1}}
 .om-chon img[src*="/kc."]{border-radius:8px}
+
+/* Bán máy: gom hết vào một khung (#tmKhung). Bước chọn xong (.xong) chỉ còn một dòng, bấm "Đổi" mở lại */
+.tm-khung{max-width:640px;padding:12px}.tm-khung [hidden]{display:none!important}
+.tm-khung .tm-tabs{gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:#e9f1ff}
+.tm-khung .tm-tab{flex-direction:row;justify-content:center;gap:9px;min-height:58px;padding:8px 6px;border:0;border-radius:13px;background:none;box-shadow:none;text-align:left;transform:none;animation:none}
+.tm-khung .tm-tab[aria-selected="true"]{background:var(--accent)}
+.tm-khung .tm-tab .ti{width:32px;height:32px;border-radius:10px;background:#fff;animation:none}.tm-khung .tm-tab .ti svg{width:19px;height:19px}
+.tm-khung .tm-tab[aria-selected="true"] .ti{background:#ffffff2e}
+.tm-khung .tm-tab small{margin:0;font-size:.74rem;color:#4c6482}.tm-khung .tm-tab[aria-selected="true"] small{color:#fff;opacity:.9}.tm-khung .tm-tab b{font-size:.98rem;white-space:nowrap;line-height:1.2}
+.tm-khung .tm-step+.tm-step{margin-top:12px;padding-top:12px}
+.tm-khung .tm-doi{display:none}
+.tm-khung .xong>:is(.series,.search,.models){display:none!important}
+.tm-khung .xong .lbl{justify-content:flex-start;margin:0}
+.tm-khung .xong .tm-doi{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0;border:0;background:none;color:var(--ink);font:inherit;letter-spacing:0;text-transform:none;cursor:pointer}
+.tm-khung .tm-doi b{font-size:1rem;font-weight:800;text-align:right;line-height:1.2}.tm-khung .tm-doi span{flex:none;padding:6px 12px;border-radius:999px;background:#e9f1ff;color:#0a4bd0;font-size:.82rem;font-weight:700}
+.tm-khung .tm-pv{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:12px;align-items:center;margin:8px 0 0;padding:10px 12px;min-height:150px}
+.tm-khung .tm-pv .tm-glow{inset:0;width:100%;height:100%;translate:none;border-radius:16px}
+.tm-khung .tm-pv .pv-stage{grid-area:1/1/5/2;width:112px;height:130px;margin:0}.tm-khung .tm-pv .pv-name{display:none}
+.tm-khung .tm-pv .pv-color{grid-area:2/2;margin:0;justify-self:center}.tm-khung .tm-pv .dots{grid-area:3/2;margin:10px 0 0;justify-content:center}.tm-khung .tm-pv .pv-hint{display:none}
+.tm-khung .tm-res{max-width:none;margin:14px 0 0;padding:16px 12px 12px;border-radius:18px;box-shadow:none;background:#f3f7ff}
+.tm-khung .tm-res :is(.tm-img,.tm-sw){display:none}.tm-khung .tm-res .rl{margin-top:0}
+.tm-khung .tm-res .tm-ref{display:none}.tm-khung .tm-res .price{font-size:clamp(1.05rem,5vw,1.5rem);margin-top:.35rem}.tm-khung .tm-res .price small{color:inherit}
+.tm-khung .tm-nhan{grid-template-columns:1.5fr 1fr;padding:0;border:0;background:none;gap:8px;margin-top:10px}.tm-khung .tm-nhan p{margin:0}.tm-khung .tm-nhan p b{font-size:.88rem}.tm-khung .tm-nhan :is(.btn-zalo,.btn-call){grid-column:auto;min-height:50px;font-size:clamp(.8rem,3.7vw,.95rem);gap:6px;padding:8px 4px}
+.tm-khung .tm-zl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:14px;padding:10px;border-radius:14px;background:var(--zalo);color:#fff;font-weight:800;font-size:clamp(.78rem,3.6vw,.95rem);white-space:nowrap;text-decoration:none}
+.tm-khung .tm-how{max-width:none;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.tm-khung .tm-how li{padding:0 2px;border:0;background:none;font-size:.76rem;line-height:1.35}.tm-khung .tm-how li b{font-size:.8rem}.tm-khung .tm-how li::before{width:24px;height:24px;margin-bottom:4px;font-size:.78rem}
+.tm-khung .tm-note{margin-top:10px;font-size:.76rem}
