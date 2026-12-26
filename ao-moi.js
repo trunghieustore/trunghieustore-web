@@ -600,8 +600,7 @@ luot();
  const up=()=>{tk=0;const y=scrollY,d=y-y0;y0=y;if(H.classList.contains("co-o")||H.classList.contains("co-trang"))return;
   if(!g.classList.contains("pin")){don=0;dat(false);return}
   if(d&&Math.sign(d)!==Math.sign(don))don=0;don+=d;if(don>18)dat(true);else if(don<-14)dat(false)};
- addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(up)},{passive:true})})();
-
+ addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(up)},{passive:true})
 /* ===== Trang chủ: phần Mua máy giá tận kho chen ngay sau phần sửa (sau 2 dải chữ chạy), rồi tới phần Bán máy cũ ===== */
 (()=>{const mc=document.querySelector(".band.b2");if(!mc||!KHO())return;const K=KHO(),thu=["iphone","samsung","oppo","xiaomi","vivo","realme","ipad","tablet"],chon=[];
  const gia=x=>Math.max(...x.c.map(c=>c[2]));
@@ -627,3 +626,5 @@ luot();
   el.classList.remove("vt-l","vt-r");void el.offsetWidth;el.classList.add(dx<0?"vt-l":"vt-r");setTimeout(()=>el.classList.remove("vt-l","vt-r"),500);
   nav.querySelector(`[data-tb="${T[j]}"]`)?.click()};
  document.addEventListener("touchstart",bat,{passive:true});document.addEventListener("touchend",tha,{passive:true})})();
+
+})();
