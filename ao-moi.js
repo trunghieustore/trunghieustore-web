@@ -337,12 +337,13 @@ const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${
   tim=re=>{for(let i=0;i<DV.length;i++){const j=DV[i][1].findIndex(d=>re.test(d[0]));if(j>=0)return dv(i,j)}},
   hangs=[...document.querySelectorAll("#brands .brand")].map(b=>({t:b.querySelector(".bn")?.textContent||"",a:b.querySelector("img")?.getAttribute("src"),k:b.dataset.k})),
   coThu=k=>BR[k]&&Object.values(BR[k].series).some(l=>l.some(m=>BUY[m.n])),
+  MAY=c=>LK+"may-"+c+"titanium.webp",XAC="bung/anh/benh/15-4.webp",
   ZL={t:"Zalo",a:"logo/zalo.webp",lg:1,h:lkLh("lh-zl")},goi={t:"Gọi 0372 659 937",i:"goi",h:"tel:0372659937"};
  return[
   ["noi","Nổi bật",[["Hay sửa nhất",[tim(/^thay màn/i),tim(/^thay pin/i),tim(/face id/i),tim(/^ép kính/i),tim(/camera sau/i),tim(/kính lưng/i)]],
-   ["Của tiệm",[{t:"Mua máy mới, 99%, cũ",i:"mua",d:'data-mua="moi"'},{t:"Kiểm tra máy miễn phí",i:"kt",d:'data-go="kt"'},{t:"Bán máy cũ giá cao",i:"ban",d:'data-go="cu"'},{t:"Thu xác máy hư",i:"xac",d:'data-go="xac"'}]]]],
+   ["Của tiệm",[{t:"Mua máy mới, 99%, cũ",a:MAY("natural"),d:'data-mua="moi"'},{t:"Kiểm tra máy miễn phí",i:"kt",d:'data-go="kt"'},{t:"Bán máy cũ giá cao",a:MAY("black"),d:'data-go="cu"'},{t:"Thu xác máy hư",a:XAC,d:'data-go="xac"'}]]]],
   ["dvg","Giá dịch vụ",[["Bảng giá theo dịch vụ",[...document.querySelectorAll(".dvlinks a")].map(a=>{const t=a.textContent.trim(),h=a.getAttribute("href"),hg=k=>hangs.find(x=>x.k===k)?.a;
-    const anh=/từng đời iPhone/i.test(t)?hg("iphone"):/face id/i.test(t)?tim(/face id/i)?.a:/màn hình/i.test(t)?tim(/^thay màn/i)?.a:/pin/i.test(t)?tim(/^thay pin/i)?.a:/ép kính/i.test(t)?tim(/^ép kính/i)?.a:/camera/i.test(t)?tim(/camera sau/i)?.a:/kính lưng/i.test(t)?tim(/kính lưng/i)?.a:/main/i.test(t)?tim(/main/i)?.a:/chân sạc/i.test(t)?tim(/chân sạc/i)?.a:/ipad/i.test(t)?hg("ipad"):/samsung/i.test(t)?hg("samsung"):/xiaomi/i.test(t)?hg("xiaomi"):/oppo/i.test(t)?hg("oppo"):/vivo/i.test(t)?hg("vivo"):/realme/i.test(t)?hg("realme"):/tính bảng/i.test(t)?hg("tablet"):null;
+    const anh=/từng đời iPhone/i.test(t)?hg("iphone"):/face id/i.test(t)?tim(/face id/i)?.a:/màn hình/i.test(t)?tim(/^thay màn/i)?.a:/pin/i.test(t)?tim(/^thay pin/i)?.a:/ép kính/i.test(t)?tim(/^ép kính/i)?.a:/camera/i.test(t)?tim(/camera sau/i)?.a:/kính lưng/i.test(t)?tim(/kính lưng/i)?.a:/main/i.test(t)?tim(/main/i)?.a:/chân sạc/i.test(t)?tim(/chân sạc/i)?.a:/ipad/i.test(t)?hg("ipad"):/samsung/i.test(t)?hg("samsung"):/xiaomi/i.test(t)?hg("xiaomi"):/oppo/i.test(t)?hg("oppo"):/vivo/i.test(t)?hg("vivo"):/realme/i.test(t)?hg("realme"):/tính bảng/i.test(t)?hg("tablet"):/thu mua/i.test(t)?MAY("white"):null;
     /* mở bảng giá ngay trong menu (bấm đời máy là chạy tới báo giá), không chuyển trang */
     const bgk=/face id/i.test(t)?"faceid":/pin/i.test(t)?"pin":/ép kính/i.test(t)?"epkinh":/camera/i.test(t)?"cam":/kính lưng/i.test(t)?"lung":/main/i.test(t)?"main1":/chân sạc/i.test(t)?"sac":/thu mua/i.test(t)?"mua":"man",
       bgh=/^sửa ipad/i.test(t)?"ipad":/samsung/i.test(t)?"samsung":/xiaomi/i.test(t)?"xiaomi":/oppo/i.test(t)?"oppo":/vivo/i.test(t)?"vivo":/realme/i.test(t)?"realme":/tính bảng/i.test(t)?"tablet":"iphone",
@@ -351,10 +352,10 @@ const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${
   ["sua","Sửa chữa",DV.map(([ten,ds],i)=>[ten,ds.map((_,j)=>dv(i,j))])],
   ["hang","Sửa theo hãng",[["Chọn hãng máy",hangs.map(h=>({t:h.t,a:h.a,d:`data-hang="${h.k}"`}))]]],
   ["gia","Bảng giá",[["Bảng giá tất cả các đời",dsBg().map(x=>{const a=anhBg(x[0]);return a?{t:x[1],a,d:`data-bg="${x[0]}"`}:{t:x[1],i:x[0]==="mua"?"ban":"gia",d:`data-bg="${x[0]}"`}})]]],
-  ["mua","Mua máy",[["Loại máy",[{t:"Máy mới",i:"moi",d:'data-mua="moi"'},{t:"Máy 99%",i:"mua",d:'data-mua="99"'},{t:"Máy cũ thanh lý",i:"gia",d:'data-mua="cu"'}]],
+  ["mua","Mua máy",[["Loại máy", [{t:"Máy mới",a:MAY("natural"),d:'data-mua="moi"'},{t:"Máy 99%",a:MAY("white"),d:'data-mua="99"'},{t:"Máy cũ thanh lý",a:MAY("black"),d:'data-mua="cu"'}]],
    ["Mua theo hãng",hangs.filter(h=>h.k!=="khac"&&BR[h.k]).map(h=>({t:h.t,a:h.a,d:`data-muah="${h.k}"`}))],
    ["Hỏi máy đang có",[{...ZL,t:"Hỏi máy qua Zalo"},{...goi,t:"Gọi hỏi máy"},{t:"Thu cũ đổi mới",i:"doi",d:'data-go="cu"'}]]]],
-  ["ban","Bán máy",[["Bạn muốn bán gì",[{t:"Bán máy cũ",i:"ban",d:'data-go="cu"'},{t:"Bán xác máy hư",i:"xac",d:'data-go="xac"'},{t:"Bảng giá thu mua",i:"gia",d:'data-bg="mua"'},{...ZL,t:"Gửi ảnh định giá qua Zalo"}]],
+  ["ban","Bán máy",[["Bạn muốn bán gì",[{t:"Bán máy cũ",a:MAY("black"),d:'data-go="cu"'},{t:"Bán xác máy hư",a:XAC,d:'data-go="xac"'},{t:"Bảng giá thu mua",a:MAY("white"),d:'data-bg="mua"'},{...ZL,t:"Gửi ảnh định giá qua Zalo"}]],
    ["Bán theo hãng",hangs.filter(h=>coThu(h.k)).map(h=>({t:"Bán "+h.t,a:h.a,d:`data-banh="${h.k}"`}))]]],
   ["tiem","Cửa hàng",[["Trung Hieu Store",[{t:"Kiểm tra máy miễn phí",i:"kt",d:'data-go="kt"'},{t:"Quy trình sửa máy",i:"qt",d:'data-go="qt"'},{t:"Chỉ đường tới tiệm",a:"logo/maps.webp",lg:1,h:lkLh("lh-map")},goi]],
    ["Theo dõi tiệm",[ZL,{t:"Facebook",a:"logo/facebook.webp",lg:1,h:lkLh("lh-fb")},{t:"TikTok",a:"logo/tiktok.webp",lg:1,h:lkLh("lh-tt")}]]]]]};
@@ -503,3 +504,11 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   }}
 luot();
 })();
+
+/* ===== Lướt xuống: ô tìm kiếm trượt lên thay chỗ logo, nút 3 gạch nằm cuối hàng tìm kiếm. Lướt lên: logo co giãn trở lại ===== */
+(()=>{const H=document.documentElement,g=document.getElementById("gs"),bx=g&&g.querySelector(".gs-box");if(!bx)return;let y0=scrollY,don=0,tk=0;
+ const dat=v=>{if(H.classList.contains("an-dau")===v)return;if(v)H.style.setProperty("--dh",bx.offsetHeight+"px");H.classList.toggle("an-dau",v)};
+ const up=()=>{tk=0;const y=scrollY,d=y-y0;y0=y;if(H.classList.contains("co-o")||H.classList.contains("co-trang"))return;
+  if(!g.classList.contains("pin")){don=0;dat(false);return}
+  if(d&&Math.sign(d)!==Math.sign(don))don=0;don+=d;if(don>18)dat(true);else if(don<-14)dat(false)};
+ addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(up)},{passive:true})})();

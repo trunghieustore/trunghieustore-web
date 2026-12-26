@@ -534,3 +534,17 @@ html.co-trang body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,dialog,script,style,
 .gs-chips.chay.dung .gs-rail{animation-play-state:paused!important}
 @keyframes gsChay{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 html.co-o .gs-chips.chay .gs-rail{animation-play-state:paused!important}
+
+/* lướt xuống: logo trượt mất, ô tìm kiếm lên thay chỗ, chừa chỗ cho nút 3 gạch; lướt lên thì co giãn trở lại */
+.minihead{transition:transform .5s cubic-bezier(.34,1.5,.5,1),opacity .3s}
+html.an-dau .minihead{transform:translateY(-105%);opacity:0;pointer-events:none}
+.gs.pin .gs-box{transition:top .5s cubic-bezier(.34,1.45,.5,1),width .5s cubic-bezier(.34,1.45,.5,1)}
+html.an-dau .gs.pin .gs-box{top:calc(env(safe-area-inset-top,0px) + 6px);width:calc(var(--gsw) - 50px)}
+.gs.pin::before{transition:height .45s cubic-bezier(.34,1.3,.5,1)}
+html.an-dau .gs.pin::before{height:calc(env(safe-area-inset-top,0px) + var(--dh,54px) + 14px)}
+html.an-dau .gs.pin .gs-res{top:calc(env(safe-area-inset-top,0px) + var(--dh,54px) + 12px)!important;width:var(--gsw)}
+.ba-gach{transition:top .5s cubic-bezier(.34,1.45,.5,1),height .5s cubic-bezier(.34,1.45,.5,1)}
+.ba-gach i{transition:transform .35s cubic-bezier(.3,1.5,.5,1),background-color .3s}
+html.an-dau .ba-gach{top:calc(env(safe-area-inset-top,0px) + 6px);height:var(--dh,54px)}
+html.an-dau .ba-gach i:not(:nth-child(2)){background:#0b2545}
+@media (prefers-reduced-motion:reduce){.minihead,.gs.pin .gs-box,.gs.pin::before,.ba-gach{transition:none}}
