@@ -715,8 +715,8 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
 #mnDv .mn-than.ve{animation:bgVe .3s cubic-bezier(.2,.9,.3,1) both}
 @keyframes bgVao{from{transform:translateX(28%);opacity:0}}@keyframes bgVe{from{transform:translateX(-28%);opacity:0}}
 .bg-cuon{position:relative}
-.bg-cuon .bg-chon{padding-right:54px}
-.bg-toi{position:absolute;right:-4px;top:0;bottom:8px;width:52px;border:0;padding:0 0 0 14px;display:grid;place-items:center;background:linear-gradient(90deg,transparent,#f3f6fb 40%);cursor:pointer}
+.bg-cuon .bg-chon{padding-right:54px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 90px),transparent calc(100% - 30px));mask-image:linear-gradient(90deg,#000 calc(100% - 90px),transparent calc(100% - 30px))}.bg-cuon.ngan .bg-chon{-webkit-mask-image:none;mask-image:none}
+.bg-toi{position:absolute;right:-4px;top:0;bottom:8px;width:52px;border:0;padding:0 0 0 14px;display:grid;place-items:center;background:none;cursor:pointer}
 .bg-toi i{width:30px;height:30px;border-radius:50%;background:#0b2545;box-shadow:0 4px 10px -4px #0b254599;position:relative;transition:rotate .25s}
 .bg-toi i::after{content:"";position:absolute;left:10px;top:10px;width:8px;height:8px;border:solid #fff;border-width:2.5px 2.5px 0 0;rotate:45deg}
 .bg-cuon.het .bg-toi i{rotate:180deg}.bg-cuon.ngan .bg-toi{display:none}.bg-cuon.ngan .bg-chon{padding-right:14px}
