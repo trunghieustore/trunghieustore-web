@@ -345,7 +345,7 @@ const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${
     const anh=/từng đời iPhone/i.test(t)?hg("iphone"):/face id/i.test(t)?tim(/face id/i)?.a:/màn hình/i.test(t)?tim(/^thay màn/i)?.a:/pin/i.test(t)?tim(/^thay pin/i)?.a:/ép kính/i.test(t)?tim(/^ép kính/i)?.a:/camera/i.test(t)?tim(/camera sau/i)?.a:/kính lưng/i.test(t)?tim(/kính lưng/i)?.a:/main/i.test(t)?tim(/main/i)?.a:/chân sạc/i.test(t)?tim(/chân sạc/i)?.a:/ipad/i.test(t)?hg("ipad"):/samsung/i.test(t)?hg("samsung"):/xiaomi/i.test(t)?hg("xiaomi"):/oppo/i.test(t)?hg("oppo"):/vivo/i.test(t)?hg("vivo"):/realme/i.test(t)?hg("realme"):/tính bảng/i.test(t)?hg("tablet"):null;
     /* mở bảng giá ngay trong menu (bấm đời máy là chạy tới báo giá), không chuyển trang */
     const bgk=/face id/i.test(t)?"faceid":/pin/i.test(t)?"pin":/ép kính/i.test(t)?"epkinh":/camera/i.test(t)?"cam":/kính lưng/i.test(t)?"lung":/main/i.test(t)?"main1":/chân sạc/i.test(t)?"sac":/thu mua/i.test(t)?"mua":"man",
-      bgh=/ipad/i.test(t)?"ipad":/samsung/i.test(t)?"samsung":/xiaomi/i.test(t)?"xiaomi":/oppo/i.test(t)?"oppo":/vivo/i.test(t)?"vivo":/realme/i.test(t)?"realme":/tính bảng/i.test(t)?"tablet":"iphone",
+      bgh=/^sửa ipad/i.test(t)?"ipad":/samsung/i.test(t)?"samsung":/xiaomi/i.test(t)?"xiaomi":/oppo/i.test(t)?"oppo":/vivo/i.test(t)?"vivo":/realme/i.test(t)?"realme":/tính bảng/i.test(t)?"tablet":"iphone",
       d=`data-bg="${bgk}" data-bgb="${bgh}"`;
     return anh?{t,a:anh,d}:{t,i:/thu mua/i.test(t)?"ban":"gia",d}})]]],
   ["sua","Sửa chữa",DV.map(([ten,ds],i)=>[ten,ds.map((_,j)=>dv(i,j))])],
