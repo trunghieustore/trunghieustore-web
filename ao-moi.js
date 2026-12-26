@@ -99,6 +99,7 @@ const MANLO=new Set(["iphone-17e","iphone-18-pro","iphone-18-pro-max"]);
 const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",an=!!DL[ma].hang,m=mayTen(DL[ma].ten,b),d=n=>`bung/anh/${ma}/${n}.webp`,co=CO[ma]||{},o={},ds={},L=s=>ds[s]??=types(b,m,s);
   const M=(s,re,ten,anh,k)=>{const i=L(s).findIndex(t=>re.test(t.n));return i<0?null:{ten:ten||L(s)[i].nn||L(s)[i].n,gia:giaChu(L(s)[i]),s,t:i,anh,...k}},loc=a=>a.filter(Boolean);
   o.man=L("man").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"man",t:i,mau:"man",lk:an||ma==="iphone-duo"?d(/^Màn (ngoài|phụ)/.test(t.n)&&(co.manngoai||ma==="iphone-duo")?"manngoai":co.manden?"den":"manzin"):pad?anhIpad(t.n,m.n)||d("den"):d(MANLO.has(ma)&&!/zin/i.test(t.n)?"manlk":/zin/i.test(t.n)?"manzin":/OLED/i.test(t.n)?"manoled":ma==="iphone-air"?"manoled":"manlcd")}));
+  o.man.sort((x,y)=>/^Màn phụ/.test(x.ten)-/^Màn phụ/.test(y.ten)); /* máy gập: màn chính trước, khớp thứ tự trong hình bung */
   o.pin=L("pin").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"pin",t:i,anh:d("pin")}));
   o.lung=loc([M("lung",/./,"Kính lưng","",{mau:"lung"})]);
   if(pad)o.lung=loc([M("vo",/./,"Vỏ lưng","",{mau:"lung"})]);
