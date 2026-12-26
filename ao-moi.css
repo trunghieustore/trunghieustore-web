@@ -343,21 +343,28 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
 .tm-khung .tm-how{max-width:none;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.tm-khung .tm-how li{padding:0 2px;border:0;background:none;font-size:.76rem;line-height:1.35}.tm-khung .tm-how li b{font-size:.8rem}.tm-khung .tm-how li::before{width:24px;height:24px;margin-bottom:4px;font-size:.78rem}
 .tm-khung .tm-note{margin-top:10px;font-size:.76rem}
 
-/* con dấu đỏ bảo hành (26/12/2026, dongDau trong ao-moi.js): món bay vào chỗ xong thì dấu giáng xuống, nảy nhẹ, hình rung theo */
+/* con dấu đỏ bảo hành (26/12/2026, dongDau trong ao-moi.js): món bay vào chỗ xong thì dấu nhấc lên, giáng xuống, nảy, loé vòng mực, hình rung theo.
+   --dau: cỡ dấu. Hình, tên và giá luôn chừa đúng chỗ đó nên dấu không đè lên gì */
+#oMon{--dau:clamp(66px,19.5vw,80px)}
 #result .big,.om-than #result{position:relative}
-.dau{position:absolute;right:0;top:2px;z-index:3;width:clamp(96px,29vw,116px);aspect-ratio:1;rotate:12deg;pointer-events:none;color:#d2101c}
+.dau{position:absolute;right:0;top:4px;z-index:3;width:var(--dau,80px);aspect-ratio:1;rotate:12deg;pointer-events:none;color:#d2101c}
 #result .dau svg{display:block;width:100%;height:100%;max-height:none;overflow:visible}
+.dau::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #d2101c;opacity:0}
 .dau-nen{fill:#ffffffd9}.dau-v{fill:none;stroke:currentColor}
 .dau text{fill:currentColor;text-anchor:middle;font-family:var(--f-body);font-weight:900}
-.dau-c{font-size:10.6px;letter-spacing:.3px}.dau-n{font-size:9.4px}.dau-s{font-size:32px;letter-spacing:-1px}.dau-t{font-size:13px;letter-spacing:.6px}
+.dau-c{font-size:14px;letter-spacing:.4px}.dau-s{font-size:37px;letter-spacing:-1px}.dau-t{font-size:15px;letter-spacing:.4px}
 .bh-doi{margin-top:2px;color:#c40f1a;font-weight:700;font-size:.74rem;line-height:1.25;text-wrap:balance}
 .om-than .fact{align-content:center}
-/* chừa chỗ cho dấu để không che linh kiện, tên và giá */
-.om-than .om-anh.doi:has(.dau){padding-right:62px}
-.om-than.main #result:has(.dau)>:is(h3,.price,.r-old){margin-right:104px}.om-than.main #result:has(.dau)>.price{white-space:nowrap;font-size:min(2.15rem,8.4vw)}.om-than.main .dau{top:-5px;width:88px}
+.om-than .om-anh:not(.doi):has(.dau) img{max-width:calc(100% - 2*var(--dau) - 12px)}
+.om-than .om-anh.ek:has(.dau) .ek-may img{max-width:none}.om-than .om-anh:has(.dau) .ek-kc{height:auto;width:calc(100% - 2*var(--dau) - 12px)}
+.om-than .om-anh.doi:has(.dau){padding-right:calc(var(--dau) + 6px);gap:3%}.om-than .om-anh.doi:has(.dau) figure{flex-basis:46%}
+.om-than.main #result:has(.dau)>:is(h3,.price,.r-old){margin-right:calc(var(--dau) + 8px)}.om-than.main #result:has(.dau)>.price{white-space:nowrap;font-size:min(2.15rem,8.4vw)}.om-than.main .dau{top:2px}
 #oMon.vao .dau{opacity:0}
-#oMon.vao.bat #result .dau{animation:dauDong .62s .6s both}
-#oMon.vao.bat .big:has(.dau){animation:dauRung .3s .82s}
-@keyframes dauDong{0%{opacity:0;transform:scale(2.9) rotate(-16deg);animation-timing-function:cubic-bezier(.6,0,.9,.4)}36%{opacity:1;transform:scale(.88);animation-timing-function:ease-out}58%{transform:scale(1.13) rotate(2deg);animation-timing-function:ease-in-out}78%{transform:scale(.97)}100%{opacity:1;transform:none}}
-@keyframes dauRung{25%{transform:translate(-2px,3px)}55%{transform:translate(2px,-1px)}80%{transform:translate(-1px,1px)}}
+#oMon.vao.bat #result .dau{animation:dauDong .95s .6s both}
+#oMon.vao.bat .dau::after{animation:dauMuc .5s 1.1s ease-out both}
+#oMon.vao.bat #result .big:has(.dau){animation:dauRung .34s 1.1s}
+#oMon.vao.bat .om-than.main #result>.facts{animation:omBung .52s .27s cubic-bezier(.25,1.5,.45,1) both,dauRung .34s 1.1s!important}
+@keyframes dauDong{0%{opacity:0;transform:translate(-34px,6px) scale(1.9) rotate(-20deg);animation-timing-function:ease-out}30%{opacity:.95;transform:translate(-38px,0) scale(2.5) rotate(-24deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}53%{opacity:1;transform:scale(.8);animation-timing-function:ease-out}69%{transform:scale(1.2) rotate(3deg);animation-timing-function:ease-in-out}84%{transform:scale(.94)}100%{opacity:1;transform:none}}
+@keyframes dauMuc{0%{opacity:.75;transform:scale(.9)}100%{opacity:0;transform:scale(1.7);border-width:1px}}
+@keyframes dauRung{20%{transform:translate(-3px,4px)}45%{transform:translate(3px,-2px)}70%{transform:translate(-2px,1px)}}
 @media(prefers-reduced-motion:reduce){#oMon.vao .dau{opacity:1;animation:none!important}#oMon .big{animation:none!important}}
