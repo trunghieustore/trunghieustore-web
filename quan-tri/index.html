@@ -200,7 +200,7 @@ const clone=o=>JSON.parse(JSON.stringify(o||{}));
 const uid=()=>Math.random().toString(36).slice(2,9);
 function toast(t,bad){const e=$("#toast");e.textContent=t;e.className="toast on"+(bad?" err":"");clearTimeout(e._t);e._t=setTimeout(()=>e.className="toast",3400);}
 async function api(body){
-  const r=await fetch("/api/gia",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({pw:PW},body))});
+  const r=await fetch("/api/gia",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify(PW?Object.assign({pw:PW},body):body)});
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok||!j.ok){const e=new Error(j.err||("Lỗi "+r.status));e.code=r.status;throw e;}return j;}
 function took(j){if(j.gia)G=j.gia;if(j.web){WS=j.web;}if(j.anh)ANH=j.anh;}
@@ -210,7 +210,7 @@ function loginView(msg){
   app.innerHTML=`<div class="login"><img src="/logo-mark.png" alt=""><h1>Quản trị web</h1><p>TrungHieuStore · apple49.id.vn</p>
   <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu" autofocus><button class="btn">Vào trang quản trị</button><div class="err">${esc(msg||"")}</div></form></div>`;
   $("#lf").onsubmit=async e=>{e.preventDefault();PW=$("#pw").value.trim();const b=e.target.querySelector("button");b.disabled=true;b.textContent="Đang kiểm tra…";
-    try{await api({act:"login"});localStorage.setItem("qtpw",PW);start();}catch(err){b.disabled=false;b.textContent="Vào trang quản trị";e.target.querySelector(".err").textContent=err.code===403?"Sai mật khẩu, thử lại.":err.message;}};}
+    try{await api({act:"login"});PW="";start();}catch(err){PW="";b.disabled=false;b.textContent="Vào trang quản trị";e.target.querySelector(".err").textContent=err.code===403?"Sai mật khẩu, thử lại.":err.message;}};}
 function readHome(w){const BR=w.eval("BR"),t0=w.__goc.types0,out={brands:[],fid:w.__goc.FID,fidcols:w.eval("FID_COLS"),buy:w.__goc.BUY,thk:w.__goc.THK,thuGoc:w.__goc.thuGoc,tgb:w.__goc.BUYC,buyb:w.__goc.BUYB,maps:{}};
   for(const b in BR){const bb={b,n:BR[b].n,models:[]};for(const[ser,l]of Object.entries(BR[b].series))for(const m of l){if(m.other)continue;const sv={};
     const ds=w.services(b,m);if(b==="iphone"&&!ds.includes("lung"))ds.splice(2,0,"lung"); /* đời 6 đến 7 Plus: vỏ lưng nhôm, chỉ hiện trong hình bung */
@@ -1043,11 +1043,11 @@ function secLs(){$("#sub").innerHTML="";
   $("#ls").onclick=async()=>{try{const j=await api({act:"lich-su"});const tm=ts=>new Date(ts).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
     const sv=x=>x==="gốc"?"giá gốc":x==="null"?"Liên hệ":x==="-1"?"hết hàng":/^\d+$/.test(x)?fmt(+x):x;
     $("#log").innerHTML=j.ls.length?j.ls.map(r=>{const o=label(r.k);return `<div><small>${tm(r.ts)}</small> · ${esc(o.m)} ${esc(o.t)}: ${esc(sv(r.cu))} → <b>${esc(sv(r.moi))}</b></div>`;}).join(""):"<div>Chưa có.</div>";}catch(e){toast(e.message,1);}};
-  $("#cp").onclick=()=>{$("#cpf").innerHTML=`<label class="fld" style="margin-top:10px"><span>Mật khẩu mới (ít nhất 6 ký tự)</span><input id="np" type="text" autocomplete="new-password"></label><button class="btn sm" id="npok">Đổi</button>`;
-    $("#npok").onclick=async()=>{const n=$("#np").value.trim();if(n.length<6)return toast("Mật khẩu phải từ 6 ký tự",1);try{await api({act:"pw",moi:n});PW=n;localStorage.setItem("qtpw",n);toast("Đã đổi mật khẩu");$("#cpf").innerHTML="";}catch(e){toast(e.message,1);}};};
-  $("#lo").onclick=()=>{localStorage.removeItem("qtpw");PW="";loginView();};}
+  $("#cp").onclick=()=>{$("#cpf").innerHTML=`<label class="fld" style="margin-top:10px"><span>Mật khẩu mới (ít nhất 8 ký tự)</span><input id="np" type="password" autocomplete="new-password"></label><button class="btn sm" id="npok">Đổi</button>`;
+    $("#npok").onclick=async()=>{const n=$("#np").value.trim();if(n.length<8)return toast("Mật khẩu phải từ 8 ký tự",1);try{await api({act:"pw",moi:n});toast("Đã đổi mật khẩu. Máy khác phải đăng nhập lại.");$("#cpf").innerHTML="";}catch(e){toast(e.message,1);}};};
+  $("#lo").onclick=async()=>{try{await api({act:"logout"})}catch(e){}localStorage.removeItem("qtpw");PW="";loginView();};}
 
-(async()=>{if(!PW)return loginView();try{await api({act:"login"});start();}catch(e){loginView(e.code===403?"":e.message);}})();
+(async()=>{localStorage.removeItem("qtpw");try{await api({act:"login"});PW="";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
 </body>
 </html>
