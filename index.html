@@ -783,7 +783,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp"><link rel="preload" as="image" href="mo-man.webp?v=1">
-<link rel="stylesheet" href="ao-moi.css?v=23">
+<link rel="stylesheet" href="ao-moi.css?v=25">
 <div id="moMan" aria-hidden="true" hidden><div class="mm-man"><i class="mm-vien"></i><div class="mm-tam"><i class="mm-nen"></i></div></div></div>
 <script>/* Màn mở giọt nước, phần chạy ở mo-man.js. Bỏ qua khi khách tắt hiệu ứng, mở link có #, bấm nút lùi về, hoặc trang nằm trong khung xem thử của /quan-tri. mo-man.js không tải được thì 8 giây sau tự gỡ, không bao giờ che mất trang */
 (function(){var m=document.getElementById("moMan"),d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
@@ -1439,7 +1439,7 @@ $("models").addEventListener("pointerover",e=>{const t=e.target.closest(".model"
 $("models").addEventListener("pointerleave",()=>{hoverT=setTimeout(()=>{if(pv.m!==model())pvRender(model(),false);else pvTimer(false);},500);});
 function brandCardCycle(btn){
   const g=btn.dataset.g;if(!g)return;const cols=IMG[g],img=btn.querySelector(".bimg");let i=0;
-  btn.addEventListener("pointerenter",()=>{if(!motionOK)return;clearInterval(btn._t);btn._t=setInterval(()=>{i=(i+1)%cols.length;img.style.opacity=0;setTimeout(()=>{img.src=imgSrc(g,cols[i][0]);img.style.opacity=1;},350);},1300);});
+  btn.addEventListener("pointerenter",e=>{if(!motionOK||e.pointerType!=="mouse")return;/* ngón tay lướt ngang qua thì không đổi ảnh */clearInterval(btn._t);btn._t=setInterval(()=>{i=(i+1)%cols.length;img.style.opacity=0;setTimeout(async()=>{img.src=imgSrc(g,cols[i][0]);await img.decode().catch(()=>{});img.style.opacity=1;},350);},1300);});
   btn.addEventListener("pointerleave",()=>clearInterval(btn._t));
 }
 
@@ -2076,7 +2076,7 @@ const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{p
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>
 <script src="mo-man.js?v=3"></script>
-<script src="ao-moi.js?v=39"></script>
+<script src="ao-moi.js?v=41"></script>
 
 </body>
 </html>
