@@ -420,8 +420,8 @@ const oMay=(b,m)=>{const a=mauMay(b,m)[0];return `<button type="button" class="t
 const veDs=()=>{const hs=hangMua();if(!hs.includes(tm2.b))tm2.b=hs[0];const ds=dsMay(tm2.b);if(!ds.some(x=>x[0]===tm2.ser))tm2.ser=ds[0]?.[0];
   let ket="";if(tm2.q){let t="";try{t=qTerm(tm2.q)}catch(e){t=tm2.q.toLowerCase()}const kq=[];for(const b of hs)for(const[,l]of dsMay(b))for(const m of l){let ok;try{ok=qMatch(m.n,t)}catch(e){ok=m.n.toLowerCase().includes(t)}if(ok&&kq.length<40)kq.push(oMay(b,m))}
     ket=`<h3>Kết quả tìm</h3><div class="tm2-luoi">${kq.join("")||'<p class="tm2-ghi">Chưa thấy máy này. Anh chị nhắn Zalo để hỏi nhé.</p>'}</div>`}
-  return `<div class="tm2-buoc"><div class="tm2-nhan"><i>1</i>Hãng máy</div><div class="tm2-chip" role="group" aria-label="Chọn hãng">${hs.map(b=>`<button type="button" data-th="${b}" aria-pressed="${b===tm2.b}">${BR[b].n}</button>`).join("")}</div></div>
-   <div class="tm2-buoc"><div class="tm2-nhan"><i>2</i>Dòng máy</div><div class="tm2-chip" role="group" aria-label="Chọn dòng">${ds.map(([ser])=>`<button type="button" data-ts="${ser}" aria-pressed="${ser===tm2.ser}">${tm2.b==="iphone"?"iPhone "+ser:ser}</button>`).join("")}</div></div>
+  return `<div class="tm2-buoc"><div class="tm2-nhan"><i>1</i>Hãng máy</div><div class="tm2-hang" role="group" aria-label="Chọn hãng">${hs.map(b=>{const a=document.querySelector(`#brands .brand[data-k="${b}"] img`)?.getAttribute("src");return `<button type="button" data-th="${b}" aria-pressed="${b===tm2.b}" style="--bc:${BR[b].glow||"#0a5cff"}">${a?`<img src="${a}" alt="" decoding="async">`:""}<span>${BR[b].n}</span></button>`}).join("")}</div></div>
+   <div class="tm2-buoc"><div class="tm2-nhan"><i>2</i>Dòng máy</div><div class="tm2-dong" role="group" aria-label="Chọn dòng">${ds.map(([ser])=>`<button type="button" data-ts="${ser}" aria-pressed="${ser===tm2.ser}">${tm2.b==="iphone"?"iPhone "+ser:ser}</button>`).join("")}</div></div>
    ${ket||`<div class="tm2-buoc"><div class="tm2-nhan"><i>3</i>Chọn máy</div><div class="tm2-luoi">${(ds.find(x=>x[0]===tm2.ser)?.[1]||[]).map(m=>oMay(tm2.b,m)).join("")}</div></div>`}
    <p class="tm2-ghi">Giá và số máy còn trong kho đang được cập nhật. Bấm vào máy để xem màu, dung lượng và hỏi giá.</p>`};
 const veMay=()=>{const{b,m}=tm2,M=mauMay(b,m),mau=M[tm2.mau]||M[0],G=BUY[m.n]?.[1]||[];if(tm2.gb>=G.length)tm2.gb=0;const gbv=G[tm2.gb],k=khoMay(m.n,gbv,mau?.ma),pin=window.PCAP?.[m.n]??(typeof PCAP==="object"?PCAP[m.n]:null);
@@ -462,7 +462,7 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(d.go==="cu"){dongTrang();return setTimeout(()=>setMode("mua",true),60)}});
 
 /* thanh dưới: Trang chủ, Mua máy, nút Liên hệ bung ra, Bán máy, Dịch vụ */
-{const nav=document.querySelector("nav.thanh"),phu=document.querySelector(".lh-mo"),lhW=document.querySelector("body>.lh");if(nav&&phu&&lhW){const nut=lhW.querySelector(".lh-nut");
+{const nav=document.querySelector("nav.thanh"),phu=document.querySelector(".lh-mo"),lhW=document.querySelector("nav.thanh .lh");if(nav&&phu&&lhW){const nut=lhW.querySelector(".lh-nut");
   const lh=v=>{lhW.classList.toggle("mo-lh",v);phu.classList.toggle("on",v);nut.setAttribute("aria-expanded",v);nut.setAttribute("aria-label",v?"Đóng liên hệ":"Liên hệ: gọi, Zalo, Facebook, TikTok, chỉ đường")};
   nut.addEventListener("click",()=>lh(!lhW.classList.contains("mo-lh")));phu.addEventListener("click",()=>lh(false));
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&lhW.classList.contains("mo-lh"))lh(false)});
@@ -471,6 +471,12 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(k==="nha"){if(mn.open)dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);return scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
     if(k==="mua"){if(mn.open)dongMn();return moTrang()}
     if(k==="ban"){if(mn.open)dongMn();dongTrang();return setTimeout(()=>setMode("mua",true),dangTrang?80:0)}
-    moMn(k==="dv"?"sua":k,t)})}}
+    tabTam=k==="dv"?"dv":null;moMn(k==="dv"?"sua":k,t);datTab()});
+  /* ô đang mở: Trang chủ, Giá tận kho (đang ở trang mua), Bán máy (đang ở phần bán), Dịch vụ (đang mở danh mục sửa hoặc đã chọn máy để sửa) */
+  let tabTam=null;
+  const datTab=()=>{const k=tabTam&&mn.open?tabTam:!tr.hidden?"mua":document.body.classList.contains("mua")?"ban":(typeof st==="object"&&st.chon)?"dv":"nha";
+    nav.querySelectorAll("[data-tb]").forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
+  document.addEventListener("click",()=>setTimeout(datTab,60),true);mn.addEventListener("close",()=>{tabTam=null;datTab()});addEventListener("popstate",()=>setTimeout(datTab,30));datTab();
+  }}
 luot();
 })();

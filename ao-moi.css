@@ -467,25 +467,6 @@ html.co-trang body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,dialog,script,style,
 
 /* 26/12 sửa theo ý anh: thanh dưới 4 ô đều nhau, nút liên hệ nhỏ ở góc phải, bỏ nút xem máy 3D */
 .sskip{display:none!important}
-html.dang-intro body>.lh,body.trong-bung>.lh,body:has(#gsRes:not([hidden]))>.lh{opacity:0!important;pointer-events:none!important}
-html.vua-mo body>.lh{animation:hienDan .6s ease both}
-@media(max-width:760px){.fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
- .thanh .tb-mua{position:relative;color:#c24e00;font-weight:800}
- .tb-moi{position:absolute;top:1px;left:calc(50% + 7px);padding:1px 5px;border-radius:99px;background:#ff6a00;color:#fff;font:800 .52rem/1.3 var(--f-body);font-style:normal;letter-spacing:.02em}
- @media(max-width:350px){.thanh .tb{font-size:.64rem}}}
-@media(min-width:761px){.tb-moi{display:none}}
-body>.lh{position:fixed;z-index:23;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:block;width:48px;height:48px}
-@media(max-width:760px){body>.lh{right:max(12px,env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
-body>.lh .lh-nut{display:block;width:48px;height:48px}
-body>.lh .lh-nut .fl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-body>.lh .lh-nut .lh-ic{width:48px;height:48px;background:#fff;color:#0a5cff;box-shadow:0 6px 16px -6px #0b254566,0 0 0 1px #dbe6f5}
-body>.lh .lh-nut .lh-ic::before{display:none}
-body>.lh .lh-nut svg{width:23px;height:23px}
-body>.lh.mo-lh .lh-nut .lh-ic{background:#0b0b0d;color:#fff}
-body>.lh .lh-bung{left:auto;right:24px;top:24px}
-body>.lh .lh-o{--x:0px;--y:calc(-62px - var(--i)*58px);left:auto;right:-24px;top:-24px;width:auto;flex-direction:row-reverse;gap:8px;transform-origin:calc(100% - 24px) 50%}
-body>.lh .lh-o .lh-ic{width:48px;height:48px}
-.tm2-cta{margin-right:58px}
 /* trang mua máy: dòng giá tận kho nổi bật */
 .tm2-noibat{position:relative;overflow:hidden;margin:0 0 12px;padding:14px 16px;border-radius:18px;background:linear-gradient(120deg,#0b0b0d 0%,#1c1410 55%,#e05a00 140%);color:#fff;box-shadow:0 12px 26px -16px #e05a00}
 .tm2-noibat::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff2e 50%,transparent 70%);transform:translateX(-100%);animation:tm2Loe 3.6s ease-in-out 1s infinite}
@@ -494,3 +475,54 @@ body>.lh .lh-o .lh-ic{width:48px;height:48px}
 .tm2-tk{font:700 .66rem var(--f-body);color:#c24e00;text-transform:uppercase;letter-spacing:.04em;margin-bottom:-4px}
 .tm2-gia-to small{display:block;font:800 .72rem var(--f-body);color:#c24e00;text-transform:uppercase;letter-spacing:.05em}
 @media(prefers-reduced-motion:reduce){.tm2-noibat::after{animation:none;display:none}}
+
+/* 26/12 lần 3: Liên hệ nằm trong thanh dưới, 5 ô đều; ô đang mở có màu riêng; Giá tận kho dùng ánh sáng chạy thay cho màu */
+@media(max-width:760px){.fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding-top:4px}}
+.thanh [data-tb="nha"]{--tc:#0a5cff}.thanh [data-tb="mua"]{--tc:#7a4cd8}.thanh [data-tb="ban"]{--tc:#12a150}.thanh [data-tb="dv"]{--tc:#e05a00}.thanh .lh-nut{--tc:#0b0b0d}
+@media(max-width:760px){
+ .thanh .tb{position:relative}
+ .thanh .tb::before{content:"";position:absolute;top:-4px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--tc);transform:scaleX(0);transition:transform .45s var(--lo)}
+ .thanh .tb .ti,.thanh .lh-nut .lh-ic{box-sizing:content-box;padding:3px 12px;border-radius:99px;transition:background-color .3s,transform .45s var(--lo)}
+ .thanh .tb.on{color:var(--tc);font-weight:800}
+ .thanh .tb.on::before{transform:none}
+ .thanh .tb.on .ti{background:color-mix(in srgb,var(--tc) 13%,transparent)}
+}
+/* nút Liên hệ: ô thường trong thanh, hình là 4 logo nhỏ */
+.thanh .lh{position:relative;display:flex;justify-content:center}
+.thanh .lh-nut .lh-ic{position:relative;display:grid;place-items:center;width:24px;height:24px;background:none;box-shadow:none;color:inherit}
+.thanh .lh-nut .lh-ic::before{display:none}
+.lh-4{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:24px;height:24px;transition:opacity .2s,transform .45s var(--lo)}
+.lh-4>*{width:11px;height:11px;border-radius:3px;overflow:hidden;display:grid;place-items:center}
+.lh-4 img{object-fit:cover}.lh-4 .g{background:var(--call);color:#fff}.lh-4 .g svg{position:static;width:8px;height:8px;opacity:1;transform:none}
+.thanh .lh-nut .lh-x{position:absolute;inset:3px 12px;width:24px;height:24px}
+.thanh .mo-lh .lh-4{opacity:0;transform:scale(.4) rotate(-40deg)}
+.thanh .mo-lh .lh-nut{color:#0b0b0d;font-weight:800}
+.thanh .lh-bung{left:auto;right:50%;top:0;margin-right:-24px}
+.thanh .lh-o{--x:0px;--y:calc(-66px - var(--i)*58px);left:auto;right:0;top:-24px;width:auto;flex-direction:row-reverse;gap:8px;transform-origin:calc(100% - 24px) 50%}
+.thanh .lh-o .lh-ic{width:48px;height:48px}
+@media(max-width:760px){.thanh .lh-bung{margin-right:-24px}.thanh .lh-o{right:max(-6px,calc(-50vw/5 + 30px))}}
+/* máy tính: Liên hệ là nút tròn trắng góc phải */
+@media(min-width:761px){.thanh .lh-nut{display:block;width:52px;height:52px;border:0;border-radius:50%;background:#fff;box-shadow:0 8px 20px -8px #0b254566,0 0 0 1px #dbe6f5;cursor:pointer}
+ .thanh .lh-nut .lh-ic{width:28px;height:28px;margin:auto}.thanh .lh-nut .lh-4{width:28px;height:28px}.thanh .lh-nut .lh-4>*{width:13px;height:13px}
+ .thanh .lh-nut .lh-x{inset:12px}.thanh .lh-nut .fl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .thanh .lh-bung{right:26px;top:26px;margin:0}.thanh .lh-o{right:-24px}}
+/* Giá tận kho: không đổi màu, chữ có vệt sáng chạy qua, biểu tượng nhún nhẹ */
+@media(max-width:760px){.thanh .tb-mua:not(.on){color:#3c5677;font-weight:600}}
+@media(prefers-reduced-motion:no-preference){
+ .thanh .tb-mua .fl{background:linear-gradient(100deg,currentColor 0 38%,#fff 47%,#ffe7b0 50%,#fff 53%,currentColor 62% 100%);background-size:260% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:tkSang 3.4s ease-in-out infinite}
+ .thanh .tb-mua .ti{animation:tkNhun 3.4s ease-in-out infinite}}
+@keyframes tkSang{0%,25%{background-position:130% 0}70%,100%{background-position:-30% 0}}
+@keyframes tkNhun{0%,22%,48%,100%{transform:none}30%{transform:translateY(-3px) rotate(-6deg)}38%{transform:translateY(0) rotate(4deg)}}
+
+/* chọn hãng, chọn dòng dạng ô trắng bo góc như mẫu anh gửi: trang mua máy và phần sửa máy Android */
+.tm2-hang{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:380px){.tm2-hang{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tm2-hang button,.tm2-dong button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border:1.5px solid #d6dde8;border-radius:12px;background:#fff;color:#0b1a2e;padding:4px 6px;font:800 .9rem/1.15 var(--f-body);letter-spacing:-.01em;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .4s var(--lo,ease)}
+.tm2-hang img{width:22px;height:30px;object-fit:contain;flex:none}
+.tm2-hang button[aria-pressed="true"]{border:2px solid var(--bc);box-shadow:0 6px 16px -10px var(--bc)}
+.tm2-dong{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tm2-dong button{min-height:46px;font-size:.84rem;text-align:center}
+.tm2-dong button[aria-pressed="true"]{border:2px solid #0b0b0d}
+.tm2-hang button:active,.tm2-dong button:active{transform:scale(.95)}
+#series .ser{background:#fff;border:1.5px solid #d6dde8;border-radius:12px;min-height:50px;color:#0b1a2e;box-shadow:none}
+#series .ser[aria-pressed="true"]{background:#fff;color:#0b1a2e;border:2px solid var(--accent);box-shadow:0 6px 16px -10px var(--accent)}
