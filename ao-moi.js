@@ -1,7 +1,7 @@
 /* Áo mới trắng xanh (25/12/2026): đầu trang thay pin 3D theo từng lướt, khối bung linh kiện, bấm món nào chạy tới giá món đó.
    Nội dung, giá, cách chọn máy vẫn dùng mã cũ trong index.html (st, renderFrom, glide...). */
 (()=>{
-const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=26";
+const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=27";
 const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r,ms));
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
@@ -74,15 +74,15 @@ const tienDo=()=>{if(el.classList.contains("co-o")){bt0=performance.now();return
 window.DAT_BUNG=(n)=>{bn=n;bp=DUNG[n]};
 const doiMay=async()=>{const ma=maCua(),cu=bh.hidden;bh.hidden=!ma;document.body.classList.toggle("co-bung",!!ma);veLoi(ma);if(cu!==bh.hidden)xin();if(dang===3){bh.hidden=true;document.body.classList.remove("co-bung");veLoi("");return}if(!ma||ma===maNay)return;maNay=ma;if(K&&dang===2)await K.may(ma);else if(!dang&&gan)moBung()};
 let gan=0;
-const moBung=async()=>{if(dang||!maNay)return;dang=1;const ma=maNay;try{K=await(await import("./bung/bung.js"+V)).default(bs,ma,{gia:window.GIA_SUA||{},tienDo,nhom:nhomCua});dang=2;window.K=K;window.NHOM=nhomCua;if(maNay!==ma)await K.may(maNay)}catch(e){console.warn("bung",e);dang=3;bh.hidden=true;document.body.classList.remove("co-bung");veLoi("")}};
+const moBung=async()=>{if(dang||!maNay)return;dang=1;const ma=maNay;try{const B=await import("./bung/bung.js"+V);giaAndroid(Object.fromEntries(Object.entries(B.DL).filter(([,x])=>x.hang)));K=await B.default(bs,ma,{gia:window.GIA_SUA||{},tienDo,nhom:nhomCua});dang=2;window.K=K;window.NHOM=nhomCua;if(maNay!==ma)await K.may(maNay)}catch(e){console.warn("bung",e);dang=3;bh.hidden=true;document.body.classList.remove("co-bung");veLoi("")}};
 Promise.all([import("./bung/du-lieu.js"+V),import("./bung/anh-them.js"+V),import("./bung/du-lieu-ipad.js"+V),import("./bung/du-lieu-android.js"+V)]).then(([m,t,p,a])=>{DL={...m.default,...p.default,...a.default};CO={...t.default};for(const[k,x]of Object.entries(a.default)){CO[k]=x.co;if(x.kc)KC[k]=x.kc}giaAndroid(a.default);doiMay();new IntersectionObserver(e=>{if(e[0].isIntersecting){gan=1;moBung()}},{rootMargin:"120% 0px"}).observe($("s2"))}).catch(()=>{});
 {const f=renderFrom;renderFrom=l=>{document.body.classList.toggle("chua-chon",!st.chon);f(l);doiMay()}}
 document.body.classList.toggle("chua-chon",!st.chon);
 {const f=setMode;setMode=(...a)=>{f(...a);xin()}}
 /* Android: giá trong hình bung lấy thẳng từ bảng giá của trang, nên sửa ở /quan-tri là đổi theo */
-const giaAndroid=ds=>{for(const x of Object.values(ds))Object.defineProperty(x,"gia",{get(){
+const giaAndroid=ds=>{for(const x of Object.values(ds))Object.defineProperty(x,"gia",{configurable:true,get(){
   const m=mayTen(x.ten,x.hang),L=s=>types(x.hang,m,s),g=t=>[null,t?.p??null,t?.from?1:0],tim=(s,re)=>g(L(s).find(t=>re.test(t.n)));
-  return{man:L("man").map(t=>[(t.nn||t.n).replace(/^Màn (thay thế |hình )?/,"").replace(/ \(.*/,"").replace(/^./,c=>c.toUpperCase()),...g(t)]),pin:g(L("pin").find(t=>t.p!=null)||L("pin")[0]),lung:g(L("lung")[0]),sac:tim("sac",/cả cụm/i),cam:tim("cam",/camera sau/i),face:tim("cam",/camera trước/i),loa:g(L("loa")[0]),rung:g(L("loa")[0]),nut:g(L("nut")[0]),main:tim("main",/Lỗi cơ bản/)}}})};
+  return{man:L("man").filter(t=>!/^Màn phụ/.test(t.n)).map(t=>[(t.nn||t.n).replace(/^Màn (thay thế |hình )?/,"").replace(/ \(.*/,"").replace(/^./,c=>c.toUpperCase()),...g(t)]),pin:g(L("pin").find(t=>t.p!=null)||L("pin")[0]),lung:g(L("lung")[0]),sac:tim("sac",/cả cụm/i),cam:tim("cam",/camera sau/i),face:tim("cam",/camera trước/i),loa:g(L("loa")[0]),rung:g(L("loa")[0]),nut:g(L("nut")[0]),main:tim("main",/Lỗi cơ bản/)}}})};
 /* Mỗi nhóm gồm các món, các bệnh liên quan nhau: tên, giá, dịch vụ + số loại trên trang, ảnh thật riêng */
 const giaChu=t=>t.p==null?(t.na||"Liên hệ").replace("Máy mới, chưa","Chưa"):t.p===0?"Miễn phí":(t.from?"từ ":"")+vnd(t.p)+"đ";
 const mayTen=(n,b)=>{for(const l of Object.values(BR[b].series))for(const m of l)if(m.n===n)return m};
@@ -92,7 +92,8 @@ const anhIpad=(ten,n)=>{const a=partImg(ten,n,"man"),u=Array.isArray(a)?a[0]:a;r
 const MANLO=new Set(["iphone-17e","iphone-18-pro","iphone-18-pro-max"]);
 const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",an=!!DL[ma].hang,m=mayTen(DL[ma].ten,b),d=n=>`bung/anh/${ma}/${n}.webp`,co=CO[ma]||{},o={},ds={},L=s=>ds[s]??=types(b,m,s);
   const M=(s,re,ten,anh,k)=>{const i=L(s).findIndex(t=>re.test(t.n));return i<0?null:{ten:ten||L(s)[i].nn||L(s)[i].n,gia:giaChu(L(s)[i]),s,t:i,anh,...k}},loc=a=>a.filter(Boolean);
-  o.man=L("man").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"man",t:i,mau:"man",lk:an||ma==="iphone-duo"?d(/^Màn ngoài/.test(t.n)?"manngoai":co.manden?"den":"manzin"):pad?anhIpad(t.n,m.n)||d("den"):d(MANLO.has(ma)&&!/zin/i.test(t.n)?"manlk":/zin/i.test(t.n)?"manzin":/OLED/i.test(t.n)?"manoled":ma==="iphone-air"?"manoled":"manlcd")}));
+  o.man=L("man").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"man",t:i,mau:"man",lk:an||ma==="iphone-duo"?d(/^Màn (ngoài|phụ)/.test(t.n)&&(co.manngoai||ma==="iphone-duo")?"manngoai":co.manden?"den":"manzin"):pad?anhIpad(t.n,m.n)||d("den"):d(MANLO.has(ma)&&!/zin/i.test(t.n)?"manlk":/zin/i.test(t.n)?"manzin":/OLED/i.test(t.n)?"manoled":ma==="iphone-air"?"manoled":"manlcd")}));
+  o.man.sort((x,y)=>/^Màn phụ/.test(x.ten)-/^Màn phụ/.test(y.ten)); /* máy gập: màn chính trước, khớp thứ tự trong hình bung */
   o.pin=L("pin").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"pin",t:i,anh:d("pin")}));
   o.lung=loc([M("lung",/./,"Kính lưng","",{mau:"lung"})]);
   if(pad)o.lung=loc([M("vo",/./,"Vỏ lưng","",{mau:"lung"})]);
