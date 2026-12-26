@@ -350,7 +350,7 @@ const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${
     return anh?{t,a:anh,d}:{t,i:/thu mua/i.test(t)?"ban":"gia",d}})]]],
   ["sua","Sửa chữa",DV.map(([ten,ds],i)=>[ten,ds.map((_,j)=>dv(i,j))])],
   ["hang","Sửa theo hãng",[["Chọn hãng máy",hangs.map(h=>({t:h.t,a:h.a,d:`data-hang="${h.k}"`}))]]],
-  ["gia","Bảng giá",[["Bảng giá tất cả các đời",dsBg().map(x=>({t:x[1],i:x[0]==="mua"?"ban":"gia",d:`data-bg="${x[0]}"`}))]]],
+  ["gia","Bảng giá",[["Bảng giá tất cả các đời",dsBg().map(x=>{const a=anhBg(x[0]);return a?{t:x[1],a,d:`data-bg="${x[0]}"`}:{t:x[1],i:x[0]==="mua"?"ban":"gia",d:`data-bg="${x[0]}"`}})]]],
   ["mua","Mua máy",[["Loại máy",[{t:"Máy mới",i:"moi",d:'data-mua="moi"'},{t:"Máy 99%",i:"mua",d:'data-mua="99"'},{t:"Máy cũ thanh lý",i:"gia",d:'data-mua="cu"'}]],
    ["Mua theo hãng",hangs.filter(h=>h.k!=="khac"&&BR[h.k]).map(h=>({t:h.t,a:h.a,d:`data-muah="${h.k}"`}))],
    ["Hỏi máy đang có",[{...ZL,t:"Hỏi máy qua Zalo"},{...goi,t:"Gọi hỏi máy"},{t:"Thu cũ đổi mới",i:"doi",d:'data-go="cu"'}]]]],
@@ -358,6 +358,9 @@ const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${
    ["Bán theo hãng",hangs.filter(h=>coThu(h.k)).map(h=>({t:"Bán "+h.t,a:h.a,d:`data-banh="${h.k}"`}))]]],
   ["tiem","Cửa hàng",[["Trung Hieu Store",[{t:"Kiểm tra máy miễn phí",i:"kt",d:'data-go="kt"'},{t:"Quy trình sửa máy",i:"qt",d:'data-go="qt"'},{t:"Chỉ đường tới tiệm",a:"logo/maps.webp",lg:1,h:lkLh("lh-map")},goi]],
    ["Theo dõi tiệm",[ZL,{t:"Facebook",a:"logo/facebook.webp",lg:1,h:lkLh("lh-fb")},{t:"TikTok",a:"logo/tiktok.webp",lg:1,h:lkLh("lh-tt")}]]]]]};
+/* ảnh thật cho từng bảng giá: ảnh linh kiện nét nhất đang có (bộ ảnh bung 15 Pro Max) */
+const anhBg=k=>({man:LK+"man-naturaltitanium.webp",pin:LK+"pin.webp",faceid:LK+"face.webp",epkinh:LK+"den.webp",lung:LK+"lung-naturaltitanium.webp",cam:LK+"cam.webp",sac:LK+"sac.webp",loa:LK+"loatrong.webp",
+  main1:"bung/anh/benh/15-1.webp",main2:"bung/anh/benh/15-3.webp",vo:LK+"long.webp",nut:LK+"nut.webp",nuoc:"bung/anh/benh/15-5.webp",mua:document.querySelector('#brands .brand[data-k="iphone"] img')?.getAttribute("src")})[k]||null;
 const oDm=(x,k)=>{if(!x)return"";const nd=`<span class="dm-a">${x.a?`<img src="${x.a}" alt="" decoding="async"${x.lg?' class="lg"':""}>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICD[x.i]||""}</svg>`}</span><span class="dm-t">${x.t}</span>`;
   return x.h?`<a class="dm-o" style="--k:${k}" href="${x.h}"${/^http/.test(x.h)?' target="_blank" rel="noopener"':" data-nosheet"}>${nd}</a>`:`<button type="button" class="dm-o" style="--k:${k}" ${x.d}>${nd}</button>`};
 const vePhai=(ds=DM())=>{const c=ds.find(c=>c[0]===dmK)||ds[0],p=mn.querySelector(".dm-phai");if(!p)return;let k=0;
