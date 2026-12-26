@@ -6,16 +6,8 @@ const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap");datNac(null)};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
 {const g=glide;glide=(t,...a)=>{if(CHO&&st.chon&&t===$("s3"))return moDv(CHO);if(!st.chon&&(t===$("s3")||t===$("s4")||t===$("result")))t=$("s2");if(coBung()){if(t===$("s4")||t===$("result"))return moMon();if(t===$("s3"))return chayBung()}nhaSnap(1000);const n=cham&&nacCua(t);if(n!=null)a=[n-t.getBoundingClientRect().top-scrollY];g(t,...a)}}
-/* màn mở: chờ ảnh giải mã xong mới chạy. Vệt sáng lướt chéo, chữ lướt vào, màn tách đôi theo nét chéo, chữ bay về biển hiệu. Phần 3D đợi màn mở chạy xong mới tải */
-const logoXong=(async()=>{await Promise.race([Promise.all([...document.querySelectorAll("#logo img,#moMan img")].map(i=>i.decode().catch(()=>{}))),hen(1500)]);
-  const mo=$("moMan");if(!motionOK||scrollY>40){mo.remove();el.classList.add("lg-on");return}
-  mo.style.setProperty("--goc",Math.atan2(innerWidth*.28,innerHeight)+"rad");
-  mo.classList.add("chay");let bo;const cham1=new Promise(r=>{bo=r;["wheel","touchmove","pointerdown","keydown"].forEach(v=>addEventListener(v,r,{passive:true,once:true}))});await Promise.race([hen(2200),cham1]);
-  /* tách đôi màn theo nét chéo; đo chữ sau khi tắt hiệu ứng để chữ bay về đúng chỗ trên biển hiệu */
-  mo.classList.add("mo");el.classList.add("lg-vao");
-  const a=mo.querySelector(".mt"),q=document.querySelector(".lg-text").getBoundingClientRect(),p=a.getBoundingClientRect();
-  a.style.transform=`translate(${q.left+q.width/2-p.left-p.width/2}px,${q.top+q.height/2-p.top-p.height/2}px) scale(${q.width/p.width})`;
-  await hen(950);el.classList.add("lg-on");await hen(60);mo.remove()})();
+/* màn mở giọt nước nằm ở mo-man.js, chạy xong mới tải phần 3D. File đó không tải được thì gỡ màn mở ngay */
+const logoXong=Promise.resolve(window.MOMAN).then(()=>{$("moMan")?.remove();el.classList.remove("dang-intro");el.classList.add("lg-on")});
 
 /* ===== Đầu trang ===== */
 const hero=$("hero"),stage=hero.querySelector(".stage"),cv=$("m3d"),anh=$("m3dAnh"),caps=[...$("scap").children],BUOC=.55,BD=.3,CUOI=6,NAN=7,DD=[0,3,7],DS=[0,3,6];let jd=0;/* BD: mỗi cảnh đầu trang chừng 0,3 màn hình, hai cú vuốt là thay pin xong */
@@ -28,10 +20,12 @@ const datAnh=()=>{if(M||PH.dang)return;const W=stage.clientWidth,H=stage.clientH
 const datCanh=n=>{if(n===step)return;step=n;caps.forEach((c,i)=>c.classList.toggle("on",i===n-1));stage.dataset.canh=n;$("minihead").classList.toggle("show",n>0||scrollY>hero.offsetHeight*.9);M?M.toi(n):(PH.toi(n),datAnh())};
 /* Phim các cảnh tháo máy, thay pin: chụp sẵn từ chính mô hình 3D (may3d/doan-1..6.bin, khoảng 30 khung mỗi giây, số khung từng đoạn: KH). Mở trang là lướt xem được ngay,
    mô hình 3D tải xong thì thay vào. Máy hết bộ nhớ, không chạy được 3D thì vẫn còn phim này */
-const PH={s:0,dich:0,dang:0,cu:0,kho:{},GIAY:[.9,.9,1.33,1.27,.97,1.07],KH:[27,27,40,38,29,32],cv:document.createElement("canvas"),
-  tai(i){return this.kho[i]??=(async()=>{const b=await(await fetch(`may3d/doan-${i}.bin?v=2`)).arrayBuffer(),d=new DataView(b),o=[],N=this.KH[i-1];let p=N*4;for(let k=0;k<N;k++){const n=d.getUint32(k*4,true);o.push(new Blob([new Uint8Array(b,p,n)],{type:"image/webp"}));p+=n}
+const PH={s:0,dich:0,dang:0,cu:0,kho:{},goi:{},GIAY:[.9,.9,1.33,1.27,.97,1.07],KH:[27,27,40,38,29,32],cv:document.createElement("canvas"),
+  /* tải về ngay từ đầu, nhưng đợi màn mở xong mới giải mã ảnh để giọt nước rơi không bị khựng */
+  lay(i){return this.goi[i]??=fetch(`may3d/doan-${i}.bin?v=2`).then(r=>r.arrayBuffer()).catch(e=>{delete this.goi[i];throw e})},
+  tai(i){return this.kho[i]??=(async()=>{const b=await this.lay(i);await logoXong;delete this.goi[i];const d=new DataView(b),o=[],N=this.KH[i-1];let p=N*4;for(let k=0;k<N;k++){const n=d.getUint32(k*4,true);o.push(new Blob([new Uint8Array(b,p,n)],{type:"image/webp"}));p+=n}
     this.kho[i].anh=await Promise.all(o.map(async x=>{const m=new Image;m.src=URL.createObjectURL(x);await m.decode().catch(()=>{});return m}))})().catch(()=>{this.kho[i]=null})},
-  async taiHet(){for(let i=1;i<7;i++)await this.tai(i)},
+  async taiHet(){(async()=>{for(let i=1;i<7;i++)await this.lay(i)})().catch(()=>{});for(let i=1;i<7;i++)await this.tai(i)},
   toi(n){this.dich=n;if(!this.dang&&this.s!==n){this.dang=1;this.cu=0;requestAnimationFrame(t=>this.chay(t))}},
   ve(){const s=this.s,i=Math.min(5,Math.floor(s-1e-6<0?0:s-1e-6)),f=s-i,m=this.kho[i+1]?.anh?.[Math.max(0,Math.min(this.KH[i]-1,Math.round(f*this.KH[i])-1))];if(!m?.naturalWidth)return false;
     const W=stage.clientWidth,H=stage.clientHeight,e=f*f*(3-2*f),c=j=>{const g=G[j];return Math.log(1200/PX[j]*Math.min(W*g[2]/g[0],H*g[3]/g[1]))},k=Math.exp(c(i)+(c(i+1)-c(i))*e),y=H*(G[i][4]+(G[i+1][4]-G[i][4])*e),r=Math.min(2,devicePixelRatio||1),v=this.cv,x=v.getContext("2d");
@@ -430,5 +424,5 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
 
 datCanh(0);datAnh();luot();
 /* tải mô hình 3D sau khi logo đã bung xong để hai việc không giành máy */
-if(!heroLite){const phim=PH.taiHet();Promise.all([logoXong,phim,document.readyState==="complete"?0:new Promise(r=>addEventListener("load",r,{once:true}))]).then(()=>tai3d??=mo3d())}
+if(!heroLite){const phim=PH.taiHet();Promise.all([logoXong,phim,document.readyState==="complete"?0:new Promise(r=>addEventListener("load",r,{once:true}))]).then(()=>hen(900)).then(()=>tai3d??=mo3d())}
 })();

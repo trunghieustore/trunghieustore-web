@@ -21,7 +21,8 @@ Web tĩnh báo giá sửa điện thoại, không có bước build. Cloudflare 
 | Cần sửa | Chỗ sửa |
 |---|---|
 | Giao diện đang chạy (đè lên CSS cũ) | `ao-moi.css` |
-| Đầu trang, màn mở, lướt, khối bung linh kiện, ô thông tin món, nút ba gạch, bảng giá mọi đời | `ao-moi.js` |
+| Màn mở giọt nước (chạy mỗi lần mở trang, xong bay vào logo trên banner) | `mo-man.js`; CSS ở mục "màn mở" và `.mm-nen` trong `ao-moi.css`; khuôn chữ `mo-man.webp` do `tools/mo-man/khuon.py` tạo từ hai file logo |
+| Đầu trang, lướt, khối bung linh kiện, ô thông tin món, nút ba gạch, bảng giá mọi đời | `ao-moi.js` |
 | CSS cũ, khung HTML, dữ liệu giá, cách chọn máy, tìm kiếm, thu mua | `index.html` |
 | Hình bung linh kiện | `bung/bung.js`, `bung/bung.css`; dữ liệu ở `bung/du-lieu.js` (iPhone), `du-lieu-ipad.js`, `du-lieu-android.js` |
 | Mô hình 3D | `may3d/may3d.js` |
@@ -44,7 +45,7 @@ Tìm theo tên trong `index.html` (số dòng hay đổi, tên thì ít đổi):
 
 - Giá tính bằng nghìn đồng: `490` là 490.000đ.
 - Giá chủ tiệm sửa ở `/quan-tri` lưu trong kho D1 và đè lên giá trong mã. Đổi giá trong mã mà web không đổi thì kiểm tra chỗ này trước. Chỉ đổi vài giá thì nhắc chủ tiệm tự sửa ở `/quan-tri`.
-- Sửa `ao-moi.js`, `ao-moi.css` hoặc `bung/bung.css` thì tăng số `?v=` tương ứng trong `index.html`, không thì khách vẫn thấy bản cũ. File do `ao-moi.js` tự nạp thì tăng hằng `V` ở đầu file đó.
+- Sửa `ao-moi.js`, `ao-moi.css`, `mo-man.js` hoặc `bung/bung.css` thì tăng số `?v=` tương ứng trong `index.html`, không thì khách vẫn thấy bản cũ. File do `ao-moi.js` tự nạp thì tăng hằng `V` ở đầu file đó.
 - Đổi giá trong `index.html` thì chạy lại `node tools/dich-vu/gen.js` (cần playwright) để cập nhật trang dịch vụ và `sitemap.xml`.
 - Thêm `?goc=1` vào link để xem trang gốc, chưa áp phần sửa ở `/quan-tri`.
 - Kho mã này công khai: không ghi mật khẩu, khóa API hay dữ liệu khách vào đây.
