@@ -4,7 +4,7 @@
 import * as T from './three.module.min.js';
 import DLIP from './du-lieu.js?v=23';
 import DLPAD from './du-lieu-ipad.js?v=23';
-import DLAN from './du-lieu-android.js?v=24';
+import DLAN from './du-lieu-android.js?v=27';
 import THEM from './anh-them.js?v=23';
 const DL={...DLIP,...DLPAD,...DLAN};
 for(const k in DLAN)THEM[k]=DLAN[k].co;
@@ -18,7 +18,7 @@ const MON=[
  {n:'cheman',w:27.5,day:.5,to:1.1,that:[18,5.4,-20],bung:[31,136,-34],them:1},
  {n:'nap',w:19,day:.5,to:1.1,that:[-18,5.4,-20],bung:[-30,150,-6],them:1},
  {n:'face',day:1.6,to:1.25,that:[0,4.6,-50],bung:[-4,128,-40]},
- {n:'cam',day:3.6,to:2.45,that:[20,2,-50],bung:[10,92,-42]},
+ {n:'cam',day:3.6,to:2.1,that:[20,2,-50],bung:[10,92,-42]},
  {n:'chepin',w:27.3,day:.5,to:1.1,that:[18,5.2,-20],bung:[36,76,-8],them:1},
  {n:'main',day:1.5,to:1.3,that:[20,3.2,-10],bung:[-17,57,-6]},
  {n:'main2',w:26,day:1.5,to:1.3,that:[20,1.4,-10],bung:[25,44,-2],them:1},
@@ -83,7 +83,7 @@ export default async function bung(el,id,{anh=GOC+'anh/',gia=null,tim=(ma,ten)=>
   async function may(x){
     const ph=++phien;xep=dangXep=0;el.classList.remove('xep');if(!DL[x])x='iphone-15-pro';const cu=S;S=null;D=DL[x];ma=x;kho={};mau0=loai0=luotDoi=0;
     const s=D.w/77.8,sz=D.h/158;he=(s+sz)/2;
-    const ds=MON.filter(m=>(!m.them||D.them)&&(!/^(rung|nut)$/.test(m.n)||D.mon[m.n])&&(m.n!='long'||D.long)).map(m=>({...m,...(m.n=='cam'?{to:Math.min(m.to,56/D.mon.cam)}:0),w:m.n=='man'?D.w-.9:/vien|long/.test(m.n)?D.w-.6:m.n=='lung'?D.w-.4:D.mon[m.n]??m.w,that:[m.that[0]*s,m.that[1],m.that[2]*sz],bung:[m.bung[0]*s,m.bung[1]*he,m.bung[2]*sz]}));
+    const ds=MON.filter(m=>(!m.them||D.them)&&(!/^(rung|nut)$/.test(m.n)||D.mon[m.n])&&(m.n!='long'||D.long)).map(m=>({...m,...(m.n=='cam'?{to:Math.min(m.to,48/D.mon.cam)}:0),w:m.n=='man'?D.w-.9:/vien|long/.test(m.n)?D.w-.6:m.n=='lung'?D.w-.4:D.mon[m.n]??m.w,that:[m.that[0]*s,m.that[1],m.that[2]*sz],bung:[m.bung[0]*s,m.bung[1]*he,m.bung[2]*sz]}));
     const[lm,...ta]=await Promise.all([layMau(0),...ds.map(async m=>/^(lung|vien|man)$/.test(m.n)?null:nap(await tim(x,m.n)))]);
     if(ph!=phien)return;bo(cu);const Sm=new T.Scene;theo={};
     for(let i=0;i<ds.length;i++){const m=ds[i];dung(Sm,m,m.n=='lung'?lm.t:m.n=='vien'?lm.v:m.n=='man'?lm.m:ta[i],/lung|vien/.test(m.n)?D.mau[0][2]:0);if(ta[i])R.initTexture(ta[i]);R.initTexture(theo[m.n].userData.l.material.map);await nghi();if(ph!=phien)return}
