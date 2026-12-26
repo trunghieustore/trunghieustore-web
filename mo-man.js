@@ -131,9 +131,9 @@ return(async()=>{
     cv.addEventListener("webglcontextlost",()=>{mat=1});
     const hien=(l,ms,tre=0,y=8)=>{l.d.style.opacity=1;l.d.animate([{opacity:0,transform:`translate(${l.x}px,${l.y+y}px)`},{opacity:1,transform:`translate(${l.x}px,${l.y}px)`}],{duration:ms,delay:tre,easing:"cubic-bezier(.16,1,.3,1)",fill:"backwards"})};
     if(ve){
-      /* máy yếu vẽ dưới chừng 12 hình mỗi giây thì thôi giọt nước, hiện logo rồi nhập luôn */
+      /* máy yếu vẽ dưới chừng 12 hình mỗi giây, hoặc giữa chừng khựng trễ hơn đồng hồ thật 1,2 giây, thì thôi giọt nước, hiện logo rồi nhập luôn */
       let t=0,cu=0,nho=0,k=0,dau=0;
-      while(t<THAY&&!dung&&!mat){const n=await khung();if(cu)t+=Math.min(.05,(n-cu)/1000);else dau=n;cu=n;ve(t);if(++k===12&&n-dau>900)break;if(!nho&&t>CHU_NHO){nho=1;hien(L[3],420)}}
+      while(t<THAY&&!dung&&!mat){const n=await khung();if(cu)t+=Math.min(.05,(n-cu)/1000);else dau=n;cu=n;ve(t);if(++k===12&&n-dau>900||(n-dau)/1000-t>1.2)break;if(!nho&&t>CHU_NHO){nho=1;hien(L[3],420)}}
       if(!dung){L.forEach(l=>l.d.style.opacity=1);await cv.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"}).finished}
     }else{L.forEach((l,i)=>hien(l,700,i*110,-22));await Promise.race([hen(1500),boQua])}
     cv.remove();ve&&ve.don();
