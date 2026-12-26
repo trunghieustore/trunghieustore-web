@@ -458,7 +458,7 @@ const SPEC={"iPhone 17 Pro Max":["6.9 inch, ProMotion 120Hz","Apple A19 Pro","3 
  "Galaxy S25":["6.2 inch FHD+, 120Hz","Snapdragon 8 Elite for Galaxy","50MP chính"],"Galaxy S25 FE":["6.7 inch FHD+, 120Hz","Exynos 2400","50MP chính"],
  "iPad mini 7 (A17 Pro)":["8.3 inch Liquid Retina","Apple A17 Pro",null],"iPad Gen 11 (A16)":["11 inch Liquid Retina","Apple A16",null],"iPad Pro 11 M5":["11 inch OLED Ultra Retina XDR","Apple M5",null]};
 const mBR=x=>{const s=BR[x.b]?.series;if(!s||!x.m)return null;for(const l of Object.values(s)){const m=l.find(y=>y.n===x.m);if(m)return m}return null};
-const mauK=x=>{const m=mBR(x),M=m?mauMay(x.b,m):[];if(!x.mau||M.length<2)return M;const ws=x.mau.split(/,\s*/),t=c=>c.ten.toLowerCase();
+const mauK=x=>{if(x.a&&x.am?.length)return x.am.map(([ma,ten,hex,tr])=>({ma,ten,hex,src:`bung/anh/${x.a}/lung-${ma}.webp`,truoc:`bung/anh/${x.a}/${tr}.webp`}));const m=mBR(x),M=m?mauMay(x.b,m):[];if(!x.mau||M.length<2)return M;const ws=x.mau.split(/,\s*/),t=c=>c.ten.toLowerCase();
   const f=M.filter(c=>ws.some(w=>t(c).includes(w)||w.includes(t(c))||t(c).split(" ")[0]===w.split(" ")[0]));return f.length?f:M};
 const tienK=p=>(p*1000).toLocaleString("vi-VN")+"đ";
 const hangK=()=>{const K=KHO(),co=new Set(K.filter(x=>x.l===tm2.loai).map(x=>x.b));return Object.keys(BR).filter(b=>co.has(b))};
@@ -480,7 +480,7 @@ const veMayK=()=>{const x=KHO()[tm2.k],ts=[...new Set(x.c.map(c=>c[0]))];if(tm2.
   const ch=[["Màn hình",sp[0]],["Chip",sp[1]],["Camera",sp[2]],["RAM",ram],["Bộ nhớ",ts.filter(Boolean).map(t=>t.replace(/^\d+\//,"")).join(", ")||null],["Pin",pin?pin+" mAh":null],["Mạng",net],["Phiên bản",[...new Set(x.c.map(c=>c[1]).filter(Boolean))].join(", ")||null],
    ["Màu còn hàng",x.mau?x.mau.replace(/^./,c=>c.toUpperCase()):null],["Điểm nổi bật",x.g.join(". ")||null],["Bảo hành",x.l==="99"?"1 tháng":null],["Trả góp","Có hỗ trợ, nhắn Zalo để tính"]].filter(r=>r[1]||["Màn hình","Chip","Camera"].includes(r[0]));
   return `<button type="button" class="tm2-lui" data-tg="ds">‹ ${BR[x.b].n}${x.b==="iphone"?"":" · "+x.s}</button>
-   <div class="tm2-sp"><figure class="tm2-anh">${mau?`<img src="${mau.src}" alt="${x.n} ${mau.ten}" decoding="async">`:`<span class="tm2-khong hg to">${logo?`<img src="${logo}" alt="">`:""}</span>`}</figure>
+   <div class="tm2-sp"><figure class="tm2-anh${mau?.truoc?" hai":""}">${mau?(mau.truoc?`<img src="${mau.src}" alt="${x.n} ${mau.ten}, mặt sau" decoding="async"><img src="${mau.truoc}" alt="${x.n}, mặt trước" decoding="async"><figcaption><span>Mặt sau</span><span>Mặt trước</span></figcaption>`:`<img src="${mau.src}" alt="${x.n} ${mau.ten}" decoding="async">`):`<span class="tm2-khong hg to">${logo?`<img src="${logo}" alt="">`:""}</span>`}</figure>
    <div class="tm2-tt"><h2>${x.n}</h2><p class="tm2-loai-n">${tenLoai(tm2.loai)}${x.dh?" · Đặt hàng":""}</p>
     <div class="tm2-gia-to"><small>Giá tận kho</small><b>${tienK(cc[2])}</b><span>${ts.length>1||cc[0]?(cc[0]||"")+(cc[1]?" · "+cc[1]:""):""}</span></div>
     <div class="tm2-nhom"><div class="tm2-nhan">Loại máy</div><div class="tm2-chip" role="group" aria-label="Chọn loại máy">${LOAI.map(([id,t])=>`<button type="button" data-tl="${id}" aria-pressed="${id===tm2.loai}">${t}</button>`).join("")}</div></div>
