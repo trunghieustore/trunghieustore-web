@@ -205,7 +205,7 @@ function loginView(msg){
   <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu" autofocus><button class="btn">Vào trang quản trị</button><div class="err">${esc(msg||"")}</div></form></div>`;
   $("#lf").onsubmit=async e=>{e.preventDefault();PW=$("#pw").value.trim();const b=e.target.querySelector("button");b.disabled=true;b.textContent="Đang kiểm tra…";
     try{await api({act:"login"});localStorage.setItem("qtpw",PW);start();}catch(err){b.disabled=false;b.textContent="Vào trang quản trị";e.target.querySelector(".err").textContent=err.code===403?"Sai mật khẩu, thử lại.":err.message;}};}
-function readHome(w){const BR=w.eval("BR"),t0=w.__goc.types0,out={brands:[],fid:w.__goc.FID,fidcols:w.eval("FID_COLS"),buy:w.__goc.BUY,thk:w.__goc.THK,thuGoc:w.__goc.thuGoc,maps:{}};
+function readHome(w){const BR=w.eval("BR"),t0=w.__goc.types0,out={brands:[],fid:w.__goc.FID,fidcols:w.eval("FID_COLS"),buy:w.__goc.BUY,thk:w.__goc.THK,thuGoc:w.__goc.thuGoc,tgb:w.__goc.BUYC,buyb:w.__goc.BUYB,maps:{}};
   for(const b in BR){const bb={b,n:BR[b].n,models:[]};for(const[ser,l]of Object.entries(BR[b].series))for(const m of l){if(m.other)continue;const sv={};
     const ds=w.services(b,m);if(b==="iphone"&&!ds.includes("lung"))ds.splice(2,0,"lung"); /* đời 6 đến 7 Plus: vỏ lưng nhôm, chỉ hiện trong hình bung */
     for(const s of ds){if(s==="faceid"||s==="khac")continue;try{sv[s]=t0(b,m,s).map(t=>[t.n,t.p,t.na||null,t.from?1:0,t.d||"",t.bh||"",t.t||""])}catch(e){}}
@@ -400,6 +400,8 @@ async function xuatExcel(){
     const B=D.buy,TK=D.thk.flatMap(g=>g[2].map(c=>[c[0],g[1]+": "+c[1]])),tr=[["Hãng","Máy","Dung lượng",...TK.map(c=>c[1]+" (đ)")]];
     for(const br of D.brands)for(const m of thuMay(br))tr.push([br.n,m.n,(B[m.n]?B[m.n][1]:[]).map(x=>x>=1024?x/1024+"TB":x+"GB").join(", "),...TK.map(c=>{const v=thuGia(m.n,c[0]);return v==null||v<0?"Liên hệ định giá":v*1000;})]);
     add("Thu mua",tr,[9,24,28,...TK.map(()=>20)]);
+    const gr=[["Máy","Dung lượng",...GBC.map(t=>t+" (đ)")]];for(const n in D.buyb)if(B[n])B[n][1].forEach((v,i)=>gr.push([n,gbChu(v),...GBC.map((_,c)=>{const x=thuGia(n,gbK(i,c));return x==null||x<0?"Liên hệ định giá":x*1000;})]));
+    add("Thu mua theo dung lượng",gr,[24,12,20,20,24,28]);
     for(const n of wb.SheetNames){const ws=wb.Sheets[n],R=X.utils.decode_range(ws["!ref"]);for(let r=1;r<=R.e.r;r++)for(let c=0;c<=R.e.c;c++){const a=ws[X.utils.encode_cell({r,c})];if(a&&typeof a.v==="number"&&a.v>=1000)a.z="#,##0";}}
     const d=new Date(),ten=`bang-gia-trunghieustore-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.xlsx`;
     X.writeFile(wb,ten);toast("Đã tải "+ten+(cntP()?" (gồm cả giá đang sửa chưa lưu)":""));}
@@ -413,15 +415,23 @@ function tFid(w){const F=D.fid,C=D.fidcols,ip=["X","11","12","13t","13","14t","1
   w.innerHTML=`<table><thead><tr class="g"><th class="m" rowspan="2">Nhóm máy</th><th colspan="2">Sửa Face ID</th></tr><tr class="c">${C.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${sec("iPhone",ip)}${sec("iPad Pro",pd)}</tbody></table>`;}
 /* Thu mua: mỗi máy đủ giá từng tình trạng. Ô anh chưa ghi thì tự tính theo giá máy đẹp (cách tính nằm ở trang chủ, thuGoc) */
 const thuK=(n,k)=>"t|"+n+(k?"|"+k:"");
-const thuCot=k=>{for(const g of D.thk)for(const c of g[2])if(c[0]===k)return [g,c];return null;};
+const GBC=["Đẹp như mới","Trầy xước nhẹ","Trầy nhiều, cấn móp","Vỡ, hư màn còn lên nguồn"],gbChu=v=>v>=1024?v/1024+"TB":v+"GB";
+/* khóa giá của dung lượng thứ i, cột thứ c */
+const gbK=(i,c)=>i?D.tgb[c][0]+i:D.tgb[c][1];
+const thuCot=k=>{const c=D.tgb.findIndex(x=>x[0]===k[0]);if(c>=0)return [["gb","Dung lượng thứ "+(+k[1]+1)],[k,GBC[c]]];for(const g of D.thk)for(const c of g[2])if(c[0]===k)return [g,c];return null;};
 function thuBase(n,k){return k?D.thuGoc(n,k,x=>thuGia(n,x)):D.buy[n]?D.buy[n][0]:null;}
 function thuGia(n,k){return eff(thuK(n,k),thuBase(n,k));}
 const thuMay=br=>br.models.filter(m=>D.buy[m.n]||/^(iphone|ipad)$/.test(br.b));
 /* đổi một ô thì các ô tự tính cùng hàng đổi theo */
-function thuTheo(i){const n=i.dataset.k.split("|")[1];for(const x of i.closest("tr").querySelectorAll("input[data-k]")){if(x===i)continue;const k=x.dataset.k.split("|")[2]||"",b=thuBase(n,k);x.dataset.b=b==null?"":b;if(!isO(x.dataset.k))x.value=fmt(b);}}
-function tThu(w,q,sv){const gb=v=>v>=1024?v/1024+"TB":v+"GB";if(!D.thk.some(g=>g[0]===ui.t))ui.t="cu";const g=D.thk.find(x=>x[0]===ui.t);let rows="";
-  sv.innerHTML=D.thk.map(x=>`<button data-t="${x[0]}" aria-pressed="${x===g}">${esc(x[1])}</button>`).join("");
+function thuTheo(i){const n=i.dataset.k.split("|")[1];for(const x of i.closest("table").querySelectorAll("input[data-k]")){if(x===i||x.dataset.k.split("|")[1]!==n)continue;const k=x.dataset.k.split("|")[2]||"",b=thuBase(n,k);x.dataset.b=b==null?"":b;if(!isO(x.dataset.k))x.value=fmt(b);}}
+function tThu(w,q,sv){const gb=v=>v>=1024?v/1024+"TB":v+"GB";const TB=[D.thk[0],["gb","Từng dung lượng"],...D.thk.slice(1)];if(!TB.some(g=>g[0]===ui.t))ui.t="cu";const g=TB.find(x=>x[0]===ui.t);let rows="";
+  sv.innerHTML=TB.map(x=>`<button data-t="${x[0]}" aria-pressed="${x===g}">${esc(x[1])}</button>`).join("");
   sv.onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.t=b.dataset.t;gBody();};
+  if(g[0]==="gb"){
+    for(const br of D.brands){let part="";for(const m of thuMay(br)){if(!D.buyb[m.n]||q&&!qOk(m.n,q))continue;
+      part+=D.buy[m.n][1].map((v,i)=>`<tr><td class="m">${esc(m.n)} ${gb(v)}</td>${GBC.map((t,c)=>cell(thuK(m.n,gbK(i,c)),thuBase(m.n,gbK(i,c)),"Liên hệ định giá",null,`Thu mua · ${m.n} ${gb(v)} · ${t}`)).join("")}</tr>`).join("");}
+      if(part)rows+=`<tr class="ser"><td colspan="5"><span>${esc(br.n)}</span></td></tr>`+part;}
+    w.innerHTML=`<table><thead><tr class="g"><th class="m" rowspan="2">Máy</th><th colspan="4">Giá thu từng dung lượng</th></tr><tr class="c">${GBC.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Không có máy nào khớp.</td></tr>'}</tbody></table>`;return;}
   const cu=g[0]==="cu",nC=g[2].length+(cu?2:1);
   for(const br of D.brands){let part="";for(const m of thuMay(br)){if(q&&!qOk(m.n,q))continue;const bu=D.buy[m.n];
     part+=`<tr><td class="m">${esc(m.n)}</td>${g[2].map(c=>cell(thuK(m.n,c[0]),thuBase(m.n,c[0]),"Liên hệ định giá",null,`Thu mua · ${m.n} · ${g[1]} · ${c[1]}${!c[0]&&bu?" "+gb(bu[1][0]):""}`)).join("")}${cu?`<td style="padding:0 8px;color:var(--mu);font-size:12.5px">${bu?bu[1].map(gb).join(", "):""}</td>`:""}</tr>`;}

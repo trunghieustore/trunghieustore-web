@@ -24,12 +24,13 @@ async function extract() {
   const pg = await b.newPage();
   // Giá anh sửa trong /quan-tri (lưu ở D1) cũng phải vào trang dịch vụ
   let gia = {};
-  try { gia = await (await fetch(SITE + '/api/gia')).json(); } catch (e) { console.warn('Không đọc được giá đã sửa:', e.message); }
+  try { gia = (await (await fetch(SITE + '/api/gia')).json()).gia || {}; } catch (e) { console.warn('Không đọc được giá đã sửa:', e.message); }
   await pg.addInitScript((g) => { window.GIA_SUA = g; }, gia);
   await pg.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => typeof types0 === 'function' && typeof BR === 'object');
   const d = await pg.evaluate(() => {
-    const out = { ip: [], ipad: [], and: {}, fid: FID, fidcols: FID_COLS, buy: BUY };
+    const out = { ip: [], ipad: [], and: {}, fid: FID, fidcols: FID_COLS, buy: BUY, thu: {} };
+    for (const n in BUY) out.thu[n] = BUY[n][1].map((_, i) => thuGia(n, i ? 'g' + i : '')); // giá máy đẹp từng dung lượng
     const T = (b, m, s) => types0(b, m, s).map((t) => ({ n: t.n, p: t.p, bh: t.bh, t: t.t, from: !!t.from, na: t.na || null, old: t.p ? oldP(t.p, m.n + t.n) : null }));
     const skip = ['khac', 'nuoc', 'loa'];
     const skip2 = ['khac']; // trang riêng từng máy: lấy đủ dịch vụ
@@ -546,7 +547,7 @@ function build(d) {
       from: null, chips: ['Định giá nhanh qua Zalo', 'Trả tiền ngay', 'Thu cả máy lỗi, vỡ', 'Thu cũ đổi mới'],
       hero: 'ph/g16p-deserttitanium.webp', heroAlt: 'iPhone 16 Pro cũ', offers: [],
       main: sec('Bảng giá thu iPhone cũ tham khảo', table(['Bản', 'Giá thu máy đẹp'], rows) +
-        note(`Giá cho máy đẹp như mới, bản dung lượng thấp nhất, máy zin chưa sửa. Mỗi mức dung lượng cao hơn cộng thêm khoảng 10%. Máy trầy, pin dưới 85%, đã thay màn, lỗi Face ID thì trừ theo tình trạng. Đời cao nhất thu tới khoảng ${gk(top)}. Muốn biết giá chính xác vui lòng gửi ảnh máy qua Zalo hoặc mang tới tiệm.`), 'bang-gia') +
+        note(`Giá cho máy đẹp như mới, bản dung lượng thấp nhất, máy zin chưa sửa. Bản dung lượng cao hơn thu giá cao hơn, bấm vào từng đời để xem. Máy trầy, pin dưới 85%, đã thay màn, lỗi Face ID thì trừ theo tình trạng. Đời cao nhất thu tới khoảng ${gk(top)}. Muốn biết giá chính xác vui lòng gửi ảnh máy qua Zalo hoặc mang tới tiệm.`), 'bang-gia') +
         sec('Thu cả xác máy hư, vỡ', `<p class="ptxt">Máy vỡ màn còn lên nguồn, không lên nguồn, vào nước nặng hay thiếu linh kiện tiệm vẫn thu. Xem giá thu xác từng đời và giá thu Samsung, Xiaomi, OPPO, Vivo, iPad, tablet trên <a href="/#thu-mua">mục Thu mua của trang chủ</a>.</p>`),
       faq: [
         ['Bán iPhone cũ ở Hóc Môn chỗ nào giá tốt?', 'TrungHieuStore tại 32/9D Phan Văn Đối, Bà Điểm, Hóc Môn thu mua iPhone cũ giá sát thị trường, đời càng cao thu càng sát giá bán. Gửi ảnh máy qua Zalo để định giá nhanh.'],
@@ -610,10 +611,10 @@ function buildModels(d) {
     const bu = d.buy[n];
     if (bu) {
       const [p0, g] = bu, a0 = Math.max(100, r50(p0 * 0.94)), b0 = r50(p0);
-      const its = g.slice(0, 4).map((x, i) => { const k = Math.pow(1.1, i); return [`Bản ${gb(x)}`, { p: r50(b0 * k), from: false, na: null, bh: '', lo: r50(a0 * k) }]; });
+      const its = g.slice(0, 4).map((x, i) => { const p = d.thu[n][i]; return [`Bản ${gb(x)}`, { p: r50(p), from: false, na: null, bh: '', lo: Math.max(100, r50(p * 0.94)) }]; });
       groups.push({ id: 'thu-mua', h: 'Thu mua', html: `<section class="wrap blk mg" id="thu-mua"><h2>Thu mua ${esc(n)} cũ</h2><ul class="faults">${its.map(([nm, t]) => `<li><span>${esc(nm)}</span><b>${vnd(t.lo)} – ${vnd(t.p)}đ</b></li>`).join('')}</ul><p class="ptxt" style="margin-top:10px">Giá thu tham khảo cho máy đẹp, zin chưa sửa. Máy trầy, pin dưới 85%, đã thay màn hay lỗi Face ID thì trừ theo tình trạng. Thu cả máy lỗi, vỡ, xác máy. Gửi ảnh máy qua Zalo ${TEL_SHOW} để định giá nhanh, trả tiền ngay.</p>${ip ? '<p class="mlink"><a href="/thu-mua-iphone-cu/">Giá thu các đời iPhone khác →</a></p>' : ''}</section>` });
       svc.push('thu mua máy cũ');
-      faq.push([`Thu mua ${n} cũ giá bao nhiêu?`, `TrungHieuStore thu ${n} máy đẹp bản ${gb(g[0])} khoảng ${vnd(a0)}đ đến ${vnd(b0)}đ, bản dung lượng cao hơn cộng thêm khoảng 10%. Thu cả máy lỗi, vỡ. Định giá qua Zalo ${TEL_SHOW}.`]);
+      faq.push([`Thu mua ${n} cũ giá bao nhiêu?`, `TrungHieuStore thu ${n} máy đẹp bản ${gb(g[0])} khoảng ${vnd(a0)}đ đến ${vnd(b0)}đ, bản dung lượng cao hơn thu giá cao hơn. Thu cả máy lỗi, vỡ. Định giá qua Zalo ${TEL_SHOW}.`]);
     }
     if (!offers.length && !bu) return null;
     const from = offers.length ? Math.min(...offers) : null;
