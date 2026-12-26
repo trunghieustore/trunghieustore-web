@@ -592,16 +592,6 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   let tkT=0;addEventListener("scroll",()=>{if(tkT)return;tkT=requestAnimationFrame(()=>{tkT=0;datTab()})},{passive:true});
   }}
 luot();
-})();
-
-/* ===== Lướt xuống: ô tìm kiếm trượt lên thay chỗ logo, nút 3 gạch nằm trong ô tìm kiếm, ở cuối ô. Lướt lên: logo co giãn trở lại ===== */
-(()=>{const H=document.documentElement,g=document.getElementById("gs"),bx=g&&g.querySelector(".gs-box");if(!bx)return;let y0=scrollY,don=0,tk=0;
- const dat=v=>{if(H.classList.contains("an-dau")===v)return;if(v){H.style.setProperty("--dh",bx.offsetHeight+"px");const r=g.getBoundingClientRect();H.style.setProperty("--gsr",Math.max(0,document.documentElement.clientWidth-(parseFloat(g.style.getPropertyValue("--gsl"))||r.left)-(parseFloat(g.style.getPropertyValue("--gsw"))||r.width))+"px")}H.classList.toggle("an-dau",v)};
- const up=()=>{tk=0;const y=scrollY,d=y-y0;y0=y;if(H.classList.contains("co-o")||H.classList.contains("co-trang"))return;
-  if(!g.classList.contains("pin")){don=0;dat(false);return}
-  if(d&&Math.sign(d)!==Math.sign(don))don=0;don+=d;if(don>18)dat(true);else if(don<-14)dat(false)};
- addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(up)},{passive:true})
-try{
 /* ===== Trang chủ: phần Mua máy giá tận kho chen ngay sau phần sửa (sau 2 dải chữ chạy), rồi tới phần Bán máy cũ ===== */
 (()=>{const mc=document.querySelector(".band.b2");if(!mc||!KHO())return;const K=KHO(),thu=["iphone","samsung","oppo","xiaomi","vivo","realme","ipad","tablet"],chon=[];
  const gia=x=>Math.max(...x.c.map(c=>c[2]));
@@ -627,6 +617,13 @@ try{
   el.classList.remove("vt-l","vt-r");void el.offsetWidth;el.classList.add(dx<0?"vt-l":"vt-r");setTimeout(()=>el.classList.remove("vt-l","vt-r"),500);
   nav.querySelector(`[data-tb="${T[j]}"]`)?.click()};
  document.addEventListener("touchstart",bat,{passive:true});document.addEventListener("touchend",tha,{passive:true})})();
+})();
 
-}catch(e){document.body.insertAdjacentHTML("afterbegin",`<p id="loiNM">LOI: ${e&&e.stack||e}</p>`)}
+/* ===== Lướt xuống: ô tìm kiếm trượt lên thay chỗ logo, nút 3 gạch nằm trong ô tìm kiếm, ở cuối ô. Lướt lên: logo co giãn trở lại ===== */
+(()=>{const H=document.documentElement,g=document.getElementById("gs"),bx=g&&g.querySelector(".gs-box");if(!bx)return;let y0=scrollY,don=0,tk=0;
+ const dat=v=>{if(H.classList.contains("an-dau")===v)return;if(v){H.style.setProperty("--dh",bx.offsetHeight+"px");const r=g.getBoundingClientRect();H.style.setProperty("--gsr",Math.max(0,document.documentElement.clientWidth-(parseFloat(g.style.getPropertyValue("--gsl"))||r.left)-(parseFloat(g.style.getPropertyValue("--gsw"))||r.width))+"px")}H.classList.toggle("an-dau",v)};
+ const up=()=>{tk=0;const y=scrollY,d=y-y0;y0=y;if(H.classList.contains("co-o")||H.classList.contains("co-trang"))return;
+  if(!g.classList.contains("pin")){don=0;dat(false);return}
+  if(d&&Math.sign(d)!==Math.sign(don))don=0;don+=d;if(don>18)dat(true);else if(don<-14)dat(false)};
+ addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(up)},{passive:true})
 })();
