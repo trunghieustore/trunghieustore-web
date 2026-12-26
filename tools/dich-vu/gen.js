@@ -254,7 +254,7 @@ const prose = (ps) => ps.map(([h, t]) => `<section class="wrap blk prose"><h2>${
 /* ---------- 4. Từng trang ---------- */
 function build(d) {
   const ip = d.ip;
-  const ipF = ip.filter((m) => !/18/.test(m.n)); // máy chưa có giá sửa vẫn để "Liên hệ"
+  const ipF = ip;
   const priced = (list) => list.filter((x) => x != null && x > 0);
 
   /* Face ID */
@@ -340,7 +340,7 @@ function build(d) {
       from, chips: ['Bảo hành 12 tháng', 'Lỗi là đổi', 'Thay 20–30 phút', 'Tặng kính cường lực'],
       hero: 'ph/pin-15pm.webp', heroAlt: 'Pin iPhone 15 Pro Max', offers: all,
       main: sec('Bảng giá thay pin iPhone', table(['Pin nguyên quả'], rows) +
-        note('Pin chính hãng Apple hiện <b>tạm hết hàng</b>. iPhone 17, Air và 18 là máy mới, chưa có pin thay. Bảo hành 12 tháng cho mọi pin.'), 'bang-gia') +
+        note('Pin chính hãng Apple hiện <b>tạm hết hàng</b>. Bảo hành 12 tháng cho mọi pin.'), 'bang-gia') +
         prose([
           ['Khi nào nên thay pin iPhone?', ['Khi tình trạng pin (Cài đặt → Pin → Tình trạng pin) dưới 80%, máy báo “Bảo dưỡng”, sạc đầy mà dùng nửa ngày đã hết, hoặc máy tự sập nguồn khi còn 20–30%. Pin phồng làm hở màn cần thay ngay để tránh hư màn.']],
         ]),
@@ -606,6 +606,9 @@ function buildModels(d) {
     add('kinh-lung', 'Thay kính lưng', rows('lung'), ip ? L('thay-kinh-lung-iphone', 'Giá thay kính lưng các đời khác') : null, 'Thay kính lưng', 'kính lưng');
     add('chan-sac', 'Thay chân sạc', rows('sac'), ip ? L('thay-chan-sac-iphone', 'Giá thay chân sạc các đời khác') : null, 'Thay chân sạc', 'chân sạc');
     add('loa', 'Sửa loa, mic, rung', rows('loa'), null, 'Sửa loa', 'loa, mic');
+    const coGia = (k) => rows(k).filter(([, t]) => t.p != null);
+    add('nut', 'Thay nút, đèn flash', coGia('nut'), null, 'Thay nút', 'nút bấm');
+    add('vo', 'Thay vỏ', coGia('vo'), null, 'Thay vỏ', 'vỏ');
     add('vao-nuoc', 'Sửa máy vào nước', rows('nuoc'), null, 'Sửa máy vào nước', 'vào nước');
     add('main', 'Sửa main', rows('main'), ip ? L('sua-main-iphone', 'Giá sửa main các đời khác') : null, 'Sửa main', 'sửa main');
     const bu = d.buy[n];
@@ -690,7 +693,7 @@ const grid = (list) => `<div class="mgrid">${list.map((h) => `<a href="${h.url}"
 /* ---------- 5. Ghi file ---------- */
 (async () => {
   const d = await extract();
-  for (const m of d.ip) if (!/18/.test(m.n)) MURL[m.n] = `/sua-iphone/${mslug(m.n)}/`;
+  for (const m of d.ip) MURL[m.n] = `/sua-iphone/${mslug(m.n)}/`;
   for (const m of d.ipad) MURL[m.n] = `/sua-ipad/${mslug(m.n)}/`;
   for (const [b, o] of Object.entries(d.and)) for (const m of Object.values(o.ser).flat()) MURL[m.n] = `/sua-${b}/${mslug(m.n)}/`;
   build(d);
