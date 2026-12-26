@@ -24,7 +24,7 @@ const maCua=()=>{if(!DL||!st.chon||st.mi<0)return"";const n=model().n;return Obj
 const coBung=()=>!!maCua()&&!bh.hidden&&!document.body.classList.contains("mua");
 const hienBung=()=>!bh.hidden&&!document.body.classList.contains("mua");
 /* mỗi lướt một chặng: máy nguyên, bung ra kèm giá. từng món bay vào ô thành bảng giá. Lướt lên thì gom lại đúng như vậy. Từng chặng tự chạy theo thời gian */
-const tienDo=()=>{if(el.classList.contains("co-o")){bt0=performance.now();return bp}const t=performance.now(),dt=Math.min(.05,(t-bt0)/1000);bt0=t;const d=DUNG[bn]-bp;if(d){const toc=(bp<.36?.17:bp<(d>0?.67:.68)?.21:.206)*(d<0?1.7:1);bp=Math.abs(d)<=toc*dt?DUNG[bn]:bp+Math.sign(d)*toc*dt}return bp};
+const tienDo=()=>{if(el.classList.contains("co-o")){bt0=performance.now();return bp}const t=performance.now(),dt=Math.min(.05,(t-bt0)/1000);bt0=t;const d=DUNG[bn]-bp;if(d){const toc=(bp<.36?.17:bp<(d>0?.67:.68)?.21:.206)*(d<0?1.7:1);bp=Math.abs(d)<=toc*dt?DUNG[bn]:bp+Math.sign(d)*toc*dt;if(bp===DUNG[bn])setTimeout(()=>{try{luot()}catch(e){}},30)}return bp};
 window.DAT_BUNG=(n)=>{bn=n;bp=DUNG[n]};
 const doiMay=async()=>{const ma=maCua(),cu=bh.hidden;bh.hidden=!ma;document.body.classList.toggle("co-bung",!!ma);veLoi(ma);if(cu!==bh.hidden)xin();if(dang===3){bh.hidden=true;document.body.classList.remove("co-bung");veLoi("");return}if(!ma||ma===maNay)return;maNay=ma;if(K&&dang===2)await K.may(ma);else if(!dang&&gan)moBung()};
 let gan=0;
@@ -195,7 +195,7 @@ const luot=()=>{tk=0;if(el.classList.contains("co-o"))return;const y=scrollY,H=i
   $("minihead").classList.toggle("show",y>hv*.5);
   document.body.classList.toggle("o-dau0",y<hero.offsetHeight-H*.35);
   let trong=false,cuoi=false,vung=false;
-  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/b;/* đo theo đúng khoảng cách nấc dừng: innerHeight của iPhone to ra khi thanh địa chỉ thu lại, đo theo nó thì không bao giờ tới nấc cuối */trong=t<H*.4&&t+cao>H*.45;while(bn<2&&u>bn+.35)bn++;while(bn>san&&u<bn-.65)bn--;if(san&&!tay){clearTimeout(tDung);tDung=setTimeout(veNac,240)}vung=t<H*.22&&t+cao>H-6&&!vuotLen;cuoi=(u>=1.97||(nghiS&&bn===2))&&t+cao>4}
+  if(hienBung()){const t=bh.getBoundingClientRect().top,cao=bh.offsetHeight,u=-t/b;/* đo theo đúng khoảng cách nấc dừng: innerHeight của iPhone to ra khi thanh địa chỉ thu lại, đo theo nó thì không bao giờ tới nấc cuối */trong=t<H*.4&&t+cao>H*.45;const xongB=Math.abs(bp-DUNG[bn])<.004;while(xongB&&bn<2&&u>bn+.35)bn++;while(xongB&&bn>san&&u<bn-.65)bn--;if(san&&!tay){clearTimeout(tDung);tDung=setTimeout(veNac,240)}vung=t<H*.22&&t+cao>H-6&&!vuotLen;cuoi=(u>=1.97||(nghiS&&bn===2))&&t+cao>4}
   /* đứng ở nấc cuối một nhịp thì thả nấc, vuốt nhẹ cũng qua được phần dưới */
   if(!cuoi)nghiS=0;else if(!nghiS){nghiS=performance.now();setTimeout(xin,680)}else if(performance.now()-nghiS>650)vung=false;
   document.body.classList.toggle("trong-bung",trong);
@@ -203,6 +203,10 @@ const luot=()=>{tk=0;if(el.classList.contains("co-o"))return;const y=scrollY,H=i
   const gb=hienBung()?bh.getBoundingClientRect():null,ghim=!!gb&&gb.top<=2&&gb.bottom>=H-2;
   const sn=cham&&motionOK&&vung&&performance.now()>snapOff&&(ghim||el.classList.contains("snap"));if(sn!==el.classList.contains("snap"))el.classList.toggle("snap",sn)};
 /* đang ở bảng giá mà khách đặt tay lướt tiếp thì thả nấc liền, không giữ khách lại */
+/* máy đang bung hoặc đang gom: chặn lướt tới khi chạy xong, khách lướt 2, 3 lần cũng phải đợi */
+const bungChay=()=>{if(!hienBung()||dang!==2||Math.abs(bp-DUNG[bn])<.004)return false;const r=bh.getBoundingClientRect();return r.top<=4&&r.bottom>=innerHeight-4};
+document.addEventListener("touchmove",e=>{if(e.cancelable&&!document.querySelector("dialog[open]")&&bungChay())e.preventDefault()},{passive:false});
+addEventListener("wheel",e=>{if(bungChay())e.preventDefault()},{passive:false});
 addEventListener("touchstart",()=>{if(hienBung()&&bn===2&&-bh.getBoundingClientRect().top>=manHinh()*BUOC*1.9)el.classList.remove("snap")},{passive:true});
 /* vuốt lên trong khối bung: trang tự giữ, không giao cho trình duyệt cuộn (iPhone cuộn theo đà rồi hút về nấc cũ nên hình chạy ngược lại bảng giá).
    Một cú vuốt lùi đúng một chặng: bảng giá, linh kiện rời, máy nguyên. Đã là máy nguyên thì vuốt nữa mới cuộn lên phía trên như thường */
@@ -324,7 +328,7 @@ const veBang=()=>{const k=BGIA.find(x=>x[0]===bg.k),hs=hangBg(k);if(!hs.includes
    <p class="bg-ghi">${mua?"Máy cũ tính bản dung lượng thấp nhất. Xác tính máy vỡ màn, còn lên nguồn. Bấm vào máy để định giá theo tình trạng thật.":"Bấm vào máy để xem bảo hành và đặt sửa."}${B.het.length?` ${B.het.join(", ")} đang tạm hết hàng.`:""} ${mua?"":"Giá tham khảo."}</p>`;
   for(const x of than.querySelectorAll(".bg-chon [aria-pressed=true]")){const h=x.parentElement;h.scrollLeft=x.offsetLeft-h.offsetLeft-(h.clientWidth-x.offsetWidth)/2}
   than.querySelector(".bg-tim").addEventListener("input",e=>{const q=e.target.value.trim();let c=0;for(const tb of than.querySelectorAll("tbody")){let n=0;for(const r of tb.querySelectorAll("[data-n]")){const ok=!q||qMatch(r.dataset.n,qTerm(q));r.hidden=!ok;n+=ok}tb.hidden=!n;c+=n}than.querySelector(".bg-khong").hidden=c>0})};
-const moBang=k=>{bg={k,b:bg?.b||(st.chon?st.b:"iphone")};mn.classList.add("bang");mn.classList.toggle("mua",k==="mua");mn.querySelector(".mn-than").scrollTop=0;veBang()};
+const moBang=k=>{bg={k,b:bg?.b||"iphone"};mn.classList.add("bang");mn.classList.toggle("mua",k==="mua");mn.querySelector(".mn-than").scrollTop=0;veBang()};
 const mn=document.createElement("dialog");mn.id="mnDv";mn.setAttribute("aria-labelledby","mnT");
 const NUT3=dong=>`<button type="button" class="ba-gach${dong?" x":""}" aria-label="${dong?"Đóng danh sách dịch vụ":"Mở danh sách dịch vụ"}"><i></i><i></i><i></i></button>`;
 {const t=document.createElement("template");t.innerHTML=NUT3();document.body.append(t.content);document.body.append(mn)}
@@ -377,13 +381,13 @@ const anhDvMay=(d)=>{const a=d[4];if(!a)return{src:""};const ma=typeof maCua==="
   const ten=f==="manzin"?(an?"man":"manzin"):/^lung-/.test(f)?(mau?"lung-"+mau:"lung"):f==="long"?(an?"lung-"+(mau||""):"long"):f==="den"?"den":f;
   return{src:`bung/anh/${ma}/${ten}.webp`,du:a}};
 const giaDv=(d)=>{if(!st.chon||st.mi<0)return null;try{const L=types(st.b,model(),d[1]).filter(t=>d[3].test(t.n));if(!L.length)return null;const p=minPrice(L);return{p,from:L.length>1||L.some(t=>t.from),bh:L.find(t=>t.bh)?.bh||"",t:L.find(t=>t.t)?.t||""}}catch(e){return null}};
-const veSua=()=>{let k=0;const may=st.chon&&st.mi>=0;
-  return `<div class="sv-dau"><div><span>Báo giá sửa</span><b>${may?model().n:"Chọn đời máy để xem giá"}</b></div><button type="button" data-go="doi">${may?"Đổi máy":"Chọn máy"}</button></div>`+
-   DV.map(([ten,ds],i)=>`<h3 class="sv-nhom" style="--k:${k}">${ten}</h3><div class="sv-ds">${ds.map((d,j)=>{const ap=/^(iphone|ipad)$/.test(st.b);if(!ap&&/face ?id/i.test(d[0]))return"";const a=anhDvMay(d),g=giaDv(d),tn=ap?d[0]:d[0].replace(/treo táo/i,"Treo logo");k++;
+const veSua=()=>{let k=0;const may=false;
+  return `<div class="sv-dau"><div><span>Báo giá sửa</span><b>Chọn dịch vụ, rồi chọn máy</b></div></div>`+
+   DV.map(([ten,ds],i)=>`<h3 class="sv-nhom" style="--k:${k}">${ten}</h3><div class="sv-ds">${ds.map((d,j)=>{const ap=/^(iphone|ipad)$/.test(st.b);if(!ap&&/face ?id/i.test(d[0]))return"";const a={src:d[4]||""},g=null,tn=ap?d[0]:d[0].replace(/treo táo/i,"Treo logo");k++;
     return `<button type="button" class="sv-o" style="--k:${k}" data-dv="${i},${j}"><span class="sv-anh">${a.src?`<img src="${a.src}" alt="" loading="lazy" decoding="async"${a.du?` onerror="this.onerror=null;this.src='${a.du}'"`:""}>`:""}</span><span class="sv-tt"><b>${tn}</b><small>${DVMO[d[0]]||""}</small>${g?`<span class="sv-gia">${g.p==null?"Liên hệ báo giá":g.p===0?"Sấy miễn phí":(g.from?"<i>từ</i> ":"")+vnd(g.p)+"đ"}</span>`:may?`<span class="sv-gia na">Liên hệ báo giá</span>`:""}${g&&((g.bh&&!/không áp dụng/i.test(g.bh))||g.t)?`<span class="sv-the">${g.bh&&!/không áp dụng/i.test(g.bh)?`<em>BH ${String(g.bh).replace(/^bảo hành\s*/i,"")}</em>`:""}${g.t?`<em>${g.t}</em>`:""}</span>`:""}</span><span class="sv-mui" aria-hidden="true">›</span></button>`}).join("")}</div>`).join("")};
 const vePhai=(ds=DM())=>{const c=ds.find(c=>c[0]===dmK)||ds[0],p=mn.querySelector(".dm-phai");if(!p)return;let k=0;
   if(c[0]==="sua"){p.innerHTML=veSua();p.scrollTop=0;mn.querySelectorAll("[data-dm]").forEach(b=>b.setAttribute("aria-selected",b.dataset.dm===c[0]));p.classList.remove("doi");void p.offsetWidth;p.classList.add("doi");mn.querySelector(".dm-trai [aria-selected=true]")?.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});return}
-  p.innerHTML=(c[3]?`<p class="dm-ghi">${c[3]}</p>`:"")+(/^(noi|sua)$/.test(c[0])?`<p class="mn-may">${st.chon?`Giá cho <b>${st.mi<0?"máy của bạn":model().n}</b> <button type="button" data-go="doi">Đổi máy</button>`:"Bấm dịch vụ, chọn đời máy là có giá."}</p>`:"")+
+  p.innerHTML=(c[3]?`<p class="dm-ghi">${c[3]}</p>`:"")+(/^(noi|sua)$/.test(c[0])?`<p class="mn-may">Bấm dịch vụ, chọn đời máy là có giá.</p>`:"")+
    c[2].map(([t,xs])=>`<h3 style="--k:${k}">${t}</h3><div class="dm-luoi">${xs.filter(Boolean).map(x=>oDm(x,k++)).join("")}</div>`).join("");
   p.scrollTop=0;mn.querySelectorAll("[data-dm]").forEach(b=>b.setAttribute("aria-selected",b.dataset.dm===c[0]));p.classList.remove("doi");void p.offsetWidth;p.classList.add("doi");mn.querySelector(".dm-trai [aria-selected=true]")?.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})};
 const veMn=cat=>{if(cat)dmK=cat;const ds=DM();if(!ds.some(c=>c[0]===dmK))dmK="noi";
@@ -401,7 +405,7 @@ const dangMo=()=>document.querySelector("dialog[open]");
 document.addEventListener("touchstart",e=>{chamY=e.touches[0].clientY;chamX=e.touches[0].clientX},{passive:true});
 document.addEventListener("touchmove",e=>{if(!dangMo()||e.touches.length>1)return;const t=e.touches[0];if(e.cancelable&&!cuonDuoc(e.target,t.clientY-chamY,t.clientX-chamX))e.preventDefault()},{passive:false});
 document.addEventListener("wheel",e=>{if(dangMo()&&!cuonDuoc(e.target,-e.deltaY,-e.deltaX))e.preventDefault()},{passive:false});
-const moMn=(cat,tu)=>{veMn(cat||"noi");mn.classList.remove("dong");mn.style.removeProperty("--ox");mn.style.removeProperty("--oy");mn.showModal();el.classList.add("co-o");
+const moMn=(cat,tu)=>{{const f=document.querySelector(".fabs.thanh");el.style.setProperty("--thH",(f&&f.offsetParent!==null&&innerWidth<=760?Math.round(innerHeight-f.getBoundingClientRect().top):0)+"px")}veMn(cat||"noi");mn.classList.remove("dong");mn.style.removeProperty("--ox");mn.style.removeProperty("--oy");mn.showModal();el.classList.add("co-o");
   if(tu){const r=tu.getBoundingClientRect(),d=mn.getBoundingClientRect();mn.style.setProperty("--ox",Math.round(r.left+r.width/2-d.left)+"px");mn.style.setProperty("--oy",Math.round(r.top+r.height/2-d.top)+"px")}};
 const dongMn=()=>new Promise(r=>{if(!mn.open)return r();if(!motionOK){mn.close();return r()}mn.classList.add("dong");setTimeout(()=>{mn.close();r()},300)});
 nutMn.addEventListener("click",()=>moMn("noi"));
@@ -412,6 +416,7 @@ const moDv=(d,tu=null)=>{CHO=null;nhacCho();const[,s,g,re]=d;setMode("sua");
   if(coBung()){gan=1;moBung();nhaSnap(1200);scrollTo(0,bh.getBoundingClientRect().top+scrollY);const N=nhomCua(maCua())[g];return moO(N?.length?g:"khac",Math.max(0,(N||[]).findIndex(x=>re.test(x.ten))),tu)}
   st.s=services(st.b,model()).includes(s)?s:"khac";st.t=Math.max(0,types(st.b,model(),st.s).findIndex(t=>re.test(t.n)));renderFrom(0);setTimeout(()=>glide($("s4"),-70),60)};
 const nhacCho=()=>{let p=$("dvCho");if(!CHO){p?.remove();return}if(!p){p=document.createElement("p");p.id="dvCho";$("p2").after(p)}p.innerHTML=`<b>${CHO[0]}</b> Chọn đời máy để xem giá.`};
+mn.addEventListener("click",e=>{if(e.target!==mn)return;const r=mn.getBoundingClientRect();if(e.clientY<=r.bottom)return;e.stopImmediatePropagation();const x=e.clientX,y=e.clientY;mn.close();const t=document.elementFromPoint(x,y)?.closest("[data-tb],button,a");if(t&&t.dataset.tb!=="dv")t.click()},true);
 mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return dongMn();const dong=e.target.closest("tr[data-n]"),b=e.target.closest("button");
   if(dong){const{ser,mi,n}=dong.dataset,k=BGIA.find(x=>x[0]===bg.k),br=bg.b;await dongMn();dongTrang();CHO=null;nhacCho();
     if(k[2]==="mua")return gsGo({s:"mua",b:br,ser,n});
@@ -424,7 +429,6 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
   if(go==="lui")return veMn();
   if(go==="nha"){await dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);return scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
   if(dv){const[i,j]=dv.split(","),d=DV[i][1][j],r=b.querySelector("img")?.getBoundingClientRect();b.classList.add("chon");dongTrang();
-    if(st.chon&&st.mi>=0){await dongMn();return moDv(d,r)}
     CHO=d;await dongMn();setMode("sua");nhacCho();return glide($("s2"),-70)}
   await dongMn();dongTrang();
   if(hang){CHO=null;setMode("sua");document.querySelector(`#brands .brand[data-k="${hang}"]`)?.click();return}
@@ -624,13 +628,28 @@ luot();
  const nav=document.querySelector("nav.thanh");if(!nav)return;const T=["nha","dv","ban","mua"];
  const hien=()=>{const o=nav.querySelector("[data-tb].on");return o?.dataset.tb||"nha"};
  const keo=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches?.("input,textarea,select,.kmx,.nm-ds,.tm2-anh,.tm2-mau,.tm2-chip,.chips,table"))return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+4)return true}return false};
- let x0=0,y0=0,t0=0,bo=1;
- const bat=e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();bo=e.touches.length>1||keo(e.target)||document.querySelector("dialog[open]")||x0<16||x0>innerWidth-16};
- const tha=e=>{if(bo)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6||Date.now()-t0>700)return;
-  if(!tr.hidden&&(tm2.k!=null||tm2.m))return;const i=T.indexOf(hien()),j=i+(dx<0?1:-1);if(j<0||j>=T.length)return;
-  el.classList.remove("vt-l","vt-r");void el.offsetWidth;el.classList.add(dx<0?"vt-l":"vt-r");setTimeout(()=>el.classList.remove("vt-l","vt-r"),500);
-  nav.querySelector(`[data-tb="${T[j]}"]`)?.click()};
- document.addEventListener("touchstart",bat,{passive:true});document.addEventListener("touchend",tha,{passive:true})})();
+ let x0=0,y0=0,t0=0,bo=1,khoa=0,dx=0,L=[],raf=0,chay=0;
+ const lop=()=>!tr.hidden?[tr]:[...document.querySelectorAll("body>header.hero,body>main,body>.band,body>nav.dvlinks,body>footer")];
+ const dat=(ls,x,o,tt)=>ls.forEach(e=>{e.style.transition=tt||"none";e.style.transform=x?`translate3d(${x}px,0,0)`:"";e.style.opacity=o==null||o>=1?"":o});
+ const xoa=ls=>ls.forEach(e=>{e.style.transition=e.style.transform=e.style.opacity=e.style.willChange=""});
+ const den=k=>{const tc=y=>scrollTo({top:Math.max(0,y),behavior:"instant"});
+  if(k==="mua"){moTrang();return}
+  dongTrang();if(k==="ban"){setMode("mua");const b=$("tmKhung");if(b)tc(b.getBoundingClientRect().top+scrollY-125);return}
+  setMode("sua");const g=k==="nha"?$("gs"):$("s1");tc(g?g.getBoundingClientRect().top+scrollY-(k==="nha"?62:70):0)};
+ const bat=e=>{if(chay)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();khoa=0;dx=0;
+  bo=e.touches.length>1||keo(e.target)||document.querySelector("dialog[open]")||x0<16||x0>innerWidth-16||(!tr.hidden&&(tm2.k!=null||tm2.m))};
+ const keoTay=e=>{if(bo||chay)return;const t=e.touches[0],ddx=t.clientX-x0,ddy=t.clientY-y0;
+  if(!khoa){if(Math.abs(ddx)<10&&Math.abs(ddy)<10)return;if(Math.abs(ddx)>Math.abs(ddy)*1.3){khoa=1;L=lop();L.forEach(x=>x.style.willChange="transform,opacity");el.classList.add("vt-tay")}else{bo=1;return}}
+  if(e.cancelable)e.preventDefault();const i=T.indexOf(hien()),j=i+(ddx<0?1:-1);dx=(j<0||j>=T.length)?ddx*.25:ddx*.75;
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;dat(L,dx,1-Math.min(.45,Math.abs(dx)/innerWidth*.6))})};
+ const tha=e=>{if(bo||!khoa||chay)return;khoa=0;cancelAnimationFrame(raf);raf=0;const t=e.changedTouches[0],ddx=t.clientX-x0,v=Math.abs(ddx)/Math.max(1,Date.now()-t0);
+  const i=T.indexOf(hien()),j=i+(ddx<0?1:-1),di=(Math.abs(ddx)>70||(Math.abs(ddx)>30&&v>.45))&&j>=0&&j<T.length;
+  if(!di){dat(L,0,1,"transform .28s cubic-bezier(.2,.9,.3,1),opacity .28s");const cu=L;setTimeout(()=>{xoa(cu);el.classList.remove("vt-tay")},300);return}
+  chay=1;const s=ddx<0?-1:1,W=innerWidth,cu=L;dat(cu,s*W*.38,0,"transform .17s cubic-bezier(.4,0,1,1),opacity .17s");
+  setTimeout(()=>{den(T[j]);xoa(cu);window.__datTab?.();const moi=lop();dat(moi,-s*W*.3,0);void document.body.offsetWidth;
+   requestAnimationFrame(()=>{dat(moi,0,1,"transform .32s cubic-bezier(.2,.85,.25,1),opacity .26s");setTimeout(()=>{xoa(moi);el.classList.remove("vt-tay");chay=0},340)})},175)};
+ document.addEventListener("touchstart",bat,{passive:true});document.addEventListener("touchmove",keoTay,{passive:false});document.addEventListener("touchend",tha,{passive:true});
+ document.addEventListener("touchcancel",()=>{if(khoa&&!chay){khoa=0;dat(L,0,1,"transform .25s");const cu=L;setTimeout(()=>{xoa(cu);el.classList.remove("vt-tay")},280)}},{passive:true})})();
 })();
 
 /* ===== Lướt xuống: ô tìm kiếm trượt lên thay chỗ logo, nút 3 gạch nằm trong ô tìm kiếm, ở cuối ô. Lướt lên: logo co giãn trở lại ===== */

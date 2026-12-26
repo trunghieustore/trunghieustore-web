@@ -646,3 +646,8 @@ html:not(.co-trang) .tm2-luinoi{display:none}
 .sv-gia{font:800 .86rem var(--f-body);color:#e05a00;margin-top:1px}.sv-gia i{font-style:normal;font-weight:600;color:#8a6a4e;font-size:.74rem}.sv-gia.na{color:#3c5677;font-weight:700;font-size:.78rem}
 .sv-the{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.sv-the em{font-style:normal;font-size:.66rem;font-weight:700;color:#12753f;background:#e6f6ec;border-radius:99px;padding:2px 7px}.sv-the em+em{color:#1f5fd6;background:#e8f0ff}
 .sv-mui{color:#9fb1c8;font-size:1.3rem;line-height:1}
+/* mở danh mục vẫn thấy thanh dưới: bảng chừa chỗ cho thanh, bấm thanh là đi thẳng */
+@media(max-width:760px){#mnDv{inset:0 0 auto auto;height:calc(100dvh - var(--thH,0px))}#mnDv::backdrop{background:transparent}
+ html.co-o .fabs.thanh{translate:none!important}}
+html.vt-tay #trangMua{animation:none!important}
+html.vt-tay body>main,html.vt-tay body>header.hero,html.vt-tay body>.band,html.vt-tay body>footer{animation:none!important}
