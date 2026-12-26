@@ -444,9 +444,9 @@ const veTrang=()=>{tr.innerHTML=`<header class="tm2-dau"><button type="button" c
 const veNoi=()=>{const n=tr.querySelector(".tm2-noi");if(n)n.innerHTML=tm2.m?veMay():veDs()};
 const moTrang=(loai,b)=>{if(loai)tm2.loai=loai;if(b){tm2.b=b;tm2.ser=null;tm2.m=null;tm2.q=""}if(!loai&&!b&&tr.hidden){tm2.m=null}
   const moi=tr.hidden;tr.hidden=false;veTrang();if(moi){tr.scrollTop=0;el.classList.add("co-o","co-trang")}
-  if(location.hash!=="#mua-may"){history.pushState({trang:"mua"},"","#mua-may");trDay=1}};
+  if(location.hash!=="#mua-may"){history.pushState({trang:"mua"},"","#mua-may");trDay=1}window.__datTab?.()};
 const dongTrang=lui=>{if(tr.hidden)return;tr.hidden=true;el.classList.remove("co-trang");if(!om.open&&!mn.open)el.classList.remove("co-o");
-  if(!lui&&location.hash==="#mua-may"){if(trDay){trDay=0;history.back()}else history.replaceState(null,"",location.pathname+location.search)}};
+  if(!lui&&location.hash==="#mua-may"){if(trDay){trDay=0;history.back()}else history.replaceState(null,"",location.pathname+location.search)}window.__datTab?.()};
 addEventListener("popstate",()=>{if(location.hash==="#mua-may")moTrang();else{trDay=0;dongTrang(1)}});
 if(location.hash==="#mua-may")setTimeout(()=>moTrang(),0);
 tr.addEventListener("input",e=>{if(!e.target.matches(".tm2-tim"))return;tm2.q=e.target.value.trim();veNoi()});
@@ -476,7 +476,7 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   let tabTam=null;
   const datTab=()=>{const k=tabTam&&mn.open?tabTam:!tr.hidden?"mua":document.body.classList.contains("mua")?"ban":(typeof st==="object"&&st.chon)?"dv":"nha";
     nav.querySelectorAll("[data-tb]").forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
-  document.addEventListener("click",()=>setTimeout(datTab,60),true);mn.addEventListener("close",()=>{tabTam=null;datTab()});addEventListener("popstate",()=>setTimeout(datTab,30));datTab();
+  document.addEventListener("click",()=>setTimeout(datTab,60),true);mn.addEventListener("close",()=>{tabTam=null;datTab()});addEventListener("popstate",()=>setTimeout(datTab,30));window.__datTab=datTab;datTab();
   }}
 luot();
 })();
