@@ -415,6 +415,18 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
 .dm-o:active{transform:scale(.96)}
 .dm-ghi{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff3e6;color:#7a3d00;font-size:.84rem;line-height:1.4;text-align:left}
 #mnDv .dm-phai .sv-o{animation:none}
+/* menu Sửa chữa: lưới ô nhiều cột, ảnh lớn, ít phải lướt */
+#mnDv .dm-phai{container-type:inline-size}
+#mnDv .sv-ds{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#mnDv .sv-o{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:center;padding:6px 6px 9px;border-radius:16px}
+#mnDv .sv-anh{width:100%;height:auto;aspect-ratio:1;border-radius:12px}
+#mnDv .sv-anh img{width:92%;height:92%}
+#mnDv .sv-anh:empty::before{content:"?";font:800 2rem var(--f-body);color:#9fb1c8}
+#mnDv .sv-tt{align-items:center;gap:1px}
+#mnDv .sv-tt b{font-size:.78rem;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.44em}
+#mnDv .sv-tt small,#mnDv .sv-mui{display:none}
+@container (min-width:400px){#mnDv .sv-ds{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:600px){#mnDv .sv-ds{grid-template-columns:repeat(5,minmax(0,1fr))}#mnDv .sv-tt small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.66rem}}
 #mnDv[open]:not(.dong) .dm-phai :is(.dm-luoi,h3,.sv-ds,.sv-dau,.mn-may,.dm-ghi){animation:dmVao .35s ease both}
 @keyframes dmVao{from{opacity:0;transform:translateY(6px)}}
 @media(max-width:400px){.dm-luoi{grid-template-columns:repeat(3,minmax(0,1fr))}}
