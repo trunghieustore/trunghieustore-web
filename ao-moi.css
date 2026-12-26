@@ -571,3 +571,5 @@ html.an-dau:not(.co-o) .ba-gach i:not(:nth-child(2)){background:#0b2545}
 html.tm2-an .tm2-dau{transform:translateY(-105%)}
 html.co-trang .ba-gach{transition:transform .45s cubic-bezier(.34,1.4,.5,1)}
 html.tm2-an.co-trang .ba-gach{transform:translateY(-120%)}
+
+.tm2-khong.hg i{font:800 1.05rem var(--f-body);font-style:normal;color:#8aa0bd;letter-spacing:.02em}
