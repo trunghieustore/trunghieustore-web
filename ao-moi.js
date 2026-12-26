@@ -1,3 +1,4 @@
+addEventListener('error',e=>{document.title='ERR '+e.message+' @'+e.lineno+':'+e.colno});addEventListener('unhandledrejection',e=>{document.title='REJ '+(e.reason&&e.reason.message)});
 /* Áo mới trắng xanh (25/12/2026): đầu trang, lướt, khối bung linh kiện, bấm món nào chạy tới giá món đó.
    Nội dung, giá, cách chọn máy vẫn dùng mã cũ trong index.html (st, renderFrom, glide...). */
 (()=>{
@@ -658,12 +659,12 @@ luot();
   if(m){o.push([m.src,x.n+" "+m.ten+(m.truoc?", mặt sau":"")]);if(m.truoc)o.push([m.truoc,x.n+", mặt trước"])}M.forEach(c=>{if(c!==m&&c.src)o.push([c.src,x.n+" "+c.ten])});return o};
  const soDem=()=>{dem.textContent=N>1?`${Math.round(ds.scrollLeft/Math.max(1,ds.clientWidth))+1} / ${N}`:""};
  const ap=()=>{if(img)img.style.transform=z>1.01?`translate(${tx}px,${ty}px) scale(${z})`:"";ds.classList.toggle("zoom",z>1.01)};
- const moXem=i=>{const A=anhCua();if(!A.length)return;N=A.length;z=1;tx=ty=0;img=null;ds.innerHTML=A.map(([s,a])=>`<div class="xa-o"><img src="${s}" alt="${a}" draggable="false"></div>`).join("");
+ const moXem=i=>{const A=anhCua();document.title="DBG moXem "+A.length+" k="+tm2.k;if(!A.length)return;N=A.length;z=1;tx=ty=0;img=null;ds.innerHTML=A.map(([s,a])=>`<div class="xa-o"><img src="${s}" alt="${a}" draggable="false"></div>`).join("");
   xv.hidden=false;el.classList.add("xa-mo");requestAnimationFrame(()=>{ds.scrollLeft=i*ds.clientWidth;soDem()});history.pushState({...(history.state||{}),xem:1},"")};
  const dongXem=lui=>{if(xv.hidden)return;xv.hidden=true;el.classList.remove("xa-mo");ds.innerHTML="";img=null;if(!lui&&history.state?.xem)history.back()};
  ds.addEventListener("scroll",()=>requestAnimationFrame(soDem),{passive:true});
  xv.querySelector(".xa-dong").onclick=()=>dongXem();addEventListener("popstate",()=>dongXem(true));addEventListener("keydown",e=>{if(e.key==="Escape")dongXem()});
- tr.addEventListener("click",e=>{const im=e.target.closest(".tm2-anh img");if(!im)return;const f=im.closest(".tm2-anh");moXem(Math.max(0,[...f.querySelectorAll("img")].indexOf(im)))});
+ tr.addEventListener("click",e=>{document.title="DBG click "+e.target.tagName;const im=e.target.closest(".tm2-anh img");if(!im)return;const f=im.closest(".tm2-anh");moXem(Math.max(0,[...f.querySelectorAll("img")].indexOf(im)))});
  const lay=o=>{const im=o.querySelector("img");if(im!==img){if(img)img.style.transform="";img=im;z=1;tx=ty=0;ap()}};
  const gioi=()=>{const mx=(z-1)*img.clientWidth/2,my=(z-1)*img.clientHeight/2;tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))};
  const dup=(cx,cy)=>{if(z>1.01){z=1;tx=ty=0}else{z=2.5;const r=img.getBoundingClientRect();tx=(r.left+r.width/2-cx)*1.5;ty=(r.top+r.height/2-cy)*1.5;gioi()}img.style.transition="transform .25s";ap();setTimeout(()=>img&&(img.style.transition=""),260)};
