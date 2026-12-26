@@ -459,7 +459,7 @@ const SPEC={"iPhone 17 Pro Max":["6.9 inch, ProMotion 120Hz","Apple A19 Pro","3 
  "iPad mini 7 (A17 Pro)":["8.3 inch Liquid Retina","Apple A17 Pro",null],"iPad Gen 11 (A16)":["11 inch Liquid Retina","Apple A16",null],"iPad Pro 11 M5":["11 inch OLED Ultra Retina XDR","Apple M5",null]};
 const mBR=x=>{const s=BR[x.b]?.series;if(!s||!x.m)return null;for(const l of Object.values(s)){const m=l.find(y=>y.n===x.m);if(m)return m}return null};
 const mauK=x=>{const m=mBR(x),M=m?mauMay(x.b,m):[];if(!x.mau||M.length<2)return M;const ws=x.mau.split(/,\s*/),t=c=>c.ten.toLowerCase();
-  let f=M.filter(c=>ws.some(w=>t(c).includes(w)||w.includes(t(c))));if(!f.length)f=M.filter(c=>ws.some(w=>t(c).split(" ")[0]===w.split(" ")[0]));return f.length?f:M};
+  const f=M.filter(c=>ws.some(w=>t(c).includes(w)||w.includes(t(c))||t(c).split(" ")[0]===w.split(" ")[0]));return f.length?f:M};
 const tienK=p=>(p*1000).toLocaleString("vi-VN")+"đ";
 const hangK=()=>{const K=KHO(),co=new Set(K.filter(x=>x.l===tm2.loai).map(x=>x.b));return Object.keys(BR).filter(b=>co.has(b))};
 const dsK=b=>{const K=KHO(),thu=Object.keys(BR[b]?.series||{}),g={};K.forEach((x,i)=>{if(x.l===tm2.loai&&x.b===b)(g[x.s]=g[x.s]||[]).push(i)});
@@ -474,7 +474,7 @@ const veDsK=()=>{const K=KHO(),hs=hangK();if(!hs.length)return `<div class="tm2-
    ${ds.length>1?`<div class="tm2-buoc"><div class="tm2-nhan"><i>2</i>Dòng máy</div><div class="tm2-dong" role="group" aria-label="Chọn dòng">${ds.map(([ser])=>`<button type="button" data-ts="${ser}" aria-pressed="${ser===tm2.ser}">${tm2.b==="iphone"?"iPhone "+ser:ser}</button>`).join("")}</div></div>`:""}
    ${ket||`<div class="tm2-buoc"><div class="tm2-nhan"><i>${ds.length>1?3:2}</i>Chọn máy</div><div class="tm2-luoi">${(ds.find(x=>x[0]===tm2.ser)?.[1]||[]).map(oMayK).join("")}</div></div>`}
    <p class="tm2-ghi">Giá tận kho có thể đổi theo ngày. Bấm vào máy để xem màu, dung lượng, thông số, rồi nhắn Zalo để chốt giá.</p>`};
-const veMayK=()=>{const x=KHO()[tm2.k],ts=[...new Set(x.c.map(c=>c[0]))];if(tm2.gb>=ts.length)tm2.gb=0;const cs=x.c.filter(c=>c[0]===ts[tm2.gb]),vs=[...new Set(cs.map(c=>c[1]))];if((tm2.pb||0)>=vs.length)tm2.pb=0;
+const veMayK=()=>{const x=KHO()[tm2.k],ts=[...new Set(x.c.map(c=>c[0]))];if(tm2.gb>=ts.length)tm2.gb=0;const cs=x.c.filter(c=>c[0]===ts[tm2.gb]),vs=[...new Set(cs.map(c=>c[1]))].sort((u,v)=>(v==="VN chính hãng")-(u==="VN chính hãng"));if((tm2.pb||0)>=vs.length)tm2.pb=0;
   const cc=cs.find(c=>c[1]===vs[tm2.pb||0])||cs[0],M=mauK(x),mau=M[tm2.mau]||M[0],sp=SPEC[x.m]||[],pin=x.m&&(window.PCAP?.[x.m]??(typeof PCAP==="object"?PCAP[x.m]:null)),
    ram=/\//.test(cc[0])?cc[0].split("/")[0]+"GB":null,net=/5G/.test(x.n)?"5G":/4G/.test(x.n)?"4G":null,logo=document.querySelector(`#brands .brand[data-k="${x.b}"] img`)?.getAttribute("src");
   const ch=[["Màn hình",sp[0]],["Chip",sp[1]],["Camera",sp[2]],["RAM",ram],["Bộ nhớ",ts.filter(Boolean).map(t=>t.replace(/^\d+\//,"")).join(", ")||null],["Pin",pin?pin+" mAh":null],["Mạng",net],["Phiên bản",[...new Set(x.c.map(c=>c[1]).filter(Boolean))].join(", ")||null],
