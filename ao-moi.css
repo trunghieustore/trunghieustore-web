@@ -398,9 +398,9 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
 @media(prefers-reduced-motion:reduce){.lh-o,.mo-lh .lh-o,.lh-nut svg{transition-duration:.01s!important;transition-delay:0s!important}.lh-nut .lh-ic::before{animation:none}}
 /* bảng danh mục trong nút ba gạch và các ô thanh dưới: cột trái nhóm lớn, bên phải ô nhánh */
 #mnDv:not(.bang) .mn-than.dm{display:flex;flex-direction:column;padding:0;overflow:hidden;background:#f3f5f9}
-.dm-trai{flex:none;display:flex;gap:8px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 14px;background:#fff;border-bottom:1px solid #e3e8f0}
+.dm-trai{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #e3e8f0}
 .dm-trai::-webkit-scrollbar{display:none}
-.dm-trai button{flex:none;border:1px solid #dbe2ec;border-radius:999px;background:#fff;padding:9px 16px;color:#33465f;font:600 .9rem/1 var(--f-body);white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,border-color .25s;-webkit-tap-highlight-color:transparent}
+.dm-trai button{min-width:0;min-height:38px;border:1px solid #dbe2ec;border-radius:12px;background:#fff;padding:6px 4px;color:#33465f;font:600 .8rem/1.15 var(--f-body);white-space:normal;text-align:center;cursor:pointer;transition:background .25s,color .25s,border-color .25s;-webkit-tap-highlight-color:transparent}
 .dm-trai button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
 .dm-phai{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px calc(30px + env(safe-area-inset-bottom,0px))}
 .dm-phai .mn-may{margin:12px 0 0;font-size:.86rem}
