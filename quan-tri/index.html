@@ -207,7 +207,8 @@ function loginView(msg){
     try{await api({act:"login"});localStorage.setItem("qtpw",PW);start();}catch(err){b.disabled=false;b.textContent="Vào trang quản trị";e.target.querySelector(".err").textContent=err.code===403?"Sai mật khẩu, thử lại.":err.message;}};}
 function readHome(w){const BR=w.eval("BR"),t0=w.__goc.types0,out={brands:[],fid:w.__goc.FID,fidcols:w.eval("FID_COLS"),buy:w.__goc.BUY,thk:w.__goc.THK,thuGoc:w.__goc.thuGoc,maps:{}};
   for(const b in BR){const bb={b,n:BR[b].n,models:[]};for(const[ser,l]of Object.entries(BR[b].series))for(const m of l){if(m.other)continue;const sv={};
-    for(const s of w.services(b,m)){if(s==="faceid"||s==="khac")continue;try{sv[s]=t0(b,m,s).map(t=>[t.n,t.p,t.na||null,t.from?1:0,t.d||"",t.bh||"",t.t||""])}catch(e){}}
+    const ds=w.services(b,m);if(b==="iphone"&&!ds.includes("lung"))ds.splice(2,0,"lung"); /* đời 6 đến 7 Plus: vỏ lưng nhôm, chỉ hiện trong hình bung */
+    for(const s of ds){if(s==="faceid"||s==="khac")continue;try{sv[s]=t0(b,m,s).map(t=>[t.n,t.p,t.na||null,t.from?1:0,t.d||"",t.bh||"",t.t||""])}catch(e){}}
     bb.models.push({n:m.n,ser,sv});}
     if(bb.models.length)out.brands.push(bb);}
   for(const k of ["MANX","PINX","LUNGX","EKI","CUI","CAMX","FIDX","SACX","LOAX","MAINX"])try{const o=w.eval(`typeof ${k}!=="undefined"?${k}:{}`);for(const[mn,f]of Object.entries(o))(out.maps[f]=out.maps[f]||[]).push(mn);}catch(e){}

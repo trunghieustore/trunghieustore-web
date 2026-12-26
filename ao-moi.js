@@ -1,7 +1,7 @@
 /* Áo mới trắng xanh (25/12/2026): đầu trang thay pin 3D theo từng lướt, khối bung linh kiện, bấm món nào chạy tới giá món đó.
    Nội dung, giá, cách chọn máy vẫn dùng mã cũ trong index.html (st, renderFrom, glide...). */
 (()=>{
-const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=28";
+const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=29";
 const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r,ms));
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap");datNac(null)};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
@@ -95,7 +95,7 @@ const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",an=!!DL[ma].hang,m=mayTen(D
   o.man=L("man").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"man",t:i,mau:"man",lk:an||ma==="iphone-duo"?d(/^Màn (ngoài|phụ)/.test(t.n)&&(co.manngoai||ma==="iphone-duo")?"manngoai":co.manden?"den":"manzin"):pad?anhIpad(t.n,m.n)||d("den"):d(MANLO.has(ma)&&!/zin/i.test(t.n)?"manlk":/zin/i.test(t.n)?"manzin":/OLED/i.test(t.n)?"manoled":ma==="iphone-air"?"manoled":"manlcd")}));
   o.man.sort((x,y)=>/^Màn phụ/.test(x.ten)-/^Màn phụ/.test(y.ten)); /* máy gập: màn chính trước, khớp thứ tự trong hình bung */
   o.pin=L("pin").map((t,i)=>({ten:t.nn||t.n,gia:giaChu(t),s:"pin",t:i,anh:d("pin")}));
-  o.lung=loc([M("lung",/./,"Kính lưng","",{mau:"lung"})]);
+  o.lung=loc([M("lung",/./,VONHOM.test(m.n)?"Thay vỏ lưng":"Kính lưng","",{mau:"lung"})]);
   if(pad)o.lung=loc([M("vo",/./,"Vỏ lưng","",{mau:"lung"})]);
   const tr=pad?/^$/:an?/./:/trong|mic/i,mic=M("loa",tr,"Mic","bung/anh/benh/mic-1.webp",{anh2:"bung/anh/benh/mic-2.webp",mo:"Chỉ thay con mic rời, giữ nguyên cáp sạc của máy nên giá nhẹ. Nếu cáp sạc hư thì thay nguyên cáp sạc, đã gồm luôn mic."}),trong=M("loa",tr,"Loa trong",d(co.loatrong?"loatrong":an?"loa":"rung")),rung=an&&!co.rung?null:M("loa",tr,"Rung",d("rung"));
   o.sac=an?loc([M("sac",/cả cụm/i,"Cụm chân sạc",d("sac")),M("sac",/đầu cắm/i,"Đầu cắm sạc",d("sac"))]):loc([M("sac",/./,"Chân sạc",d("sac"))]); /* cáp sạc thay nguyên cáp, gồm luôn mic. Mic rời nằm bên loa, rung */
