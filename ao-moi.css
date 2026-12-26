@@ -663,3 +663,7 @@ html.vt-tay body>main,html.vt-tay body>header.hero,html.vt-tay body>.band,html.v
 .xa-dong{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#0b2545;color:#fff;font-size:28px;line-height:42px;padding:0;z-index:2;cursor:pointer}
 .xa-dem{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;color:#0b2545;font:700 .95rem var(--f-body);pointer-events:none}
 html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
+/* bảng giá sửa: máy và hình linh kiện đứng giữa, dấu bảo hành bên phải không đẩy lệch; thiếu hình linh kiện thì máy đứng giữa một mình */
+.om-than .om-anh.doi:has(.dau){padding-inline:calc(var(--dau) * .55);gap:4%}.om-than .om-anh.doi:has(.dau) figure{flex-basis:44%}
+.om-anh.doi.mot figure{flex-basis:56%}.om-than .om-anh.doi.mot:has(.dau){padding-inline:calc(var(--dau) + 6px)}
+.om-anh.doi.mot figcaption{color:#3c5677}
