@@ -6,6 +6,11 @@
 body{background:var(--bg)}
 html.snap{scroll-snap-type:y mandatory}
 .snp{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
+/* chỗ cần chọn: mã đặt .nc theo vị trí thật, chỉ bật trong lúc khách đang vuốt */
+html.nac:not(.snap){scroll-snap-type:y mandatory}
+html.nac:not(.snap) .snp{scroll-snap-align:none}
+.nc{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
+html.nac:not(.snap) .nc{scroll-snap-align:start;scroll-snap-stop:always}
 /* đầu trang */
 .hero{height:calc(var(--hv,1svh)*310);background:#fff}
 .hero.static{height:calc(var(--hv,1svh)*100)}
