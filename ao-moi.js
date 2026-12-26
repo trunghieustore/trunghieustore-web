@@ -417,7 +417,7 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
 /* ===== TRANG MUA MÁY (26/12/2026): trang riêng song song bên sửa. Bản khung: đời máy, màu, dung lượng lấy từ dữ liệu sẵn có;
    giá, tồn kho, cấu hình, bảo hành để trống chờ anh nhập. Sau này đổ vào window.MUA_MAY theo khoá "tên máy|loại|dung lượng|mã màu" = {p: giá nghìn đồng, sl: số máy còn} ===== */
 const LOAI=[["moi","Máy mới","Giá tận kho"],["99","Máy 99%","Đẹp như mới"],["cu","Máy cũ thanh lý","Giá mềm, đã kiểm tra"]];
-const tm2={loai:"moi",b:"iphone",ser:null,m:null,mau:0,gb:0,q:""};let trDay=0;
+const tm2={loai:"moi",b:"iphone",ser:null,m:null,k:null,pb:0,mau:0,gb:0,q:""};let trDay=0;
 const tr=document.createElement("div");tr.id="trangMua";tr.hidden=true;tr.setAttribute("role","region");tr.setAttribute("aria-label","Mua máy");document.body.append(tr);
 const gbx=v=>v>=1024?v/1024+"TB":v+"GB";
 const dsMay=b=>Object.entries(BR[b]?.series||{}).map(([ser,l])=>[ser,l.filter(m=>m.n&&!m.other&&!/Duo/.test(m.n))]).filter(x=>x[1].length);
@@ -448,12 +448,56 @@ const veMay=()=>{const{b,m}=tm2,M=mauMay(b,m),mau=M[tm2.mau]||M[0],G=BUY[m.n]?.[
    <h3>Thông số và chính sách</h3><table class="tm2-bang"><tbody>${ch.map(([t,v])=>`<tr><th scope="row">${t}</th><td>${v||'<i>Đang cập nhật</i>'}</td></tr>`).join("")}</tbody></table>
    <button type="button" class="tm2-doi" data-go="cu">Có máy cũ? Thu cũ đổi mới, trừ tiền ngay ›</button>
    <div class="tm2-cta"><a class="btn btn-zalo" href="${lkLh("lh-zl")||"https://zalo.me/0372659937"}" target="_blank" rel="noopener">Hỏi máy này qua Zalo</a><a class="btn btn-call" href="tel:0372659937" data-nosheet>Gọi</a></div>`};
+
+/* ===== Máy đang có: window.MUA_KHO (mua-may.js). Giá bán, nghìn đồng.
+   Mỗi máy: l loại (moi/99/cu), b hãng, s dòng, n tên, m tên máy trong BR để lấy ảnh và màu, dh đặt hàng, mau màu còn hàng, g ghi chú, c [[dung lượng, phiên bản, giá]] ===== */
+const KHO=()=>Array.isArray(window.MUA_KHO)&&window.MUA_KHO.length?window.MUA_KHO:null;
+const SPEC={"iPhone 17 Pro Max":["6.9 inch, ProMotion 120Hz","Apple A19 Pro","3 camera 48MP"],"iPhone 17 Pro":["6.3 inch, ProMotion 120Hz","Apple A19 Pro","3 camera 48MP"],
+ "iPhone 17":["6.3 inch, ProMotion 120Hz","Apple A19","2 camera 48MP"],"iPhone 16 Pro Max":["6.9 inch, ProMotion 120Hz","Apple A18 Pro","48MP chính, 48MP góc rộng, 12MP tele 5x"],
+ "Galaxy S25 Ultra":["6.9 inch QHD+, 120Hz","Snapdragon 8 Elite for Galaxy","200MP chính"],"Galaxy S25+":["6.7 inch QHD+, 120Hz","Snapdragon 8 Elite for Galaxy","50MP chính"],
+ "Galaxy S25":["6.2 inch FHD+, 120Hz","Snapdragon 8 Elite for Galaxy","50MP chính"],"Galaxy S25 FE":["6.7 inch FHD+, 120Hz","Exynos 2400","50MP chính"],
+ "iPad mini 7 (A17 Pro)":["8.3 inch Liquid Retina","Apple A17 Pro",null],"iPad Gen 11 (A16)":["11 inch Liquid Retina","Apple A16",null],"iPad Pro 11 M5":["11 inch OLED Ultra Retina XDR","Apple M5",null]};
+const mBR=x=>{const s=BR[x.b]?.series;if(!s||!x.m)return null;for(const l of Object.values(s)){const m=l.find(y=>y.n===x.m);if(m)return m}return null};
+const mauK=x=>{const m=mBR(x),M=m?mauMay(x.b,m):[];if(!x.mau||M.length<2)return M;const ws=x.mau.split(/,\s*/),t=c=>c.ten.toLowerCase();
+  let f=M.filter(c=>ws.some(w=>t(c).includes(w)||w.includes(t(c))));if(!f.length)f=M.filter(c=>ws.some(w=>t(c).split(" ")[0]===w.split(" ")[0]));return f.length?f:M};
+const tienK=p=>(p*1000).toLocaleString("vi-VN")+"đ";
+const hangK=()=>{const K=KHO(),co=new Set(K.filter(x=>x.l===tm2.loai).map(x=>x.b));return Object.keys(BR).filter(b=>co.has(b))};
+const dsK=b=>{const K=KHO(),thu=Object.keys(BR[b]?.series||{}),g={};K.forEach((x,i)=>{if(x.l===tm2.loai&&x.b===b)(g[x.s]=g[x.s]||[]).push(i)});
+  return Object.keys(g).sort((a,c)=>(thu.indexOf(a)+1||99)-(thu.indexOf(c)+1||99)).map(s=>[s,g[s].sort((i,j)=>Math.max(...K[j].c.map(c=>c[2]))-Math.max(...K[i].c.map(c=>c[2])))])};
+const oMayK=i=>{const x=KHO()[i],a=mauK(x)[0],lo=Math.min(...x.c.map(c=>c[2])),logo=document.querySelector(`#brands .brand[data-k="${x.b}"] img`)?.getAttribute("src");
+  return `<button type="button" class="tm2-may" data-mk="${i}">${a?`<img src="${a.src}" alt="" loading="lazy" decoding="async">`:`<span class="tm2-khong hg">${logo?`<img src="${logo}" alt="">`:""}</span>`}<b>${x.n}</b>${x.c.length>1||x.c[0][0]?`<span class="tm2-ten-n">${[...new Set(x.c.map(c=>c[0]).filter(Boolean))].join(" · ")}</span>`:""}<span class="tm2-tk">Giá tận kho</span><span class="tm2-gia">${x.c.length>1?"<small>từ</small>":""}${tienK(lo)}</span>${x.dh?'<span class="tm2-dh">Đặt hàng</span>':""}</button>`};
+const veDsK=()=>{const K=KHO(),hs=hangK();if(!hs.length)return `<div class="tm2-trong"><b>${tenLoai(tm2.loai)}</b> đang cập nhật.<br>Anh chị nhắn Zalo để hỏi máy đang có nhé.</div>`;
+  if(!hs.includes(tm2.b))tm2.b=hs[0];const ds=dsK(tm2.b);if(!ds.some(x=>x[0]===tm2.ser))tm2.ser=ds[0]?.[0];
+  let ket="";if(tm2.q){const t=tm2.q.toLowerCase().replace(/\s+/g," "),kq=[];K.forEach((x,i)=>{if(x.l===tm2.loai&&x.n.toLowerCase().replace(/\s+/g," ").includes(t)&&kq.length<40)kq.push(oMayK(i))});
+    ket=`<h3>Kết quả tìm</h3><div class="tm2-luoi">${kq.join("")||'<p class="tm2-ghi">Chưa thấy máy này. Anh chị nhắn Zalo để hỏi nhé.</p>'}</div>`}
+  return `<div class="tm2-buoc"><div class="tm2-nhan"><i>1</i>Hãng máy</div><div class="tm2-hang" role="group" aria-label="Chọn hãng">${hs.map(b=>{const a=document.querySelector(`#brands .brand[data-k="${b}"] img`)?.getAttribute("src");return `<button type="button" data-th="${b}" aria-pressed="${b===tm2.b}" style="--bc:${BR[b].glow||"#0a5cff"}">${a?`<img src="${a}" alt="" decoding="async">`:""}<span>${BR[b].n}</span></button>`}).join("")}</div></div>
+   ${ds.length>1?`<div class="tm2-buoc"><div class="tm2-nhan"><i>2</i>Dòng máy</div><div class="tm2-dong" role="group" aria-label="Chọn dòng">${ds.map(([ser])=>`<button type="button" data-ts="${ser}" aria-pressed="${ser===tm2.ser}">${tm2.b==="iphone"?"iPhone "+ser:ser}</button>`).join("")}</div></div>`:""}
+   ${ket||`<div class="tm2-buoc"><div class="tm2-nhan"><i>${ds.length>1?3:2}</i>Chọn máy</div><div class="tm2-luoi">${(ds.find(x=>x[0]===tm2.ser)?.[1]||[]).map(oMayK).join("")}</div></div>`}
+   <p class="tm2-ghi">Giá tận kho có thể đổi theo ngày. Bấm vào máy để xem màu, dung lượng, thông số, rồi nhắn Zalo để chốt giá.</p>`};
+const veMayK=()=>{const x=KHO()[tm2.k],ts=[...new Set(x.c.map(c=>c[0]))];if(tm2.gb>=ts.length)tm2.gb=0;const cs=x.c.filter(c=>c[0]===ts[tm2.gb]),vs=[...new Set(cs.map(c=>c[1]))];if((tm2.pb||0)>=vs.length)tm2.pb=0;
+  const cc=cs.find(c=>c[1]===vs[tm2.pb||0])||cs[0],M=mauK(x),mau=M[tm2.mau]||M[0],sp=SPEC[x.m]||[],pin=x.m&&(window.PCAP?.[x.m]??(typeof PCAP==="object"?PCAP[x.m]:null)),
+   ram=/\//.test(cc[0])?cc[0].split("/")[0]+"GB":null,net=/5G/.test(x.n)?"5G":/4G/.test(x.n)?"4G":null,logo=document.querySelector(`#brands .brand[data-k="${x.b}"] img`)?.getAttribute("src");
+  const ch=[["Màn hình",sp[0]],["Chip",sp[1]],["Camera",sp[2]],["RAM",ram],["Bộ nhớ",ts.filter(Boolean).map(t=>t.replace(/^\d+\//,"")).join(", ")||null],["Pin",pin?pin+" mAh":null],["Mạng",net],["Phiên bản",[...new Set(x.c.map(c=>c[1]).filter(Boolean))].join(", ")||null],
+   ["Màu còn hàng",x.mau?x.mau.replace(/^./,c=>c.toUpperCase()):null],["Điểm nổi bật",x.g.join(". ")||null],["Bảo hành",x.l==="99"?"1 tháng":null],["Trả góp","Có hỗ trợ, nhắn Zalo để tính"]].filter(r=>r[1]||["Màn hình","Chip","Camera"].includes(r[0]));
+  return `<button type="button" class="tm2-lui" data-tg="ds">‹ ${BR[x.b].n}${x.b==="iphone"?"":" · "+x.s}</button>
+   <div class="tm2-sp"><figure class="tm2-anh">${mau?`<img src="${mau.src}" alt="${x.n} ${mau.ten}" decoding="async">`:`<span class="tm2-khong hg to">${logo?`<img src="${logo}" alt="">`:""}</span>`}</figure>
+   <div class="tm2-tt"><h2>${x.n}</h2><p class="tm2-loai-n">${tenLoai(tm2.loai)}${x.dh?" · Đặt hàng":""}</p>
+    <div class="tm2-gia-to"><small>Giá tận kho</small><b>${tienK(cc[2])}</b><span>${ts.length>1||cc[0]?(cc[0]||"")+(cc[1]?" · "+cc[1]:""):""}</span></div>
+    <div class="tm2-nhom"><div class="tm2-nhan">Loại máy</div><div class="tm2-chip" role="group" aria-label="Chọn loại máy">${LOAI.map(([id,t])=>`<button type="button" data-tl="${id}" aria-pressed="${id===tm2.loai}">${t}</button>`).join("")}</div></div>
+    ${ts.length>1||ts[0]?`<div class="tm2-nhom"><div class="tm2-nhan">Dung lượng</div><div class="tm2-chip" role="group" aria-label="Chọn dung lượng">${ts.map((t,i)=>`<button type="button" data-tgb="${i}" aria-pressed="${i===tm2.gb}">${t}</button>`).join("")}</div></div>`:""}
+    ${vs.length>1?`<div class="tm2-nhom"><div class="tm2-nhan">Phiên bản</div><div class="tm2-chip" role="group" aria-label="Chọn phiên bản">${vs.map((v,i)=>`<button type="button" data-tpb="${i}" aria-pressed="${i===(tm2.pb||0)}">${v}</button>`).join("")}</div></div>`:""}
+    ${M.length?`<div class="tm2-nhom"><div class="tm2-nhan">Màu sắc: <b>${mau.ten}</b></div><div class="tm2-mau" role="group" aria-label="Chọn màu">${M.map((c,i)=>`<button type="button" data-tm="${i}" aria-pressed="${i===tm2.mau}" aria-label="${c.ten}" title="${c.ten}" style="--c:${c.hex}"></button>`).join("")}</div></div>`:x.mau?`<p class="tm2-con">Màu còn hàng: ${x.mau}</p>`:""}
+   </div></div>
+   <h3>Thông số và chính sách</h3><table class="tm2-bang"><tbody>${ch.map(([t,v])=>`<tr><th scope="row">${t}</th><td>${v||'<i>Đang cập nhật</i>'}</td></tr>`).join("")}</tbody></table>
+   <button type="button" class="tm2-doi" data-go="cu">Có máy cũ? Thu cũ đổi mới, trừ tiền ngay ›</button>
+   <div class="tm2-cta"><a class="btn btn-zalo" href="${lkLh("lh-zl")||"https://zalo.me/0372659937"}" target="_blank" rel="noopener">Hỏi máy này qua Zalo</a><a class="btn btn-call" href="tel:0372659937" data-nosheet>Gọi</a></div>`};
+const noiTrang=()=>KHO()?(tm2.k!=null?veMayK():veDsK()):(tm2.m?veMay():veDs());
 const veTrang=()=>{tr.innerHTML=`<header class="tm2-dau"><button type="button" class="tm2-ve" data-tg="dong" aria-label="Về trang chủ">‹</button><h1>Mua máy</h1><span class="tm2-logo"><img src="logo-mark.png" alt=""> Trung Hieu Store</span></header>
-  <div class="tm2-than"><div class="tm2-noibat"><b>Máy mới giá tận kho</b><span>Máy mới, máy 99% và máy cũ thanh lý. Nhắn Zalo để có giá mới nhất.</span></div><div class="tm2-loai" role="tablist" aria-label="Loại máy">${LOAI.map(([id,t,mt])=>`<button type="button" role="tab" data-tl="${id}" aria-selected="${id===tm2.loai}"><b>${t}</b><span>${mt}</span></button>`).join("")}</div>
-  ${tm2.m?"":`<input class="tm2-tim" type="search" placeholder="Tìm máy muốn mua, ví dụ 15 Pro Max" aria-label="Tìm máy muốn mua" autocomplete="off" value="${tm2.q.replace(/"/g,"&quot;")}">`}
-  <div class="tm2-noi">${tm2.m?veMay():veDs()}</div></div>`};
-const veNoi=()=>{const n=tr.querySelector(".tm2-noi");if(n)n.innerHTML=tm2.m?veMay():veDs()};
-const moTrang=(loai,b)=>{if(loai)tm2.loai=loai;if(b){tm2.b=b;tm2.ser=null;tm2.m=null;tm2.q=""}if(!loai&&!b&&tr.hidden){tm2.m=null}
+  <div class="tm2-than"><div class="tm2-noibat"><b>Máy mới giá tận kho</b><span>${KHO()?"Máy mới và máy 99% đang có ở tiệm. Giá tận kho cập nhật "+(window.MUA_KHO_NGAY||"")+".":"Máy mới, máy 99% và máy cũ thanh lý. Nhắn Zalo để có giá mới nhất."}</span></div><div class="tm2-loai" role="tablist" aria-label="Loại máy">${LOAI.map(([id,t,mt])=>`<button type="button" role="tab" data-tl="${id}" aria-selected="${id===tm2.loai}"><b>${t}</b><span>${mt}</span></button>`).join("")}</div>
+  ${(tm2.m||tm2.k!=null)?"":`<input class="tm2-tim" type="search" placeholder="Tìm máy muốn mua, ví dụ 15 Pro Max" aria-label="Tìm máy muốn mua" autocomplete="off" value="${tm2.q.replace(/"/g,"&quot;")}">`}
+  <div class="tm2-noi">${noiTrang()}</div></div>`};
+const veNoi=()=>{const n=tr.querySelector(".tm2-noi");if(n)n.innerHTML=noiTrang()};
+const moTrang=(loai,b)=>{if(loai)tm2.loai=loai;if(b){tm2.b=b;tm2.ser=null;tm2.m=null;tm2.q=""}if(b)tm2.k=null;if(!loai&&!b&&tr.hidden){tm2.m=null;tm2.k=null}
   const moi=tr.hidden;tr.hidden=false;veTrang();if(moi){tr.scrollTop=0;el.classList.add("co-o","co-trang")}
   if(location.hash!=="#mua-may"){history.pushState({trang:"mua"},"","#mua-may");trDay=1}window.__datTab?.()};
 const dongTrang=lui=>{if(tr.hidden)return;tr.hidden=true;el.classList.remove("co-trang");if(!om.open&&!mn.open)el.classList.remove("co-o");
@@ -463,12 +507,14 @@ if(location.hash==="#mua-may")setTimeout(()=>moTrang(),0);
 tr.addEventListener("input",e=>{if(!e.target.matches(".tm2-tim"))return;tm2.q=e.target.value.trim();veNoi()});
 tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.tg==="dong")return dongTrang();
-  if(d.tg==="ds"){tm2.m=null;veTrang();return tr.scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
-  if(d.tl){tm2.loai=d.tl;const y=tr.scrollTop;veTrang();tr.scrollTop=y;return}
+  if(d.tg==="ds"){tm2.m=null;tm2.k=null;veTrang();return tr.scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
+  if(d.tl){tm2.loai=d.tl;if(tm2.k!=null){tm2.k=null}const y=tr.scrollTop;veTrang();tr.scrollTop=y;return}
   if(d.th){tm2.b=d.th;tm2.ser=null;tm2.q="";const i=tr.querySelector(".tm2-tim");if(i)i.value="";return veNoi()}
   if(d.ts){tm2.ser=d.ts;return veNoi()}
   if(d.may){const f=timMay(d.may);if(!f)return;Object.assign(tm2,{b:f.b,ser:f.ser,m:f.m,mau:0,gb:0});veTrang();return tr.scrollTo({top:0})}
-  if(d.tgb){tm2.gb=+d.tgb;return veNoi()}
+  if(d.tgb){tm2.gb=+d.tgb;tm2.pb=0;return veNoi()}
+  if(d.tpb){tm2.pb=+d.tpb;return veNoi()}
+  if(d.mk){const x=KHO()?.[+d.mk];if(!x)return;Object.assign(tm2,{k:+d.mk,b:x.b,ser:x.s,mau:0,gb:0,pb:0});veTrang();return tr.scrollTo({top:0})}
   if(d.tm){tm2.mau=+d.tm;return veNoi()}
   if(d.go==="cu"){dongTrang();return setTimeout(()=>setMode("mua",true),60)}});
 

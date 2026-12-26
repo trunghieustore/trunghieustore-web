@@ -537,14 +537,22 @@ html.co-o .gs-chips.chay .gs-rail{animation-play-state:paused!important}
 
 /* lướt xuống: logo trượt mất, ô tìm kiếm lên thay chỗ, chừa chỗ cho nút 3 gạch; lướt lên thì co giãn trở lại */
 .minihead{transition:transform .5s cubic-bezier(.34,1.5,.5,1),opacity .3s}
-html.an-dau .minihead{transform:translateY(-105%);opacity:0;pointer-events:none}
+html.an-dau:not(.co-o) .minihead{transform:translateY(-105%);opacity:0;pointer-events:none}
 .gs.pin .gs-box{transition:top .5s cubic-bezier(.34,1.45,.5,1),width .5s cubic-bezier(.34,1.45,.5,1)}
-html.an-dau .gs.pin .gs-box{top:calc(env(safe-area-inset-top,0px) + 6px);width:calc(var(--gsw) - 50px)}
+html.an-dau:not(.co-o) .gs.pin .gs-box{top:calc(env(safe-area-inset-top,0px) + 6px);width:calc(var(--gsw) - 50px)}
 .gs.pin::before{transition:height .45s cubic-bezier(.34,1.3,.5,1)}
-html.an-dau .gs.pin::before{height:calc(env(safe-area-inset-top,0px) + var(--dh,54px) + 14px)}
-html.an-dau .gs.pin .gs-res{top:calc(env(safe-area-inset-top,0px) + var(--dh,54px) + 12px)!important;width:var(--gsw)}
+html.an-dau:not(.co-o) .gs.pin::before{height:calc(env(safe-area-inset-top,0px) + var(--dh,54px) + 14px)}
+html.an-dau:not(.co-o) .gs.pin .gs-res{top:calc(env(safe-area-inset-top,0px) + var(--dh,54px) + 12px)!important;width:var(--gsw)}
 .ba-gach{transition:top .5s cubic-bezier(.34,1.45,.5,1),height .5s cubic-bezier(.34,1.45,.5,1)}
 .ba-gach i{transition:transform .35s cubic-bezier(.3,1.5,.5,1),background-color .3s}
-html.an-dau .ba-gach{top:calc(env(safe-area-inset-top,0px) + 6px);height:var(--dh,54px)}
-html.an-dau .ba-gach i:not(:nth-child(2)){background:#0b2545}
+html.an-dau:not(.co-o) .ba-gach{top:calc(env(safe-area-inset-top,0px) + 6px);height:var(--dh,54px)}
+html.an-dau:not(.co-o) .ba-gach i:not(:nth-child(2)){background:#0b2545}
 @media (prefers-reduced-motion:reduce){.minihead,.gs.pin .gs-box,.gs.pin::before,.ba-gach{transition:none}}
+
+/* trang Mua máy: máy đang có */
+.tm2-dh{font:700 .64rem var(--f-body);color:#7a4cd8;background:#f1ebff;border-radius:99px;padding:2px 7px}
+.tm2-may .tm2-gia small{font-weight:600;color:#4c6482;margin-right:3px}
+.tm2-may .tm2-ten-n{font-size:.68rem;color:#4c6482;font-weight:600}
+.tm2-khong.hg{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:12px;background:#f3f6fb;font-size:0}.tm2-khong.hg img{width:56%;height:auto;opacity:.9}
+.tm2-con{font-size:.8rem;color:#4c6482;margin:6px 0 0}
+.tm2-trong{margin:18px 4px;padding:18px;border-radius:16px;background:#fff;text-align:center;color:#3c5677;line-height:1.5}
