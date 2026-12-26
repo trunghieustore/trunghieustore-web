@@ -446,8 +446,7 @@ const veMay=()=>{const{b,m}=tm2,M=mauMay(b,m),mau=M[tm2.mau]||M[0],G=BUY[m.n]?.[
     ${M.length?`<div class="tm2-nhom"><div class="tm2-nhan">Màu sắc: <b>${mau.ten}</b></div><div class="tm2-mau" role="group" aria-label="Chọn màu">${M.map((c,i)=>`<button type="button" data-tm="${i}" aria-pressed="${i===tm2.mau}" aria-label="${c.ten}" title="${c.ten}" style="--c:${c.hex}"></button>`).join("")}</div></div>`:""}
    </div></div>
    <h3>Thông số và chính sách</h3><table class="tm2-bang"><tbody>${ch.map(([t,v])=>`<tr><th scope="row">${t}</th><td>${v||'<i>Đang cập nhật</i>'}</td></tr>`).join("")}</tbody></table>
-   <button type="button" class="tm2-doi" data-go="cu">Có máy cũ? Thu cũ đổi mới, trừ tiền ngay ›</button>
-   <div class="tm2-cta"><a class="btn btn-zalo" href="${lkLh("lh-zl")||"https://zalo.me/0372659937"}" target="_blank" rel="noopener">Hỏi máy này qua Zalo</a><a class="btn btn-call" href="tel:0372659937" data-nosheet>Gọi</a></div>`};
+   <button type="button" class="tm2-doi" data-go="cu">Có máy cũ? Thu cũ đổi mới, trừ tiền ngay ›</button>`};
 
 /* ===== Máy đang có: window.MUA_KHO (mua-may.js). Giá bán, nghìn đồng.
    Mỗi máy: l loại (moi/99/cu), b hãng, s dòng, n tên, m tên máy trong BR để lấy ảnh và màu, dh đặt hàng, mau màu còn hàng, g ghi chú, c [[dung lượng, phiên bản, giá]] ===== */
@@ -489,8 +488,7 @@ const veMayK=()=>{const x=KHO()[tm2.k],ts=[...new Set(x.c.map(c=>c[0]))];if(tm2.
     ${M.length?`<div class="tm2-nhom"><div class="tm2-nhan">Màu sắc: <b>${mau.ten}</b></div><div class="tm2-mau" role="group" aria-label="Chọn màu">${M.map((c,i)=>`<button type="button" data-tm="${i}" aria-pressed="${i===tm2.mau}" aria-label="${c.ten}" title="${c.ten}" style="--c:${c.hex}"></button>`).join("")}</div></div>`:x.mau?`<p class="tm2-con">Màu còn hàng: ${x.mau}</p>`:""}
    </div></div>
    <h3>Thông số và chính sách</h3><table class="tm2-bang"><tbody>${ch.map(([t,v])=>`<tr><th scope="row">${t}</th><td>${v||'<i>Đang cập nhật</i>'}</td></tr>`).join("")}</tbody></table>
-   <button type="button" class="tm2-doi" data-go="cu">Có máy cũ? Thu cũ đổi mới, trừ tiền ngay ›</button>
-   <div class="tm2-cta"><a class="btn btn-zalo" href="${lkLh("lh-zl")||"https://zalo.me/0372659937"}" target="_blank" rel="noopener">Hỏi máy này qua Zalo</a><a class="btn btn-call" href="tel:0372659937" data-nosheet>Gọi</a></div>`};
+   <button type="button" class="tm2-doi" data-go="cu">Có máy cũ? Thu cũ đổi mới, trừ tiền ngay ›</button>`};
 const noiTrang=()=>KHO()?(tm2.k!=null?veMayK():veDsK()):(tm2.m?veMay():veDs());
 const veTrang=()=>{tr.innerHTML=`<header class="tm2-dau"><button type="button" class="tm2-ve" data-tg="dong" aria-label="Về trang chủ">‹</button><h1>Mua máy</h1><span class="tm2-logo"><img src="logo-mark.png" alt=""> Trung Hieu Store</span></header>
   <div class="tm2-than"><div class="tm2-noibat"><b>Máy mới giá tận kho</b><span>${KHO()?"Máy mới và máy 99% đang có ở tiệm. Giá tận kho cập nhật "+(window.MUA_KHO_NGAY||"")+".":"Máy mới, máy 99% và máy cũ thanh lý. Nhắn Zalo để có giá mới nhất."}</span></div><div class="tm2-loai" role="tablist" aria-label="Loại máy">${LOAI.map(([id,t,mt])=>`<button type="button" role="tab" data-tl="${id}" aria-selected="${id===tm2.loai}"><b>${t}</b><span>${mt}</span></button>`).join("")}</div>
@@ -500,9 +498,13 @@ const veNoi=()=>{const n=tr.querySelector(".tm2-noi");if(n)n.innerHTML=noiTrang(
 const moTrang=(loai,b)=>{if(loai)tm2.loai=loai;if(b){tm2.b=b;tm2.ser=null;tm2.m=null;tm2.q=""}if(b)tm2.k=null;if(!loai&&!b&&tr.hidden){tm2.m=null;tm2.k=null}
   const moi=tr.hidden;tr.hidden=false;veTrang();if(moi){tr.scrollTop=0;el.classList.add("co-o","co-trang")}
   if(location.hash!=="#mua-may"){history.pushState({trang:"mua"},"","#mua-may");trDay=1}window.__datTab?.()};
-const dongTrang=lui=>{if(tr.hidden)return;tr.hidden=true;el.classList.remove("co-trang");if(!om.open&&!mn.open)el.classList.remove("co-o");
+const dongTrang=lui=>{if(tr.hidden)return;tr.hidden=true;el.classList.remove("co-trang","tm2-an");if(!om.open&&!mn.open)el.classList.remove("co-o");
   if(!lui&&location.hash==="#mua-may"){if(trDay){trDay=0;history.back()}else history.replaceState(null,"",location.pathname+location.search)}window.__datTab?.()};
 addEventListener("popstate",()=>{if(location.hash==="#mua-may")moTrang();else{trDay=0;dongTrang(1)}});
+/* trang Mua máy: lướt xuống ẩn thanh logo trên đầu, lướt lên hiện lại */
+{let y0=0,don=0,tk=0;tr.addEventListener("scroll",()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const y=tr.scrollTop,d=y-y0;y0=y;
+  if(y<80){don=0;el.classList.remove("tm2-an");return}if(d&&Math.sign(d)!==Math.sign(don))don=0;don+=d;
+  if(don>18)el.classList.add("tm2-an");else if(don<-14)el.classList.remove("tm2-an")})},{passive:true})}
 if(location.hash==="#mua-may")setTimeout(()=>moTrang(),0);
 tr.addEventListener("input",e=>{if(!e.target.matches(".tm2-tim"))return;tm2.q=e.target.value.trim();veNoi()});
 tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
