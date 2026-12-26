@@ -593,6 +593,7 @@ function mmMods(b){const o=DLA.filter(x=>x.b===b).map(x=>({n:x.n,a:x.ma,mau:x.ma
   for(const x of MK)if(x.b===b){const nm=x.m||x.n;if(!co.has(mmNorm(nm))){co.add(mmNorm(nm));o.push({n:nm,a:x.a||"",mau:(x.am||[]).map(a=>[a[0],a[1],a[2]])});}}
   for(const x of MM.moi)if(x.b===b&&!co.has(mmNorm(x.n))){co.add(mmNorm(x.n));o.push({n:x.n,a:"",mau:(x.mau?String(x.mau).split(/\s*,\s*/):[]).map(t=>["",t,""])});}
   for(const m of o){const k=MK.find(x=>x.b===b&&(mmNorm(x.m)===mmNorm(m.n)||mmNorm(x.n)===mmNorm(m.n)));if(k)m.c=[...new Set(k.c.map(c=>c[0]))];}
+  if(!/^(iphone|ipad)$/.test(b))o.sort((x,y)=>y.n.localeCompare(x.n,"vi",{numeric:true}));
   return o;}
 
 function secMua(){if(!document.getElementById("mmCss"))document.head.insertAdjacentHTML("beforeend",MM_CSS);
