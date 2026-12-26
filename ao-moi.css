@@ -425,6 +425,11 @@ dialog::backdrop{touch-action:none;overscroll-behavior:contain}dialog{overscroll
 #mnDv .sv-tt{align-items:center;gap:1px}
 #mnDv .sv-tt b{font-size:.78rem;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.44em}
 #mnDv .sv-tt small,#mnDv .sv-mui{display:none}
+#mnDv .dm-o{gap:6px;min-height:0;padding:6px 6px 9px;font-size:.78rem}
+#mnDv .dm-a{width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 35%,#fff,#e8eef7)}
+#mnDv .dm-a img{width:90%;height:90%;filter:drop-shadow(0 4px 5px #0b254533)}#mnDv .dm-a img.lg{filter:none}
+#mnDv .dm-a svg{width:42%;height:42%}
+#mnDv .dm-t{min-height:2.5em}
 @container (min-width:400px){#mnDv .sv-ds{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @container (min-width:600px){#mnDv .sv-ds{grid-template-columns:repeat(5,minmax(0,1fr))}#mnDv .sv-tt small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.66rem}}
 #mnDv[open]:not(.dong) .dm-phai :is(.dm-luoi,h3,.sv-ds,.sv-dau,.mn-may,.dm-ghi){animation:dmVao .35s ease both}
