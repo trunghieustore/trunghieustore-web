@@ -603,13 +603,39 @@ function fakeDB() {
   return { prepare: st, async batch(l) { const out = []; for (const x of l) out.push({ results: await x._r() }); return out; } };
 }
 
+// Lớp bảo vệ trình duyệt: chỉ cho chạy mã của chính web (chặn mã lạ chèn quảng cáo tải từ ngoài), không cho trang lạ nhúng web vào khung, v.v.
+// Trang quản trị (và trang chủ mở trong khung của trang quản trị, ?qt=1) cần thêm 'unsafe-eval' vì đọc bảng giá bằng eval.
+function cspOf(url) {
+  const qt = url.pathname.startsWith('/quan-tri') || url.searchParams.get('qt') === '1';
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${qt ? " 'unsafe-eval'" : ''} https://static.cloudflareinsights.com`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' data: blob: https:",
+    "connect-src 'self' https://cloudflareinsights.com",
+    "worker-src 'self' blob:",
+    "frame-src 'self'",
+    "frame-ancestors 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    'upgrade-insecure-requests',
+  ].join('; ');
+}
 // Khách vào bằng http:// thì chuyển sang https:// để trình duyệt hiện ổ khóa (không còn dấu chấm than "không an toàn")
 export default {
   async fetch(request, env, ctx) {
     const res = await handle(request, env, ctx);
-    if (new URL(request.url).protocol !== 'https:') return res;
+    const url = new URL(request.url);
     const hd = new Headers(res.headers);
-    hd.set('strict-transport-security', 'max-age=31536000');
+    if (url.protocol === 'https:') hd.set('strict-transport-security', 'max-age=31536000');
+    hd.set('x-content-type-options', 'nosniff');
+    hd.set('x-frame-options', 'SAMEORIGIN');
+    hd.set('referrer-policy', 'strict-origin-when-cross-origin');
+    hd.set('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+    if ((hd.get('content-type') || '').includes('text/html')) hd.set('content-security-policy', cspOf(url));
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: hd });
   },
 };
