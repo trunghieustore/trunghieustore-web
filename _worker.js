@@ -318,11 +318,51 @@ async function taoPhien(db, ns, moi) {
   return `qt=${v}; Path=/api/gia; Max-Age=${PHIEN_NGAY * 86400}; HttpOnly; Secure; SameSite=Strict`;
 }
 const XOA_PHIEN = 'qt=; Path=/api/gia; Max-Age=0; HttpOnly; Secure; SameSite=Strict';
-async function phienOk(request, db, ns) {
-  const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)qt=(\d{13})\.([A-Za-z0-9_-]{43})(?:;|$)/);
-  if (!m || +m[1] < Date.now()) return false;
-  if (!(await cfgGet(db, ns, 'phien'))) return false;
-  return sameStr(await kyPhien(await phienKey(db, ns), m[1]), m[2]);
+// phiên: chủ tiệm "qt=hạn.chữ-ký"; nhân viên "qt=hạn.mã.lần.chữ-ký" (khoá hoặc đổi mật khẩu nhân viên là phiên cũ hết hiệu lực ngay)
+async function phienAi(request, db, ns) {
+  const ck = request.headers.get('cookie') || '';
+  const m = ck.match(/(?:^|;\s*)qt=(\d{13})\.([A-Za-z0-9_-]{43})(?:;|$)/), n = m ? null : ck.match(/(?:^|;\s*)qt=(\d{13})\.([a-z0-9]{6,12})\.(\d{1,9})\.([A-Za-z0-9_-]{43})(?:;|$)/);
+  const h = m || n;
+  if (!h || +h[1] < Date.now()) return null;
+  if (!(await cfgGet(db, ns, 'phien'))) return null;
+  const key = await phienKey(db, ns);
+  if (m) return sameStr(await kyPhien(key, m[1]), m[2]) ? { chu: true } : null;
+  if (!sameStr(await kyPhien(key, `${n[1]}|${n[2]}|${n[3]}`), n[4])) return null;
+  const x = (await nvDs(db, ns)).find((z) => z.id === n[2]);
+  return x && !x.khoa && String(x.v) === n[3] ? { nv: x } : null;
+}
+const phienOk = async (request, db, ns) => !!(await phienAi(request, db, ns));
+async function taoPhienNv(db, ns, x) {
+  const het = Date.now() + PHIEN_NGAY * 864e5;
+  const v = `${het}.${x.id}.${x.v}.${await kyPhien(await phienKey(db, ns), `${het}|${x.id}|${x.v}`)}`;
+  return `qt=${v}; Path=/api/gia; Max-Age=${PHIEN_NGAY * 86400}; HttpOnly; Secure; SameSite=Strict`;
+}
+// ===== Nhân viên: chủ tiệm tạo tài khoản riêng, chọn quyền cho từng người =====
+const NV_QUYEN = ['bh', 'ban', 'sua', 'thu', 'tk'];
+async function nvDs(db, ns) { try { const a = JSON.parse((await cfgGet(db, ns, 'nv')) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+const nvGhi = (db, ns, a) => cfgSet(db, ns, 'nv', JSON.stringify(a)).run();
+const nvTen = (u) => String(u || '').trim().toLowerCase();
+async function nvPwOk(x, pw) {
+  if (!x?.pw || typeof pw !== 'string' || !pw || pw.length > 100) return false;
+  const [, it, salt, h] = String(x.pw).split('$');
+  try { return sameStr(b64u(await p2(pw, unb64u(salt), Math.min(+it, P2_IT))), h); } catch { return false; }
+}
+const nvRa = (x) => ({ id: x.id, ten: x.ten, u: x.u, q: x.q, khoa: !!x.khoa, dn: x.dn || 0, tao: x.tao || 0 });
+// việc nhân viên không có quyền thì chặn ở đây, chủ tiệm làm được hết
+function nvCam(b, ai) {
+  if (!ai || ai.chu) return '';
+  const q = new Set(ai.nv.q || []), a = b.act;
+  const can = (k) => (q.has(k) ? '' : 'Tài khoản này chưa được giao việc này. Nhờ chủ tiệm cấp quyền.');
+  if (a === 'login' || a === 'mm-bac') return '';
+  if (a === 'thong-ke') return can('tk');
+  if (a === 'bh-ds' || a === 'bh-luu' || a === 'bh-anh') return can('bh');
+  if (a === 'mm') return can('ban');
+  if (a === 'nhap') return q.has('sua') || q.has('thu') ? '' : can('sua');
+  if (a === 'luu' && b.doi && typeof b.doi === 'object') {
+    for (const k of Object.keys(b.doi)) { const c = k.startsWith('t|') ? can('thu') : can('sua'); if (c) return c; }
+    return '';
+  }
+  return 'Chỉ chủ tiệm làm được việc này.';
 }
 // đếm lần sai
 const SAI = { may: [5, 15 * 60e3], tong: [100, 60 * 60e3] };
@@ -349,7 +389,8 @@ async function api(request, env, ns) {
   await qtInit(env.DB, ns);
   const db = env.DB;
   if (request.method === 'GET' && new URL(request.url).searchParams.has('bha')) {
-    if (db.fake || !(await phienOk(request, db, ns))) return new Response('Cần đăng nhập', { status: 403 });
+    const ai0 = db.fake ? null : await phienAi(request, db, ns);
+    if (!ai0 || nvCam({ act: 'bh-ds' }, ai0)) return new Response('Cần đăng nhập', { status: 403 });
     await bhInit(db, ns);
     const r = await db.prepare(`SELECT mime, data FROM bh_anh${ns} WHERE k=?`).bind(new URL(request.url).searchParams.get('bha')).first();
     if (!r) return new Response('Không có ảnh', { status: 404 });
@@ -365,24 +406,57 @@ async function api(request, env, ns) {
   try { b = JSON.parse((await request.text()).slice(0, 3e6)); } catch { return J({ ok: false, err: 'Dữ liệu lỗi' }, 400); }
   if (!b || typeof b !== 'object') return J({ ok: false, err: 'Dữ liệu lỗi' }, 400);
   if (b.act === 'logout') return J({ ok: true }, 200, XOA_PHIEN);
-  let ck = null;
-  if (!(await phienOk(request, db, ns))) {
+  let ck = null, ai = await phienAi(request, db, ns);
+  if (!ai || (b.act === 'login' && b.pw)) {
     if (!b.pw) return J({ ok: false, err: 'Cần đăng nhập' }, 403);
     const ip = request.headers.get('cf-connecting-ip') || 'x';
     const phut = await saiDoc(db, ns, ip);
     if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429);
-    if (!(await pwOk(env, ns, b.pw))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+    if (b.u) {
+      const ds = await nvDs(db, ns), x = ds.find((z) => z.u === nvTen(b.u));
+      if (!x || x.khoa || !(await nvPwOk(x, b.pw))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: x?.khoa ? 'Tài khoản này đang bị khoá' : 'Sai tên đăng nhập hoặc mật khẩu' }, 403); }
+      x.dn = Date.now(); try { await nvGhi(db, ns, ds); } catch {}
+      ai = { nv: x }; ck = await taoPhienNv(db, ns, x);
+    } else {
+      if (!(await pwOk(env, ns, b.pw))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+      ai = { chu: true }; ck = await taoPhien(db, ns);
+    }
     try { await db.prepare(`DELETE FROM qt_sai${ns} WHERE ip=?`).bind(ip).run(); } catch {}
-    ck = await taoPhien(db, ns);
   }
-  const res = await apiLam(b, env, ns, db);
+  const cam = nvCam(b, ai);
+  if (cam) return J({ ok: false, err: cam }, 403, ck);
+  const res = await apiLam(b, env, ns, db, ai);
+  if (ai.nv && res.ok && ['luu', 'mm', 'bh-luu', 'bh-anh'].includes(b.act)) {
+    const ghi = b.act === 'bh-luu' ? `phiếu ${S([b.p?.may, b.p?.sdt ? '…' + String(b.p.sdt).slice(-3) : ''].filter(Boolean).join(' ') || 'bảo hành', 80)}` : b.act === 'bh-anh' ? 'ảnh phiếu bảo hành' : b.act === 'mm' ? S(b.ghi || 'bán máy', 80) : `${Object.keys(b.doi || {}).length} ô giá`;
+    try { await db.prepare(`INSERT INTO gia_ls${ns}(ts,k,cu,moi) VALUES(?,?,?,?)`).bind(Date.now(), 'nv|' + ai.nv.ten, ai.nv.u, ghi).run(); } catch {}
+  }
   if (ck && !res.headers.has('set-cookie')) res.headers.append('set-cookie', ck);
   return res;
 }
-async function apiLam(b, env, ns, db) {
+async function apiLam(b, env, ns, db, ai = { chu: true }) {
   const now = Date.now(), log = (k, cu, moi) => db.prepare(`INSERT INTO gia_ls${ns}(ts,k,cu,moi) VALUES(?,?,?,?)`).bind(now, k, String(cu).slice(0, 300), String(moi).slice(0, 300));
   const done = async () => { delete C[ns]; const s = await state(env, ns, true); return J({ ok: true, gia: s.gia, web: s.web, anh: s.anh, mm: s.mm }); };
-  if (b.act === 'login') return J({ ok: true });
+  if (b.act === 'login') return J({ ok: true, ai: ai.nv ? { ten: ai.nv.ten, u: ai.nv.u, q: ai.nv.q } : { chu: true } });
+  if (b.act === 'nv-ds') return J({ ok: true, ds: (await nvDs(db, ns)).map(nvRa), quyen: NV_QUYEN });
+  if (b.act === 'nv-luu' || b.act === 'nv-xoa') {
+    const ds = await nvDs(db, ns), id = String(b.id || '');
+    if (b.act === 'nv-xoa') { const i = ds.findIndex((z) => z.id === id); if (i < 0) return J({ ok: false, err: 'Không thấy nhân viên này' }, 404); const [x] = ds.splice(i, 1); await nvGhi(db, ns, ds); await log('nv|' + x.ten, 'xoá tài khoản', x.u).run(); return J({ ok: true, ds: ds.map(nvRa) }); }
+    const ten = S(String(b.ten || '').trim(), 40), u = nvTen(b.u), pw = typeof b.pw === 'string' ? b.pw.trim() : '', q = Array.isArray(b.q) ? NV_QUYEN.filter((k) => b.q.includes(k)) : [];
+    if (!ten) return J({ ok: false, err: 'Nhập tên nhân viên' }, 400);
+    if (!/^[a-z0-9._]{3,20}$/.test(u)) return J({ ok: false, err: 'Tên đăng nhập 3 đến 20 ký tự, chỉ chữ không dấu, số, dấu chấm' }, 400);
+    if (ds.some((z) => z.u === u && z.id !== id)) return J({ ok: false, err: 'Tên đăng nhập này đã có người dùng' }, 400);
+    let x = id ? ds.find((z) => z.id === id) : null;
+    if (id && !x) return J({ ok: false, err: 'Không thấy nhân viên này' }, 404);
+    if (!x) { if (ds.length >= 20) return J({ ok: false, err: 'Tối đa 20 nhân viên' }, 400); if (pw.length < 6) return J({ ok: false, err: 'Mật khẩu ít nhất 6 ký tự' }, 400); x = { id: b64u(crypto.getRandomValues(new Uint8Array(6))).toLowerCase().replace(/[^a-z0-9]/g, 'x').slice(0, 8), v: 1, tao: now }; ds.push(x); }
+    else if (pw && pw.length < 6) return J({ ok: false, err: 'Mật khẩu ít nhất 6 ký tự' }, 400);
+    const khoa = !!b.khoa;
+    if (pw) { x.pw = await p2Tao(pw); x.v = (x.v || 1) + 1; }
+    if (khoa && !x.khoa) x.v = (x.v || 1) + 1;
+    Object.assign(x, { ten, u, q, khoa });
+    await nvGhi(db, ns, ds);
+    await log('nv|' + ten, id ? 'sửa tài khoản' : 'tạo tài khoản', `${u} · ${q.join(',') || 'chưa có quyền'}${khoa ? ' · khoá' : ''}`).run();
+    return J({ ok: true, ds: ds.map(nvRa) });
+  }
   if (b.act === 'pw') {
     const n = String(b.moi || '');
     if (n.length < 8 || n.length > 60) return J({ ok: false, err: 'Mật khẩu mới phải từ 8 ký tự' }, 400);
@@ -405,13 +479,21 @@ async function apiLam(b, env, ns, db) {
   if (b.act === 'mm') {
     // trang Mua máy: giá bán sửa theo máy, máy ẩn, máy 99% và thanh lý chủ tiệm đăng
     const mm = { gia: b.mm?.gia || {}, an: b.mm?.an || {}, may: Array.isArray(b.mm?.may) ? b.mm.may.slice(0, 500) : [], moi: Array.isArray(b.mm?.moi) ? b.mm.moi.slice(0, 200) : [], pk: Array.isArray(b.mm?.pk) ? b.mm.pk.slice(0, 300) : [], anh: b.mm?.anh && typeof b.mm.anh === 'object' && !Array.isArray(b.mm.anh) ? b.mm.anh : {} };
+    if (ai.nv) {
+      // nhân viên: không đổi giá máy mới, không ẩn máy mới, không xoá máy đã đăng hay phụ kiện của chủ tiệm
+      const cu = (await state(env, ns, true)).mm || {};
+      mm.gia = cu.gia || {}; mm.an = cu.an || {}; mm.moi = Array.isArray(cu.moi) ? cu.moi : [];
+      for (const x of Array.isArray(cu.may) ? cu.may : []) if (x && x.id != null && !mm.may.some((y) => y && y.id === x.id)) mm.may.push(x);
+      for (const x of Array.isArray(cu.pk) ? cu.pk : []) if (x && !mm.pk.some((y) => y && y.n === x.n)) mm.pk.push(x);
+    }
     const s = JSON.stringify(mm);
     if (s.length > 600000) return J({ ok: false, err: 'Dữ liệu quá lớn' }, 400);
     await db.batch([db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('muamay',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(s), log('muamay', 'mua máy', S(b.ghi || 'lưu', 200))]);
     return done();
   }
   if (b.act === 'mm-bac') {
-    // bậc tiền lời: chỉ lưu trong kho, không đưa ra trang khách
+    // bậc tiền lời: chỉ lưu trong kho, không đưa ra trang khách, nhân viên không xem
+    if (ai.nv) return J({ ok: true, bac: [] });
     if (Array.isArray(b.bac)) {
       const bac = b.bac.slice(0, 10).map((x) => [Math.max(0, Math.min(1e6, +x[0] || 0)), Math.max(0, Math.min(1e5, +x[1] || 0))]);
       await db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('muamay_bac',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(JSON.stringify(bac)).run();
