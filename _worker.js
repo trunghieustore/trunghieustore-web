@@ -348,6 +348,13 @@ async function api(request, env, ns) {
   if (!env.DB) return J({ ok: false, err: 'Chưa nối kho dữ liệu (biến DB).' }, 500);
   await qtInit(env.DB, ns);
   const db = env.DB;
+  if (request.method === 'GET' && new URL(request.url).searchParams.has('bha')) {
+    if (db.fake || !(await phienOk(request, db, ns))) return new Response('Cần đăng nhập', { status: 403 });
+    await bhInit(db, ns);
+    const r = await db.prepare(`SELECT mime, data FROM bh_anh${ns} WHERE k=?`).bind(new URL(request.url).searchParams.get('bha')).first();
+    if (!r) return new Response('Không có ảnh', { status: 404 });
+    return new Response(r.data instanceof ArrayBuffer ? r.data : new Uint8Array(r.data), { headers: { 'content-type': r.mime, 'cache-control': 'private, max-age=31536000, immutable' } });
+  }
   if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, mm: s.mm, thu: !!ns }); }
   if (request.method !== 'POST') return J({ ok: false }, 405);
   // chỉ nhận lệnh gửi từ chính trang của web (chặn trang lạ gửi lệnh thay)
@@ -584,7 +591,10 @@ async function bhInit(db, ns) {
     db.prepare(`CREATE TABLE IF NOT EXISTS bh${ns}(id INTEGER PRIMARY KEY, sdt TEXT, ten TEXT, may TEXT, imei TEXT, sn TEXT, sua TEXT, ngay TEXT, han TEXT, het TEXT, che TEXT, ghi TEXT, ts INTEGER, xoa INTEGER)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS bh${ns}_sdt ON bh${ns}(sdt)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS bh_tra${ns}(ip TEXT PRIMARY KEY, n INTEGER, ts INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS bh_anh${ns}(k TEXT PRIMARY KEY, bh INTEGER, mime TEXT, data BLOB, ts INTEGER)`),
   ]);
+  const cols = ((await db.prepare(`PRAGMA table_info(bh${ns})`).all()).results || []).map((c) => c.name);
+  for (const [c, t] of [['gio', 'TEXT'], ['tao', 'INTEGER'], ['anh', 'TEXT']]) if (!cols.includes(c)) await db.prepare(`ALTER TABLE bh${ns} ADD COLUMN ${c} ${t}`).run();
   bhReady[ns] = true;
 }
 const bhSo = (s) => { let d = String(s ?? '').replace(/\D/g, ''); if (/^84\d{9,10}$/.test(d)) d = '0' + d.slice(2); return d.slice(0, 11); };
@@ -600,11 +610,11 @@ function bhHet(ngay, han) {
 }
 function bhSach(p) {
   const T = (x, n) => String(x ?? '').trim().slice(0, n);
-  const o = { sdt: bhSo(p.sdt), ten: T(p.ten, 60), may: T(p.may, 80), imei: T(p.imei, 40), sn: T(p.sn, 30).toUpperCase(), sua: T(p.sua, 400), ngay: bhNg(p.ngay), han: T(p.han, 30), het: bhNg(p.het), che: T(p.che, 800), ghi: T(p.ghi, 400) };
+  const o = { sdt: bhSo(p.sdt), gio: /^\d{2}:\d{2}$/.test(String(p.gio ?? '')) ? p.gio : '', ten: T(p.ten, 60), may: T(p.may, 80), imei: T(p.imei, 40), sn: T(p.sn, 30).toUpperCase(), sua: T(p.sua, 400), ngay: bhNg(p.ngay), han: T(p.han, 30), het: bhNg(p.het), che: T(p.che, 800), ghi: T(p.ghi, 400) };
   if (!o.het) o.het = bhHet(o.ngay, o.han);
   return o;
 }
-const BH_COT = ['sdt', 'ten', 'may', 'imei', 'sn', 'sua', 'ngay', 'han', 'het', 'che', 'ghi'];
+const BH_COT = ['sdt', 'gio', 'ten', 'may', 'imei', 'sn', 'sua', 'ngay', 'han', 'het', 'che', 'ghi'];
 async function bhLam(b, db, ns) {
   if (db.fake) return J({ ok: false, err: 'Bản xem thử chưa nối kho dữ liệu. Nhập phiếu ở trang quản trị thật apple49.id.vn/quan-tri.' }, 400);
   await bhInit(db, ns);
@@ -628,9 +638,30 @@ async function bhLam(b, db, ns) {
     const v = BH_COT.map((k) => p[k]), now = Date.now();
     const row = id
       ? await db.prepare(`UPDATE ${T} SET ${BH_COT.map((k) => k + '=?').join(',')}, ts=? WHERE id=? RETURNING *`).bind(...v, now, id).first()
-      : await db.prepare(`INSERT INTO ${T}(${BH_COT.join(',')},ts) VALUES(${BH_COT.map(() => '?').join(',')},?) RETURNING *`).bind(...v, now).first();
+      : await db.prepare(`INSERT INTO ${T}(${BH_COT.join(',')},ts,tao) VALUES(${BH_COT.map(() => '?').join(',')},?,?) RETURNING *`).bind(...v, now, now).first();
     if (!row) return J({ ok: false, err: 'Không tìm thấy phiếu này nữa, tải lại danh sách.' }, 404);
     return J({ ok: true, p: row });
+  }
+  if (b.act === 'bh-anh') {
+    // ảnh chụp máy gắn vào phiếu: tối đa 12 ảnh, mỗi ảnh ≤ 1,5 MB; chỉ xem được khi đã đăng nhập quản trị
+    const id = Number.isInteger(b.id) ? b.id : 0, A = `bh_anh${ns}`;
+    const row = id && (await db.prepare(`SELECT anh FROM ${T} WHERE id=?`).bind(id).first());
+    if (!row) return J({ ok: false, err: 'Không tìm thấy phiếu' }, 404);
+    let ds = []; try { ds = JSON.parse(row.anh || '[]') || []; } catch {}
+    const now = Date.now();
+    if (b.xoa) {
+      ds = ds.filter((k) => k !== b.k);
+      await db.batch([db.prepare(`DELETE FROM ${A} WHERE k=? AND bh=?`).bind(String(b.k || ''), id), db.prepare(`UPDATE ${T} SET anh=? WHERE id=?`).bind(JSON.stringify(ds), id)]);
+    } else {
+      if (ds.length >= 12) return J({ ok: false, err: 'Mỗi phiếu tối đa 12 ảnh' }, 400);
+      let bin;
+      try { bin = Uint8Array.from(atob(String(b.b64 || '')), (c) => c.charCodeAt(0)); } catch { return J({ ok: false, err: 'Ảnh lỗi' }, 400); }
+      if (!bin.length || bin.length > 1.5e6) return J({ ok: false, err: 'Ảnh quá lớn' }, 400);
+      const mime = /^image\/(webp|png|jpeg)$/.test(b.mime) ? b.mime : 'image/jpeg', k = `${id}-${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      ds.push(k);
+      await db.batch([db.prepare(`INSERT INTO ${A}(k,bh,mime,data,ts) VALUES(?,?,?,?,?)`).bind(k, id, mime, bin, now), db.prepare(`UPDATE ${T} SET anh=? WHERE id=?`).bind(JSON.stringify(ds), id)]);
+    }
+    return J({ ok: true, p: await db.prepare(`SELECT * FROM ${T} WHERE id=?`).bind(id).first() });
   }
   if (b.act === 'bh-xoa') {
     const id = Number.isInteger(b.id) ? b.id : 0;
