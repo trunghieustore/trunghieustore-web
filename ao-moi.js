@@ -819,3 +819,46 @@ luot();
  addEventListener("touchstart",e=>{const t=e.touches&&e.touches[0];if(t&&t.clientY>innerHeight-70)hien()},{passive:true});
  addEventListener("scrollend",e=>{const t=e.target===document?document.scrollingElement:e.target;if(t&&t.nodeType===1&&t.scrollTop<60)hien()},{passive:true,capture:true});
 })();
+/* 27/12: giọt kính trượt cho mọi nhóm ô chọn (anh Hiếu: "bấm vào các ô cũng có hiệu ứng di chuyển, tất cả").
+   Bấm ô mới: viên kính cam đi từ ô cũ sang ô mới, kéo dài, vượt nhẹ, nảy lại rồi đứng yên. Bấm giữa chừng thì đi tiếp từ chỗ đang đứng. */
+(()=>{
+ const O='#mnDv .dm-trai>button,.brand,.ser,.model,.svc,.type,.tm-tab,.tm2-loai>button,.tm2-hang>button,.tm2-dong>button,.tm2-chip>button,.bg-chon>button,#tmC>button,#tmZ>button,.mc-ds>button';
+ const CHON='[aria-pressed="true"],[aria-selected="true"],.on';
+ if(!Element.prototype.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const khoa=c=>c.id?"#"+CSS.escape(c.id):(c.tagName.toLowerCase()+[...c.classList].filter(k=>!/^(truot|ani|on)$/.test(k)).map(k=>"."+CSS.escape(k)).join("")+(c.getAttribute("aria-label")?`[aria-label="${CSS.escape(c.getAttribute("aria-label"))}"]`:""));
+ const tuong=(r,c)=>{const q=c.getBoundingClientRect();return{x:r.left-q.left+c.scrollLeft-c.clientLeft,y:r.top-q.top+c.scrollTop-c.clientTop,w:r.width,h:r.height}};
+ const chonTrong=c=>[...c.children].find(b=>b.matches(O)&&b.matches(CHON)&&b.offsetWidth);
+ const dang=new Map();
+ document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest(O);if(!b||b.matches("[data-x]"))return;
+  const c=b.parentElement;if(!c||[...c.children].filter(x=>x.matches(O)).length<2)return;
+  const k=khoa(c),cu=dang.get(k);let tu=null;
+  if(cu&&cu.g.isConnected){tu=tuong(cu.g.getBoundingClientRect(),c)}
+  else{const s=chonTrong(c);if(!s||s===b)return;tu=tuong(s.getBoundingClientRect(),c)}
+  const vi=c.getBoundingClientRect(),cx=vi.left,cy=vi.top;
+  setTimeout(()=>requestAnimationFrame(()=>chay(k,tu,cx,cy)),0);
+ },true);
+ const chay=(k,tu,cx,cy)=>{
+  let best=null,dd=1e9;
+  document.querySelectorAll(k).forEach(c=>{const s=chonTrong(c);if(!s)return;const r=c.getBoundingClientRect(),d=Math.abs(r.left-cx)+Math.abs(r.top-cy);if(d<dd){dd=d;best=[c,s]}});
+  if(!best)return;const[c,s]=best,den=tuong(s.getBoundingClientRect(),c);
+  const dx=den.x+den.w/2-(tu.x+tu.w/2),dy=den.y+den.h/2-(tu.y+tu.h/2),xa=Math.hypot(dx,dy);
+  if(xa<3&&Math.abs(den.w-tu.w)<3)return;
+  const cu=dang.get(k);if(cu){cu.a.cancel();cu.g.remove();cu.c.classList.remove("truot")}
+  if(getComputedStyle(c).position==="static")c.style.position="relative";
+  const g=document.createElement("i");g.className="giot-o";g.setAttribute("aria-hidden","true");
+  g.style.borderRadius=getComputedStyle(s).borderRadius;c.append(g);c.classList.add("truot");
+  const kh=(t,w,h,ox=0,oy=0)=>{const mx=tu.x+tu.w/2+dx*t+ox,my=tu.y+tu.h/2+dy*t+oy;return{left:mx-w/2+"px",top:my-h/2+"px",width:w+"px",height:h+"px"}};
+  const L=(a,b,t)=>a+(b-a)*t,ex=Math.abs(dx),ey=Math.abs(dy),vx=dx/(xa||1),vy=dy/(xa||1),os=Math.min(10,xa*.06);
+  const f=[
+   {...kh(0,tu.w,tu.h),offset:0},
+   {...kh(.42,L(tu.w,den.w,.42)+ex*.32,L(tu.h,den.h,.42)+ey*.22),offset:.32},
+   {...kh(1,den.w*1.07,den.h*.93,vx*os,vy*os),offset:.6},
+   {...kh(1,den.w*.97,den.h*1.05),offset:.78},
+   {...kh(1,den.w*1.012,den.h*.992),offset:.9},
+   {...kh(1,den.w,den.h),offset:1}];
+  const a=g.animate(f,{duration:Math.min(760,Math.max(480,420+xa*.6)),easing:"cubic-bezier(.33,.0,.2,1)",fill:"forwards"});
+  const x={a,g,c};dang.set(k,x);
+  a.onfinish=()=>{if(dang.get(k)!==x)return;g.remove();c.classList.remove("truot");dang.delete(k)};
+ };
+})();

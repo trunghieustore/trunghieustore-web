@@ -868,3 +868,11 @@ transition:background .35s,box-shadow .35s,color .25s}
 :is(.brand,.svc,.tm-tab)[aria-pressed="true"] :is(.sn,.bn,b,strong),:is(.tm-tab)[aria-selected="true"] :is(b,strong){color:var(--ink)!important}
 @media(prefers-reduced-motion:reduce){#mnDv .dm-trai button,.tm2-chip button,.gs-chips button,.model,.ser{transition:none}}
 .tm2-loai button[aria-selected="true"] span{color:#8a4a12!important}
+/* Giọt kính trượt giữa các ô chọn */
+.giot-o{position:absolute;z-index:0;pointer-events:none;background:var(--o-chon);box-shadow:var(--o-chon-vien);will-change:left,top,width,height}
+.truot>:is(#mnDv .dm-trai>button,.brand,.ser,.model,.svc,.type,.tm-tab,.tm2-loai>button,.tm2-hang>button,.tm2-dong>button,.tm2-chip>button,.bg-chon>button,#tmC>button,#tmZ>button,.mc-ds>button){position:relative;z-index:1}
+.truot>:is([aria-pressed="true"],[aria-selected="true"],.on){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+.truot>:is([aria-pressed="true"],[aria-selected="true"],.on)::after,.truot>:is([aria-pressed="true"],[aria-selected="true"],.on)::before{opacity:0}
+/* các nhóm còn lại cũng theo kính lỏng để viên kính khớp khi dừng */
+.type,.bg-chon>button,#tmC>button,#tmZ>button{background:var(--o-kinh)!important;border-color:transparent!important;box-shadow:var(--o-vien)!important}
+:is(.type,.bg-chon>button,#tmC>button,#tmZ>button)[aria-pressed="true"]{background:var(--o-chon)!important;border-color:transparent!important;box-shadow:var(--o-chon-vien)!important;color:var(--ink)!important;outline:0}
