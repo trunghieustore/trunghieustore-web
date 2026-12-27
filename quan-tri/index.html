@@ -576,7 +576,7 @@ const mmNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 async function mmNap(){
   if(!MK){const t=await (await fetch("/mua-may.js?_="+Date.now(),{cache:"no-store"})).text();const w={};new Function("window",t)(w);MK=w.MUA_KHO||[];}
   if(!MM){const g=await (await fetch("/api/gia",{cache:"no-store"})).json();MM=clone(g.mm||{});}
-  MM.gia=MM.gia||{};MM.an=MM.an||{};MM.anh=MM.anh&&typeof MM.anh==="object"&&!Array.isArray(MM.anh)?MM.anh:{};MM.may=Array.isArray(MM.may)?MM.may:[];MM.moi=Array.isArray(MM.moi)?MM.moi:[];
+  MM.gia=MM.gia||{};MM.an=MM.an||{};MM.anh=MM.anh&&typeof MM.anh==="object"&&!Array.isArray(MM.anh)?MM.anh:{};MM.may=Array.isArray(MM.may)?MM.may:[];MM.moi=Array.isArray(MM.moi)?MM.moi:[];MM.pk=Array.isArray(MM.pk)?MM.pk:[];
   if(!DLA){const L=await Promise.all(["du-lieu","du-lieu-ipad","du-lieu-android"].map(f=>import("/bung/"+f+".js").then(m=>m.default).catch(()=>({}))));DLA=[];
     L.forEach((o,i)=>{for(const[ma,x]of Object.entries(o))DLA.push({ma,n:x.ten,b:x.hang||(i===1||ma.startsWith("ipad")?"ipad":"iphone"),mau:(x.mau||[]).map(m=>[m[0],m[1],(m[2]||[])[2]||""])});});}
   if(!BAC){try{BAC=(await api({act:"mm-bac"})).bac||[]}catch(e){BAC=[]}}}
@@ -607,7 +607,7 @@ const mmVe=h=>{$("#main").onclick=$("#main").onchange=$("#main").oninput=null;$(
 
 /* ---------- Máy mới: giá, ẩn từng phiên bản, ẩn cả máy ---------- */
 function mmMoi(){const PK=ui.mt==="pk";if(PK&&ui.pkF)return mmPkForm();const bk=PK?"pb":"mhg";ui[bk]=ui[bk]||"tat";const q=ui.mq||"";
-  const tat=[...MK.map(x=>({...x,_m:0})),...MM.moi.map(x=>({...x,l:x.l==="pk"?"pk":"moi",_m:1}))].filter(x=>(x.l==="pk")===PK).map(x=>MM.anh[x.l+"|"+x.n]?.length?{...x,anh:MM.anh[x.l+"|"+x.n]}:x);
+  const tat=[...MK.map(x=>({...x,_m:0})),...(PK?MM.pk.map(x=>({...x,l:"pk",_m:1})):MM.moi.map(x=>({...x,_m:1})))].filter(x=>(x.l==="pk")===PK).map(x=>MM.anh[x.l+"|"+x.n]?.length?{...x,anh:MM.anh[x.l+"|"+x.n]}:x);
   const ds=tat.filter(x=>(ui[bk]==="tat"||x.b===ui[bk])&&(!q||mmNorm(x.n).includes(mmNorm(q))));
   const hs=(PK?PKL:mmBRS()).filter(([b])=>tat.some(x=>x.b===b));
   mmVe(`<div class="mm-top"><h2>${PK?"Phụ kiện":"Máy mới"}</h2>${PK?`<button class="btn" data-pkm="1">＋ Thêm phụ kiện</button>`:`<small class="note">${ds.length} máy</small>`}</div>${PK?`<p class="note">Sửa giá, ẩn, thêm ảnh thật cho từng phụ kiện. Chưa có ảnh thì web dùng hình minh hoạ.</p>`:""}
@@ -632,7 +632,7 @@ function mmMoi(){const PK=ui.mt==="pk";if(PK&&ui.pkF)return mmPkForm();const bk=
 function mmGhiGia(){for(const i of document.querySelectorAll("[data-mk]")){const v=i.value.trim(),k=i.dataset.mk;if(!v){delete MM.gia[k];continue;}const p=/^h[eế]t$/i.test(v)?-1:parse(v);if(p===undefined||p===null){i.style.borderColor="var(--rd)";toast("Có ô giá chưa đúng (viền đỏ). Gõ kiểu 32tr5",1);return false;}MM.gia[k]=p;}}
 
 /* ---------- Phụ kiện anh tự thêm ---------- */
-function mmPkForm(){const sua=ui.pkF!=="moi"?MM.moi.find(m=>m.id===ui.pkF):null;
+function mmPkForm(){const sua=ui.pkF!=="moi"?MM.pk.find(m=>m.id===ui.pkF):null;
   const f=ui.pkN||(ui.pkN=sua?{b:sua.b,n:sua.n,c:sua.c.map(c=>[c[0],fmt(c[2])]),anh:[...(sua.anh||[])],t:{...(sua.t||{})}}:{b:"tai",n:"",c:[["",""]],anh:[],t:{}});
   const op=(v,n,sl)=>`<option value="${esc(v)}"${sl?" selected":""}>${esc(n)}</option>`;
   mmVe(`<button class="mm-lui" data-lui="1">‹ Phụ kiện</button><div class="mm-top"><h2>${sua?"Sửa phụ kiện":"Thêm phụ kiện"}</h2></div>
@@ -656,15 +656,15 @@ function mmPkForm(){const sua=ui.pkF!=="moi"?MM.moi.find(m=>m.id===ui.pkF):null;
     if(t.dataset.tc){f.c.push(["",""]);return mmPkForm();}
     if(t.dataset.xc!=null){f.c.splice(+t.dataset.xc,1);if(!f.c.length)f.c.push(["",""]);return mmPkForm();}
     if(t.dataset.px!=null){e.preventDefault();f.anh[+t.dataset.px]="";return mmPkForm();}
-    if(t.dataset.xp&&sua){if(!confirm("Xoá phụ kiện "+sua.n+" khỏi web?"))return;MM.moi=MM.moi.filter(m=>m.id!==sua.id);delete MM.anh["pk|"+sua.n];
+    if(t.dataset.xp&&sua){if(!confirm("Xoá phụ kiện "+sua.n+" khỏi web?"))return;MM.pk=MM.pk.filter(m=>m.id!==sua.id);delete MM.anh["pk|"+sua.n];
       try{await mmLuu("xoá phụ kiện "+sua.n);ui.pkF=null;ui.pkN=null;mmMoi();}catch(er){toast("Chưa lưu được: "+er.message,1);}return;}
     if(t.id==="pkOk"){if(!f.n)return toast("Chưa có tên phụ kiện",1);
       const c=[];for(const r of f.c){if(!r[0]&&!r[1])continue;const p=parse(r[1]);if(!(p>0))return toast("Giá "+(r[0]||"")+" chưa đúng, ví dụ 350k",1);c.push([r[0].trim(),"",p]);}
       if(!c.length)return toast("Cần ít nhất một giá",1);
-      if(MK.some(x=>mmNorm(x.n)===mmNorm(f.n))||MM.moi.some(x=>x.id!==sua?.id&&mmNorm(x.n)===mmNorm(f.n)))return toast("Đã có tên này rồi. Sửa giá ngay trong danh sách.",1);
+      if(MK.some(x=>mmNorm(x.n)===mmNorm(f.n))||MM.moi.some(x=>mmNorm(x.n)===mmNorm(f.n))||MM.pk.some(x=>x.id!==sua?.id&&mmNorm(x.n)===mmNorm(f.n)))return toast("Đã có tên này rồi. Sửa giá ngay trong danh sách.",1);
       const x={id:sua?.id||Date.now().toString(36)+uid(),l:"pk",b:f.b,s:"Tất cả",n:f.n,m:"",dh:0,mau:"",g:[],c,t:{...f.t},anh:f.anh.filter(Boolean),ts:Date.now()};
       if(sua&&sua.n!==x.n){for(const o of Object.keys(MM.an))if(o.startsWith("pk|"+sua.n+"|")||o==="pk|"+sua.n){MM.an[o.replace("pk|"+sua.n,"pk|"+x.n)]=MM.an[o];delete MM.an[o];}}
-      MM.moi=sua?MM.moi.map(m=>m.id===x.id?x:m):[x,...MM.moi];
+      MM.pk=sua?MM.pk.map(m=>m.id===x.id?x:m):[x,...MM.pk];
       t.disabled=true;try{await mmLuu((sua?"sửa":"thêm")+" phụ kiện "+x.n);ui.pkF=null;ui.pkN=null;mmMoi();}catch(er){t.disabled=false;toast("Chưa lưu được: "+er.message,1);}}};}
 
 /* ---------- Máy 99%, thanh lý: danh sách và đăng máy ---------- */
@@ -739,7 +739,7 @@ const MM_TS=[["man","Màn hình","6.9 inch OLED, 120Hz"],["chip","Chip","Apple A
 function mmDoi(){if(ui.mdF)return mmDoiForm();
   mmVe(`<div class="mm-top"><h2>Đời máy anh tự thêm</h2><button class="btn" data-moi="1">＋ Thêm đời máy</button></div>
   <p class="note">Dùng khi có đời máy mới chưa có trong danh sách. Máy thêm ở đây hiện trong mục Máy mới của web, có thể sửa giá và ẩn như các máy khác.</p>
-  ${MM.moi.some(x=>x.l!=="pk")?MM.moi.filter(x=>x.l!=="pk").map(x=>{const an=!!MM.an[x.l+"|"+x.n],gs=x.c.map(c=>c[2]).filter(p=>p>0);return `<div class="mm-the${an?" an":""}"><div class="mm-dau">${mmImg(mmTh(x))}<div class="tt"><b>${esc(x.n)}</b><small>${esc(mmTenH(x.b))} · ${x.c.length} phiên bản${x.mau?" · "+esc(x.mau):""}</small>${gs.length?`<div class="mm-gia">từ ${esc(vndA(Math.min(...gs)))}</div>`:""}</div></div>
+  ${MM.moi.length?MM.moi.map(x=>{const an=!!MM.an[x.l+"|"+x.n],gs=x.c.map(c=>c[2]).filter(p=>p>0);return `<div class="mm-the${an?" an":""}"><div class="mm-dau">${mmImg(mmTh(x))}<div class="tt"><b>${esc(x.n)}</b><small>${esc(mmTenH(x.b))} · ${x.c.length} phiên bản${x.mau?" · "+esc(x.mau):""}</small>${gs.length?`<div class="mm-gia">từ ${esc(vndA(Math.min(...gs)))}</div>`:""}</div></div>
     <div class="mm-nut" style="grid-template-columns:repeat(3,1fr)"><button data-sd="${x.id}">Sửa</button><button data-ad="${x.id}" class="${an?"on":""}">${an?"Hiện":"Ẩn"}</button><button data-xd="${x.id}" class="do">Xoá</button></div></div>`;}).join(""):`<p class="mm-rong">Chưa thêm đời máy nào.</p>`}`);
   $("#main").onclick=async e=>{const t=e.target.closest("button");if(!t)return;
     if(t.dataset.moi){ui.mdF="moi";ui.mdN=null;return mmDoi();}

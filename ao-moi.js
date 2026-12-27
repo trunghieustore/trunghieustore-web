@@ -513,7 +513,7 @@ const veMay=()=>{const{b,m}=tm2,M=mauMay(b,m),mau=M[tm2.mau]||M[0],G=BUY[m.n]?.[
    Mỗi máy: l loại (moi/99/cu), b hãng, s dòng, n tên, m tên máy trong BR để lấy ảnh và màu, dh đặt hàng, mau màu còn hàng, g ghi chú, c [[dung lượng, phiên bản, giá]] ===== */
 /* MUA_SUA (từ trang quản trị): gia "loại|tên|dung lượng|phiên bản" = giá bán (-1 là hết), an "loại|tên" = ẩn máy, may = máy 99% và thanh lý chủ tiệm đăng kèm ảnh, tình trạng */
 let KHO_={};const KHO=()=>{const K=window.MUA_KHO,S=window.MUA_SUA||{};if(!Array.isArray(K))return null;if(KHO_.k===K&&KHO_.s===S)return KHO_.l;const G=S.gia||{},A=S.an||{},AN=S.anh&&typeof S.anh==="object"?S.anh:{};
-  const okA=a=>/^u\/[\w.-]+\.(webp|png|jpe?g)$/.test(a),M=(Array.isArray(S.moi)?S.moi:[]).filter(x=>x&&x.n&&Array.isArray(x.c)).map(x=>({l:x.l==="pk"?"pk":"moi",b:x.l==="pk"?(PKN[x.b]?x.b:"tai"):BR[x.b]?x.b:"khac",s:x.s||"Khác",n:String(x.n),m:"",dh:0,mau:x.mau||"",g:[],c:x.c,t:x.t||{},anh:(x.anh||[]).filter(okA)}));
+  const okA=a=>/^u\/[\w.-]+\.(webp|png|jpe?g)$/.test(a),M=[...(Array.isArray(S.moi)?S.moi:[]),...(Array.isArray(S.pk)?S.pk.map(x=>({...x,l:"pk"})):[])].filter(x=>x&&x.n&&Array.isArray(x.c)).map(x=>({l:x.l==="pk"?"pk":"moi",b:x.l==="pk"?(PKN[x.b]?x.b:"tai"):BR[x.b]?x.b:"khac",s:x.s||"Khác",n:String(x.n),m:"",dh:0,mau:x.mau||"",g:[],c:x.c,t:x.t||{},anh:(x.anh||[]).filter(okA)}));
   const l=[...K,...M].filter(x=>!A[x.l+"|"+x.n]).map(x=>({...x,...(!x.anh?.length&&Array.isArray(AN[x.l+"|"+x.n])&&AN[x.l+"|"+x.n].filter(okA).length?{anh:AN[x.l+"|"+x.n].filter(okA)}:{}),c:x.c.map(c=>{const k=[x.l,x.n,c[0],c[1]].join("|");return A[k]?null:k in G?[c[0],c[1],G[k]]:c}).filter(c=>c&&c[2]!=null&&c[2]>=0)})).filter(x=>x.c.length);
   for(const u of Array.isArray(S.may)?S.may:[])if(u&&!u.ban&&!u.an&&u.n&&+u.p>0){const an=(u.anh||[]).filter(okA),ma=/^[\w-]+$/.test(u.ma||"")&&/^[\w-]+$/.test(u.a||"")?u.ma:"";
     l.push({l:u.l==="cu"?"cu":"99",b:BR[u.b]?u.b:"khac",s:u.s||"Khác",n:String(u.n),m:u.m||"",dh:0,mau:u.mau||"",g:[],c:[[u.t||"","",+u.p]],tt:u.tt||{},anh:an.length?an:undefined,...(!an.length&&ma?{a:u.a,am:[[ma,u.mau||"","","man-"+ma]]}:{})})}
@@ -613,7 +613,7 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")dung()});box.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")chay()});
   box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("gq").value=b.dataset.q+" ";$("gq").focus();gsRender()})}}
 
-/* thanh dưới: Trang chủ, Mua máy, nút Liên hệ bung ra, Bán máy, Dịch vụ */
+/* thanh dưới: Trang chủ, Dịch vụ, Thu mua, Giá tận kho, Phụ kiện, nút Liên hệ bung ra */
 {const nav=document.querySelector("nav.thanh"),phu=document.querySelector(".lh-mo"),lhW=document.querySelector("nav.thanh .lh");if(nav&&phu&&lhW){const nut=lhW.querySelector(".lh-nut");
   const lh=v=>{lhW.classList.toggle("mo-lh",v);nav.classList.toggle("co-lh",v);phu.classList.toggle("on",v);nut.setAttribute("aria-expanded",v);nut.setAttribute("aria-label",v?"Đóng liên hệ":"Liên hệ: gọi, Zalo, Facebook, TikTok, chỉ đường")};
   nut.addEventListener("click",()=>lh(!lhW.classList.contains("mo-lh")));phu.addEventListener("click",()=>lh(false));
@@ -623,12 +623,12 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(k==="nha"){const v=!tr.hidden;if(mn.open)dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);
       /* Trang chủ: về ô Tìm nhanh giá sửa & thu mua, ngay trên Tôi cần sửa / Tôi muốn bán */
       return setTimeout(()=>{const g=$("gs");scrollTo({top:g?Math.max(0,g.getBoundingClientRect().top+scrollY-62):0,behavior:motionOK?"smooth":"auto"})},v?120:0)}
-    if(k==="mua"){if(mn.open)dongMn();return moTrang()}
+    if(k==="mua"||k==="pk"){if(mn.open)dongMn();const l=k==="pk"?"pk":tm2.loai==="pk"?"moi":tm2.loai;if(l!==tm2.loai){tm2.k=null;tm2.tv=null}return moTrang(l)}
     if(k==="ban"){if(mn.open)dongMn();dongTrang();return setTimeout(()=>setMode("mua",true),dangTrang?80:0)}
     tabTam=k==="dv"?"dv":null;moMn(k==="dv"?"sua":k,t);datTab()});
   /* ô đang mở: Trang chủ, Giá tận kho (đang ở trang mua), Bán máy (đang ở phần bán), Dịch vụ (đang mở danh mục sửa hoặc đã chọn máy để sửa) */
   let tabTam=null;
-  const datTab=()=>{const k=tabTam&&mn.open?tabTam:!tr.hidden?"mua":document.body.classList.contains("mua")?"ban":(()=>{const a=$("s1");return a&&a.getBoundingClientRect().top<innerHeight*.35})()?"dv":"nha";
+  const datTab=()=>{const k=tabTam&&mn.open?tabTam:!tr.hidden?(tm2.loai==="pk"?"pk":"mua"):document.body.classList.contains("mua")?"ban":(()=>{const a=$("s1");return a&&a.getBoundingClientRect().top<innerHeight*.35})()?"dv":"nha";
     nav.querySelectorAll("[data-tb]").forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
   document.addEventListener("click",()=>setTimeout(datTab,60),true);mn.addEventListener("close",()=>{tabTam=null;datTab()});addEventListener("popstate",()=>setTimeout(datTab,30));window.__datTab=datTab;datTab();
   let tkT=0;addEventListener("scroll",()=>{if(tkT)return;tkT=requestAnimationFrame(()=>{tkT=0;datTab()})},{passive:true});
@@ -649,7 +649,7 @@ luot();
 
 /* ===== Trang chủ: tách riêng Sửa chữa và Thu mua; vuốt ngang để đổi trang theo thanh dưới: Trang chủ ⇄ Dịch vụ ⇄ Bán máy (thu mua) ⇄ Giá tận kho ===== */
 (()=>{const ms=document.getElementById("modeSw");if(ms){const h=document.createElement("div");h.className="sec-head sua-dau";h.id="suaDau";h.innerHTML='<div class="eyebrow">Sửa chữa</div><h2>Báo giá <span>sửa máy</span></h2><p>Chọn hãng, đời máy và lỗi cần sửa để xem giá.</p>';ms.after(h)}
- const nav=document.querySelector("nav.thanh");if(!nav)return;const T=["nha","dv","ban","mua"];
+ const nav=document.querySelector("nav.thanh");if(!nav)return;const T=["nha","dv","ban","mua","pk"];
  const hien=()=>{const o=nav.querySelector("[data-tb].on");return o?.dataset.tb||"nha"};
  const keo=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches?.("input,textarea,select,.kmx,.nm-ds,.tm2-anh,.tm2-mau,.tm2-chip,.chips,table,.xa-xem"))return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+4)return true}return false};
  let x0=0,y0=0,t0=0,bo=1,khoa=0,dx=0,L=[],raf=0,chay=0;
@@ -657,7 +657,7 @@ luot();
  const dat=(ls,x,o,tt)=>ls.forEach(e=>{e.style.transition=tt||"none";e.style.transform=x?`translate3d(${x}px,0,0)`:"";e.style.opacity=o==null||o>=1?"":o});
  const xoa=ls=>ls.forEach(e=>{e.style.transition=e.style.transform=e.style.opacity=e.style.willChange=""});
  const den=k=>{const tc=y=>scrollTo({top:Math.max(0,y),behavior:"instant"});
-  if(k==="mua"){moTrang();return}
+  if(k==="mua"||k==="pk"){const l=k==="pk"?"pk":tm2.loai==="pk"?"moi":tm2.loai;if(l!==tm2.loai){tm2.k=null;tm2.tv=null}moTrang(l);return}
   dongTrang();if(k==="ban"){setMode("mua");const b=$("tmKhung");if(b)tc(b.getBoundingClientRect().top+scrollY-125);return}
   setMode("sua");const g=k==="nha"?$("gs"):$("s1");tc(g?g.getBoundingClientRect().top+scrollY-(k==="nha"?62:70):0)};
  const bat=e=>{if(chay)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();khoa=0;dx=0;

@@ -730,3 +730,7 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
 .tm2-hang .tm2-lg.pk,.tm2-hang .tm2-lg.pk img{width:40px;height:40px}
 .tm2-hang button .tm2-lg.pk+span{display:inline}
 .tm2-may img[src$=".svg"],.tm2-anh img[src$=".svg"]{filter:none}
+/* 27/12: thêm ô Phụ kiện, thanh dưới 6 ô đều */
+@media(max-width:760px){.fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{grid-template-columns:repeat(6,minmax(0,1fr));gap:0}.thanh .tb{font-size:.64rem;padding:0 1px}}
+@media(max-width:360px){.thanh .tb{font-size:.58rem}.thanh .tb .ti{width:20px;height:20px}}
+.thanh [data-tb="pk"]{--tc:#0e8aa8}
