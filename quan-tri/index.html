@@ -21,12 +21,12 @@ input,textarea,select{font:inherit;color:var(--tx)}
 .hd h1{font-size:15px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd h1 span{color:var(--or)}
 .hd a{color:var(--mu);font-size:12px;text-decoration:none;border:1px solid var(--line);padding:5px 9px;border-radius:99px;white-space:nowrap}
 .thu{background:#3a2a10;color:#ffd59a;border:1px solid #6b4a17;border-radius:8px;padding:5px 10px;font-size:12.5px;margin-top:6px}
-.khu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:8px}
+.khu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:8px}
 .khu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--kc);border-radius:12px;padding:9px 10px;color:var(--tx)}
 .khu button b{font-size:14.5px}.khu button small{font-size:11.5px;color:var(--mu);line-height:1.3}
 .khu button[aria-pressed=true]{background:color-mix(in oklab,var(--kc) 22%,var(--card));border-color:var(--kc)}
 .nav-t{flex:none;align-self:center;font-size:11.5px;color:var(--mu);padding:0 4px 0 2px;text-transform:uppercase;letter-spacing:.04em}
-@media(max-width:520px){.khu button small{display:none}.khu button b{font-size:13.5px}}
+@media(max-width:520px){.khu{gap:5px}.khu button{padding:8px 7px;border-left-width:4px}.khu button small{display:none}.khu button b{font-size:12.5px;line-height:1.25}}
 .nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:8px}.nav::-webkit-scrollbar{display:none}
 .nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:6px 10px 7px;font-size:14px;font-weight:600;color:var(--mu);white-space:nowrap}
 .nav button[aria-pressed=true]{color:var(--or);border-bottom-color:var(--or)}
@@ -169,6 +169,7 @@ td.bad input{background:#4a1515;color:#ffc4c4}
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
+<script src="/quan-tri/bh.js?v=1"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -234,7 +235,7 @@ async function start(){
 
 /* ---------- Khung chung ---------- */
 /* ba khu chính tách riêng: Sửa máy (kèm linh kiện), Bán máy, Thu máy; các mục chỉnh trang web ở hàng dưới */
-const KHU=[["gia","Sửa máy & linh kiện","Giá sửa, Face ID, ảnh linh kiện","#ff7a1a"],["mua","Bán máy","Giá máy bán, đăng máy 99%, thanh lý","#2f7bff"],["thu","Thu máy","Giá thu máy cũ, thu xác","#12a150"]];
+const KHU=[["gia","Sửa máy & linh kiện","Giá sửa, Face ID, ảnh linh kiện","#ff7a1a"],["mua","Bán máy","Giá máy bán, đăng máy 99%, thanh lý","#2f7bff"],["thu","Thu máy","Giá thu máy cũ, thu xác","#12a150"],["bh","Bảo hành","Nhập phiếu, tra theo số điện thoại","#a855f7"]];
 const khuOf=k=>k==="anh"?"gia":k;
 const SECS=[["tk","Thống kê khách"],["ten","Tên & mô tả"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["banner","Banner"],["trang","Sửa trang"],["ls","Đã sửa & lịch sử"]];
 const cntP=()=>Object.keys(P).length;
@@ -252,7 +253,7 @@ function render(){
   $("#nav").onclick=$("#khu").onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.sec=b.dataset.sec;render();};
   $("#undo").onclick=()=>{P={};WD=clone(WS);toast("Đã bỏ các thay đổi chưa lưu");render();};
   $("#save").onclick=save;$("#cmpb").onclick=soSanh;
-  ({gia:secGia,mua:secMua,thu:secThu,ten:secTen,tiem:secTiem,mau:secMau,anh:secAnh,banner:secBanner,trang:secTrang,tk:secTk,ls:secLs})[ui.sec]();
+  ({gia:secGia,mua:secMua,thu:secThu,ten:secTen,tiem:secTiem,mau:secMau,anh:secAnh,banner:secBanner,trang:secTrang,tk:secTk,ls:secLs,bh:secBh})[ui.sec]();
   barSync();}
 function barSync(){const n=cntP(),w=dirtyW(),a=document.activeElement;
   $("#save").disabled=!(n||w);$("#undo").style.display=n||w?"":"none";$("#cmpb").style.display=n||w?"":"none";

@@ -429,6 +429,7 @@ async function apiLam(b, env, ns, db) {
     await db.batch([db.prepare(`INSERT INTO anh${ns}(k,mime,data,ts) VALUES(?,?,?,?) ON CONFLICT(k) DO UPDATE SET mime=excluded.mime, data=excluded.data, ts=excluded.ts`).bind(b.k, mime, bin, now), log('anh|' + b.k, 'ảnh cũ', 'ảnh mới')]);
     return done();
   }
+  if (typeof b.act === 'string' && b.act.startsWith('bh-')) return bhLam(b, db, ns);
   if (b.act !== 'luu' || !b.doi || typeof b.doi !== 'object') return J({ ok: false, err: 'Thiếu dữ liệu' }, 400);
   const cur = (await state(env, ns, true)).gia, st = [];
   let n = 0;
@@ -574,6 +575,72 @@ async function servePage(request, env, ns, url) {
   catch { return new Response(text, { status: res.status, headers: hd }); }
 }
 
+// ----- Bảo hành: anh nhập phiếu ở /quan-tri (mục Bảo hành), khách tra bằng số điện thoại -----
+// Bảng bh (web thật) và bh_thu (quản trị bản xem thử). Xoá là xoá mềm (cột xoa = lúc xoá), khôi phục được.
+const bhReady = {};
+async function bhInit(db, ns) {
+  if (bhReady[ns]) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS bh${ns}(id INTEGER PRIMARY KEY, sdt TEXT, ten TEXT, may TEXT, imei TEXT, sn TEXT, sua TEXT, ngay TEXT, han TEXT, het TEXT, che TEXT, ghi TEXT, ts INTEGER, xoa INTEGER)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS bh${ns}_sdt ON bh${ns}(sdt)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS bh_tra${ns}(ip TEXT PRIMARY KEY, n INTEGER, ts INTEGER)`),
+  ]);
+  bhReady[ns] = true;
+}
+const bhSo = (s) => { let d = String(s ?? '').replace(/\D/g, ''); if (/^84\d{9,10}$/.test(d)) d = '0' + d.slice(2); return d.slice(0, 11); };
+const bhNg = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s ?? '')) ? String(s) : '');
+// hết hạn = ngày giao + thời hạn ("7 ngày", "6 tháng", "1 năm"); thời hạn khác thì để trống
+function bhHet(ngay, han) {
+  const m = String(han || '').toLowerCase().match(/^(\d{1,3})\s*(ngày|ngay|tháng|thang|năm|nam)/);
+  if (!ngay || !m) return '';
+  const [y, mo, d] = ngay.split('-').map(Number), n = +m[1], u = m[2][0];
+  if (/^ng/.test(m[2])) return new Date(Date.UTC(y, mo - 1, d + n)).toISOString().slice(0, 10);
+  const th = mo - 1 + (u === 't' ? n : n * 12), cuoi = new Date(Date.UTC(y, th + 1, 0)).getUTCDate(); // 31/1 + 1 tháng = 28/2
+  return new Date(Date.UTC(y, th, Math.min(d, cuoi))).toISOString().slice(0, 10);
+}
+function bhSach(p) {
+  const T = (x, n) => String(x ?? '').trim().slice(0, n);
+  const o = { sdt: bhSo(p.sdt), ten: T(p.ten, 60), may: T(p.may, 80), imei: T(p.imei, 40), sn: T(p.sn, 30).toUpperCase(), sua: T(p.sua, 400), ngay: bhNg(p.ngay), han: T(p.han, 30), het: bhNg(p.het), che: T(p.che, 800), ghi: T(p.ghi, 400) };
+  if (!o.het) o.het = bhHet(o.ngay, o.han);
+  return o;
+}
+const BH_COT = ['sdt', 'ten', 'may', 'imei', 'sn', 'sua', 'ngay', 'han', 'het', 'che', 'ghi'];
+async function bhLam(b, db, ns) {
+  if (db.fake) return J({ ok: false, err: 'Bản xem thử chưa nối kho dữ liệu. Nhập phiếu ở trang quản trị thật apple49.id.vn/quan-tri.' }, 400);
+  await bhInit(db, ns);
+  const T = `bh${ns}`;
+  if (b.act === 'bh-ds') {
+    const q = String(b.q || '').trim().slice(0, 40);
+    let sql = `SELECT * FROM ${T} WHERE xoa IS ${b.xoa ? 'NOT ' : ''}NULL`, a = [];
+    if (q) {
+      const so = q.replace(/[\s.\-]/g, '');
+      if (/^\d{3,}$/.test(so)) { sql += ' AND (sdt LIKE ? OR imei LIKE ? OR sn LIKE ?)'; a = Array(3).fill('%' + so + '%'); }
+      else { const l = '%' + q.replace(/[%_]/g, '') + '%'; sql += ' AND (ten LIKE ? OR may LIKE ? OR sua LIKE ? OR sn LIKE ? OR imei LIKE ? OR ghi LIKE ?)'; a = [l, l, l, l.toUpperCase(), l, l]; }
+    }
+    sql += ' ORDER BY id DESC LIMIT 300';
+    const [ds, n] = await db.batch([db.prepare(sql).bind(...a), db.prepare(`SELECT COUNT(*) AS n FROM ${T} WHERE xoa IS NULL`)]);
+    return J({ ok: true, ds: ds.results || [], n: n.results?.[0]?.n || 0 });
+  }
+  if (b.act === 'bh-luu') {
+    const p = bhSach(b.p || {}), id = Number.isInteger(b.p?.id) && b.p.id > 0 ? b.p.id : 0;
+    if (!/^0\d{9,10}$/.test(p.sdt)) return J({ ok: false, err: 'Số điện thoại chưa đúng: 10 số, bắt đầu bằng 0.' }, 400);
+    if (!p.may && !p.sua) return J({ ok: false, err: 'Nhập tên máy hoặc sửa gì.' }, 400);
+    const v = BH_COT.map((k) => p[k]), now = Date.now();
+    const row = id
+      ? await db.prepare(`UPDATE ${T} SET ${BH_COT.map((k) => k + '=?').join(',')}, ts=? WHERE id=? RETURNING *`).bind(...v, now, id).first()
+      : await db.prepare(`INSERT INTO ${T}(${BH_COT.join(',')},ts) VALUES(${BH_COT.map(() => '?').join(',')},?) RETURNING *`).bind(...v, now).first();
+    if (!row) return J({ ok: false, err: 'Không tìm thấy phiếu này nữa, tải lại danh sách.' }, 404);
+    return J({ ok: true, p: row });
+  }
+  if (b.act === 'bh-xoa') {
+    const id = Number.isInteger(b.id) ? b.id : 0;
+    if (!id) return J({ ok: false, err: 'Thiếu phiếu' }, 400);
+    await db.prepare(`UPDATE ${T} SET xoa=? WHERE id=?`).bind(b.lai ? null : Date.now(), id).run();
+    return J({ ok: true });
+  }
+  return J({ ok: false, err: 'Thiếu dữ liệu' }, 400);
+}
+
 // ----- Bản xem thử khi Cloudflare chưa nối D1 cho nhánh thử: giả D1 bằng bộ nhớ đệm Cloudflare (chỉ dùng để xem thử) -----
 const CK = (k) => new Request('https://qt-thu.invalid/' + encodeURIComponent(k));
 async function ckGet(k) { const r = await caches.default.match(CK(k)); return r ? r : null; }
@@ -600,7 +667,7 @@ function fakeDB() {
     return [];
   };
   const st = (sql) => { const o = { a: [], bind(...x) { o.a = x; return o; }, async all() { return { results: await run(sql, o.a) }; }, async first() { return (await run(sql, o.a))[0] || null; }, async run() { await run(sql, o.a); return {}; }, _r() { return run(sql, o.a); } }; return o; };
-  return { prepare: st, async batch(l) { const out = []; for (const x of l) out.push({ results: await x._r() }); return out; } };
+  return { fake: true, prepare: st, async batch(l) { const out = []; for (const x of l) out.push({ results: await x._r() }); return out; } };
 }
 
 // Lớp bảo vệ trình duyệt: chỉ cho chạy mã của chính web (chặn mã lạ chèn quảng cáo tải từ ngoài), không cho trang lạ nhúng web vào khung, v.v.
