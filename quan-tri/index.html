@@ -576,7 +576,7 @@ const mmNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 async function mmNap(){
   if(!MK){const t=await (await fetch("/mua-may.js?_="+Date.now(),{cache:"no-store"})).text();const w={};new Function("window",t)(w);MK=w.MUA_KHO||[];}
   if(!MM){const g=await (await fetch("/api/gia",{cache:"no-store"})).json();MM=clone(g.mm||{});}
-  MM.gia=MM.gia||{};MM.an=MM.an||{};MM.may=Array.isArray(MM.may)?MM.may:[];MM.moi=Array.isArray(MM.moi)?MM.moi:[];
+  MM.gia=MM.gia||{};MM.an=MM.an||{};MM.anh=MM.anh&&typeof MM.anh==="object"&&!Array.isArray(MM.anh)?MM.anh:{};MM.may=Array.isArray(MM.may)?MM.may:[];MM.moi=Array.isArray(MM.moi)?MM.moi:[];MM.pk=Array.isArray(MM.pk)?MM.pk:[];
   if(!DLA){const L=await Promise.all(["du-lieu","du-lieu-ipad","du-lieu-android"].map(f=>import("/bung/"+f+".js").then(m=>m.default).catch(()=>({}))));DLA=[];
     L.forEach((o,i)=>{for(const[ma,x]of Object.entries(o))DLA.push({ma,n:x.ten,b:x.hang||(i===1||ma.startsWith("ipad")?"ipad":"iphone"),mau:(x.mau||[]).map(m=>[m[0],m[1],(m[2]||[])[2]||""])});});}
   if(!BAC){try{BAC=(await api({act:"mm-bac"})).bac||[]}catch(e){BAC=[]}}}
@@ -586,7 +586,8 @@ async function mmLuu(ghi){took(await api({act:"mm",mm:MM,ghi}));ui.mmDoi=0;toast
 const mmBRS=()=>{const a=D.brands.map(b=>[b.b,b.n]);if(!a.some(x=>x[0]==="khac"))a.push(["khac","Hãng khác"]);return a;};
 const mmTenH=b=>(mmBRS().find(x=>x[0]===b)||[,b])[1];
 const mmLung=(ma,c)=>ma&&c?`/bung/anh/${ma}/lung-${c}.webp`:"";
-const mmTh=x=>x.anh?.find(Boolean)?"/"+x.anh.find(Boolean):x.a&&x.ma?mmLung(x.a,x.ma):x.a&&x.am?.length?mmLung(x.a,x.am[0][0]):"";
+const PKL=[["tai","Tai nghe"],["sac","Củ sạc, bộ sạc"],["but","Bút cảm ứng"],["pin","Pin dự phòng"],["loa","Loa"],["bao","Bao da, cường lực"]];
+const mmTh=x=>x.l==="pk"&&!x.anh?.find(Boolean)?"/pk/"+((PKL.find(z=>z[0]===x.b)||["tai"])[0])+".svg":x.anh?.find(Boolean)?"/"+x.anh.find(Boolean):x.a&&x.ma?mmLung(x.a,x.ma):x.a&&x.am?.length?mmLung(x.a,x.am[0][0]):"";
 const mmImg=s=>s?`<img src="${esc(s)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ph></span>'">`:`<span class="ph"></span>`;
 const mmDLG=b=>/^(iphone|ipad)$/.test(b)?["64GB","128GB","256GB","512GB","1TB","2TB"]:["3/64GB","4/64GB","4/128GB","6/128GB","8/128GB","8/256GB","12/256GB","12/512GB","16/512GB","12/1TB"];
 function mmMods(b){const o=DLA.filter(x=>x.b===b).map(x=>({n:x.n,a:x.ma,mau:x.mau})),co=new Set(o.map(x=>mmNorm(x.n)));
@@ -597,33 +598,74 @@ function mmMods(b){const o=DLA.filter(x=>x.b===b).map(x=>({n:x.n,a:x.ma,mau:x.ma
   return o;}
 
 function secMua(){if(!document.getElementById("mmCss"))document.head.insertAdjacentHTML("beforeend",MM_CSS);
-  const T=[["moi","Máy mới"],["may","Máy 99%, thanh lý"],["doi","Thêm đời mới"],["bang","Tải bảng giá"]];if(!T.some(t=>t[0]===ui.mt))ui.mt="may";
+  const T=[["moi","Máy mới"],["pk","Phụ kiện"],["may","Máy 99%, thanh lý"],["doi","Thêm đời mới"],["bang","Tải bảng giá"]];if(!T.some(t=>t[0]===ui.mt))ui.mt="may";
   $("#sub").innerHTML=`<div class="chips" id="mt">${T.map(([k,n])=>`<button data-m="${k}" aria-pressed="${k===ui.mt}">${n}</button>`).join("")}</div>`;
-  $("#mt").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(ui.mmDoi&&!confirm("Có thay đổi chưa lưu. Bỏ qua?"))return;ui.mmDoi=0;ui.mt=b.dataset.m;ui.mmF=ui.mdF=null;ui.mmN=ui.mdN=null;secMua();};
+  $("#mt").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(ui.mmDoi&&!confirm("Có thay đổi chưa lưu. Bỏ qua?"))return;ui.mmDoi=0;ui.mt=b.dataset.m;ui.mmF=ui.mdF=ui.pkF=null;ui.mmN=ui.mdN=ui.pkN=null;secMua();};
   $("#main").innerHTML=`<div class="loading"><i></i>Đang tải danh sách máy…</div>`;$("#main").onclick=$("#main").onchange=$("#main").oninput=null;
-  mmNap().then(()=>({moi:mmMoi,may:mmMay,doi:mmDoi,bang:mmBang})[ui.mt]()).catch(e=>{$("#main").innerHTML=`<div class="pg"><p class="note">Chưa tải được: ${esc(e.message)}</p></div>`;});}
+  mmNap().then(()=>({moi:mmMoi,pk:mmMoi,may:mmMay,doi:mmDoi,bang:mmBang})[ui.mt]()).catch(e=>{$("#main").innerHTML=`<div class="pg"><p class="note">Chưa tải được: ${esc(e.message)}</p></div>`;});}
 const mmVe=h=>{$("#main").onclick=$("#main").onchange=$("#main").oninput=null;$("#main").innerHTML=`<div class="pg">${h}</div>`;};
 
 /* ---------- Máy mới: giá, ẩn từng phiên bản, ẩn cả máy ---------- */
-function mmMoi(){ui.mhg=ui.mhg||"tat";const q=ui.mq||"";
-  const tat=[...MK.map(x=>({...x,_m:0})),...MM.moi.map(x=>({...x,_m:1}))];
-  const ds=tat.filter(x=>(ui.mhg==="tat"||x.b===ui.mhg)&&(!q||mmNorm(x.n).includes(mmNorm(q))));
-  const hs=mmBRS().filter(([b])=>tat.some(x=>x.b===b));
-  mmVe(`<div class="mm-top"><h2>Máy mới</h2><small class="note">${ds.length} máy</small></div>
-  <label class="fld"><input id="mmQ" placeholder="Tìm máy, ví dụ 17 Pro Max" value="${esc(q)}"></label>
-  <div class="mm-loc" id="mmH"><button data-h="tat" aria-pressed="${ui.mhg==="tat"}">Tất cả</button>${hs.map(([b,n])=>`<button data-h="${b}" aria-pressed="${ui.mhg===b}">${esc(n)}</button>`).join("")}</div>
+function mmMoi(){const PK=ui.mt==="pk";if(PK&&ui.pkF)return mmPkForm();const bk=PK?"pb":"mhg";ui[bk]=ui[bk]||"tat";const q=ui.mq||"";
+  const tat=[...MK.map(x=>({...x,_m:0})),...(PK?MM.pk.map(x=>({...x,l:"pk",_m:1})):MM.moi.map(x=>({...x,_m:1})))].filter(x=>(x.l==="pk")===PK).map(x=>MM.anh[x.l+"|"+x.n]?.length?{...x,anh:MM.anh[x.l+"|"+x.n]}:x);
+  const ds=tat.filter(x=>(ui[bk]==="tat"||x.b===ui[bk])&&(!q||mmNorm(x.n).includes(mmNorm(q))));
+  const hs=(PK?PKL:mmBRS()).filter(([b])=>tat.some(x=>x.b===b));
+  mmVe(`<div class="mm-top"><h2>${PK?"Phụ kiện":"Máy mới"}</h2>${PK?`<button class="btn" data-pkm="1">＋ Thêm phụ kiện</button>`:`<small class="note">${ds.length} máy</small>`}</div>${PK?`<p class="note">Sửa giá, ẩn, thêm ảnh thật cho từng phụ kiện. Chưa có ảnh thì web dùng hình minh hoạ.</p>`:""}
+  <label class="fld"><input id="mmQ" placeholder="${PK?"Tìm phụ kiện, ví dụ AirPods":"Tìm máy, ví dụ 17 Pro Max"}" value="${esc(q)}"></label>
+  <div class="mm-loc" id="mmH"><button data-h="tat" aria-pressed="${ui[bk]==="tat"}">Tất cả</button>${hs.map(([b,n])=>`<button data-h="${b}" aria-pressed="${ui[bk]===b}">${esc(n)}</button>`).join("")}</div>
   ${ds.slice(0,60).map(x=>{const km=x.l+"|"+x.n,anM=!!MM.an[km];
-    return `<div class="mm-the${anM?" an":""}"><div class="mm-dau">${mmImg(mmTh(x))}<div class="tt"><b>${esc(x.n)}</b><small>${x._m?'<span class="mm-tag or">Anh tự thêm</span>':""}${anM?'<span class="mm-tag rd">Đang ẩn cả máy</span>':""}${x.c.length} phiên bản</small></div><button class="mm-ab${anM?" on":""}" data-am="${esc(km)}">${anM?"Hiện máy":"Ẩn máy"}</button></div>
+    return `<div class="mm-the${anM?" an":""}"><div class="mm-dau">${mmImg(mmTh(x))}<div class="tt"><b>${esc(x.n)}</b><small>${x._m?'<span class="mm-tag or">Anh tự thêm</span>':""}${anM?'<span class="mm-tag rd">Đang ẩn cả máy</span>':""}${x.c.length} phiên bản</small></div><button class="mm-ab${anM?" on":""}" data-am="${esc(km)}">${anM?(PK?"Hiện":"Hiện máy"):(PK?"Ẩn":"Ẩn máy")}</button></div>${PK?`<div class="mm-nut" style="grid-template-columns:repeat(${x._m?3:2},1fr)"><label class="mm-ab" style="text-align:center;cursor:pointer">${MM.anh[km]?.length?"Đổi ảnh":"＋ Ảnh thật"}<input type="file" accept="image/*" data-pka="${esc(km)}" hidden></label>${MM.anh[km]?.length?`<button class="mm-ab" data-pkx="${esc(km)}">Bỏ ảnh</button>`:x._m?"":`<span></span>`}${x._m?`<button class="mm-ab" data-pks="${esc(x.id)}">Sửa</button>`:""}</div>`:""}
     ${x.c.map(c=>{const k=mmK(x.l,x.n,c[0],c[1]),sua=k in MM.gia,an=!!MM.an[k];return `<div class="mm-bn${an?" an":""}"><span>${esc([c[0],c[1]].filter(Boolean).join(" · ")||"Bản thường")}</span><input data-mk="${esc(k)}" class="${sua?"sua":""}" value="${sua?esc(fmt(MM.gia[k])):""}" placeholder="${esc(fmt(c[2]))}" inputmode="text"><button class="mm-ab${an?" on":""}" data-av="${esc(k)}">${an?"Đang ẩn":"Ẩn"}</button></div>`;}).join("")}</div>`;}).join("")}
-  ${ds.length>60?`<p class="note">Đang hiện 60 máy đầu. Gõ tên hoặc chọn hãng để tìm máy khác.</p>`:""}${ds.length?"":`<p class="mm-rong">Không có máy nào khớp.</p>`}
+  ${ds.length>60?`<p class="note">Đang hiện 60 máy đầu. Gõ tên hoặc chọn hãng để tìm máy khác.</p>`:""}${ds.length?"":`<p class="mm-rong">${PK?"Không có phụ kiện nào khớp.":"Không có máy nào khớp."}</p>`}
   <div class="mm-luu"><small>${ui.mmDoi?"Có thay đổi chưa lưu":"Ô giá trống là giữ giá đang có (chữ mờ)"}</small><button class="btn" id="mmLuuG">Lưu thay đổi</button></div>`);
   $("#mmQ").onchange=e=>{ui.mq=e.target.value.trim();mmMoi();};
   $("#main").oninput=e=>{if(e.target.dataset.mk){ui.mmDoi=1;e.target.classList.add("sua");}};
+  $("#main").onchange=async e=>{const t=e.target;if(t.dataset.pka==null)return;const fl=t.files[0];if(!fl)return;if(mmGhiGia()===false)return;
+    try{toast("Đang tải ảnh…");MM.anh[t.dataset.pka]=[await mmAnh(fl)];await mmLuu("ảnh phụ kiện");mmMoi();}catch(er){toast("Ảnh lỗi: "+er.message,1);}};
   $("#main").onclick=async e=>{const t=e.target.closest("button");if(!t)return;
-    if(t.dataset.h){ui.mhg=t.dataset.h;return mmMoi();}
+    if(t.dataset.h){ui[bk]=t.dataset.h;return mmMoi();}
+    if(t.dataset.pkm){if(ui.mmDoi&&!confirm("Có thay đổi chưa lưu. Bỏ qua?"))return;ui.mmDoi=0;ui.pkF="moi";ui.pkN=null;return mmMoi();}
+    if(t.dataset.pks){if(ui.mmDoi&&!confirm("Có thay đổi chưa lưu. Bỏ qua?"))return;ui.mmDoi=0;ui.pkF=t.dataset.pks;ui.pkN=null;return mmMoi();}
+    if(t.dataset.pkx){if(mmGhiGia()===false)return;delete MM.anh[t.dataset.pkx];try{await mmLuu("bỏ ảnh phụ kiện");mmMoi();}catch(er){toast("Chưa lưu được: "+er.message,1);}return;}
     const k=t.dataset.am||t.dataset.av;if(k){mmGhiGia();if(MM.an[k])delete MM.an[k];else MM.an[k]=1;ui.mmDoi=1;return mmMoi();}
     if(t.id==="mmLuuG"){if(mmGhiGia()===false)return;t.disabled=true;try{await mmLuu("sửa máy mới");mmMoi();}catch(er){t.disabled=false;toast("Chưa lưu được: "+er.message,1);}}};}
 function mmGhiGia(){for(const i of document.querySelectorAll("[data-mk]")){const v=i.value.trim(),k=i.dataset.mk;if(!v){delete MM.gia[k];continue;}const p=/^h[eế]t$/i.test(v)?-1:parse(v);if(p===undefined||p===null){i.style.borderColor="var(--rd)";toast("Có ô giá chưa đúng (viền đỏ). Gõ kiểu 32tr5",1);return false;}MM.gia[k]=p;}}
+
+/* ---------- Phụ kiện anh tự thêm ---------- */
+function mmPkForm(){const sua=ui.pkF!=="moi"?MM.pk.find(m=>m.id===ui.pkF):null;
+  const f=ui.pkN||(ui.pkN=sua?{b:sua.b,n:sua.n,c:sua.c.map(c=>[c[0],fmt(c[2])]),anh:[...(sua.anh||[])],t:{...(sua.t||{})}}:{b:"tai",n:"",c:[["",""]],anh:[],t:{}});
+  const op=(v,n,sl)=>`<option value="${esc(v)}"${sl?" selected":""}>${esc(n)}</option>`;
+  mmVe(`<button class="mm-lui" data-lui="1">‹ Phụ kiện</button><div class="mm-top"><h2>${sua?"Sửa phụ kiện":"Thêm phụ kiện"}</h2></div>
+  <div class="mm-f">
+   <label><span>Loại</span><select data-v="b">${PKL.map(([b,n])=>op(b,n,b===f.b)).join("")}</select></label>
+   <label><span>Tên phụ kiện</span><input data-v="n" value="${esc(f.n)}" placeholder="Ví dụ Cáp sạc Apple USB-C 1m"></label>
+   <label><span>Hãng</span><input data-v="hang" value="${esc(f.t.hang||"")}" placeholder="Ví dụ Apple"></label>
+   <div><span class="lb">Loại và giá bán</span>${f.c.map((c,i)=>`<div class="mm-pb" style="grid-template-columns:1fr 1fr auto"><input data-c="${i},0" value="${esc(c[0])}" placeholder="Loại, để trống nếu chỉ 1 loại"><input data-c="${i},1" value="${esc(c[1])}" placeholder="Giá, 350k"><button type="button" class="xo" data-xc="${i}" aria-label="Bỏ dòng">×</button></div>`).join("")}
+    <button type="button" class="mm-them" data-tc="1">＋ Thêm loại</button></div>
+   <label><span>Dùng cho</span><input data-v="tt" value="${esc(f.t.tt||"")}" placeholder="Ví dụ iPhone, iPad"></label>
+   <label><span>Đặc điểm</span><input data-v="ts" value="${esc(f.t.ts||"")}" placeholder="Ví dụ Sạc nhanh 20W"></label>
+   <div><span class="lb">Ảnh</span>${mmOAnh(f.anh,["Ảnh chính","Thêm ảnh","Thêm ảnh"],"p")}</div>
+  </div>
+  <div class="mm-luu">${sua?`<button class="btn sec" data-xp="1" style="color:var(--rd)">Xoá</button><button class="btn sec" data-lui="1">Thôi</button>`:""}<button class="btn" id="pkOk">${sua?"Lưu phụ kiện":"Thêm lên web"}</button></div>`);
+  $("#main").oninput=e=>{const t=e.target;if(t.dataset.c){const[i,j]=t.dataset.c.split(",").map(Number);f.c[i][j]=t.value;}else if(t.dataset.v==="n")f.n=t.value.trim();else if(t.dataset.v&&t.dataset.v!=="b"){const v=t.value.trim();if(v)f.t[t.dataset.v]=v;else delete f.t[t.dataset.v];}};
+  $("#main").onchange=async e=>{const t=e.target;
+    if(t.dataset.v==="b"){f.b=t.value;return;}
+    if(t.dataset.po!=null){const fl=t.files[0];if(!fl)return;try{toast("Đang tải ảnh…");f.anh[+t.dataset.po]=await mmAnh(fl);toast("Đã thêm ảnh");}catch(er){toast("Ảnh lỗi: "+er.message,1);}return mmPkForm();}};
+  $("#main").onclick=async e=>{const t=e.target.closest("button");if(!t)return;
+    if(t.dataset.lui){ui.pkF=null;ui.pkN=null;return mmMoi();}
+    if(t.dataset.tc){f.c.push(["",""]);return mmPkForm();}
+    if(t.dataset.xc!=null){f.c.splice(+t.dataset.xc,1);if(!f.c.length)f.c.push(["",""]);return mmPkForm();}
+    if(t.dataset.px!=null){e.preventDefault();f.anh[+t.dataset.px]="";return mmPkForm();}
+    if(t.dataset.xp&&sua){if(!confirm("Xoá phụ kiện "+sua.n+" khỏi web?"))return;MM.pk=MM.pk.filter(m=>m.id!==sua.id);delete MM.anh["pk|"+sua.n];
+      try{await mmLuu("xoá phụ kiện "+sua.n);ui.pkF=null;ui.pkN=null;mmMoi();}catch(er){toast("Chưa lưu được: "+er.message,1);}return;}
+    if(t.id==="pkOk"){if(!f.n)return toast("Chưa có tên phụ kiện",1);
+      const c=[];for(const r of f.c){if(!r[0]&&!r[1])continue;const p=parse(r[1]);if(!(p>0))return toast("Giá "+(r[0]||"")+" chưa đúng, ví dụ 350k",1);c.push([r[0].trim(),"",p]);}
+      if(!c.length)return toast("Cần ít nhất một giá",1);
+      if(MK.some(x=>mmNorm(x.n)===mmNorm(f.n))||MM.moi.some(x=>mmNorm(x.n)===mmNorm(f.n))||MM.pk.some(x=>x.id!==sua?.id&&mmNorm(x.n)===mmNorm(f.n)))return toast("Đã có tên này rồi. Sửa giá ngay trong danh sách.",1);
+      const x={id:sua?.id||Date.now().toString(36)+uid(),l:"pk",b:f.b,s:"Tất cả",n:f.n,m:"",dh:0,mau:"",g:[],c,t:{...f.t},anh:f.anh.filter(Boolean),ts:Date.now()};
+      if(sua&&sua.n!==x.n){for(const o of Object.keys(MM.an))if(o.startsWith("pk|"+sua.n+"|")||o==="pk|"+sua.n){MM.an[o.replace("pk|"+sua.n,"pk|"+x.n)]=MM.an[o];delete MM.an[o];}}
+      MM.pk=sua?MM.pk.map(m=>m.id===x.id?x:m):[x,...MM.pk];
+      t.disabled=true;try{await mmLuu((sua?"sửa":"thêm")+" phụ kiện "+x.n);ui.pkF=null;ui.pkN=null;mmMoi();}catch(er){t.disabled=false;toast("Chưa lưu được: "+er.message,1);}}};}
 
 /* ---------- Máy 99%, thanh lý: danh sách và đăng máy ---------- */
 function mmMay(){if(ui.mmF)return mmForm();ui.ml=ui.ml||"ban";
