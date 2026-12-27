@@ -756,6 +756,36 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
   return J({ ok: false, err: 'Thiếu dữ liệu' }, 400);
 }
 
+// Khách tra bảo hành bằng số điện thoại (/bao-hanh/ gọi POST /api/bh). Luôn đọc bảng bh của web thật, kể cả ở bản xem thử.
+// Chỉ trả máy, sửa gì, ngày, hạn, chế độ; số điện thoại, IMEI, SN bị che; tên khách và ghi chú riêng không trả.
+// Giới hạn: 1 máy tra 10 lần trong 10 phút; cả web 2000 lần trong 1 giờ.
+const BH_TRA = { may: [10, 10 * 60e3], tong: [2000, 60 * 60e3] };
+const bhChe = (s) => { s = String(s || '').replace(/\s/g, ''); return s.length > 4 ? '•••' + s.slice(-4) : ''; };
+async function bhTra(request, db) {
+  if (request.method !== 'POST') return J({ ok: false }, 405);
+  if (!db || db.fake) return J({ ok: false, err: 'Tra bảo hành tạm chưa chạy. Gọi 0372 659 937 để tiệm kiểm tra giúp.' }, 503);
+  const og = request.headers.get('origin');
+  if (og && og !== new URL(request.url).origin) return J({ ok: false, err: 'Không được phép' }, 403);
+  let b;
+  try { b = JSON.parse((await request.text()).slice(0, 500)); } catch { return J({ ok: false, err: 'Dữ liệu lỗi' }, 400); }
+  const sdt = bhSo(b && b.sdt);
+  if (!/^0\d{9,10}$/.test(sdt)) return J({ ok: false, err: 'Nhập đủ 10 số điện thoại, bắt đầu bằng số 0.' }, 400);
+  await bhInit(db, '');
+  const ip = request.headers.get('cf-connecting-ip') || 'x', now = Date.now();
+  const r = (await db.prepare(`SELECT ip, n, ts FROM bh_tra WHERE ip IN (?, '*')`).bind(ip).all()).results || [];
+  for (const x of r) {
+    const [lim, w] = x.ip === '*' ? BH_TRA.tong : BH_TRA.may;
+    if (x.n >= lim && now - x.ts < w) return J({ ok: false, err: `Bạn tra nhiều lần quá. Thử lại sau ${Math.ceil((w - (now - x.ts)) / 60e3)} phút, hoặc gọi 0372 659 937.` }, 429);
+  }
+  const up = (k, w) => db.prepare(`INSERT INTO bh_tra(ip,n,ts) VALUES(?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN ?-ts>${w} THEN 1 ELSE n+1 END, ts=CASE WHEN ?-ts>${w} THEN ? ELSE ts END`).bind(k, now, now, now, now);
+  const [, , , q] = await db.batch([
+    up(ip, BH_TRA.may[1]), up('*', BH_TRA.tong[1]), db.prepare(`DELETE FROM bh_tra WHERE ts<?`).bind(now - 864e5),
+    db.prepare(`SELECT may, sua, ngay, han, het, che, imei, sn FROM bh WHERE sdt=? AND xoa IS NULL ORDER BY het DESC, id DESC LIMIT 30`).bind(sdt),
+  ]);
+  const ds = (q.results || []).map((x) => ({ may: x.may, sua: x.sua, ngay: x.ngay, han: x.han, het: x.het, che: x.che, imei: bhChe(x.imei), sn: bhChe(x.sn) }));
+  return J({ ok: true, sdt: sdt.slice(0, 3) + '****' + sdt.slice(-3), hom: new Date(now + 7 * 36e5).toISOString().slice(0, 10), ds });
+}
+
 // ----- Bản xem thử khi Cloudflare chưa nối D1 cho nhánh thử: giả D1 bằng bộ nhớ đệm Cloudflare (chỉ dùng để xem thử) -----
 const CK = (k) => new Request('https://qt-thu.invalid/' + encodeURIComponent(k));
 async function ckGet(k) { const r = await caches.default.match(CK(k)); return r ? r : null; }
@@ -836,6 +866,9 @@ async function handle(request, env, ctx) {
       return Response.redirect(url.toString(), 301);
     }
     const ns = nsOf(url);
+    if (url.pathname === '/api/bh') {
+      try { return await bhTra(request, env.DB); } catch (e) { return J({ ok: false, err: 'Lỗi máy chủ, thử lại sau.' }, 500); }
+    }
     if (ns && !env.DB) env = Object.assign({}, env, { DB: fakeDB() });
     if (url.pathname === '/api/e') {
       if (request.method === 'POST' && !ns) {
