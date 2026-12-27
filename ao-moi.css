@@ -734,3 +734,39 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
 @media(max-width:760px){.fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{grid-template-columns:repeat(6,minmax(0,1fr));gap:0}.thanh .tb{font-size:.64rem;padding:0 1px}}
 @media(max-width:360px){.thanh .tb{font-size:.58rem}.thanh .tb .ti{width:20px;height:20px}}
 .thanh [data-tb="pk"]{--tc:#0e8aa8}
+
+/* 27/12: giao diện kính mờ (liquid glass), viền sáng, bóng mềm, bấm nảy nhẹ, mở đóng mượt.
+   Tham khảo ý tưởng từ Liquid Glass UI, Transitions.dev, beUI; mã tự viết, chỉ dùng CSS có sẵn của trình duyệt */
+:root{--nay:cubic-bezier(.34,1.56,.64,1);--kinh-sang:inset 0 1px 0 rgba(255,255,255,.95);--bong-mem:0 10px 26px -16px rgba(11,37,69,.5)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+ @media(max-width:760px){
+  .fabs.thanh{background:linear-gradient(180deg,rgba(255,255,255,.74),rgba(246,249,255,.6));-webkit-backdrop-filter:blur(22px) saturate(185%);backdrop-filter:blur(22px) saturate(185%);border-top:1px solid rgba(255,255,255,.8);box-shadow:var(--kinh-sang),0 -14px 32px -20px rgba(11,37,69,.5)}}
+ .mc{background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(236,244,255,.82));-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border-left:1px solid rgba(255,255,255,.85)}
+ .mc::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+ .gs-res{background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+ .tm2-dau{-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+}
+/* ô đang mở ở thanh dưới: bong bóng kính có màu riêng, ánh sáng mềm */
+.thanh .tb.on .ti{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 24%,#fff),color-mix(in srgb,var(--tc) 9%,#fff));box-shadow:var(--kinh-sang),0 5px 14px -7px var(--tc)}
+.thanh .tb:active .ti{transform:scale(.88)}
+/* thẻ, ô danh mục, nút: viền kính, bóng mềm, bấm nảy */
+.tm2-may,#mnDv .dm-o,.mc-lien a,.tm2-loai button,.tm2-hang button{box-shadow:var(--kinh-sang),var(--bong-mem);transition:transform .45s var(--nay),box-shadow .3s,background-color .25s,border-color .25s}
+.tm2-may{border:1px solid rgba(255,255,255,.9);background:linear-gradient(180deg,#fff,#f7faff)}
+#mnDv .dm-o{border-color:rgba(214,224,240,.9);background:linear-gradient(180deg,#fff,#f6f9fe)}
+.tm2-may:active,#mnDv .dm-o:active,.mc-lien a:active,.mc-ds button:active,.tm2-loai button:active,.tm2-hang button:active{transform:scale(.95)}
+.mc-lien a{background:linear-gradient(180deg,#fff,#eef4fc);border:1px solid rgba(255,255,255,.9)}
+.mc-ds button{border-radius:14px;transition:transform .45s var(--nay),background-color .2s}
+.mc-ds button:active{background:rgba(255,122,26,.08)}
+.tm2-loai button[aria-selected="true"]{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));box-shadow:var(--kinh-sang),0 10px 22px -12px var(--accent)}
+.nm-nut button{background:linear-gradient(160deg,#5b9bff,#1f6bff);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -12px #1f6bff;transition:transform .45s var(--nay)}
+.nm-nut button:active{transform:scale(.95)}
+/* mở ra mượt: kết quả tìm, bảng chọn loại, trang từng máy */
+@media(prefers-reduced-motion:no-preference){
+ .gs-res:not([hidden]){animation:kinhVao .32s var(--nay) both;transform-origin:50% 0}
+ .tm2-sp{animation:kinhLen .42s cubic-bezier(.2,.9,.3,1) both}
+ .tm2-luoi>.tm2-may{animation:kinhLen .4s cubic-bezier(.2,.9,.3,1) both}
+ .tm2-luoi>.tm2-may:nth-child(2){animation-delay:.03s}.tm2-luoi>.tm2-may:nth-child(3){animation-delay:.06s}.tm2-luoi>.tm2-may:nth-child(4){animation-delay:.09s}
+ .tm2-luoi>.tm2-may:nth-child(n+5){animation-delay:.12s}
+}
+@keyframes kinhVao{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes kinhLen{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
