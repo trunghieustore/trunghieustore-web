@@ -773,3 +773,10 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
 /* giá nảy lên khi đổi loại, dung lượng (ý tưởng "number pop-in" của Transitions.dev, tự viết) */
 @media(prefers-reduced-motion:no-preference){.tm2-gia-to b{display:inline-block;animation:giaNay .5s var(--nay) both}}
 @keyframes giaNay{from{opacity:.2;transform:translateY(6px) scale(.86)}to{opacity:1;transform:none}}
+/* nền ánh màu mềm (cam, xanh, tím) đứng yên sau trang Mua máy và menu 3 gạch, các ô kính nổi lên trên */
+#trangMua{background:radial-gradient(70% 38% at 0% 0%,rgba(255,122,26,.22),transparent 70%),radial-gradient(60% 34% at 100% 18%,rgba(64,118,255,.22),transparent 70%),radial-gradient(70% 40% at 50% 100%,rgba(160,90,255,.16),transparent 70%),#f2f5fb}
+.mc-ds{background:radial-gradient(80% 50% at 100% 0,rgba(64,118,255,.10),transparent 70%),radial-gradient(70% 45% at 0 100%,rgba(255,122,26,.10),transparent 70%)}
+.tm2-loai button,.tm2-hang button,.tm2-tim{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.95)}
+.tm2-may{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.74))}
+.tm2-hang button[aria-pressed="true"]{background:rgba(255,255,255,.95)}
+.tm2-noibat{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 30px -16px rgba(255,106,0,.55)}
