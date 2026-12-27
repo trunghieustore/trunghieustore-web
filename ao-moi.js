@@ -568,7 +568,7 @@ const baoTv=()=>tm2.tv&&tm2.k==null?`<div class="tm2-tv"><p>Hiện chưa có <b>
 const noiTrang=()=>KHO()?(tm2.k!=null?veMayK():baoTv()+veDsK()):(tm2.m?veMay():veDs());
 const veTrang=()=>{tr.innerHTML=`<header class="tm2-dau"><button type="button" class="tm2-ve" data-tg="dong" aria-label="Về trang chủ">‹</button><h1>Mua máy</h1><span class="tm2-logo"><img src="logo-mark.png" alt=""> Trung Hieu Store</span></header>
   <div class="tm2-than"><div class="tm2-noibat"><b>Máy mới giá tận kho</b><span>${KHO()?"Máy mới, máy 99% và phụ kiện đang có ở tiệm. Giá tận kho cập nhật "+(window.MUA_KHO_NGAY||"")+".":"Máy mới, máy 99% và máy cũ thanh lý. Nhắn Zalo để có giá mới nhất."}</span></div><div class="tm2-loai" role="tablist" aria-label="Loại máy">${LOAI.map(([id,t,mt])=>`<button type="button" role="tab" data-tl="${id}" aria-selected="${id===tm2.loai}"><b>${t}</b><span>${mt}</span></button>`).join("")}</div>
-  ${(tm2.m||tm2.k!=null)?"":`<input class="tm2-tim" type="search" placeholder="Tìm máy muốn mua, ví dụ 15 Pro Max" aria-label="Tìm máy muốn mua" autocomplete="off" value="${tm2.q.replace(/"/g,"&quot;")}">`}
+  ${(tm2.m||tm2.k!=null)?"":`<input class="tm2-tim" type="search" placeholder="${tm2.loai==="pk"?"Tìm phụ kiện, ví dụ AirPods":"Tìm máy muốn mua, ví dụ 15 Pro Max"}" aria-label="${tm2.loai==="pk"?"Tìm phụ kiện":"Tìm máy muốn mua"}" autocomplete="off" value="${tm2.q.replace(/"/g,"&quot;")}">`}
   <div class="tm2-noi">${noiTrang()}</div></div>`};
 const veNoi=()=>{const n=tr.querySelector(".tm2-noi");if(n)n.innerHTML=noiTrang()};
 const moTrang=(loai,b)=>{if(loai)tm2.loai=loai;if(b){tm2.b=b;tm2.ser=null;tm2.m=null;tm2.q=""}if(b)tm2.k=null;if(!loai&&!b&&tr.hidden){tm2.m=null;tm2.k=null}
