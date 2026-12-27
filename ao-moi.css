@@ -830,3 +830,6 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
 html.an-dau:not(.co-o) .fabs.thanh:not(.co-lh),html.tm2-an .fabs.thanh:not(.co-lh){translate:none}
 html.an-thanh:not(.co-o) .fabs.thanh:not(.co-lh){translate:0 calc(100% + 30px + env(safe-area-inset-bottom,0px));opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.fabs.thanh{transition:opacity .3s}}
+/* link tra bảo hành ở bước 4 quy trình */
+.proc .bh-tra{display:inline-block;margin-top:8px;font-weight:700;font-size:.92rem;color:var(--accent);text-decoration:none}
+.proc .bh-tra:hover{text-decoration:underline}
