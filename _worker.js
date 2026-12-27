@@ -761,8 +761,21 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
 // Giới hạn: 1 máy tra 10 lần trong 10 phút; cả web 2000 lần trong 1 giờ.
 const BH_TRA = { may: [10, 10 * 60e3], tong: [2000, 60 * 60e3] };
 const bhChe = (s) => { s = String(s || '').replace(/\s/g, ''); return s.length > 4 ? '•••' + s.slice(-4) : ''; };
-async function bhTra(request, db) {
+// Bản xem thử chưa nối D1: trả phiếu mẫu cho số 0900000000 để xem giao diện.
+const BH_MAU = [
+  { may: 'iPhone 13 Pro Max', sua: 'Thay pin nguyên quả, ép kính', ngay: '', han: '12 tháng', het: '', che: 'Lỗi do linh kiện thì đổi linh kiện mới, không mất phí. Không bảo hành khi máy rơi vỡ, vào nước, cấn móp, hoặc tem bảo hành bị rách.', imei: '•••5678', sn: '•••Q2LX' },
+  { may: 'iPad Gen 9', sua: 'Thay màn hình', ngay: '', han: '3 tháng', het: '', che: 'Lỗi do linh kiện thì đổi linh kiện mới, không mất phí.', imei: '', sn: '•••K7PA' },
+];
+async function bhTra(request, db, ns) {
   if (request.method !== 'POST') return J({ ok: false }, 405);
+  if (!db && ns) {
+    let b = {}; try { b = JSON.parse((await request.text()).slice(0, 500)) || {}; } catch {}
+    const sdt = bhSo(b.sdt);
+    if (!/^0\d{9,10}$/.test(sdt)) return J({ ok: false, err: 'Nhập đủ 10 số điện thoại, bắt đầu bằng số 0.' }, 400);
+    const hom = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), lui = (n) => new Date(Date.parse(hom) - n * 864e5).toISOString().slice(0, 10);
+    const ds = sdt === '0900000000' ? BH_MAU.map((x, i) => Object.assign({}, x, { ngay: lui(i ? 120 : 20) }, { het: bhHet(lui(i ? 120 : 20), x.han) })) : [];
+    return J({ ok: true, mau: true, sdt: sdt.slice(0, 3) + '****' + sdt.slice(-3), hom, ds });
+  }
   if (!db || db.fake) return J({ ok: false, err: 'Tra bảo hành tạm chưa chạy. Gọi 0372 659 937 để tiệm kiểm tra giúp.' }, 503);
   const og = request.headers.get('origin');
   if (og && og !== new URL(request.url).origin) return J({ ok: false, err: 'Không được phép' }, 403);
@@ -867,7 +880,7 @@ async function handle(request, env, ctx) {
     }
     const ns = nsOf(url);
     if (url.pathname === '/api/bh') {
-      try { return await bhTra(request, env.DB); } catch (e) { return J({ ok: false, err: 'Lỗi máy chủ, thử lại sau.' }, 500); }
+      try { return await bhTra(request, env.DB, ns); } catch (e) { return J({ ok: false, err: 'Lỗi máy chủ, thử lại sau.' }, 500); }
     }
     if (ns && !env.DB) env = Object.assign({}, env, { DB: fakeDB() });
     if (url.pathname === '/api/e') {
