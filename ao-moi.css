@@ -833,3 +833,7 @@ html.an-thanh:not(.co-o) .fabs.thanh:not(.co-lh){translate:0 calc(100% + 30px + 
 /* link tra bảo hành ở bước 4 quy trình */
 .proc .bh-tra{display:inline-block;margin-top:8px;font-weight:700;font-size:.92rem;color:var(--accent);text-decoration:none}
 .proc .bh-tra:hover{text-decoration:underline}
+/* bảng Dịch vụ đang mở: thanh dưới nằm hẳn dưới bảng, nền đặc để iPhone không làm mất lớp kính */
+@media(max-width:760px){html.co-o .fabs.thanh{opacity:1!important;pointer-events:auto!important;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(243,247,255,.96))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html.co-o .thanh .tb-giot{-webkit-backdrop-filter:none;backdrop-filter:none}
+ .thanh .tb .ti{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}.thanh .tb.on .ti{transform:translateY(-1px) scale(1.06)}}
