@@ -101,7 +101,7 @@ async function bhVe(nap){const el=$("#bhDs");if(!el)return;
   el.innerHTML=L.length?`<p class="note">${bhUi.loc==="xoa"?"Bấm vào phiếu để khôi phục.":`${L.length} phiếu${bhUi.q?" khớp":""} · tổng ${bhUi.n} phiếu đang lưu. Phiếu hết hạn vẫn giữ mãi, xem ở Hết hạn hoặc Tất cả. Bấm vào phiếu để xem, sửa.`}</p>`+L.map(p=>{const[c,tt]=bhTT(p);
     return `<button type="button" class="bh-the" data-id="${p.id}"><div class="bh-dau"><b>${esc(p.may||"Máy chưa ghi tên")}</b><span class="bh-tag ${c}">${esc(tt)}</span></div>
     <small>${esc(bhSoDep(p.sdt))}${p.ten?" · "+esc(p.ten):""}${p.imei?" · IMEI "+esc(p.imei):""}${p.sn?" · SN "+esc(p.sn):""}</small>
-    ${p.sua?`<div class="sua">${esc(p.sua)}</div>`:""}<small>Sửa ${esc(bhNgDep(p.ngay)||"?")}${p.gio?" "+esc(p.gio):""}${p.han?" · BH "+esc(p.han):""}${p.het?" · đến "+esc(bhNgDep(p.het)):""}${bhAnhDs(p).length?" · 📷 "+bhAnhDs(p).length:""}</small></button>`;}).join("")
+    ${p.sua?`<div class="sua">${esc(p.sua)}</div>`:""}<small>Sửa ${esc(bhNgDep(p.ngay)||"?")}${p.gio?" "+esc(p.gio):""}${p.han?" · BH "+esc(p.han):""}${p.het?" · đến "+esc(bhNgDep(p.het)):""}${bhAnhDs(p).length?" · 📷 "+bhAnhDs(p).length:""}${p.ai_tao&&p.ai_tao!=="Chủ tiệm"?" · "+esc(p.ai_tao)+" nhập":""}</small></button>`;}).join("")
    :`<div class="bh-rong">${bhUi.q?"Không có phiếu nào khớp.":bhUi.loc==="xoa"?"Chưa xoá phiếu nào.":bhUi.n?"Không có phiếu nào ở mục này.":"Chưa có phiếu bảo hành nào.<br>Bấm <b>＋ Nhập phiếu</b> để nhập phiếu đầu tiên."}</div>`;}
 function bhMayDs(){try{return [...new Set((D&&D.brands||[]).flatMap(b=>b.models.map(m=>m.n)))];}catch(e){return [];}}
 function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
@@ -126,9 +126,9 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
     <div class="bh-chip" id="bhCheC">${BH_CHE.map((t,i)=>`<button type="button" data-c="${i}">＋ ${esc(t.split(/[,.]/)[0])}</button>`).join("")}<button type="button" data-c="x">Xoá chữ</button></div></div>
    ${f("ghi","Ghi chú riêng (khách không thấy)",{ph:"VD: giá 550k, tem số 123"})}
    <div class="bh-khach" id="bhXem"></div>
-   ${moi?"":`<p class="note" style="margin:0">Nhập lúc ${esc(bhLuc(p.tao)||"?")}${p.ts&&p.ts!==p.tao?" · sửa lần cuối "+esc(bhLuc(p.ts)):""}</p>`}
+   ${moi?"":`<p class="note" style="margin:0">Nhập lúc ${esc(bhLuc(p.tao)||"?")}${p.ai_tao?" bởi "+esc(p.ai_tao):""}${p.ts&&p.ts!==p.tao?" · sửa lần cuối "+esc(bhLuc(p.ts))+(p.ai_sua?" bởi "+esc(p.ai_sua):""):""}</p>`}
    <div id="bhLs"></div>
-   <div class="bh-luu">${moi?"":`<button class="btn red sm" id="bhXoa">Xoá</button>`}<span style="flex:1"></span><button class="btn sec" id="bhHuy">Huỷ</button><button class="btn" id="bhLuu">Lưu phiếu</button></div>
+   <div class="bh-luu">${moi||(typeof laChu==="function"&&!laChu())?"":`<button class="btn red sm" id="bhXoa">Xoá</button>`}<span style="flex:1"></span><button class="btn sec" id="bhHuy">Huỷ</button><button class="btn" id="bhLuu">Lưu phiếu</button></div>
   </div></div>`;
   const F=$("#bhF"),g=k=>F.querySelector(`[data-f="${k}"]`);
   const xem=()=>{const s=bhSo(p.sdt);$("#bhXem").innerHTML=`Khách tra số <b>${s.length>=10?esc(s.slice(0,3)+"****"+s.slice(-3)):"…"}</b> sẽ thấy: <b>${esc(p.may||"máy")}</b>${p.sua?", "+esc(p.sua):""}${p.het?`, bảo hành đến <b>${esc(bhNgDep(p.het))}</b>`:/không/i.test(p.han||"")?", không bảo hành":""}${p.imei?", IMEI …"+esc(String(p.imei).replace(/\s/g,"").slice(-4)):""}${p.sn?", SN …"+esc(String(p.sn).slice(-4).toUpperCase()):""}. Tên khách và ghi chú riêng không hiện.`;};
@@ -198,7 +198,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
     $("#bhLs").onclick=e=>{const b=e.target.closest("[data-lid]");if(!b)return;const r=L.find(x=>x.id===+b.dataset.lid);if(r){bhUi.sua=Object.assign({},r);secBh();scrollTo(0,0);}};}).catch(()=>{});
   const ve=()=>{bhUi.sua=null;bhUi.cho=[];secBh();};
   $("#bhLui").onclick=$("#bhHuy").onclick=ve;
-  if(!moi)$("#bhXoa").onclick=async()=>{if(!confirm("Xoá phiếu bảo hành này? Khôi phục được ở mục Đã xoá."))return;
+  if($("#bhXoa"))$("#bhXoa").onclick=async()=>{if(!confirm("Xoá phiếu bảo hành này? Khôi phục được ở mục Đã xoá."))return;
     try{await api({act:"bh-xoa",id:p.id});toast("Đã xoá phiếu.");bhUi.sua=null;bhUi.cho=[];bhUi.ds=null;secBh();}catch(e){toast("Chưa xoá được: "+e.message,1);}};
   $("#bhLuu").onclick=async()=>{const s=bhSo(p.sdt),coImei=/\d{15}/.test(String(p.imei||"").replace(/\s/g,""));
     if((s&&!/^0\d{9,10}$/.test(s))||(!s&&!coImei)){g("ma").classList.add("loi");g("ma").focus();return toast("Nhập số điện thoại 10 số hoặc IMEI 15 số.",1);}

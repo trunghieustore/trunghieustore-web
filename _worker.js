@@ -518,7 +518,7 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
     await db.batch([db.prepare(`INSERT INTO anh${ns}(k,mime,data,ts) VALUES(?,?,?,?) ON CONFLICT(k) DO UPDATE SET mime=excluded.mime, data=excluded.data, ts=excluded.ts`).bind(b.k, mime, bin, now), log('anh|' + b.k, 'ảnh cũ', 'ảnh mới')]);
     return done();
   }
-  if (typeof b.act === 'string' && b.act.startsWith('bh-')) return bhLam(b, db, ns);
+  if (typeof b.act === 'string' && b.act.startsWith('bh-')) return bhLam(b, db, ns, ai);
   if (b.act !== 'luu' || !b.doi || typeof b.doi !== 'object') return J({ ok: false, err: 'Thiếu dữ liệu' }, 400);
   const cur = (await state(env, ns, true)).gia, st = [];
   let n = 0;
@@ -676,7 +676,7 @@ async function bhInit(db, ns) {
     db.prepare(`CREATE TABLE IF NOT EXISTS bh_anh${ns}(k TEXT PRIMARY KEY, bh INTEGER, mime TEXT, data BLOB, ts INTEGER)`),
   ]);
   const cols = ((await db.prepare(`PRAGMA table_info(bh${ns})`).all()).results || []).map((c) => c.name);
-  for (const [c, t] of [['gio', 'TEXT'], ['tao', 'INTEGER'], ['anh', 'TEXT']]) if (!cols.includes(c)) await db.prepare(`ALTER TABLE bh${ns} ADD COLUMN ${c} ${t}`).run();
+  for (const [c, t] of [['gio', 'TEXT'], ['tao', 'INTEGER'], ['anh', 'TEXT'], ['ai_tao', 'TEXT'], ['ai_sua', 'TEXT']]) if (!cols.includes(c)) await db.prepare(`ALTER TABLE bh${ns} ADD COLUMN ${c} ${t}`).run();
   bhReady[ns] = true;
 }
 const bhSo = (s) => { let d = String(s ?? '').replace(/\D/g, ''); if (/^84\d{9,10}$/.test(d)) d = '0' + d.slice(2); return d.slice(0, 11); };
@@ -697,7 +697,8 @@ function bhSach(p) {
   return o;
 }
 const BH_COT = ['sdt', 'gio', 'ten', 'may', 'imei', 'sn', 'sua', 'ngay', 'han', 'het', 'che', 'ghi'];
-async function bhLam(b, db, ns) {
+async function bhLam(b, db, ns, ai = { chu: true }) {
+  const ai_ten = ai && ai.nv ? String(ai.nv.ten || ai.nv.u || 'Nhân viên').slice(0, 40) : 'Chủ tiệm';
   if (db.fake) return J({ ok: false, err: 'Bản xem thử chưa nối kho dữ liệu. Nhập phiếu ở trang quản trị thật apple49.id.vn/quan-tri.' }, 400);
   await bhInit(db, ns);
   const T = `bh${ns}`;
@@ -720,8 +721,8 @@ async function bhLam(b, db, ns) {
     if (!p.may && !p.sua) return J({ ok: false, err: 'Nhập tên máy hoặc sửa gì.' }, 400);
     const v = BH_COT.map((k) => p[k]), now = Date.now();
     const row = id
-      ? await db.prepare(`UPDATE ${T} SET ${BH_COT.map((k) => k + '=?').join(',')}, ts=? WHERE id=? RETURNING *`).bind(...v, now, id).first()
-      : await db.prepare(`INSERT INTO ${T}(${BH_COT.join(',')},ts,tao) VALUES(${BH_COT.map(() => '?').join(',')},?,?) RETURNING *`).bind(...v, now, now).first();
+      ? await db.prepare(`UPDATE ${T} SET ${BH_COT.map((k) => k + '=?').join(',')}, ts=?, ai_sua=? WHERE id=? RETURNING *`).bind(...v, now, ai_ten, id).first()
+      : await db.prepare(`INSERT INTO ${T}(${BH_COT.join(',')},ts,tao,ai_tao) VALUES(${BH_COT.map(() => '?').join(',')},?,?,?) RETURNING *`).bind(...v, now, now, ai_ten).first();
     if (!row) return J({ ok: false, err: 'Không tìm thấy phiếu này nữa, tải lại danh sách.' }, 404);
     return J({ ok: true, p: row });
   }
