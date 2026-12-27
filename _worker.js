@@ -633,7 +633,8 @@ async function bhLam(b, db, ns) {
   }
   if (b.act === 'bh-luu') {
     const p = bhSach(b.p || {}), id = Number.isInteger(b.p?.id) && b.p.id > 0 ? b.p.id : 0;
-    if (!/^0\d{9,10}$/.test(p.sdt)) return J({ ok: false, err: 'Số điện thoại chưa đúng: 10 số, bắt đầu bằng 0.' }, 400);
+    if (p.sdt && !/^0\d{9,10}$/.test(p.sdt)) return J({ ok: false, err: 'Số điện thoại chưa đúng: 10 số, bắt đầu bằng 0.' }, 400);
+    if (!p.sdt && !/\d{15}/.test(p.imei.replace(/\s/g, ''))) return J({ ok: false, err: 'Cần số điện thoại hoặc IMEI (1 trong 2).' }, 400);
     if (!p.may && !p.sua) return J({ ok: false, err: 'Nhập tên máy hoặc sửa gì.' }, 400);
     const v = BH_COT.map((k) => p[k]), now = Date.now();
     const row = id
