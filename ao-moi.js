@@ -723,7 +723,7 @@ luot();
   [["loa bluetooth","loa nghe nhac","loa mini","loa xiaomi","loa di dong"],"🔊","Loa","Loa bluetooth mang đi",vao("pk","loa")],
   [["cuong luc","kinh cuong luc","chong nhin trom","dan man","op lung","bao da"],"🛡️","Kính cường lực, bao da","Cường lực mọi đời máy, chống nhìn trộm",vao("pk","bao")],
   [["bang gia","gia sua","bang gia sua","gia cac doi"],"📋","Bảng giá các đời","Màn, pin, Face ID, camera... tất cả các đời",()=>{moMn("gia")}],
-  [["bao hanh","tra bao hanh","kiem tra bao hanh","phieu bao hanh","bh"],"🛡️","Quy trình và bảo hành","Kiểm tra miễn phí, bảo hành rõ ràng",()=>{const e=document.getElementById("quy-trinh");if(typeof dongMn==="function"&&mn?.open)dongMn();if(e)setTimeout(()=>e.scrollIntoView({behavior:"smooth",block:"start"}),80)}]];
+  [["bao hanh","tra bao hanh","kiem tra bao hanh","phieu bao hanh","bh"],"🔎","Tra bảo hành","Nhập số điện thoại là ra phiếu bảo hành",()=>{location.href="/bao-hanh/"}]];
  /* chữ chung chung, không dùng để so tên máy */
  const BO=new Set(["mua","ban","gia","bao","nhieu","may","moi","cu","dien","thoai","cho","cua","toi","em","anh","chi","co","khong","con","hang","tan","kho","phu","kien","loai","cai","nao","nay","the","va","voi","de","la"]);
  const timHang=T=>{const K=KHO();if(!K)return[];const q=T.filter(w=>!BO.has(w));if(!q.length)return[];
