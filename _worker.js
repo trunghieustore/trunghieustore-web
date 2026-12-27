@@ -337,6 +337,32 @@ async function taoPhienNv(db, ns, x) {
   const v = `${het}.${x.id}.${x.v}.${await kyPhien(await phienKey(db, ns), `${het}|${x.id}|${x.v}`)}`;
   return `qt=${v}; Path=/api/gia; Max-Age=${PHIEN_NGAY * 86400}; HttpOnly; Secure; SameSite=Strict`;
 }
+// ===== Nhật ký nhân viên: ghi trước và sau từng lần lưu, chủ tiệm xem và thu hồi =====
+async function nvLsInit(db, ns) { await db.prepare(`CREATE TABLE IF NOT EXISTS nv_ls${ns}(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, ai TEXT, ten TEXT, act TEXT, mo TEXT, truoc TEXT, sau TEXT, thu INTEGER)`).run(); }
+const giongNhau = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+async function nvTruoc(b, env, ns, db) {
+  if (b.act === 'luu') { const cur = (await state(env, ns, true)).gia; return { gia: Object.keys(b.doi || {}).slice(0, 5000).map((k) => [k, k in cur ? 1 : 0, k in cur ? cur[k] : null]) }; }
+  if (b.act === 'mm') { const m = (await state(env, ns, true)).mm || {}; return { may: Array.isArray(m.may) ? m.may : [], pk: Array.isArray(m.pk) ? m.pk : [], anh: m.anh && typeof m.anh === 'object' ? m.anh : {} }; }
+  if (b.act === 'bh-luu' && Number.isInteger(b.p?.id) && b.p.id > 0) { try { return await db.prepare(`SELECT * FROM bh${ns} WHERE id=?`).bind(b.p.id).first(); } catch { return null; } }
+  return null;
+}
+async function nvGhiLs(db, ns, ai, b, truoc, j) {
+  let mo = '', t = null, sa = null;
+  if (b.act === 'luu') { t = truoc; sa = { gia: Object.entries(b.doi || {}).slice(0, 5000) }; mo = `Sửa ${sa.gia.length} ô giá`; }
+  else if (b.act === 'mm') {
+    const moi = j?.mm || {}, d = { may: [], pk: [], anh: [] };
+    for (const x of moi.may || []) { const o = (truoc?.may || []).find((y) => y && y.id === x?.id); if (!giongNhau(o, x)) d.may.push([x.id, o || null, x]); }
+    for (const x of moi.pk || []) { const o = (truoc?.pk || []).find((y) => y && y.n === x?.n); if (!giongNhau(o, x)) d.pk.push([x.n, o || null, x]); }
+    const A = truoc?.anh || {}, B = moi.anh || {};
+    for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) if (!giongNhau(A[k], B[k])) d.anh.push([k, A[k] ?? null, B[k] ?? null]);
+    if (!d.may.length && !d.pk.length && !d.anh.length) return;
+    sa = d; mo = [d.may.length ? `${d.may.length} máy` : '', d.pk.length ? `${d.pk.length} phụ kiện` : '', d.anh.length ? `ảnh ${d.anh.length} món` : ''].filter(Boolean).join(', ');
+  } else if (b.act === 'bh-luu') { t = truoc || null; sa = j?.p || null; mo = (truoc ? 'Sửa phiếu ' : 'Nhập phiếu ') + S([sa?.may, sa?.sdt ? '…' + String(sa.sdt).slice(-3) : ''].filter(Boolean).join(' '), 80); }
+  else if (b.act === 'bh-anh') { mo = 'Thêm ảnh vào phiếu bảo hành'; sa = { id: b.id }; }
+  else return;
+  await nvLsInit(db, ns);
+  await db.prepare(`INSERT INTO nv_ls${ns}(ts,ai,ten,act,mo,truoc,sau,thu) VALUES(?,?,?,?,?,?,?,NULL)`).bind(Date.now(), ai.nv.id, ai.nv.ten, b.act, mo, JSON.stringify(t), JSON.stringify(sa)).run();
+}
 // ===== Nhân viên: chủ tiệm tạo tài khoản riêng, chọn quyền cho từng người =====
 const NV_QUYEN = ['bh', 'ban', 'sua', 'thu', 'tk'];
 async function nvDs(db, ns) { try { const a = JSON.parse((await cfgGet(db, ns, 'nv')) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
@@ -425,7 +451,11 @@ async function api(request, env, ns) {
   }
   const cam = nvCam(b, ai);
   if (cam) return J({ ok: false, err: cam }, 403, ck);
+  const ghiNv = ai.nv && ['luu', 'mm', 'bh-luu', 'bh-anh'].includes(b.act);
+  let truoc = null;
+  if (ghiNv) { try { truoc = await nvTruoc(b, env, ns, db); } catch {} }
   const res = await apiLam(b, env, ns, db, ai);
+  if (ghiNv && res.ok) { try { await nvGhiLs(db, ns, ai, b, truoc, await res.clone().json()); } catch {} }
   if (ai.nv && res.ok && ['luu', 'mm', 'bh-luu', 'bh-anh'].includes(b.act)) {
     const ghi = b.act === 'bh-luu' ? `phiếu ${S([b.p?.may, b.p?.sdt ? '…' + String(b.p.sdt).slice(-3) : ''].filter(Boolean).join(' ') || 'bảo hành', 80)}` : b.act === 'bh-anh' ? 'ảnh phiếu bảo hành' : b.act === 'mm' ? S(b.ghi || 'bán máy', 80) : `${Object.keys(b.doi || {}).length} ô giá`;
     try { await db.prepare(`INSERT INTO gia_ls${ns}(ts,k,cu,moi) VALUES(?,?,?,?)`).bind(Date.now(), 'nv|' + ai.nv.ten, ai.nv.u, ghi).run(); } catch {}
@@ -438,6 +468,41 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
   const done = async () => { delete C[ns]; const s = await state(env, ns, true); return J({ ok: true, gia: s.gia, web: s.web, anh: s.anh, mm: s.mm }); };
   if (b.act === 'login') return J({ ok: true, ai: ai.nv ? { ten: ai.nv.ten, u: ai.nv.u, q: ai.nv.q } : { chu: true } });
   if (b.act === 'nv-ds') return J({ ok: true, ds: (await nvDs(db, ns)).map(nvRa), quyen: NV_QUYEN });
+  if (b.act === 'nv-ls') {
+    await nvLsInit(db, ns);
+    const tu = Number.isFinite(+b.tu) ? +b.tu : now - 30 * 864e5, a = [tu];
+    let sql = `SELECT * FROM nv_ls${ns} WHERE ts>=?`;
+    if (b.ai) { sql += ' AND ai=?'; a.push(String(b.ai)); }
+    const r = (await db.prepare(sql + ' ORDER BY id DESC LIMIT 300').bind(...a).all()).results || [];
+    return J({ ok: true, ls: r.map((x) => ({ ...x, truoc: JSON.parse(x.truoc || 'null'), sau: JSON.parse(x.sau || 'null') })) });
+  }
+  if (b.act === 'nv-thu') {
+    await nvLsInit(db, ns);
+    const r = await db.prepare(`SELECT * FROM nv_ls${ns} WHERE id=?`).bind(+b.id || 0).first();
+    if (!r) return J({ ok: false, err: 'Không thấy việc này' }, 404);
+    if (r.thu) return J({ ok: false, err: 'Việc này đã thu hồi rồi' }, 400);
+    const t = JSON.parse(r.truoc || 'null'), sa = JSON.parse(r.sau || 'null');
+    if (r.act === 'luu') {
+      const doi = {};
+      for (const [k, co, v] of t?.gia || []) doi[k] = co ? v : 'goc';
+      const x = await apiLam({ act: 'luu', doi }, env, ns, db);
+      if (!x.ok) return x;
+    } else if (r.act === 'mm') {
+      const cur = (await state(env, ns, true)).mm || {}, mm = { ...cur, may: [...(cur.may || [])], pk: [...(cur.pk || [])], anh: { ...(cur.anh || {}) } };
+      for (const [id, cu] of sa?.may || []) { const i = mm.may.findIndex((y) => y && y.id === id); if (!cu) { if (i >= 0) mm.may.splice(i, 1); } else if (i >= 0) mm.may[i] = cu; else mm.may.push(cu); }
+      for (const [n, cu] of sa?.pk || []) { const i = mm.pk.findIndex((y) => y && y.n === n); if (!cu) { if (i >= 0) mm.pk.splice(i, 1); } else if (i >= 0) mm.pk[i] = cu; else mm.pk.push(cu); }
+      for (const [k, cu] of sa?.anh || []) { if (cu == null) delete mm.anh[k]; else mm.anh[k] = cu; }
+      const x = await apiLam({ act: 'mm', mm, ghi: 'thu hồi việc của ' + r.ten }, env, ns, db);
+      if (!x.ok) return x;
+    } else if (r.act === 'bh-luu') {
+      const id = sa?.id;
+      if (!id) return J({ ok: false, err: 'Không thấy phiếu này' }, 404);
+      if (!t) await db.prepare(`UPDATE bh${ns} SET xoa=? WHERE id=?`).bind(now, id).run();
+      else await db.prepare(`UPDATE bh${ns} SET ${BH_COT.map((k) => k + '=?').join(',')}, ts=? WHERE id=?`).bind(...BH_COT.map((k) => t[k] ?? ''), now, id).run();
+    } else return J({ ok: false, err: 'Việc này không thu hồi được. Sửa tay trong mục tương ứng.' }, 400);
+    await db.batch([db.prepare(`UPDATE nv_ls${ns} SET thu=? WHERE id=?`).bind(now, r.id), log('nv|' + r.ten, 'chủ tiệm thu hồi', r.mo)]);
+    return J({ ok: true });
+  }
   if (b.act === 'nv-luu' || b.act === 'nv-xoa') {
     const ds = await nvDs(db, ns), id = String(b.id || '');
     if (b.act === 'nv-xoa') { const i = ds.findIndex((z) => z.id === id); if (i < 0) return J({ ok: false, err: 'Không thấy nhân viên này' }, 404); const [x] = ds.splice(i, 1); await nvGhi(db, ns, ds); await log('nv|' + x.ten, 'xoá tài khoản', x.u).run(); return J({ ok: true, ds: ds.map(nvRa) }); }
