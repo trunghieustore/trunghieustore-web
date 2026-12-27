@@ -378,7 +378,7 @@ const anhBg=k=>({man:LK+"man-naturaltitanium.webp",pin:LK+"pin.webp",faceid:LK+"
 const oDm=(x,k)=>{if(!x)return"";const nd=`<span class="dm-a${x.lo?" dm-lg":""}">${x.lo?logoH(x.lo):x.a?`<img src="${x.a}" alt="" decoding="async"${x.lg?' class="lg"':""}>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICD[x.i]||""}</svg>`}</span><span class="dm-t">${x.t}</span>`;
   return x.h?`<a class="dm-o" style="--k:${k}" href="${x.h}"${/^http/.test(x.h)?' target="_blank" rel="noopener"':" data-nosheet"}>${nd}</a>`:`<button type="button" class="dm-o" style="--k:${k}" ${x.d}>${nd}</button>`};
 /* mục Sửa chữa trong menu: thẻ lớn có ảnh linh kiện đúng đời máy đang chọn, lỗi hay gặp, giá từ, bảo hành */
-const DVMO={"Thay màn hình":"Vỡ, sọc, chảy mực, liệt cảm ứng","Thay pin":"Pin chai, sập nguồn, phồng pin","Thay kính lưng":"Kính lưng nứt, vỡ","Camera sau":"Rung, mờ, không lấy nét","Camera trước":"Mờ, đen hình, chụp không được","Kính camera":"Kính camera nứt, bể","Chân sạc":"Sạc chập chờn, không nhận sạc","Loa ngoài":"Rè, nhỏ, mất tiếng","Loa trong":"Nghe gọi nhỏ, rè","Mic":"Gọi bên kia không nghe","Rung":"Không rung, rung yếu","Nút nguồn, âm lượng, đèn flash":"Liệt nút, đèn flash không sáng","Thay vỏ":"Vỏ móp, cong, trầy nặng","Ép kính màn hình":"Bể kính, màn còn lên hình tốt","Ép cảm ứng":"Liệt, loạn cảm ứng","Sửa Face ID":"Face ID không kích hoạt","Sửa main":"Mất nguồn, mất sóng, treo máy","Máy vào nước":"Sấy, vệ sinh, cứu dữ liệu","Lỗi khác":"Tả lỗi, tiệm báo giá"};
+const DVMO={"Thay màn hình":"Vỡ, sọc, chảy mực, liệt cảm ứng","Thay pin":"Pin chai, sập nguồn, phồng pin","Thay kính lưng":"Kính lưng nứt, vỡ","Camera sau":"Rung, mờ, không lấy nét","Camera trước":"Mờ, đen hình, chụp không được","Kính camera":"Kính camera nứt, bể","Chân sạc":"Sạc chập chờn, không nhận sạc","Loa ngoài":"Rè, nhỏ, mất tiếng","Loa trong":"Nghe gọi nhỏ, rè","Mic":"Gọi bên kia không nghe","Rung":"Không rung, rung yếu","Nút nguồn, âm lượng, đèn flash":"Liệt nút, đèn flash không sáng","Thay vỏ":"Vỏ móp, cong, trầy nặng","Ép kính màn hình":"Bể kính, màn còn lên hình tốt","Ép cảm ứng":"Liệt, loạn cảm ứng","Sửa Face ID":"Face ID không kích hoạt","Sửa main":"Mất nguồn, mất sóng, treo máy","Máy vào nước":"Sấy, vệ sinh, cứu dữ liệu","Lỗi khác":"Tả lỗi, tiệm báo giá"};window.__DVx={DV,DVMO};
 const anhDvMay=(d)=>{const a=d[4];if(!a)return{src:""};const ma=typeof maCua==="function"?maCua():"";if(!ma||!/^bung\/anh\/iphone-15-pro-max\//.test(a))return{src:a};
   const f=a.split("/").pop().replace(".webp",""),an=st.b!=="iphone",mau=DL?.[ma]?.mau?.[0]?.[0];
   const ten=f==="manzin"?(an?"man":"manzin"):/^lung-/.test(f)?(mau?"lung-"+mau:"lung"):f==="long"?(an?"lung-"+(mau||""):"long"):f==="den"?"den":f;
@@ -425,7 +425,7 @@ let tDongMc=0;const dongMc=()=>{if(!mc.open)return;clearTimeout(tDongMc);mc.clas
 const toi=id=>{const t=document.getElementById(id);if(t)scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-70),behavior:"smooth"})};
 mc.addEventListener("click",e=>{if(e.target===mc||e.target.closest(".mc-x"))return dongMc();const b=e.target.closest("[data-mc]");if(!b)return;const k=b.dataset.mc;
  if(k==="tra"){mc.close();location.href="/bao-hanh/";return}
- if(k==="sua"||k==="gia"){mc.close();moMn(k==="sua"?"sua":"gia");return}
+ if(k==="sua"){mc.close();window.__moDv?.();return}if(k==="gia"){mc.close();moMn("gia");return}
  dongMc();if(k==="moi"||k==="sao"||k==="pk"){moTrang(k==="moi"?"moi":k==="pk"?"pk":"99");return}
  dongTrang();setTimeout(()=>{if(k==="nha"){setMode("sua");toi("gs")}else if(k==="thu")setMode("mua",true);else toi(k==="bh"?"quy-trinh":"lien-he");window.__datTab?.()},60)});
 nutMn.setAttribute("aria-label","Mở menu");nutMn.addEventListener("click",()=>{clearTimeout(tDongMn);tDongMn=0;if(mn.open)mn.close();clearTimeout(tDongMc);tDongMc=0;mc.classList.remove("dong");if(!mc.open)mc.showModal()});
@@ -449,10 +449,9 @@ mn.addEventListener("click",async e=>{if(e.target.closest(".ba-gach"))return don
   if(b.dataset.bg){if(b.dataset.bgb)bg={b:b.dataset.bgb};return moBang(b.dataset.bg)}if(b.dataset.bh){bg.b=b.dataset.bh;return veBang()}
   if(go==="lui")return luiDm();
   if(go==="nha"){await dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);return scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
-  if(dv){const[i,j]=dv.split(","),d=DV[i][1][j],r=b.querySelector("img")?.getBoundingClientRect();b.classList.add("chon");dongTrang();
-    CHO=d;await dongMn();setMode("sua");nhacCho();return glide($("s2"),-70)}
+  if(dv){const[i,j]=dv.split(",");dongTrang(1);await dongMn();window.__moDv?.(+i,+j);return}
   await dongMn();dongTrang();
-  if(hang){CHO=null;setMode("sua");document.querySelector(`#brands .brand[data-k="${hang}"]`)?.click();return}
+  if(hang){window.__moDv?.(null,null,hang);return}
   if(go==="doi"){setMode("sua");return glide($("s2"),-70)}
   if(go==="cu")return setMode("mua",true);if(go==="xac")return gsGo({info:{xac:1}});
   setMode("sua");const t=go==="lh"?$("lien-he"):go==="qt"?$("quy-trinh"):[...document.querySelectorAll("h2")].find(x=>/^Kiểm tra máy/.test(x.textContent.trim()))?.closest("section");if(t)glide(t,-70)});
@@ -576,7 +575,7 @@ const moTrang=(loai,b)=>{if(loai)tm2.loai=loai;if(b){tm2.b=b;tm2.ser=null;tm2.m=
   const moi=tr.hidden;tr.hidden=false;veTrang();if(moi){tr.scrollTop=0;el.classList.add("co-o","co-trang")}
   if(location.hash!=="#mua-may"){history.pushState({trang:"mua"},"","#mua-may");trDay=1}window.__datTab?.()};
 const dongTrang=lui=>{if(tr.hidden)return;tr.hidden=true;el.classList.remove("co-trang","tm2-an");if(!om.open&&!mn.open)el.classList.remove("co-o");
-  if(!lui&&location.hash==="#mua-may"){if(trDay){trDay=0;history.back()}else history.replaceState(null,"",location.pathname+location.search)}window.__datTab?.()};
+  if(!lui&&location.hash==="#mua-may"){if(trDay){trDay=0;history.back()}else history.replaceState(null,"",location.pathname+location.search)}window.__datTab?.()};window.__dongTrang=dongTrang;
 /* mở một máy trong trang Mua máy, có ghi lịch sử */
 const moMayK=i=>{const x=KHO()?.[i];if(!x)return;Object.assign(tm2,{loai:x.l,k:i,b:x.b,ser:x.s,mau:0,gb:0,pb:0,tv:null});moTrang(x.l);
   if(history.state?.may!==i)history.pushState({trang:"mua",may:i},"","#mua-may");tr.scrollTo({top:0})};
@@ -620,16 +619,16 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   nut.addEventListener("click",()=>lh(!lhW.classList.contains("mo-lh")));phu.addEventListener("click",()=>lh(false));
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&lhW.classList.contains("mo-lh"))lh(false)});
   lhW.querySelectorAll(".lh-o").forEach(a=>a.addEventListener("click",()=>setTimeout(()=>lh(false),300)));
-  nav.addEventListener("click",e=>{const t=e.target.closest("[data-tb]");if(!t)return;lh(false);const k=t.dataset.tb,dangTrang=!tr.hidden;
+  nav.addEventListener("click",e=>{const t=e.target.closest("[data-tb]");if(!t)return;lh(false);const k=t.dataset.tb,dangTrang=!tr.hidden;if(k!=="dv")window.__dongDv?.(1);
     if(k==="nha"){const v=!tr.hidden;if(mn.open)dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);
       /* Trang chủ: về ô Tìm nhanh giá sửa & thu mua, ngay trên Tôi cần sửa / Tôi muốn bán */
       return setTimeout(()=>{const g=$("gs");scrollTo({top:g?Math.max(0,g.getBoundingClientRect().top+scrollY-62):0,behavior:motionOK?"smooth":"auto"})},v?120:0)}
     if(k==="mua"||k==="pk"){if(mn.open)dongMn();const l=k==="pk"?"pk":tm2.loai==="pk"?"moi":tm2.loai;if(l!==tm2.loai){tm2.k=null;tm2.tv=null}return moTrang(l)}
     if(k==="ban"){if(mn.open)dongMn();dongTrang();return setTimeout(()=>setMode("mua",true),dangTrang?80:0)}
-    tabTam=k==="dv"?"dv":null;moMn(k==="dv"?"sua":k,t);datTab()});
+    if(k==="dv"){if(mn.open)mn.close();window.__moDv?.();return datTab()}tabTam=null;moMn(k,t);datTab()});
   /* ô đang mở: Trang chủ, Giá tận kho (đang ở trang mua), Bán máy (đang ở phần bán), Dịch vụ (đang mở danh mục sửa hoặc đã chọn máy để sửa) */
   let tabTam=null;
-  const datTab=()=>{const k=tabTam&&mn.open?tabTam:!tr.hidden?(tm2.loai==="pk"?"pk":"mua"):document.body.classList.contains("mua")?"ban":(()=>{const a=$("s1");return a&&a.getBoundingClientRect().top<innerHeight*.35})()?"dv":"nha";
+  const datTab=()=>{const k=tabTam&&mn.open?tabTam:window.__dvMo?.()?"dv":!tr.hidden?(tm2.loai==="pk"?"pk":"mua"):document.body.classList.contains("mua")?"ban":"nha";
     nav.querySelectorAll("[data-tb]").forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
   document.addEventListener("click",()=>setTimeout(datTab,60),true);mn.addEventListener("close",()=>{tabTam=null;datTab()});addEventListener("popstate",()=>setTimeout(datTab,30));window.__datTab=datTab;datTab();
   let tkT=0;addEventListener("scroll",()=>{if(tkT)return;tkT=requestAnimationFrame(()=>{tkT=0;datTab()})},{passive:true});
@@ -822,7 +821,7 @@ luot();
 /* 27/12: giọt kính trượt cho mọi nhóm ô chọn (anh Hiếu: "bấm vào các ô cũng có hiệu ứng di chuyển, tất cả").
    Bấm ô mới: viên kính cam đi từ ô cũ sang ô mới, kéo dài, vượt nhẹ, nảy lại rồi đứng yên. Bấm giữa chừng thì đi tiếp từ chỗ đang đứng. */
 (()=>{
- const O='#mnDv .dm-trai>button,.brand,.ser,.model,.svc,.type,.tm-tab,.tm2-loai>button,.tm2-hang>button,.tm2-dong>button,.tm2-chip>button,.bg-chon>button,#tmC>button,#tmZ>button,.mc-ds>button';
+ const O='.dv2-seg>button,.dv2-hang>button,.dv2-dong>button,.dv2-may>button,#mnDv .dm-trai>button,.brand,.ser,.model,.svc,.type,.tm-tab,.tm2-loai>button,.tm2-hang>button,.tm2-dong>button,.tm2-chip>button,.bg-chon>button,#tmC>button,#tmZ>button,.mc-ds>button';
  const CHON='[aria-pressed="true"],[aria-selected="true"],.on';
  if(!Element.prototype.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const khoa=c=>c.id?"#"+CSS.escape(c.id):(c.tagName.toLowerCase()+[...c.classList].filter(k=>!/^(truot|ani|on)$/.test(k)).map(k=>"."+CSS.escape(k)).join("")+(c.getAttribute("aria-label")?`[aria-label="${CSS.escape(c.getAttribute("aria-label"))}"]`:""));
@@ -861,4 +860,99 @@ luot();
   const x={a,g,c};dang.set(k,x);
   a.onfinish=()=>{if(dang.get(k)!==x)return;g.remove();c.classList.remove("truot");dang.delete(k)};
  };
+})();
+
+/* 27/12: TRANG DỊCH VỤ RIÊNG (anh Hiếu: bấm tab là ra trang riêng, không trượt trang chủ).
+   Bước 1 chọn dịch vụ, bước 2 chọn máy, có giá ngay. Giá đọc thẳng từ bảng giá chung types(), sửa giá ở /quan-tri là đổi theo. */
+(()=>{
+ const H=document.documentElement,X=window.__DVx;if(!X||typeof BR==="undefined"||typeof types!=="function")return;
+ const {DV,DVMO}=X,$q=s=>document.querySelector(s);
+ const pg=document.createElement("section");pg.id="trangDv";pg.hidden=true;pg.setAttribute("aria-label","Dịch vụ sửa chữa");document.body.appendChild(pg);
+ const S={g:0,i:null,j:null,b:null,ser:null,mi:null,doi:0,push:0,day:0};
+ const MAU={xd:"#2f6bff",xl:"#13a150",ca:"#ff7a1a",ti:"#7c4dff"};
+ const IC={man:'<rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 5h3"/>',
+  lung:'<rect x="6" y="2.5" width="12" height="19" rx="2.6"/><rect x="8.3" y="4.8" width="4.6" height="4.6" rx="1.2"/>',
+  cam:'<path d="M4 8.5h3.2L8.8 6h6.4l1.6 2.5H20V19H4z"/><circle cx="12" cy="13.3" r="3.3"/>',
+  self:'<rect x="6" y="2.5" width="12" height="19" rx="2.6"/><circle cx="12" cy="11" r="2"/><path d="M8.8 16.6a3.4 3.4 0 0 1 6.4 0M11.2 5h1.6"/>',
+  lens:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M14.6 8.6l1.4-1.4"/>',
+  ep:'<rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M8.6 10l3.4-3.4M8.6 15l6.8-6.8M12 17.4l3.4-3.4"/>',
+  tay:'<path d="M9 11.5V5.6a1.5 1.5 0 0 1 3 0v4.6l4.1.8a2 2 0 0 1 1.6 2.3l-.8 4.7A3 3 0 0 1 14 20.5h-2.6a3 3 0 0 1-2.4-1.2l-3-3.9a1.4 1.4 0 0 1 2.1-1.8L9 14.5"/>',
+  pin:'<rect x="3" y="7" width="16" height="10" rx="2.2"/><path d="M21.2 10.5v3M6.5 10v4M9.7 10v4M12.9 10v4"/>',
+  sac:'<path d="M9 3v5M15 3v5M6.8 8h10.4v3.2a5.2 5.2 0 0 1-10.4 0z"/><path d="M12 16.4V21"/>',
+  nguon:'<path d="M12 3v8"/><path d="M6.4 7.3a8 8 0 1 0 11.2 0"/>',
+  nong:'<path d="M10 14.6V5a2 2 0 0 1 4 0v9.6a4 4 0 1 1-4 0z"/><path d="M12 10.5v5.5"/>',
+  loa:'<path d="M4 9.5h3.6L12 6v12l-4.4-3.5H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>',
+  goi:'<path d="M5.2 3.8h3.6l1.8 4.6-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3 4.6 1.8v3.6a1.4 1.4 0 0 1-1.5 1.4A16.5 16.5 0 0 1 3.8 5.3a1.4 1.4 0 0 1 1.4-1.5z"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0M12 17.4V21"/>',
+  rung:'<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.6 8.5v7M2 10.5v3M19.4 8.5v7M22 10.5v3"/>',
+  nut:'<path d="M13 2.5L5.5 13H11l-1 8.5L18.5 11H13z"/>',
+  vo:'<rect x="5" y="2.5" width="14" height="19" rx="3.6"/><rect x="7.6" y="5" width="8.8" height="14" rx="1.6"/>',
+  face:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.3v1.2M15 9.3v1.2M12 9.3v3.6h-1M9.4 15.4a3.6 3.6 0 0 0 5.2 0"/>',
+  chip:'<rect x="7" y="7" width="10" height="10" rx="1.6"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+  song:'<path d="M5 19v-3M10 19v-6M15 19v-9M20 19V5"/>',
+  wifi:'<path d="M2.6 9a14 14 0 0 1 18.8 0M5.6 12.5a9.6 9.6 0 0 1 12.8 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r=".9"/>',
+  o:'<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/>',
+  treo:'<path d="M20 11a8 8 0 0 0-14.3-4.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.6L20 16M20 20v-4h-4"/>',
+  nuoc:'<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/>',
+  hoi:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.6v.5M12 17h.01"/>'};
+ const MAP=[[/^thay màn/i,"man","xd"],[/kính lưng/i,"lung","xd"],[/camera sau/i,"cam","xd"],[/camera trước/i,"self","xd"],[/kính camera/i,"lens","xd"],[/ép kính/i,"ep","xd"],[/cảm ứng/i,"tay","xd"],
+  [/pin/i,"pin","xl"],[/sạc/i,"sac","xl"],[/mất nguồn/i,"nguon","xl"],[/nóng/i,"nong","xl"],
+  [/loa ngoài/i,"loa","ca"],[/loa trong/i,"goi","ca"],[/^mic/i,"mic","ca"],[/rung/i,"rung","ca"],[/nút|flash/i,"nut","ca"],[/vỏ/i,"vo","ca"],
+  [/face/i,"face","ti"],[/sóng/i,"song","ti"],[/wifi/i,"wifi","ti"],[/ổ cứng/i,"o","ti"],[/treo/i,"treo","ti"],[/nước/i,"nuoc","ti"],[/main|\bic\b/i,"chip","ti"],[/./,"hoi","ti"]];
+ const NHOM=["Thay linh kiện","Ép kính, main, Face ID"];
+ const icon=d=>{const r=MAP.find(x=>x[0].test(d[0]));return `<span class="dv2-ic" style="--c:${MAU[r[2]]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[r[1]]}</svg></span>`};
+ const apple=()=>!S.b||/^(iphone|ipad)$/.test(S.b);
+ const ten=d=>(apple()?d[0]:d[0].replace(/treo táo/i,"Treo logo")).replace("Nút nguồn, âm lượng, đèn flash","Nút bấm, đèn flash");
+ const hangs=()=>[...document.querySelectorAll("#brands .brand")].map(b=>({k:b.dataset.k,t:b.querySelector(".bn")?.textContent||"",a:b.querySelector("img")?.getAttribute("src")||""})).filter(x=>BR[x.k]);
+ const dsSer=b=>Object.keys(BR[b]?.series||{}).filter(k=>(BR[b].series[k]||[]).length);
+ const may=()=>{if(!S.b||S.mi==null)return null;return S.mi<0?BR[S.b].oth:(BR[S.b].series[S.ser]||[])[S.mi]||null};
+ const giaL=(d,m)=>{if(!m||m.other)return[];try{return types(S.b,m,d[1]).filter(t=>d[3].test(t.n))}catch(e){return[]}};
+ const tuGia=(d,m)=>{const L=giaL(d,m),p=minPrice(L);if(p==null)return"";return p===0?"Miễn phí":(L.length>1||L.some(t=>t.from)?"từ ":"")+vnd(p)+"đ"};
+ const tenMay=m=>m?(m.other?"Máy khác":String(mName(m.n,S.b)).replace(/<[^>]+>/g,"")):"";
+ const zl=()=>$q('a[href*="zalo.me"]')?.getAttribute("href")||"https://zalo.me/0372659937",tel=()=>$q('a[href^="tel:"]')?.getAttribute("href")||"tel:0372659937";
+ const dau=(lv)=>`<header class="tm2-dau"><button type="button" class="tm2-ve" data-dv2="${lv?"ve":"dong"}" aria-label="${lv?"Quay lại chọn dịch vụ":"Về trang chủ"}">‹</button><h1>Sửa chữa</h1><span class="tm2-logo"><img src="logo-mark.png" alt=""> Trung Hieu Store</span></header>`;
+ const ve0=()=>{const m=may(),ds=DV[S.g][1].filter(d=>apple()||!/face ?id/i.test(d[0]));
+  return dau(0)+`<div class="dv2-than"><div class="dv2-dau"><b>Báo giá sửa trong 2 bước</b><span>Chọn dịch vụ, rồi chọn máy là có giá ngay.</span><div class="dv2-cam"><i>Kiểm tra máy miễn phí</i><i>Báo giá trước khi sửa</i><i>Bảo hành rõ ràng</i></div></div>`+
+  (m&&!m.other?`<div class="dv2-chon"><span>Giá đang hiện cho</span><b>${tenMay(m)}</b></div>`:"")+
+  `<div class="dv2-seg" role="tablist" aria-label="Nhóm dịch vụ">${NHOM.map((t,i)=>`<button type="button" role="tab" data-dv2s="${i}" aria-selected="${i===S.g}">${t}</button>`).join("")}</div>`+
+  `<div class="dv2-luoi">${ds.map(d=>{const j=DV[S.g][1].indexOf(d),g=m?tuGia(d,m):"";return `<button type="button" class="dv2-o" data-dv2o="${j}">${icon(d)}<b>${ten(d)}</b><small>${DVMO[d[0]]||""}</small>${g?`<em>${g}</em>`:""}</button>`}).join("")}</div></div>`};
+ const ve1=()=>{const d=DV[S.i][1][S.j],m=may(),hs=hangs().filter(h=>!/face ?id/i.test(d[0])||/^(iphone|ipad)$/.test(h.k));
+  let h=dau(1)+`<div class="dv2-than"><div class="dv2-dv">${icon(d)}<div><b>${ten(d)}</b><span>${DVMO[d[0]]||""}</span></div><button type="button" data-dv2="ve">Đổi</button></div>`;
+  if(m&&!S.doi){const L=giaL(d,m);
+   h+=`<div class="dv2-chon"><span>Máy của bạn</span><b>${tenMay(m)}</b><button type="button" data-dv2="doimay">Đổi máy</button></div><div class="dv2-gia"><div class="dv2-gd"><b>${ten(d)}</b><span>${tenMay(m)}</span></div>`+
+   (L.length?L.map(t=>{const bh=t.bh&&!/không áp dụng/i.test(t.bh)?"Bảo hành "+String(t.bh).replace(/^bảo hành\s*/i,""):"";return `<div class="dv2-hg"><div><b>${t.n}</b>${bh||t.t?`<small>${[bh,t.t].filter(Boolean).join(" · ")}</small>`:""}</div><strong>${t.p==null?"Liên hệ":t.p===0?"Miễn phí":(t.from?"<i>từ</i> ":"")+vnd(t.p)+"đ"}</strong></div>`}).join(""):
+   `<p class="dv2-lh">${m.other?"Nhắn tiệm tên máy của bạn, tiệm báo giá ngay.":"Máy này tiệm báo giá khi xem máy. Gọi hoặc nhắn Zalo để có giá."}</p>`)+
+   `<p class="dv2-ghi">Giá tham khảo, tiệm kiểm tra máy miễn phí và báo giá trước khi sửa.</p><div class="dv2-nut"><a class="dv2-goi" href="${tel()}">Gọi đặt lịch</a><a class="dv2-zl" href="${zl()}" target="_blank" rel="noopener">Nhắn Zalo</a></div></div>`}
+  else{const sr=S.b?dsSer(S.b):[];
+   h+=`<h3 class="dv2-h"><i>1</i>Chọn hãng máy</h3><div class="dv2-hang" role="group" aria-label="Chọn hãng">${hs.map(x=>`<button type="button" data-dv2b="${x.k}" aria-pressed="${x.k===S.b}">${x.a?`<img src="${x.a}" alt="" decoding="async">`:`<span class="dv2-chu">?</span>`}<span>${x.t}</span></button>`).join("")}</div>`;
+   if(S.b&&sr.length>1)h+=`<h3 class="dv2-h"><i>2</i>Chọn dòng máy</h3><div class="dv2-dong" role="group" aria-label="Chọn dòng">${sr.map(k=>`<button type="button" data-dv2r="${k}" aria-pressed="${k===S.ser}">${BR[S.b].kind==="ip"?"iPhone "+k:k}</button>`).join("")}</div>`;
+   if(S.b){const L=(BR[S.b].series[S.ser]||[]);h+=`<h3 class="dv2-h"><i>${sr.length>1?3:2}</i>Chọn đời máy</h3><div class="dv2-may" role="group" aria-label="Chọn đời máy">${L.map((x,k)=>`<button type="button" data-dv2m="${k}" aria-pressed="${k===S.mi}">${tenMay(x)}</button>`).join("")}<button type="button" data-dv2m="-1" aria-pressed="${S.mi===-1}">Máy khác</button></div>`}
+   else h+=`<p class="dv2-goiy">Chọn hãng để hiện các đời máy.</p>`}
+  return h+`</div>`};
+ const ve=()=>{pg.innerHTML=S.i!=null?ve1():ve0();window.__datTab?.()};
+ const day=()=>{history.pushState({trang:"dv",dv:1},"","#dich-vu");S.day=1};
+ pg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
+  if(D.dv2==="dong")return dong();
+  if(D.dv2==="ve"){if(S.day&&history.state?.dv===1)return history.back();S.i=null;S.day=0;history.replaceState({trang:"dv",dv:0},"","#dich-vu");ve();pg.scrollTop=0;return}
+  if(D.dv2==="doimay"){S.doi=1;ve();return}
+  if(D.dv2s!=null){S.g=+D.dv2s;ve();return}
+  if(D.dv2o!=null){S.i=S.g;S.j=+D.dv2o;S.doi=0;const d=DV[S.i][1][S.j];if(/face ?id/i.test(d[0])&&S.b&&!/^(iphone|ipad)$/.test(S.b)){S.b=null;S.mi=null}day();ve();pg.scrollTop=0;return}
+  if(D.dv2b!=null){if(S.b!==D.dv2b){S.b=D.dv2b;S.ser=dsSer(S.b)[0]||null;S.mi=S.ser?null:-1;if(S.mi===-1)S.doi=0}ve();return}
+  if(D.dv2r!=null){S.ser=D.dv2r;S.mi=null;ve();return}
+  if(D.dv2m!=null){S.mi=+D.dv2m;S.doi=0;ve();pg.scrollTop=0;return}});
+ const mo=(i,j,hang)=>{const moi=pg.hidden;
+  if(hang&&BR[hang]){S.b=hang;S.ser=dsSer(hang)[0]||null;S.mi=S.ser?null:-1}
+  else if(moi&&!S.b&&typeof st!=="undefined"&&st.chon&&BR[st.b]){S.b=st.b;S.ser=st.ser;S.mi=st.mi}
+  window.__dongTrang?.(1);const mn=$q("#mnDv");if(mn?.open)mn.close();
+  if(i!=null&&j!=null&&DV[i]?.[1]?.[j]){S.g=i;S.i=i;S.j=j;S.doi=0}else{S.i=null}
+  pg.hidden=false;ve();pg.scrollTop=0;H.classList.add("co-o","co-trang");
+  const s0={trang:"dv",dv:S.i!=null?1:0};S.day=0;
+  if(/^#(dich-vu|mua-may)$/.test(location.hash))history.replaceState(s0,"","#dich-vu");else{history.pushState(s0,"","#dich-vu");S.push=1}
+  window.__datTab?.()};
+ const dong=lui=>{if(pg.hidden)return;pg.hidden=true;S.i=null;S.doi=0;
+  if($q("#trangMua")?.hidden!==false)H.classList.remove("co-trang");if(!$q("dialog[open]"))H.classList.remove("co-o");
+  if(location.hash==="#dich-vu"){if(!lui&&S.push&&!S.day){S.push=0;history.back()}else{history.replaceState(null,"",location.pathname+location.search);S.push=0}}
+  S.day=0;window.__datTab?.()};
+ addEventListener("popstate",()=>{if(location.hash==="#dich-vu"){if(pg.hidden)return;if(!(history.state?.dv)&&S.i!=null){S.i=null;S.day=0;ve();pg.scrollTop=0}}else if(!pg.hidden)dong(1)});
+ window.__moDv=mo;window.__dongDv=dong;window.__dvMo=()=>!pg.hidden;
 })();
