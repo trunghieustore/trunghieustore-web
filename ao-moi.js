@@ -700,6 +700,61 @@ luot();
  ds.addEventListener("dblclick",e=>{const o=e.target.closest(".xa-o");if(!o)return;lay(o);dup(e.clientX,e.clientY)});
  ds.addEventListener("wheel",e=>{if(!e.ctrlKey)return;const o=e.target.closest(".xa-o");if(!o)return;e.preventDefault();lay(o);z=Math.min(5,Math.max(1,z*(e.deltaY<0?1.1:.9)));if(z<=1.01){tx=ty=0}gioi();ap()},{passive:false});
 }
+/* ===== Ô tìm kiếm: tìm được cả máy đang bán, máy 99%, phụ kiện, các mục của web (bảng giá, bảo hành...), gõ sai chính tả, không dấu vẫn ra; bấm là tới đúng chỗ ===== */
+{const gq=$("gq"),gr=$("gsRes");if(gq&&gr&&typeof gsRender==="function"&&typeof gsGo==="function"){
+ const don=t=>" "+t.replace(/\b(sdp|pdp)\b/g,"sac du phong").replace(/\bdp\b/g,"du phong").replace(/[^a-z0-9 +]/g," ").replace(/\s+/g," ").trim()+" ";
+ /* chuan: so tên máy (có sửa lỗi gõ của ô tìm); tron: chữ thường bỏ dấu, để so các mục */
+ const chuan=v=>{let t="";try{t=qTerm(v)}catch(e){t=String(v).toLowerCase()}return don(t.replace(/([a-z])(\d)/g,"$1 $2"))};
+ const tron=v=>{let t="";try{t=norm(v)}catch(e){t=String(v).toLowerCase()}return don(t)};
+ const tu=t=>t.trim().split(" ").filter(Boolean);
+ const giong=(w,x)=>w===x||(typeof fz==="function"&&(fz(w,x)||fz(x,w)));
+ /* cụm từ khớp khi mọi chữ trong cụm có trong câu gõ (cho sai 1, 2 chữ cái với từ dài) */
+ const khop=(T,cum)=>tu(cum).every(c=>T.some(w=>giong(w,c)));
+ const coCum=(T,ds)=>ds.some(c=>khop(T,c));
+ const vao=(l,b,k)=>()=>{dongMn?.();if(l!==tm2.loai||k==null){tm2.k=null;tm2.tv=null}if(b){tm2.b=b;tm2.ser=null}tm2.q="";moTrang(l)};
+ const MUC=[
+  [["mua may","may moi","gia tan kho","tan kho","mua dien thoai","mua iphone","mua ipad","new"],"🆕","Mua máy mới, giá tận kho","iPhone, Samsung, OPPO, Xiaomi, iPad... đủ màu, dung lượng",vao("moi")],
+  [["99","may 99","like new","may cu","thanh ly","may luot","cu dep","hang 99"],"✨","Máy 99%, máy cũ thanh lý","Đẹp như mới, giá mềm",vao("99")],
+  [["phu kien","phukien","pk"],"🎧","Phụ kiện","Tai nghe, củ sạc, bút, pin dự phòng, loa, cường lực",vao("pk")],
+  [["tai nghe","tai nge","tainghe","airpod","airpods","buds","earbuds","headphone"],"🎧","Tai nghe","AirPods, Galaxy Buds...",vao("pk","tai")],
+  [["cu sac","coc sac","bo sac","sac nhanh","adapter","cap sac","day sac"],"🔌","Củ sạc, bộ sạc","Apple, Samsung, sạc nhanh",vao("pk","sac")],
+  [["pin du phong","sac du phong","du phong","power bank","powerbank","sac dp","pin dp"],"🔋","Pin dự phòng","Xiaomi, Anker...",vao("pk","pin")],
+  [["but cam ung","pencil","apple pencil","s pen"],"✏️","Bút cảm ứng","Apple Pencil",vao("pk","but")],
+  [["loa bluetooth","loa nghe nhac","loa mini","loa xiaomi","loa di dong"],"🔊","Loa","Loa bluetooth mang đi",vao("pk","loa")],
+  [["cuong luc","kinh cuong luc","chong nhin trom","dan man","op lung","bao da"],"🛡️","Kính cường lực, bao da","Cường lực mọi đời máy, chống nhìn trộm",vao("pk","bao")],
+  [["bang gia","gia sua","bang gia sua","gia cac doi"],"📋","Bảng giá các đời","Màn, pin, Face ID, camera... tất cả các đời",()=>{moMn("gia")}],
+  [["bao hanh","tra bao hanh","kiem tra bao hanh","phieu bao hanh","bh"],"🔎","Tra bảo hành","Nhập số điện thoại là ra phiếu bảo hành",()=>{location.href="/bao-hanh/"}]];
+ /* chữ chung chung, không dùng để so tên máy */
+ const BO=new Set(["mua","ban","gia","bao","nhieu","may","moi","cu","dien","thoai","cho","cua","toi","em","anh","chi","co","khong","con","hang","tan","kho","phu","kien","loai","cai","nao","nay","the","va","voi","de","la"]);
+ const timHang=T=>{const K=KHO();if(!K)return[];const q=T.filter(w=>!BO.has(w));if(!q.length)return[];
+  const kq=[];K.forEach((x,i)=>{if(!x.c?.length||!["moi","99","pk"].includes(x.l))return;const N=tu(chuan(x.n+" "+(x.l==="pk"?hN(x.b)+" "+(x.t?.hang||""):"")));
+   let d=0;for(const w of q){if(N.includes(w))d+=2;else if(N.some(n=>(w.length>=5&&giong(w,n))||(w.length>=4&&n.startsWith(w))))d+=1;else return}
+   /* số phải khớp đúng: gõ 17 thì không ra 7 hay 18 */
+   if(q.some(w=>/^\d+$/.test(w)&&!N.includes(w)))return;kq.push([d-N.length*.01,i])});
+  return kq.sort((a,b)=>b[0]-a[0]).slice(0,4).map(z=>z[1])};
+ const nhan=x=>x.l==="pk"?"Phụ kiện · "+hN(x.b):x.l==="99"?"Máy 99% · bảo hành 1 tháng":"Máy mới · giá tận kho";
+ const them=()=>{const v=gq.value;if(!v.trim()||gr.hidden&&!gr.innerHTML)return;gr.querySelectorAll(".gs-ex").forEach(e=>e.remove());
+  const t=chuan(v),T=tu(t),T2=tu(tron(v));if(!T.length)return;const muc=MUC.filter(m=>coCum(T2,m[0])||coCum(T,m[0])),hang=timHang(T),K=KHO()||[];
+  if(!muc.length&&!hang.length)return;
+  let h="";
+  hang.forEach(i=>{const x=K[i],a=mauK(x)[0],lo=Math.min(...x.c.map(c=>c[2]));gsL.push({fn:()=>moMayK(i)});
+   h+=`<button type="button" class="gs-ex" data-g="${gsL.length-1}" style="--g:${x.l==="pk"?"#0e8aa8":"#7a4cd8"}">${a?`<span class="gi ph"><img src="${a.src}" alt="" loading="lazy"></span>`:""}<span class="gn"><b>${x.n}</b><small>${nhan(x)}</small></span><span class="gp">${x.c.length>1?"từ ":""}${gk(lo)}</span></button>`});
+  muc.forEach(m=>{gsL.push({fn:m[4]});h+=`<button type="button" class="gsi gs-ex" data-g="${gsL.length-1}"><span class="gi">${m[1]}</span><span class="gn"><b>${m[2]}</b><small>${m[3]}</small></span><span class="gp">›</span></button>`});
+  const trong=gr.querySelector(".ge");if(trong&&!gr.querySelector("button"))trong.remove();
+  /* đưa lên đầu khi khách muốn mua, hoặc khi kết quả sửa máy ở trên chỉ là gần đúng, không khớp chữ khách gõ */
+  const q0=T.filter(w=>!BO.has(w)),b0=gr.querySelector("button:not(.gs-ex) .gn b"),N0=b0?tu(chuan(b0.textContent)):[];
+  const lech=!b0||gr.querySelector(".ge")||!q0.length||q0.some(w=>!N0.some(n=>n===w||giong(w,n)));
+  const mua=lech||hang.some(i=>K[i].l==="pk")||coCum(T2,["mua","phu kien","tai nghe","airpod","airpods","pin du phong","sac du phong","cuong luc","pencil","bao hanh","bang gia"]);
+  /* kết quả sửa máy ở trên không dính gì tới chữ khách gõ (chỉ là danh sách gợi ý chung) thì bỏ đi cho gọn, giữ các dòng thông tin */
+  if(lech)gr.querySelectorAll("button:not(.gs-ex):not(.gsi)").forEach(b=>{const N=tu(chuan(b.querySelector(".gn b")?.textContent||""));if(!q0.length||!q0.some(w=>N.some(n=>n===w||giong(w,n))))b.remove()});
+  gr.querySelectorAll(".ge").forEach(e=>{if(!gr.querySelector("button:not(.gs-ex)"))e.remove()});
+  if(mua)gr.insertAdjacentHTML("afterbegin",h);else gr.insertAdjacentHTML("beforeend",h);
+  /* số thứ tự trong gsL phải theo thứ tự nút cho phím mũi tên và Enter: sắp lại */
+  const bs=[...gr.querySelectorAll("button[data-g]")],L=bs.map(b=>gsL[+b.dataset.g]);gsL.length=0;L.forEach((x,j)=>{gsL.push(x);bs[j].dataset.g=j});
+  gr.hidden=false};
+ const goc=gsRender;gsRender=function(){goc.apply(this,arguments);try{them()}catch(e){}};
+ gq.addEventListener("input",()=>{try{them()}catch(e){}});
+ const goGoc=gsGo;gsGo=function(x){if(x&&x.fn){gr.hidden=true;gq.blur();try{window.gsFocusOff&&window.gsFocusOff()}catch(e){}return x.fn()}return goGoc.apply(this,arguments)};}}
 })();
 
 /* ===== Lướt xuống: ô tìm kiếm trượt lên thay chỗ logo, nút 3 gạch nằm trong ô tìm kiếm, ở cuối ô. Lướt lên: logo co giãn trở lại ===== */
