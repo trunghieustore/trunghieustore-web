@@ -392,7 +392,7 @@ async function apiLam(b, env, ns, db) {
   if (b.act === 'thong-ke') {
     const n = [1, 7, 30, 90].includes(+b.n) ? +b.n : 7;
     const R = ns ? statsDemo(n) : await statsData(db, n);
-    return J({ ok: true, html: statsBody(R, n, null), css: STATS_CSS, mau: !!ns });
+    return J({ ok: true, html: statsBody(R, n, null), css: STATS_CSS, mau: !!ns, so: { tot: (R.tot || [])[0] || {}, byDay: (R.byDay || []).slice(0, 7), gia: (R.gia || []).slice(0, 5) } });
   }
   if (b.act === 'lich-su') return J({ ok: true, ls: (await db.prepare(`SELECT ts,k,cu,moi FROM gia_ls${ns} ORDER BY id DESC LIMIT 300`).all()).results });
   if (b.act === 'web') {
