@@ -772,7 +772,7 @@ function bhHoi(b) {
   const raw = String((b && (b.q ?? b.sdt)) ?? ''), d = raw.replace(/\D/g, '');
   if (/^\d{15}$/.test(d) && !/^0/.test(d) && bhLuhn(d)) return { imei: d, nhan: 'IMEI •••' + d.slice(-4) };
   const sdt = bhSo(raw);
-  return /^0\d{9,10}$/.test(sdt) ? { sdt, nhan: 'Số ' + sdt.slice(0, 3) + '****' + sdt.slice(-3) } : null;
+  return /^0\d{9,10}$/.test(sdt) ? { sdt, nhan: 'số ' + sdt.slice(0, 3) + '****' + sdt.slice(-3) } : null;
 }
 const BH_SAI = 'Nhập đủ 10 số điện thoại (bắt đầu bằng 0) hoặc 15 số IMEI.';
 async function bhTra(request, db, ns) {

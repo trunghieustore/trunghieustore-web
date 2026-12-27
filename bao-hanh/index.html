@@ -162,7 +162,7 @@ main{max-width:560px;margin:-44px auto 0;padding:0 14px calc(40px + env(safe-are
   function ve(j){
     var mau=j.mau?'<div class="tb" style="margin-bottom:12px;font-size:13px">Bản thử chưa nối dữ liệu thật. Tra số <b>0900 000 000</b> hoặc IMEI <b>356679081234560</b> để xem phiếu mẫu.</div>':'';
     if(!j.ds.length){kq.innerHTML=mau+'<div class="tb">Chưa thấy phiếu bảo hành nào với <b>'+esc(j.tra)+'</b>.<br>Có thể tiệm ghi số khác, hoặc phiếu chưa được nhập. Liên hệ tiệm để kiểm tra giúp.'+lienhe+'</div>';return;}
-    kq.innerHTML=mau+'<p class="dem"><b>'+esc(j.tra)+'</b> có '+j.ds.length+' phiếu bảo hành</p>'+j.ds.map(function(x,i){var t=tt(x,j.hom);
+    kq.innerHTML=mau+'<p class="dem"><b>'+esc(j.tra.charAt(0).toUpperCase()+j.tra.slice(1))+'</b> có '+j.ds.length+' phiếu bảo hành</p>'+j.ds.map(function(x,i){var t=tt(x,j.hom);
       return '<article class="the" style="animation-delay:'+(i*.06)+'s"><div class="tren"><div><h2>'+esc(x.may||"Máy của bạn")+'</h2>'+(x.sua?'<p class="sua">'+esc(x.sua)+'</p>':'')+'</div><span class="tt '+t[0]+'">'+esc(t[1])+'</span></div>'+
       '<div class="han"><div><small>Ngày giao máy</small><b>'+esc(ngay(x.ngay)||"Chưa ghi")+'</b></div><div><small>'+(/không/i.test(x.han||"")?"Bảo hành":"Bảo hành đến")+'</small><b>'+esc(/không/i.test(x.han||"")?"Không":ngay(x.het)||"Liên hệ")+'</b></div></div>'+
       (t[0]==="con"||t[0]==="sap"?'<div class="thanhbh '+t[0]+'"><i style="width:'+t[2].toFixed(1)+'%"></i></div>':'')+
