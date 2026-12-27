@@ -44,6 +44,9 @@ const BH_CSS=`<style id="bhCss">
 .bh-anh label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-style:dashed;color:var(--mu);font-size:11.5px;cursor:pointer}
 .bh-anh label i{font-style:normal;font-size:26px;line-height:1;color:var(--tx);font-weight:300}.bh-anh label input{display:none}
 .bh-anh .cho{opacity:.6}.bh-anh .cho::after{content:"Chờ lưu";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;text-align:center;padding:2px}
+.bh-quet{width:100%;margin-top:8px;padding:12px;border-radius:11px;border:1.5px dashed #a855f7;background:#a855f71a;color:#e4ccff;font-weight:700;font-size:14.5px}
+.bh-quet:disabled{opacity:.6}.bh-quet-tt{display:block;margin-top:6px;font-size:12.5px;color:var(--mu);line-height:1.45}.bh-quet-tt.ok{color:var(--gr)}.bh-quet-tt.loi{color:#ffb4b4}
+.bh-f input.quet{border-color:var(--gr);box-shadow:0 0 0 2px #3ecf8e33}
 .bh-ls{display:grid;gap:6px}.bh-ls button{text-align:left;background:var(--c2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--tx);font-size:13.5px}
 .bh-ls button small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
 </style>`;
@@ -105,7 +108,9 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
    ${f("sdt","Số điện thoại khách (bắt buộc)",{t:"tel",im:"numeric",ph:"VD: 0372 659 937"})}
    ${f("ten","Tên khách (khách không thấy)",{ph:"Không bắt buộc"})}
    ${f("may","Máy",{ph:"VD: iPhone 13 Pro Max",l:"bhMayL"})}<datalist id="bhMayL">${bhMayDs().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
-   <div class="bh-2">${f("imei","IMEI",{im:"numeric",ph:"15 số"})}${f("sn","Số SN",{ph:"Số serial"})}</div>
+   <div><div class="bh-2">${f("imei","IMEI",{im:"numeric",ph:"15 số"})}${f("sn","Số SN",{ph:"Số serial"})}</div>
+    <button type="button" class="bh-quet" id="bhQuetN">📷 Chụp IMEI, SN để tự điền</button><input type="file" accept="image/*" id="bhQuetF" hidden>
+    <small class="bh-quet-tt" id="bhQuetTT">Chụp mã vạch trên hộp máy, hoặc màn Cài đặt › Cài đặt chung › Giới thiệu. Ảnh được lưu vào phiếu.</small></div>
    <div><label><span>Sửa gì</span><textarea data-f="sua" placeholder="VD: Thay pin nguyên quả, thay màn OLED">${esc(p.sua||"")}</textarea></label>
     <div class="bh-chip" id="bhSuaC">${BH_SUA.map(([t])=>`<button type="button" data-s="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>
    <div class="bh-2">${f("ngay","Ngày sửa, giao máy",{t:"date"})}${f("gio","Giờ",{t:"time"})}</div>
@@ -144,10 +149,24 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   $("#bhAnh").onclick=async e=>{const a=e.target.closest("[data-xa]"),c=e.target.closest("[data-xc]");if(!a&&!c)return;e.preventDefault();
     if(c){cho.splice(+c.dataset.xc,1);return veAnh();}
     if(!confirm("Xoá ảnh này?"))return;try{const j=await api({act:"bh-anh",id:p.id,k:a.dataset.xa,xoa:1});p.anh=j.p.anh;veAnh();toast("Đã xoá ảnh.");}catch(er){toast("Chưa xoá được: "+er.message,1);}};
-  $("#bhAnh").onchange=async e=>{const fs=[...(e.target.files||[])].slice(0,12-bhAnhDs(p).length-cho.length);if(!fs.length)return;
+  const themAnh=async(fs,im)=>{fs=fs.slice(0,12-bhAnhDs(p).length-cho.length);if(!fs.length)return 0;
     const lb=$("#bhAnh label");if(lb)lb.innerHTML="<i>…</i>Đang nén";
-    let n=0;for(const fl of fs){try{const x=await bhNen(fl);if(moi)cho.push(x);else{await len(x);n++;}}catch(er){toast("Ảnh lỗi: "+er.message,1);}}
-    veAnh();if(!moi&&n)toast("Đã lưu "+n+" ảnh.");else if(moi)toast("Ảnh sẽ lưu khi bấm Lưu phiếu.");};
+    let n=0;for(const fl of fs){try{const x=await bhNen(fl);if(moi)cho.push(x);else await len(x);n++;}catch(er){toast("Ảnh lỗi: "+er.message,1);}}
+    veAnh();if(!im){if(!moi&&n)toast("Đã lưu "+n+" ảnh.");else if(moi)toast("Ảnh sẽ lưu khi bấm Lưu phiếu.");}return n;};
+  $("#bhAnh").onchange=e=>themAnh([...(e.target.files||[])]);
+  $("#bhQuetN").onclick=()=>$("#bhQuetF").click();
+  $("#bhQuetF").onchange=async e=>{const fl=(e.target.files||[])[0];e.target.value="";if(!fl)return;
+    const nut=$("#bhQuetN"),tt=$("#bhQuetTT"),bao=t=>{tt.className="bh-quet-tt";tt.textContent=t;};nut.disabled=true;bao("Đang mở ảnh…");
+    try{if(!window.bhQuet)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/quan-tri/quet.js?v=1";sc.onload=ok;sc.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(sc);});
+      const r=await window.bhQuet(fl,bao);const dien=[];
+      if(r.imei.length){const v=r.imei.slice(0,2).join(" / ");p.imei=v;g("imei").value=v;g("imei").classList.add("quet");dien.push("IMEI "+v);}
+      if(r.sn.length){p.sn=r.sn[0];g("sn").value=r.sn[0];g("sn").classList.add("quet");dien.push("SN "+r.sn[0]);}
+      if(dien.length){tt.className="bh-quet-tt ok";tt.textContent="Đã điền "+dien.join(", ")+" (đọc từ "+r.cach+"). Anh dò lại vài số cuối với máy rồi bấm Lưu phiếu.";}
+      else{tt.className="bh-quet-tt loi";tt.textContent="Chưa đọc được IMEI hay SN. Chụp gần hơn, đủ sáng, không loá, giữ máy thẳng; hoặc chụp màn Cài đặt › Cài đặt chung › Giới thiệu. Không được thì nhập tay.";}
+      xem();
+    }catch(er){tt.className="bh-quet-tt loi";tt.textContent="Lỗi khi đọc ảnh: "+er.message+". Anh nhập tay giúp.";}
+    finally{nut.disabled=false;}
+    const n=await themAnh([fl],1);if(n&&!moi)toast("Đã lưu ảnh vào phiếu.");};
   veAnh();
   if(!moi&&p.sdt)api({act:"bh-ds",q:p.sdt}).then(j=>{const L=j.ds.filter(r=>r.id!==p.id&&r.sdt===p.sdt);if(!L.length||!$("#bhLs"))return;
     $("#bhLs").innerHTML=`<div class="lb" style="font-size:13px;color:var(--mu);margin-bottom:6px">Các lần sửa khác của số này (${L.length})</div><div class="bh-ls">${L.map(r=>`<button type="button" data-lid="${r.id}"><b>${esc(r.may||"Máy")}</b> · ${esc(r.sua||"")}<small>${esc(bhNgDep(r.ngay)||"?")}${r.gio?" "+esc(r.gio):""} · ${esc(bhTT(r)[1])}</small></button>`).join("")}</div>`;
