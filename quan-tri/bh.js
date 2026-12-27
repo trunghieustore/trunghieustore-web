@@ -108,12 +108,12 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const f=(k,lb,o={})=>`<label><span>${lb}</span><input data-f="${k}" value="${esc(p[k]||"")}"${o.t?` type="${o.t}"`:""}${o.im?` inputmode="${o.im}"`:""}${o.ph?` placeholder="${esc(o.ph)}"`:""}${o.l?` list="${o.l}"`:""} autocomplete="off"></label>`;
   m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhLui">‹ Danh sách bảo hành</button><h2 style="margin:6px 0 12px">${moi?"Nhập phiếu bảo hành":"Sửa phiếu bảo hành"}</h2>
   <div class="bh-f" id="bhF">
-   <div><label><span>SĐT hoặc IMEI (chỉ cần 1 trong 2)</span><input data-f="ma" value="${esc(p.sdt||String(p.imei||"").split(/\s*\/\s*/)[0]||"")}" inputmode="numeric" placeholder="0372 659 937 hoặc 15 số IMEI" autocomplete="off"></label><small class="bh-quet-tt" id="bhMaTT"></small></div>
-   ${f("ten","Tên khách (khách không thấy)",{ph:"Không bắt buộc"})}
-   ${f("may","Máy",{ph:"VD: iPhone 13 Pro Max",l:"bhMayL"})}<datalist id="bhMayL">${bhMayDs().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
-   <div>${f("sn","Số SN",{ph:"Không bắt buộc"})}
+   <div><label><span>SĐT hoặc IMEI (chỉ cần 1 trong 2)</span><input data-f="ma" value="${esc(p.sdt||String(p.imei||"").split(/\s*\/\s*/)[0]||"")}" inputmode="numeric" placeholder="0372 659 937 hoặc 15 số IMEI" autocomplete="off"></label><small class="bh-quet-tt" id="bhMaTT"></small>
     <button type="button" class="bh-quet" id="bhQuetN">📷 Chụp IMEI, SN để tự điền</button><input type="file" accept="image/*" id="bhQuetF" hidden>
     <small class="bh-quet-tt" id="bhQuetTT">Chụp mã vạch trên hộp máy, hoặc màn Cài đặt › Cài đặt chung › Giới thiệu. Ảnh được lưu vào phiếu.</small></div>
+   ${f("ten","Tên khách (khách không thấy)",{ph:"Không bắt buộc"})}
+   ${f("may","Máy",{ph:"VD: iPhone 13 Pro Max",l:"bhMayL"})}<datalist id="bhMayL">${bhMayDs().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+   ${f("sn","Số SN",{ph:"Không bắt buộc"})}
    <div><label><span>Sửa gì</span><textarea data-f="sua" placeholder="VD: Thay pin nguyên quả, thay màn OLED">${esc(p.sua||"")}</textarea></label>
     <div class="bh-chip" id="bhSuaC">${BH_SUA.map(([t,h])=>`<button type="button" data-s="${esc(t)}" aria-pressed="${bhCo(p.sua,t)}">${esc(t)}${h?` <small style="opacity:.7">${esc(h.replace(" tháng","th"))}</small>`:""}</button>`).join("")}</div>
     <small class="bh-quet-tt">Bấm để chọn, bấm lần nữa để bỏ. Thời hạn bảo hành tự lấy theo món lâu nhất, vẫn sửa tay được.</small></div>
