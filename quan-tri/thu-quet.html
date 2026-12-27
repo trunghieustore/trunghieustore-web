@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>thử quét</title>
+<input type="file" id="f" accept="image/*"><pre id="o">chờ</pre>
+<script src="/quan-tri/quet.js?v=1"></script>
+<script>document.getElementById("f").onchange=async e=>{const o=document.getElementById("o");const t0=Date.now();try{const r=await bhQuet(e.target.files[0],m=>o.textContent=m);o.textContent="KQ "+JSON.stringify(r)+" "+(Date.now()-t0)+"ms"}catch(er){o.textContent="LỖI "+er.message}}</script>
