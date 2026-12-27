@@ -779,17 +779,17 @@ luot();
   const a=hop(cu),tr=Math.min(a.x,r.x),ph=Math.max(a.x+a.w,r.x+r.w),xa=Math.abs(r.x-a.x)>a.w*1.5;
   anim?.cancel();dat(r);cu=b;
   anim=g.animate([
-   {left:a.x+"px",width:a.w+"px",top:a.y+"px",height:a.h+"px",borderRadius:"18px"},
-   {left:(r.x>a.x?a.x:tr)+"px",width:(ph-tr)*(xa?.72:1)+(r.x>a.x?0:0)+"px",top:a.y+5+"px",height:a.h-10+"px",borderRadius:"30px",offset:.42},
-   {left:r.x-3+"px",width:r.w+6+"px",top:r.y-1+"px",height:r.h+2+"px",borderRadius:"20px",offset:.78},
-   {left:r.x+"px",width:r.w+"px",top:r.y+"px",height:r.h+"px",borderRadius:"18px"}
+   {left:a.x+"px",width:a.w+"px",top:a.y+"px",height:a.h+"px",borderRadius:"999px"},
+   {left:(r.x>a.x?a.x:tr)+"px",width:(ph-tr)*(xa?.72:1)+(r.x>a.x?0:0)+"px",top:a.y+5+"px",height:a.h-10+"px",borderRadius:"999px",offset:.42},
+   {left:r.x-3+"px",width:r.w+6+"px",top:r.y-1+"px",height:r.h+2+"px",borderRadius:"999px",offset:.78},
+   {left:r.x+"px",width:r.w+"px",top:r.y+"px",height:r.h+"px",borderRadius:"999px"}
   ],{duration:520,easing:"cubic-bezier(.3,.7,.2,1)"});
   /* giữa đường: đầu kia kéo theo về phía ô mới */
   if(r.x<a.x)anim.effect.setKeyframes?.([
-   {left:a.x+"px",width:a.w+"px",top:a.y+"px",height:a.h+"px",borderRadius:"18px"},
-   {left:(xa?r.x+(a.x-r.x)*.28:r.x)+"px",width:(a.x+a.w-(xa?r.x+(a.x-r.x)*.28:r.x))+"px",top:a.y+5+"px",height:a.h-10+"px",borderRadius:"30px",offset:.42},
-   {left:r.x-3+"px",width:r.w+6+"px",top:r.y-1+"px",height:r.h+2+"px",borderRadius:"20px",offset:.78},
-   {left:r.x+"px",width:r.w+"px",top:r.y+"px",height:r.h+"px",borderRadius:"18px"}])};
+   {left:a.x+"px",width:a.w+"px",top:a.y+"px",height:a.h+"px",borderRadius:"999px"},
+   {left:(xa?r.x+(a.x-r.x)*.28:r.x)+"px",width:(a.x+a.w-(xa?r.x+(a.x-r.x)*.28:r.x))+"px",top:a.y+5+"px",height:a.h-10+"px",borderRadius:"999px",offset:.42},
+   {left:r.x-3+"px",width:r.w+6+"px",top:r.y-1+"px",height:r.h+2+"px",borderRadius:"999px",offset:.78},
+   {left:r.x+"px",width:r.w+"px",top:r.y+"px",height:r.h+"px",borderRadius:"999px"}])};
  const mo=new MutationObserver(()=>{if(nav.querySelector(".tb.on")!==cu)ve(true)});nav.querySelectorAll(".tb").forEach(b=>mo.observe(b,{attributes:true,attributeFilter:["class"]}));
  addEventListener("resize",()=>ve(false));ve(false);setTimeout(()=>ve(false),400);
 })();

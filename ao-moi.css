@@ -792,3 +792,36 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
  .thanh.co-giot .tb.on .ti{background:none;box-shadow:none}
  .thanh.co-giot .tb.on::before{display:none}
 }
+/* ===== Kính lỏng kiểu iPhone: viên thuốc bo tròn, viền sáng, nền khúc xạ ===== */
+:root{--vien-kinh:inset 0 0 0 1px rgba(255,255,255,.72),inset 0 1.5px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.4);--bong-noi:0 18px 40px -20px rgba(11,37,69,.5),0 2px 6px rgba(11,37,69,.06)}
+@media(max-width:760px){
+ /* thanh dưới nổi lên thành viên kính, cách mép, bo tròn hẳn */
+ .fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:32px;padding:6px 4px;border:0}
+ html.an-dau:not(.co-o) .fabs.thanh:not(.co-lh),html.tm2-an .fabs.thanh:not(.co-lh){translate:0 calc(100% + 30px + env(safe-area-inset-bottom,0px))}
+ .thanh .tb-giot{border-radius:999px;
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.98),rgba(255,255,255,.4) 58%,transparent 80%),linear-gradient(180deg,color-mix(in srgb,var(--tc,#ff7a1a) 10%,rgba(255,255,255,.55)),color-mix(in srgb,var(--tc,#ff7a1a) 26%,rgba(255,255,255,.35)));
+  -webkit-backdrop-filter:blur(6px) saturate(230%) brightness(1.1);backdrop-filter:blur(6px) saturate(230%) brightness(1.1);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),inset 0 2px 1px rgba(255,255,255,1),inset 2px 0 3px rgba(255,255,255,.7),inset -2px 0 3px rgba(255,255,255,.45),inset 0 -4px 8px color-mix(in srgb,var(--tc,#ff7a1a) 30%,transparent),0 8px 18px -8px color-mix(in srgb,var(--tc,#ff7a1a) 70%,transparent)}
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+ @media(max-width:760px){
+  .fabs.thanh{background:radial-gradient(90% 160% at 12% -60%,rgba(255,255,255,.85),transparent 50%),linear-gradient(180deg,rgba(255,255,255,.6),rgba(240,246,255,.42));
+   -webkit-backdrop-filter:blur(20px) saturate(210%) brightness(1.06);backdrop-filter:blur(20px) saturate(210%) brightness(1.06);
+   border:0;box-shadow:var(--vien-kinh),inset 0 -12px 22px -16px rgba(11,37,69,.28),var(--bong-noi)}}
+ .mc{border-radius:30px 0 0 30px;background:radial-gradient(90% 40% at 0 0,rgba(255,255,255,.95),transparent 60%),linear-gradient(165deg,rgba(255,255,255,.78),rgba(236,244,255,.66));-webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%);border:0;box-shadow:var(--vien-kinh),-24px 0 50px -24px rgba(11,37,69,.5)}
+ .gs-res{border-radius:26px!important;background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(246,250,255,.72));-webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);box-shadow:var(--vien-kinh),var(--bong-noi)}
+ .tm2-loai button,.tm2-tim{-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%)}
+}
+/* ô, thẻ, nút: bo tròn kiểu viên thuốc, viền sáng như kính */
+.tm2-loai button{border-radius:22px}
+.tm2-tim{border-radius:999px;padding:0 20px}
+.tm2-hang button{border-radius:20px}
+.tm2-may{border-radius:26px}
+.tm2-noibat{border-radius:26px}
+#mnDv .dm-o{border-radius:22px}
+.mc-lien a{border-radius:22px}
+.mc-ds button{border-radius:18px}
+.nm-nut button,.nm-ban{border-radius:999px}
+.tm2-may,#mnDv .dm-o,.mc-lien a,.tm2-loai button,.tm2-hang button,.tm2-tim{box-shadow:var(--vien-kinh),var(--bong-mem)}
+.tm2-loai button[aria-selected="true"]{border-color:transparent;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -6px 14px -8px rgba(0,0,0,.25),0 12px 24px -12px var(--accent)}
+.tm2-hang button[aria-pressed="true"]{box-shadow:var(--vien-kinh),0 0 0 2px var(--accent),var(--bong-mem)}
