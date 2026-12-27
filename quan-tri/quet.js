@@ -47,6 +47,8 @@
           const x=w.find(v=>/^(35|01|86|99)/.test(v))||w[0];if(x)ds.push(x);}}
       if(/serial|s[eéè]\s*-?\s*ri|\bs\/?n\b|s[oố]\s*serial/i.test(l)){const m=l.toUpperCase().match(/\b[A-Z0-9]{10,12}\b/g);if(m)ds.push(...m);}}
     let r=loc(ds);
+    const mm=t.match(/i\s?Phone\s*(1[0-9]e?|[6-9]|X[RS]?|SE)\b(\s*(Pro\s*Max|Pro|Plus|Max|mini)\b)?/i);   // tên kiểu máy trên màn Giới thiệu
+    if(mm)r.may=("iPhone "+mm[1].toUpperCase().replace(/(\d)E$/,"$1e")+(mm[3]?" "+mm[3].replace(/\s+/g," ").replace(/^max$/i,"Max").replace(/^pro/i,"Pro").replace(/plus/i,"Plus"):"")).trim();
     if(!r.sn.length){const m=t.toUpperCase().match(/\b(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{10}(?:[A-Z0-9]{2})?\b/g)||[];r.sn=[...new Set(m)].filter(x=>!r.imei.includes(x)).slice(0,1);}
     return r;}
   window.bhDocChu=docChu;

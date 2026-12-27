@@ -157,16 +157,21 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   $("#bhQuetN").onclick=()=>$("#bhQuetF").click();
   $("#bhQuetF").onchange=async e=>{const fl=(e.target.files||[])[0];e.target.value="";if(!fl)return;
     const nut=$("#bhQuetN"),tt=$("#bhQuetTT"),bao=t=>{tt.className="bh-quet-tt";tt.textContent=t;};nut.disabled=true;bao("Đang mở ảnh…");
-    try{if(!window.bhQuet)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/quan-tri/quet.js?v=1";sc.onload=ok;sc.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(sc);});
+    try{if(!window.bhQuet)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/quan-tri/quet.js?v=2";sc.onload=ok;sc.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(sc);});
       const r=await window.bhQuet(fl,bao);const dien=[];
       if(r.imei.length){const v=r.imei.slice(0,2).join(" / ");p.imei=v;g("imei").value=v;g("imei").classList.add("quet");dien.push("IMEI "+v);}
       if(r.sn.length){p.sn=r.sn[0];g("sn").value=r.sn[0];g("sn").classList.add("quet");dien.push("SN "+r.sn[0]);}
-      if(dien.length){tt.className="bh-quet-tt ok";tt.textContent="Đã điền "+dien.join(", ")+" (đọc từ "+r.cach+"). Anh dò lại vài số cuối với máy rồi bấm Lưu phiếu.";}
+      if(r.may&&!String(p.may||"").trim()){p.may=r.may;g("may").value=r.may;g("may").classList.add("quet");dien.push(r.may);}
+      if(dien.length){const du=/^0\d{9,10}$/.test(bhSo(p.sdt));tt.className="bh-quet-tt ok";
+        tt.textContent="Đã điền "+dien.join(", ")+(du?". Đang tự lưu phiếu…":". Nhập số điện thoại khách là lưu được.");
+        xem();nut.disabled=false;await themAnh([fl],1);
+        if(du&&(String(p.may||"").trim()||String(p.sua||"").trim()))$("#bhLuu").click();
+        return;}
       else{tt.className="bh-quet-tt loi";tt.textContent="Chưa đọc được IMEI hay SN. Chụp gần hơn, đủ sáng, không loá, giữ máy thẳng; hoặc chụp màn Cài đặt › Cài đặt chung › Giới thiệu. Không được thì nhập tay.";}
       xem();
     }catch(er){tt.className="bh-quet-tt loi";tt.textContent="Lỗi khi đọc ảnh: "+er.message+". Anh nhập tay giúp.";}
     finally{nut.disabled=false;}
-    const n=await themAnh([fl],1);if(n&&!moi)toast("Đã lưu ảnh vào phiếu.");};
+    await themAnh([fl],1);};
   veAnh();
   if(!moi&&p.sdt)api({act:"bh-ds",q:p.sdt}).then(j=>{const L=j.ds.filter(r=>r.id!==p.id&&r.sdt===p.sdt);if(!L.length||!$("#bhLs"))return;
     $("#bhLs").innerHTML=`<div class="lb" style="font-size:13px;color:var(--mu);margin-bottom:6px">Các lần sửa khác của số này (${L.length})</div><div class="bh-ls">${L.map(r=>`<button type="button" data-lid="${r.id}"><b>${esc(r.may||"Máy")}</b> · ${esc(r.sua||"")}<small>${esc(bhNgDep(r.ngay)||"?")}${r.gio?" "+esc(r.gio):""} · ${esc(bhTT(r)[1])}</small></button>`).join("")}</div>`;
