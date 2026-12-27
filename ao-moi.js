@@ -803,7 +803,12 @@ luot();
  nav.addEventListener("click",()=>{hien();khoa=Date.now()+1600},true);
  addEventListener("scroll",e=>{const t=e.target===document?document.scrollingElement:e.target;if(!t||t.nodeType!==1)return;
   const y=t.scrollTop,c=yCu.has(t)?yCu.get(t):y,d=y-c;yCu.set(t,y);
-  if(y<60)return hien();if(Date.now()<khoa||Date.now()-tay>700||!d)return;
+  if(y<60)return hien();if(!d)return;
   if(Math.sign(d)!==Math.sign(don))don=0;don+=d;
-  if(don>40)H.classList.add("an-thanh");else if(don<-14)H.classList.remove("an-thanh")},{passive:true,capture:true});
+  /* vuốt lên: luôn hiện lại, kể cả lúc máy còn trôi theo đà; vuốt xuống: chỉ ẩn khi chính khách vuốt */
+  if(don<-10)return hien();
+  if(don>40&&Date.now()>=khoa&&Date.now()-tay<1500)H.classList.add("an-thanh")},{passive:true,capture:true});
+ /* chạm vào thanh dưới khi nó đang ẩn mép dưới, hoặc vừa chạm màn hình ở sát đáy: cũng hiện lại */
+ addEventListener("touchstart",e=>{const t=e.touches&&e.touches[0];if(t&&t.clientY>innerHeight-70)hien()},{passive:true});
+ addEventListener("scrollend",e=>{const t=e.target===document?document.scrollingElement:e.target;if(t&&t.nodeType===1&&t.scrollTop<60)hien()},{passive:true,capture:true});
 })();
