@@ -837,3 +837,34 @@ html.an-thanh:not(.co-o) .fabs.thanh:not(.co-lh){translate:0 calc(100% + 30px + 
 @media(max-width:760px){html.co-o .fabs.thanh{opacity:1!important;pointer-events:auto!important;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(243,247,255,.96))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  html.co-o .thanh .tb-giot{-webkit-backdrop-filter:none;backdrop-filter:none}
  .thanh .tb .ti{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}.thanh .tb.on .ti{transform:translateY(-1px) scale(1.06)}}
+/* ===== 27/12: bỏ hiệu ứng nháy, co lại khi chạm (anh thấy rối mắt); giọt nước ở thanh dưới vẫn giữ ===== */
+html,html *{-webkit-tap-highlight-color:transparent}
+:is(a,button,[role="tab"],[role="button"],label,summary,.tm2-may,.dm-o,.sv-o,.mn-o,.lh-o,.lh-nut,.brand,.model,.ser,.svc,.btn,.gs-x,.ba-gach,.tm2-luinoi,.tm-tab):active{transform:none!important;scale:none!important}
+.thanh .tb:active{background:none!important;color:inherit}
+.thanh .tb:active .ti{transform:none!important}
+.thanh .tb.on:active .ti{transform:translateY(-1px) scale(1.06)!important}
+.lh-nut:active .lh-ic,.lh-o:active .lh-ic{transform:none!important}
+.ba-gach:not(.x):active i:nth-child(2){transform:none!important}
+.bg-bang tr[data-n]:active{background:none}
+.band.bam .track>span:active{opacity:1}
+.mn-o:active:not(.chon){box-shadow:var(--bong)}
+.mc-ds button:active{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.55))}
+/* ===== Kính lỏng cho mọi ô để chọn, cùng kiểu với thanh dưới: ô thường là kính trong, ô đang chọn là viên kính ánh cam như giọt nước ===== */
+:root{--o-kinh:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.55));
+ --o-vien:inset 0 0 0 1px rgba(255,255,255,.85),inset 0 1.5px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.35),0 6px 16px -10px rgba(11,37,69,.32),0 0 0 1px rgba(11,37,69,.06);
+ --o-chon:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.96),rgba(255,255,255,.38) 58%,transparent 82%),linear-gradient(180deg,color-mix(in srgb,#ff7a1a 12%,rgba(255,255,255,.62)),color-mix(in srgb,#ff7a1a 30%,rgba(255,255,255,.42)));
+ --o-chon-vien:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 2px 1px #fff,inset 2px 0 3px rgba(255,255,255,.7),inset -2px 0 3px rgba(255,255,255,.45),inset 0 -4px 8px color-mix(in srgb,#ff7a1a 28%,transparent),0 8px 18px -8px color-mix(in srgb,#ff7a1a 65%,transparent)}
+#mnDv .dm-trai button,.tm2-chip button,.gs-chips button,.model,.ser,.tm2-loai button,.tm2-hang button,.mc-ds button{
+ background:var(--o-kinh)!important;border-color:transparent!important;box-shadow:var(--o-vien)!important;color:var(--ink);
+transition:background .35s,box-shadow .35s,color .25s}
+#mnDv .dm-trai button,.tm2-loai button,.tm2-chip button{-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%)}
+#mnDv .dm-trai button{border-radius:999px}
+#mnDv .dm-o,.brand,.svc,.tm-tab,.sv-o{background:var(--o-kinh)!important;border-color:rgba(255,255,255,.9)!important;box-shadow:var(--o-vien)!important;
+}
+:is(#mnDv .dm-trai button,.tm2-loai button,.tm-tab)[aria-selected="true"],
+:is(.tm2-chip button,.model,.ser,.tm2-hang button,.brand,.svc)[aria-pressed="true"],
+.mc-ds button.on,#mnDv .dm-o.chon{
+ background:var(--o-chon)!important;border-color:transparent!important;box-shadow:var(--o-chon-vien)!important;color:var(--ink)!important;font-weight:800;outline:0}
+:is(.brand,.svc,.tm-tab)[aria-pressed="true"] :is(.sn,.bn,b,strong),:is(.tm-tab)[aria-selected="true"] :is(b,strong){color:var(--ink)!important}
+@media(prefers-reduced-motion:reduce){#mnDv .dm-trai button,.tm2-chip button,.gs-chips button,.model,.ser{transition:none}}
+.tm2-loai button[aria-selected="true"] span{color:#8a4a12!important}
