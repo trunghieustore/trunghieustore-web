@@ -780,3 +780,15 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
 .tm2-may{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.74))}
 .tm2-hang button[aria-pressed="true"]{background:rgba(255,255,255,.95)}
 .tm2-noibat{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 30px -16px rgba(255,106,0,.55)}
+/* giọt kính lỏng dưới ô đang mở ở thanh dưới */
+.tb-giot{display:none}
+@media(max-width:760px){
+ .thanh .tb-giot{display:block;position:absolute;left:0;top:0;width:0;height:0;z-index:0;pointer-events:none;border-radius:18px;opacity:0;transition:opacity .25s;
+  background:linear-gradient(180deg,rgba(255,255,255,.82),color-mix(in srgb,var(--tc,#ff7a1a) 16%,rgba(255,255,255,.5)));
+  -webkit-backdrop-filter:blur(10px) saturate(190%);backdrop-filter:blur(10px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -2px 5px color-mix(in srgb,var(--tc,#ff7a1a) 18%,transparent),0 8px 18px -10px var(--tc,#ff7a1a),0 0 0 1px rgba(255,255,255,.7)}
+ .thanh .tb-giot.hien{opacity:1}
+ .thanh .tb{z-index:1}
+ .thanh.co-giot .tb.on .ti{background:none;box-shadow:none}
+ .thanh.co-giot .tb.on::before{display:none}
+}

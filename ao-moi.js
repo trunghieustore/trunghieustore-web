@@ -765,3 +765,31 @@ luot();
   if(d&&Math.sign(d)!==Math.sign(don))don=0;don+=d;if(don>18)dat(true);else if(don<-14)dat(false)};
  addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(up)},{passive:true})
 })();
+
+/* ===== Thanh dưới: giọt kính lỏng trượt từ ô cũ sang ô mới (kéo dãn giữa đường rồi co lại như giọt nước) ===== */
+(()=>{const nav=document.querySelector("nav.thanh");if(!nav)return;
+ const g=document.createElement("span");g.className="tb-giot";g.setAttribute("aria-hidden","true");nav.prepend(g);
+ const motion=!matchMedia("(prefers-reduced-motion: reduce)").matches;let cu=null,anim=null;
+ const hop=b=>{const w=Math.min(b.offsetWidth-4,66);return{x:b.offsetLeft+(b.offsetWidth-w)/2,y:b.offsetTop+2,w,h:b.offsetHeight-4}};
+ const dat=r=>{g.style.left=r.x+"px";g.style.top=r.y+"px";g.style.width=r.w+"px";g.style.height=r.h+"px"};
+ const ve=chay=>{const b=nav.querySelector(".tb.on");if(!b||!b.offsetWidth){g.classList.remove("hien");nav.classList.remove("co-giot");cu=null;return}
+  const r=hop(b);g.style.setProperty("--tc",getComputedStyle(b).getPropertyValue("--tc")||"#ff7a1a");
+  nav.classList.add("co-giot");
+  if(!g.classList.contains("hien")||!cu||cu===b||!chay||!motion||!g.animate){anim?.cancel();dat(r);g.classList.add("hien");cu=b;return}
+  const a=hop(cu),tr=Math.min(a.x,r.x),ph=Math.max(a.x+a.w,r.x+r.w),xa=Math.abs(r.x-a.x)>a.w*1.5;
+  anim?.cancel();dat(r);cu=b;
+  anim=g.animate([
+   {left:a.x+"px",width:a.w+"px",top:a.y+"px",height:a.h+"px",borderRadius:"18px"},
+   {left:(r.x>a.x?a.x:tr)+"px",width:(ph-tr)*(xa?.72:1)+(r.x>a.x?0:0)+"px",top:a.y+5+"px",height:a.h-10+"px",borderRadius:"30px",offset:.42},
+   {left:r.x-3+"px",width:r.w+6+"px",top:r.y-1+"px",height:r.h+2+"px",borderRadius:"20px",offset:.78},
+   {left:r.x+"px",width:r.w+"px",top:r.y+"px",height:r.h+"px",borderRadius:"18px"}
+  ],{duration:520,easing:"cubic-bezier(.3,.7,.2,1)"});
+  /* giữa đường: đầu kia kéo theo về phía ô mới */
+  if(r.x<a.x)anim.effect.setKeyframes?.([
+   {left:a.x+"px",width:a.w+"px",top:a.y+"px",height:a.h+"px",borderRadius:"18px"},
+   {left:(xa?r.x+(a.x-r.x)*.28:r.x)+"px",width:(a.x+a.w-(xa?r.x+(a.x-r.x)*.28:r.x))+"px",top:a.y+5+"px",height:a.h-10+"px",borderRadius:"30px",offset:.42},
+   {left:r.x-3+"px",width:r.w+6+"px",top:r.y-1+"px",height:r.h+2+"px",borderRadius:"20px",offset:.78},
+   {left:r.x+"px",width:r.w+"px",top:r.y+"px",height:r.h+"px",borderRadius:"18px"}])};
+ const mo=new MutationObserver(()=>{if(nav.querySelector(".tb.on")!==cu)ve(true)});nav.querySelectorAll(".tb").forEach(b=>mo.observe(b,{attributes:true,attributeFilter:["class"]}));
+ addEventListener("resize",()=>ve(false));ve(false);setTimeout(()=>ve(false),400);
+})();
