@@ -169,7 +169,7 @@ td.bad input{background:#4a1515;color:#ffc4c4}
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
-<script src="/quan-tri/bh.js?v=2"></script>
+<script src="/quan-tri/bh.js?v=3"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -550,7 +550,7 @@ const MM_CSS=`<style id="mmCss">
 .mm-f{display:grid;gap:13px}.mm-f label>span,.mm-f .lb{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}
 .mm-f select,.mm-f input:not([type=file]),.mm-f textarea{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;color:var(--tx);font-size:16px;outline:none}
 .mm-f textarea{min-height:70px;resize:vertical}.mm-f input:focus,.mm-f textarea:focus,.mm-f select:focus{border-color:var(--or)}
-.mm-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mm-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.mm-2>*,.mm-f label{min-width:0}.mm-f select,.mm-f input{max-width:100%}
 .mm-seg{display:flex;background:var(--c2);border-radius:12px;padding:3px;border:1px solid var(--line)}
 .mm-seg button{flex:1;padding:10px;border:0;border-radius:9px;background:none;color:var(--mu);font-weight:600;font-size:14.5px}.mm-seg button[aria-pressed=true]{background:var(--or);color:#1a0b00}
 .mm-mau{display:flex;gap:10px;align-items:center}.mm-mau img,.mm-mau .ph{width:46px;height:46px;object-fit:contain;border-radius:10px;background:var(--c2);flex:none}.mm-mau select{flex:1}

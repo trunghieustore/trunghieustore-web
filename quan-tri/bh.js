@@ -20,7 +20,14 @@ const BH_CSS=`<style id="bhCss">
 .bh-f input,.bh-f textarea{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;color:var(--tx);font-size:16px;outline:none;font-family:inherit}
 .bh-f textarea{min-height:64px;resize:vertical;line-height:1.45}.bh-f input:focus,.bh-f textarea:focus{border-color:#a855f7}
 .bh-f input.loi{border-color:var(--rd)}
-.bh-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bh-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bh-pg{overflow-x:clip}
+.bh-f{grid-template-columns:minmax(0,1fr)}.bh-f>*,.bh-2>*,.bh-f label{min-width:0;display:block}
+.bh-f input,.bh-f textarea{box-sizing:border-box;max-width:100%;min-width:0}
+.bh-f input[type=date],.bh-f input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-height:46px;text-align:left;line-height:1.2}
+.bh-f input::-webkit-date-and-time-value{text-align:left}
+.bh-the{box-sizing:border-box}.bh-tim input{box-sizing:border-box}
+@media(max-width:380px){.bh-anh{grid-template-columns:repeat(3,1fr)}}
 .bh-chip{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .bh-chip button{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx);font-size:13px}
 .bh-chip button[aria-pressed=true]{background:#a855f7;border-color:#a855f7;color:#fff;font-weight:700}
@@ -66,10 +73,10 @@ function bhTT(p){if(/không/i.test(p.han||""))return["khong","Không bảo hành
   return n<0?["het","Hết hạn "+bhNgDep(p.het)]:n<=7?["sap",n?"Còn "+n+" ngày":"Hết hạn hôm nay"]:["con","Còn "+(n>60?Math.round(n/30)+" tháng":n+" ngày")];}
 async function bhNap(){const j=await api({act:"bh-ds",q:bhUi.q,xoa:bhUi.loc==="xoa"});bhUi.ds=j.ds;bhUi.n=j.n;}
 function secBh(){if(!document.getElementById("bhCss"))document.head.insertAdjacentHTML("beforeend",BH_CSS);
-  $("#sub").innerHTML="";
+  $("#sub").innerHTML="";{const br=document.querySelector(".bar");if(br)br.style.display="none";}
   if(bhUi.sua)return bhForm();
   const m=$("#main");
-  m.innerHTML=`<div class="pg"><div class="bh-top"><h2>Bảo hành</h2><button class="btn" id="bhMoi" style="background:#a855f7;color:#fff">＋ Nhập phiếu</button></div>
+  m.innerHTML=`<div class="pg bh-pg"><div class="bh-top"><h2>Bảo hành</h2><button class="btn" id="bhMoi" style="background:#a855f7;color:#fff">＋ Nhập phiếu</button></div>
   <div class="bh-tim"><i>⌕</i><input id="bhQ" type="search" inputmode="search" placeholder="Tìm số điện thoại, IMEI, SN, tên máy" value="${esc(bhUi.q)}" autocomplete="off"></div>
   <div class="bh-loc" id="bhLoc">${[["con","Còn hạn"],["het","Hết hạn"],["tat","Tất cả"],["xoa","Đã xoá"]].map(([k,t])=>`<button data-l="${k}" aria-pressed="${bhUi.loc===k}">${t}</button>`).join("")}</div>
   <div id="bhDs"><div class="bh-rong">Đang tải…</div></div></div>`;
@@ -93,7 +100,7 @@ async function bhVe(nap){const el=$("#bhDs");if(!el)return;
 function bhMayDs(){try{return [...new Set((D&&D.brands||[]).flatMap(b=>b.models.map(m=>m.n)))];}catch(e){return [];}}
 function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const f=(k,lb,o={})=>`<label><span>${lb}</span><input data-f="${k}" value="${esc(p[k]||"")}"${o.t?` type="${o.t}"`:""}${o.im?` inputmode="${o.im}"`:""}${o.ph?` placeholder="${esc(o.ph)}"`:""}${o.l?` list="${o.l}"`:""} autocomplete="off"></label>`;
-  m.innerHTML=`<div class="pg"><button class="bh-lui" id="bhLui">‹ Danh sách bảo hành</button><h2 style="margin:6px 0 12px">${moi?"Nhập phiếu bảo hành":"Sửa phiếu bảo hành"}</h2>
+  m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhLui">‹ Danh sách bảo hành</button><h2 style="margin:6px 0 12px">${moi?"Nhập phiếu bảo hành":"Sửa phiếu bảo hành"}</h2>
   <div class="bh-f" id="bhF">
    ${f("sdt","Số điện thoại khách (bắt buộc)",{t:"tel",im:"numeric",ph:"VD: 0372 659 937"})}
    ${f("ten","Tên khách (khách không thấy)",{ph:"Không bắt buộc"})}
