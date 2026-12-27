@@ -108,10 +108,10 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const f=(k,lb,o={})=>`<label><span>${lb}</span><input data-f="${k}" value="${esc(p[k]||"")}"${o.t?` type="${o.t}"`:""}${o.im?` inputmode="${o.im}"`:""}${o.ph?` placeholder="${esc(o.ph)}"`:""}${o.l?` list="${o.l}"`:""} autocomplete="off"></label>`;
   m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhLui">‹ Danh sách bảo hành</button><h2 style="margin:6px 0 12px">${moi?"Nhập phiếu bảo hành":"Sửa phiếu bảo hành"}</h2>
   <div class="bh-f" id="bhF">
-   ${f("sdt","Số điện thoại khách (có SĐT hoặc IMEI là lưu được)",{t:"tel",im:"numeric",ph:"VD: 0372 659 937"})}
+   <div><label><span>SĐT hoặc IMEI (chỉ cần 1 trong 2)</span><input data-f="ma" value="${esc(p.sdt||String(p.imei||"").split(/\s*\/\s*/)[0]||"")}" inputmode="numeric" placeholder="0372 659 937 hoặc 15 số IMEI" autocomplete="off"></label><small class="bh-quet-tt" id="bhMaTT"></small></div>
    ${f("ten","Tên khách (khách không thấy)",{ph:"Không bắt buộc"})}
    ${f("may","Máy",{ph:"VD: iPhone 13 Pro Max",l:"bhMayL"})}<datalist id="bhMayL">${bhMayDs().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
-   <div><div class="bh-2">${f("imei","IMEI",{im:"numeric",ph:"15 số"})}${f("sn","Số SN",{ph:"Số serial"})}</div>
+   <div>${f("sn","Số SN",{ph:"Không bắt buộc"})}
     <button type="button" class="bh-quet" id="bhQuetN">📷 Chụp IMEI, SN để tự điền</button><input type="file" accept="image/*" id="bhQuetF" hidden>
     <small class="bh-quet-tt" id="bhQuetTT">Chụp mã vạch trên hộp máy, hoặc màn Cài đặt › Cài đặt chung › Giới thiệu. Ảnh được lưu vào phiếu.</small></div>
    <div><label><span>Sửa gì</span><textarea data-f="sua" placeholder="VD: Thay pin nguyên quả, thay màn OLED">${esc(p.sua||"")}</textarea></label>
@@ -134,9 +134,19 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const xem=()=>{const s=bhSo(p.sdt);$("#bhXem").innerHTML=`Khách tra số <b>${s.length>=10?esc(s.slice(0,3)+"****"+s.slice(-3)):"…"}</b> sẽ thấy: <b>${esc(p.may||"máy")}</b>${p.sua?", "+esc(p.sua):""}${p.het?`, bảo hành đến <b>${esc(bhNgDep(p.het))}</b>`:/không/i.test(p.han||"")?", không bảo hành":""}${p.imei?", IMEI …"+esc(String(p.imei).replace(/\s/g,"").slice(-4)):""}${p.sn?", SN …"+esc(String(p.sn).slice(-4).toUpperCase()):""}. Tên khách và ghi chú riêng không hiện.`;};
   const datHan=h=>{p.han=h;g("han").value=h;F.querySelectorAll("#bhHanC button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.h===h));
     if(/không/i.test(h)){p.het="";g("het").value="";}else{const t=bhHet(p.ngay,h);if(t){p.het=t;g("het").value=t;}}xem();};
+  const laImei=d=>/^[1-9]\d{14}$/.test(d)&&(!window.bhLuhn||window.bhLuhn(d));
+  let maLa=p.sdt?"sdt":p.imei?"imei":"";
+  const maTT=()=>{const t=$("#bhMaTT");if(!t)return;const d=String(g("ma").value).replace(/\D/g,"");
+    t.className="bh-quet-tt";t.textContent=!d?"Gõ số điện thoại khách, hoặc bấm Chụp IMEI bên dưới.":maLa==="sdt"&&/^0\d{9,10}$/.test(d)?"✓ Số điện thoại"+(p.imei?" · kèm IMEI "+p.imei:""):maLa==="imei"&&d.length===15?"✓ IMEI"+(p.sdt?" · kèm SĐT "+p.sdt:""):"Số điện thoại 10 số, IMEI 15 số.";
+    if(/^✓/.test(t.textContent))t.className="bh-quet-tt ok";};
+  const datMa=v=>{const d=String(v).replace(/\D/g,"");
+    if(/^0\d{9,10}$/.test(d)||(d.startsWith("0")&&d.length<=11)){if(maLa==="imei")p.imei="";maLa="sdt";p.sdt=d;}
+    else if(d.length>=12&&!d.startsWith("0")){if(maLa==="sdt")p.sdt="";maLa="imei";p.imei=d;}
+    else if(!d){if(maLa==="sdt")p.sdt="";if(maLa==="imei")p.imei="";maLa="";}
+    maTT();};
   const dongSua=()=>F.querySelectorAll("#bhSuaC button").forEach(b=>b.setAttribute("aria-pressed",bhCo(p.sua,b.dataset.s)));
   F.oninput=e=>{const i=e.target.closest("[data-f]");if(!i)return;const k=i.dataset.f;p[k]=i.value;
-    if(k==="sdt"||k==="imei"){g("sdt").classList.remove("loi");g("imei").classList.remove("loi");}
+    if(k==="ma"){i.classList.remove("loi");datMa(i.value);}
     if(k==="sua")dongSua();
     if(k==="han"){hanTay=true;datHan(i.value.trim());}
     if(k==="ngay"&&p.han){const t=bhHet(p.ngay,p.han);if(t){p.het=t;g("het").value=t;}}
@@ -169,7 +179,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
     const nut=$("#bhQuetN"),tt=$("#bhQuetTT"),bao=t=>{tt.className="bh-quet-tt";tt.textContent=t;};nut.disabled=true;bao("Đang mở ảnh…");
     try{if(!window.bhQuet)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/quan-tri/quet.js?v=2";sc.onload=ok;sc.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(sc);});
       const r=await window.bhQuet(fl,bao);const dien=[];
-      if(r.imei.length){const v=r.imei.slice(0,2).join(" / ");p.imei=v;g("imei").value=v;g("imei").classList.add("quet");dien.push("IMEI "+v);}
+      if(r.imei.length){const v=r.imei.slice(0,2).join(" / ");p.imei=v;if(maLa!=="sdt"){g("ma").value=r.imei[0];maLa="imei";g("ma").classList.add("quet");}maTT();dien.push("IMEI "+v);}
       if(r.sn.length){p.sn=r.sn[0];g("sn").value=r.sn[0];g("sn").classList.add("quet");dien.push("SN "+r.sn[0]);}
       if(r.may&&!String(p.may||"").trim()){p.may=r.may;g("may").value=r.may;g("may").classList.add("quet");dien.push(r.may);}
       if(dien.length){const du=String(p.may||"").trim()||String(p.sua||"").trim();tt.className="bh-quet-tt ok";
@@ -191,8 +201,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   if(!moi)$("#bhXoa").onclick=async()=>{if(!confirm("Xoá phiếu bảo hành này? Khôi phục được ở mục Đã xoá."))return;
     try{await api({act:"bh-xoa",id:p.id});toast("Đã xoá phiếu.");bhUi.sua=null;bhUi.cho=[];bhUi.ds=null;secBh();}catch(e){toast("Chưa xoá được: "+e.message,1);}};
   $("#bhLuu").onclick=async()=>{const s=bhSo(p.sdt),coImei=/\d{15}/.test(String(p.imei||"").replace(/\s/g,""));
-    if(s&&!/^0\d{9,10}$/.test(s)){g("sdt").classList.add("loi");g("sdt").focus();return toast("Số điện thoại cần 10 số, bắt đầu bằng 0.",1);}
-    if(!s&&!coImei){g("sdt").classList.add("loi");g("imei").classList.add("loi");g("sdt").focus();return toast("Cần số điện thoại hoặc IMEI (1 trong 2).",1);}
+    if((s&&!/^0\d{9,10}$/.test(s))||(!s&&!coImei)){g("ma").classList.add("loi");g("ma").focus();return toast("Nhập số điện thoại 10 số hoặc IMEI 15 số.",1);}
     if(!String(p.may||"").trim()&&!String(p.sua||"").trim())return toast("Nhập tên máy hoặc sửa gì.",1);
     const b=$("#bhLuu");b.disabled=true;b.textContent="Đang lưu…";
     try{const j=await api({act:"bh-luu",p:Object.assign({},p,{sdt:s})});if(p.che)localStorage.setItem("bhChe",p.che);
@@ -201,4 +210,4 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
       toast(moi?"Đã lưu phiếu bảo hành"+(s?" số "+bhSoDep(s):"")+".":"Đã lưu thay đổi.");
       bhUi.sua=null;bhUi.cho=[];bhUi.q="";bhUi.loc=j.p.het&&j.p.het>=bhHom()?"con":"tat";bhUi.ds=null;secBh();}
     catch(e){b.disabled=false;b.textContent="Lưu phiếu";toast("Chưa lưu được: "+e.message,1);}};
-  xem();if(moi)setTimeout(()=>g("sdt").focus(),50);}
+  xem();maTT();if(moi)setTimeout(()=>g("ma").focus(),50);}
