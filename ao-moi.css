@@ -948,3 +948,5 @@ html.co-trang body>#trangDv{visibility:visible}
 .dv2-goi{--c:#13a150;background:linear-gradient(180deg,#2cc06a,#13a150)}
 .dv2-zl{--c:#0a68ff;background:linear-gradient(180deg,#3d8bff,#0a68ff)}
 .truot>:is(.dv2-seg>button,.dv2-hang>button,.dv2-dong>button,.dv2-may>button){position:relative;z-index:1}
+#trangDv{padding:0;margin:0}
+html.co-dv .tm2-luinoi{display:none!important}

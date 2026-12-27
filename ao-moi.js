@@ -936,20 +936,20 @@ luot();
   if(D.dv2==="ve"){if(S.day&&history.state?.dv===1)return history.back();S.i=null;S.day=0;history.replaceState({trang:"dv",dv:0},"","#dich-vu");ve();pg.scrollTop=0;return}
   if(D.dv2==="doimay"){S.doi=1;ve();return}
   if(D.dv2s!=null){S.g=+D.dv2s;ve();return}
-  if(D.dv2o!=null){S.i=S.g;S.j=+D.dv2o;S.doi=0;const d=DV[S.i][1][S.j];if(/face ?id/i.test(d[0])&&S.b&&!/^(iphone|ipad)$/.test(S.b)){S.b=null;S.mi=null}day();ve();pg.scrollTop=0;return}
+  if(D.dv2o!=null){S.i=S.g;S.j=+D.dv2o;S.doi=0;const d=DV[S.i][1][S.j];if(/face ?id/i.test(d[0])&&S.b&&!/^(iphone|ipad)$/.test(S.b)){S.b="iphone";S.ser=dsSer("iphone")[0]||null;S.mi=null}day();ve();pg.scrollTop=0;return}
   if(D.dv2b!=null){if(S.b!==D.dv2b){S.b=D.dv2b;S.ser=dsSer(S.b)[0]||null;S.mi=S.ser?null:-1;if(S.mi===-1)S.doi=0}ve();return}
   if(D.dv2r!=null){S.ser=D.dv2r;S.mi=null;ve();return}
   if(D.dv2m!=null){S.mi=+D.dv2m;S.doi=0;ve();pg.scrollTop=0;return}});
  const mo=(i,j,hang)=>{const moi=pg.hidden;
   if(hang&&BR[hang]){S.b=hang;S.ser=dsSer(hang)[0]||null;S.mi=S.ser?null:-1}
   else if(moi&&!S.b&&typeof st!=="undefined"&&st.chon&&BR[st.b]){S.b=st.b;S.ser=st.ser;S.mi=st.mi}
-  window.__dongTrang?.(1);const mn=$q("#mnDv");if(mn?.open)mn.close();
+  if(!S.b){S.b="iphone";S.ser=dsSer("iphone")[0]||null;S.mi=null}window.__dongTrang?.(1);const mn=$q("#mnDv");if(mn?.open)mn.close();
   if(i!=null&&j!=null&&DV[i]?.[1]?.[j]){S.g=i;S.i=i;S.j=j;S.doi=0}else{S.i=null}
-  pg.hidden=false;ve();pg.scrollTop=0;H.classList.add("co-o","co-trang");
+  pg.hidden=false;ve();pg.scrollTop=0;H.classList.add("co-o","co-trang","co-dv");
   const s0={trang:"dv",dv:S.i!=null?1:0};S.day=0;
   if(/^#(dich-vu|mua-may)$/.test(location.hash))history.replaceState(s0,"","#dich-vu");else{history.pushState(s0,"","#dich-vu");S.push=1}
   window.__datTab?.()};
- const dong=lui=>{if(pg.hidden)return;pg.hidden=true;S.i=null;S.doi=0;
+ const dong=lui=>{if(pg.hidden)return;pg.hidden=true;S.i=null;S.doi=0;H.classList.remove("co-dv");
   if($q("#trangMua")?.hidden!==false)H.classList.remove("co-trang");if(!$q("dialog[open]"))H.classList.remove("co-o");
   if(location.hash==="#dich-vu"){if(!lui&&S.push&&!S.day){S.push=0;history.back()}else{history.replaceState(null,"",location.pathname+location.search);S.push=0}}
   S.day=0;window.__datTab?.()};
