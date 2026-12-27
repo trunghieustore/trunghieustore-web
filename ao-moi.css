@@ -876,3 +876,14 @@ transition:background .35s,box-shadow .35s,color .25s}
 /* các nhóm còn lại cũng theo kính lỏng để viên kính khớp khi dừng */
 .type,.bg-chon>button,#tmC>button,#tmZ>button{background:var(--o-kinh)!important;border-color:transparent!important;box-shadow:var(--o-vien)!important}
 :is(.type,.bg-chon>button,#tmC>button,#tmZ>button)[aria-pressed="true"]{background:var(--o-chon)!important;border-color:transparent!important;box-shadow:var(--o-chon-vien)!important;color:var(--ink)!important;outline:0}
+/* 27/12: máy cảm ứng không có chuột, nên trạng thái "rê chuột" bị dính lại sau khi chạm: tắt hết */
+@media (hover:none){
+ .brand:hover,.svc:hover,.type:hover,.btn:hover,.fab:hover,.mode-sw button:hover,.proc li:hover,.card:hover{transform:none!important}
+ .brand:hover img.bimg,.brand:hover svg,.svc:hover .ill,.type:hover .scr{transform:none!important}
+ .brand:hover .glow{opacity:0!important}
+ :is(.series,.models,.tm-cond,#brands)>:is(.ser,.model,.brand,button):hover,.model:hover,.ser:hover,.brand:hover,.svc:hover,.type:hover{border-color:transparent!important}
+ :is(.series,.models,.tm-cond,#brands)>:is(.ser,.model,.brand,button):not([aria-pressed="true"]):hover,.brand:not([aria-pressed="true"]):hover,.svc:not([aria-pressed="true"]):hover,.type:not([aria-pressed="true"]):hover{box-shadow:var(--o-vien)!important}
+ .btn-call:hover,.btn-zalo:hover{box-shadow:none}
+ .gs-chips button:hover{border-color:transparent;color:var(--ink)}
+}
+.ripple,.ring,.spark{display:none!important}

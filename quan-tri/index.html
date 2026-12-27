@@ -181,7 +181,7 @@ body{background:radial-gradient(70% 40% at 0 0,rgba(255,122,26,.16),transparent 
 .gtim button{flex:none;border:0;background:rgba(255,255,255,.1);border-radius:99px;width:30px;height:30px;color:var(--mu)}
 .gres{position:absolute;left:10px;right:10px;top:calc(100% - 2px);max-height:62dvh;overflow:auto;background:rgba(22,22,28,.94);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:6px;box-shadow:0 24px 50px -16px rgba(0,0,0,.9);z-index:9}
 .gres button,.nha-ds .hang,.them-o>button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:16px;padding:10px 10px;color:var(--tx)}
-.gres button:active,.nha-ds .hang:active,.them-o>button:active{background:rgba(255,255,255,.07)}
+
 .gres button>span:nth-child(2),.nha-ds .tn,.them-o>button>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .gres small,.nha-ds small,.them-o small{color:var(--mu);font-size:12.5px}
 .gres i,.nha-ds i,.them-o i{font-style:normal;color:var(--mu);font-size:20px}
@@ -198,7 +198,7 @@ body.co-luu .bar{display:flex}
 .tabs{flex:none;position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:6px 8px calc(6px + env(safe-area-inset-bottom,0px));padding:5px 3px;border-radius:30px;background:radial-gradient(90% 160% at 12% -60%,rgba(255,255,255,.16),transparent 50%),rgba(30,30,36,.72);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.18),0 16px 34px -18px #000}
 .tabs button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:6px 0 4px;color:var(--mu);font-size:10.5px;font-weight:700;white-space:nowrap;transition:color .25s}
 .tabs button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
-.tabs button:active svg{transform:scale(.86)}
+
 .tabs button[aria-pressed=true]{color:var(--or)}
 .tabs button b{position:absolute;top:2px;right:18%;min-width:16px;height:16px;border-radius:99px;background:var(--or);color:#000;font-size:10px;line-height:16px}
 .tgiot{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;pointer-events:none;background:radial-gradient(120% 90% at 30% 0,rgba(255,255,255,.3),rgba(255,255,255,.06) 60%),rgba(255,122,26,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -4px 8px rgba(255,122,26,.25),0 6px 16px -8px rgba(255,122,26,.7)}
@@ -232,7 +232,7 @@ body.co-luu .bar{display:flex}
 .nha-h{margin:6px 2px -4px;font-size:15px;color:var(--mu);font-weight:700}
 .nha-nut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nha-nut button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:13px 13px;color:var(--tx);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
-.nha-nut button:active,.nha-so .o:active{transform:scale(.95)}
+
 .nha-nut .ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 16px -8px var(--c);margin-bottom:5px}
 .nha-nut b{font-size:14.5px}.nha-nut small{color:var(--mu);font-size:12px}
 .nha-ds .hang{padding:10px 6px}
@@ -266,6 +266,8 @@ body.co-luu .bar{display:flex}
 .nv-thu{align-self:flex-start;border:1px solid rgba(255,93,93,.45);background:rgba(255,93,93,.1);color:#ff9b9b;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px}
 .nv-dathu{margin:0;color:#3ecf8e;font-size:12.5px}
 .them-o .lo{margin-top:6px;border-top:1px solid rgba(255,255,255,.07)!important;border-radius:0 0 16px 16px}
+
+html,html *{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>

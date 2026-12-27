@@ -770,7 +770,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp"><link rel="preload" as="image" href="mo-man.webp?v=2">
-<link rel="stylesheet" href="ao-moi.css?v=76">
+<link rel="stylesheet" href="ao-moi.css?v=77">
 <div id="moMan" aria-hidden="true" hidden><div class="mm-man"><i class="mm-vien"></i><div class="mm-tam"><i class="mm-nen"></i></div></div></div>
 <script>/* Màn mở giọt nước, phần chạy ở mo-man.js. Bỏ qua khi khách tắt hiệu ứng, mở link có #, bấm nút lùi về, hoặc trang nằm trong khung xem thử của /quan-tri. mo-man.js không tải được thì 8 giây sau tự gỡ, không bao giờ che mất trang */
 (function(){var m=document.getElementById("moMan"),d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
@@ -2045,19 +2045,7 @@ $("callsheet").addEventListener("click",e=>{if(e.target.id==="callsheet")$("call
 $("csCopy").addEventListener("click",e=>copyText(e.currentTarget,"0372659937","Đã sao chép số","Sao chép số",$("csNum")));
 renderBrands();st.mi=0;renderFrom(0);tmRender();
 
-/* ===== Hiệu ứng bấm ===== */
-const COLORS=["#0a66ff","#4d90ff","#12a150","#ffb020","#ff5a5f","#8b5cf6"];
-document.addEventListener("pointerdown",e=>{
-  if(!motionOK)return;
-  const el=e.target.closest(".btn,.model,.ser,.svc,.brand,.type");
-  if(el){const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement("span");
-    d.className="ripple";d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;el.appendChild(d);setTimeout(()=>d.remove(),950);}
-  const ring=document.createElement("span");ring.className="ring";ring.style.left=e.clientX+"px";ring.style.top=e.clientY+"px";document.body.appendChild(ring);setTimeout(()=>ring.remove(),850);
-  const n=el?14:8;
-  for(let i=0;i<n;i++){const p=document.createElement("span"),a=Math.PI*2*i/n+Math.random()*.5,dist=40+Math.random()*50;
-    p.className="spark";p.style.left=e.clientX-4+"px";p.style.top=e.clientY-4+"px";p.style.background=COLORS[i%COLORS.length];
-    p.style.setProperty("--dx",Math.cos(a)*dist+"px");p.style.setProperty("--dy",Math.sin(a)*dist+"px");document.body.appendChild(p);setTimeout(()=>p.remove(),950);}
-},{passive:true});
+/* 27/12: anh Hiếu bỏ hiệu ứng ở điểm chạm tay (gợn sóng, vòng tròn, hạt màu) */
 
 /* ===== Lướt tới đâu hiện tới đó ===== */
 const rv=[...document.querySelectorAll("[data-r]")];
