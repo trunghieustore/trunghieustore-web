@@ -770,3 +770,6 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
 }
 @keyframes kinhVao{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes kinhLen{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* giá nảy lên khi đổi loại, dung lượng (ý tưởng "number pop-in" của Transitions.dev, tự viết) */
+@media(prefers-reduced-motion:no-preference){.tm2-gia-to b{display:inline-block;animation:giaNay .5s var(--nay) both}}
+@keyframes giaNay{from{opacity:.2;transform:translateY(6px) scale(.86)}to{opacity:1;transform:none}}
