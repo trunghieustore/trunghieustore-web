@@ -793,3 +793,16 @@ luot();
  const mo=new MutationObserver(()=>{if(nav.querySelector(".tb.on")!==cu)ve(true)});nav.querySelectorAll(".tb").forEach(b=>mo.observe(b,{attributes:true,attributeFilter:["class"]}));
  addEventListener("resize",()=>ve(false));ve(false);setTimeout(()=>ve(false),400);
 })();
+
+/* ===== Thanh dưới: chỉ ẩn khi khách tự vuốt xuống, hiện lại khi vuốt lên; bấm ô ở thanh dưới thì thanh vẫn ở đó ===== */
+(()=>{const H=document.documentElement,nav=document.querySelector("nav.thanh");if(!nav)return;
+ let tay=0,khoa=0,don=0,yCu=new WeakMap();
+ const cham=()=>{tay=Date.now()};["touchstart","touchmove","wheel","keydown"].forEach(k=>addEventListener(k,cham,{passive:true,capture:true}));
+ const hien=()=>{don=0;H.classList.remove("an-thanh")};
+ nav.addEventListener("click",()=>{hien();khoa=Date.now()+1600},true);
+ addEventListener("scroll",e=>{const t=e.target===document?document.scrollingElement:e.target;if(!t||t.nodeType!==1)return;
+  const y=t.scrollTop,c=yCu.has(t)?yCu.get(t):y,d=y-c;yCu.set(t,y);
+  if(y<60)return hien();if(Date.now()<khoa||Date.now()-tay>700||!d)return;
+  if(Math.sign(d)!==Math.sign(don))don=0;don+=d;
+  if(don>40)H.classList.add("an-thanh");else if(don<-14)H.classList.remove("an-thanh")},{passive:true,capture:true});
+})();

@@ -825,3 +825,8 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
 .tm2-may,#mnDv .dm-o,.mc-lien a,.tm2-loai button,.tm2-hang button,.tm2-tim{box-shadow:var(--vien-kinh),var(--bong-mem)}
 .tm2-loai button[aria-selected="true"]{border-color:transparent;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -6px 14px -8px rgba(0,0,0,.25),0 12px 24px -12px var(--accent)}
 .tm2-hang button[aria-pressed="true"]{box-shadow:var(--vien-kinh),0 0 0 2px var(--accent),var(--bong-mem)}
+/* thanh dưới: không ẩn theo ô tìm kiếm nữa, chỉ ẩn khi khách tự vuốt xuống, trôi xuống và mờ dần */
+.fabs.thanh{transition:translate .6s cubic-bezier(.22,.8,.3,1),opacity .5s ease}
+html.an-dau:not(.co-o) .fabs.thanh:not(.co-lh),html.tm2-an .fabs.thanh:not(.co-lh){translate:none}
+html.an-thanh:not(.co-o) .fabs.thanh:not(.co-lh){translate:0 calc(100% + 30px + env(safe-area-inset-bottom,0px));opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.fabs.thanh{transition:opacity .3s}}
