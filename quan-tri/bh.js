@@ -47,11 +47,19 @@ const BH_CSS=`<style id="bhCss">
 .bh-quet{width:100%;margin-top:8px;padding:12px;border-radius:11px;border:1.5px dashed #a855f7;background:#a855f71a;color:#e4ccff;font-weight:700;font-size:14.5px}
 .bh-quet:disabled{opacity:.6}.bh-quet-tt{display:block;margin-top:6px;font-size:12.5px;color:var(--mu);line-height:1.45}.bh-quet-tt.ok{color:var(--gr)}.bh-quet-tt.loi{color:#ffb4b4}
 .bh-f input.quet{border-color:var(--gr);box-shadow:0 0 0 2px #3ecf8e33}
+.bh-loai{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.bh-loai::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:linear-gradient(180deg,rgba(168,85,247,.55),rgba(168,85,247,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px -8px #a855f7;transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.bh-loai button{position:relative;z-index:1;border:0;background:none;color:var(--mu);font-weight:700;font-size:15px;padding:11px 6px;-webkit-tap-highlight-color:transparent}
+.bh-loai button[aria-pressed=true]{color:#fff}
+@media(prefers-reduced-motion:reduce){.bh-loai::before{transition:none}}
+.bh-tag.ban{color:#9cc4ff;background:#2f7bff22;margin-right:6px}
 .bh-ls{display:grid;gap:6px}.bh-ls button{text-align:left;background:var(--c2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--tx);font-size:13.5px}
 .bh-ls button small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
 </style>`;
 const BH_HAN=["7 ngày","1 tháng","3 tháng","6 tháng","9 tháng","12 tháng","Không bảo hành"];
-const BH_SUA=[["Thay pin","12 tháng"],["Màn OLED","9 tháng"],["Màn LCD/zin","6 tháng"],["Màn linh kiện","3 tháng"],["Ép kính","3 tháng"],["Thay camera","6 tháng"],["Sửa Face ID","3 tháng"],["Thay chân sạc","6 tháng"],["Thay kính lưng","3 tháng"],["Sửa main","3 tháng"],["Thay loa mic","3 tháng"],["Máy 99%","1 tháng"],["Máy mới",""]];
+const BH_SUA=[["Thay pin","12 tháng"],["Màn OLED","9 tháng"],["Màn LCD/zin","6 tháng"],["Màn linh kiện","3 tháng"],["Ép kính","3 tháng"],["Thay camera","6 tháng"],["Sửa Face ID","3 tháng"],["Thay chân sạc","6 tháng"],["Thay kính lưng","3 tháng"],["Sửa main","3 tháng"],["Thay loa mic","3 tháng"]];
+const BH_BAN=[["Máy mới","12 tháng"],["Máy 99%","1 tháng"],["Máy thanh lý","1 tháng"],["Phụ kiện","30 ngày"]];
+const BH_CHE_BAN="Lỗi phần cứng do nhà sản xuất thì tiệm sửa hoặc đổi miễn phí. Không bảo hành khi máy rơi vỡ, vào nước, cấn móp, hoặc tem bảo hành bị rách.";
 const bhThang=h=>{const m=String(h||"").match(/(\d+)\s*(ngày|tháng|năm)/);return m?(m[2]==="ngày"?+m[1]/30:m[2]==="năm"?+m[1]*12:+m[1]):0;};
 const bhMuc=s=>String(s||"").split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean);
 const bhCo=(s,t)=>bhMuc(s).some(x=>x.toLowerCase().startsWith(t.toLowerCase()));
@@ -99,7 +107,7 @@ async function bhVe(nap){const el=$("#bhDs");if(!el)return;
   if(!$("#bhDs"))return;
   const hom=bhHom(),L=bhUi.ds.filter(p=>bhUi.loc==="tat"||bhUi.loc==="xoa"?1:bhUi.loc==="con"?(p.het&&p.het>=hom):!(p.het&&p.het>=hom));
   el.innerHTML=L.length?`<p class="note">${bhUi.loc==="xoa"?"Bấm vào phiếu để khôi phục.":`${L.length} phiếu${bhUi.q?" khớp":""} · tổng ${bhUi.n} phiếu đang lưu. Phiếu hết hạn vẫn giữ mãi, xem ở Hết hạn hoặc Tất cả. Bấm vào phiếu để xem, sửa.`}</p>`+L.map(p=>{const[c,tt]=bhTT(p);
-    return `<button type="button" class="bh-the" data-id="${p.id}"><div class="bh-dau"><b>${esc(p.may||"Máy chưa ghi tên")}</b><span class="bh-tag ${c}">${esc(tt)}</span></div>
+    return `<button type="button" class="bh-the" data-id="${p.id}"><div class="bh-dau"><b>${p.loai==="ban"?`<span class="bh-tag ban">Bán</span>`:""}${esc(p.may||"Máy chưa ghi tên")}</b><span class="bh-tag ${c}">${esc(tt)}</span></div>
     <small>${esc(bhSoDep(p.sdt))}${p.ten?" · "+esc(p.ten):""}${p.imei?" · IMEI "+esc(p.imei):""}${p.sn?" · SN "+esc(p.sn):""}</small>
     ${p.sua?`<div class="sua">${esc(p.sua)}</div>`:""}<small>Sửa ${esc(bhNgDep(p.ngay)||"?")}${p.gio?" "+esc(p.gio):""}${p.han?" · BH "+esc(p.han):""}${p.het?" · đến "+esc(bhNgDep(p.het)):""}${bhAnhDs(p).length?" · 📷 "+bhAnhDs(p).length:""}${p.ai_tao&&p.ai_tao!=="Chủ tiệm"?" · "+esc(p.ai_tao)+" nhập":""}</small></button>`;}).join("")
    :`<div class="bh-rong">${bhUi.q?"Không có phiếu nào khớp.":bhUi.loc==="xoa"?"Chưa xoá phiếu nào.":bhUi.n?"Không có phiếu nào ở mục này.":"Chưa có phiếu bảo hành nào.<br>Bấm <b>＋ Nhập phiếu</b> để nhập phiếu đầu tiên."}</div>`;}
@@ -108,14 +116,15 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const f=(k,lb,o={})=>`<label><span>${lb}</span><input data-f="${k}" value="${esc(p[k]||"")}"${o.t?` type="${o.t}"`:""}${o.im?` inputmode="${o.im}"`:""}${o.ph?` placeholder="${esc(o.ph)}"`:""}${o.l?` list="${o.l}"`:""} autocomplete="off"></label>`;
   m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhLui">‹ Danh sách bảo hành</button><h2 style="margin:6px 0 12px">${moi?"Nhập phiếu bảo hành":"Sửa phiếu bảo hành"}</h2>
   <div class="bh-f" id="bhF">
+   <div class="bh-loai" id="bhLoai" style="--i:${p.loai==="ban"?1:0}"><button type="button" data-loai="sua" aria-pressed="${p.loai!=="ban"}">Sửa máy</button><button type="button" data-loai="ban" aria-pressed="${p.loai==="ban"}">Bán máy, phụ kiện</button></div>
    <div><label><span>SĐT hoặc IMEI (chỉ cần 1 trong 2)</span><input data-f="ma" value="${esc(p.sdt||String(p.imei||"").split(/\s*\/\s*/)[0]||"")}" inputmode="numeric" placeholder="0372 659 937 hoặc 15 số IMEI" autocomplete="off"></label><small class="bh-quet-tt" id="bhMaTT"></small>
     <button type="button" class="bh-quet" id="bhQuetN">📷 Chụp IMEI, SN để tự điền</button><input type="file" accept="image/*" id="bhQuetF" hidden>
     <small class="bh-quet-tt" id="bhQuetTT">Chụp mã vạch trên hộp máy, hoặc màn Cài đặt › Cài đặt chung › Giới thiệu. Ảnh được lưu vào phiếu.</small></div>
    ${f("ten","Tên khách (khách không thấy)",{ph:"Không bắt buộc"})}
    ${f("may","Máy",{ph:"VD: iPhone 13 Pro Max",l:"bhMayL"})}<datalist id="bhMayL">${bhMayDs().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
    ${f("sn","Số SN",{ph:"Không bắt buộc"})}
-   <div><label><span>Sửa gì</span><textarea data-f="sua" placeholder="VD: Thay pin nguyên quả, thay màn OLED">${esc(p.sua||"")}</textarea></label>
-    <div class="bh-chip" id="bhSuaC">${BH_SUA.map(([t,h])=>`<button type="button" data-s="${esc(t)}" aria-pressed="${bhCo(p.sua,t)}">${esc(t)}${h?` <small style="opacity:.7">${esc(h.replace(" tháng","th"))}</small>`:""}</button>`).join("")}</div>
+   <div><label><span>${p.loai==="ban"?"Bán gì":"Sửa gì"}</span><textarea data-f="sua" placeholder="${p.loai==="ban"?"VD: Máy 99%, kèm cáp sạc":"VD: Thay pin nguyên quả, thay màn OLED"}">${esc(p.sua||"")}</textarea></label>
+    <div class="bh-chip" id="bhSuaC">${(p.loai==="ban"?BH_BAN:BH_SUA).map(([t,h])=>`<button type="button" data-s="${esc(t)}" aria-pressed="${bhCo(p.sua,t)}">${esc(t)}${h?` <small style="opacity:.7">${esc(h.replace(" tháng","th"))}</small>`:""}</button>`).join("")}</div>
     <small class="bh-quet-tt">Bấm để chọn, bấm lần nữa để bỏ. Thời hạn bảo hành tự lấy theo món lâu nhất, vẫn sửa tay được.</small></div>
    <div class="bh-2">${f("ngay","Ngày sửa, giao máy",{t:"date"})}${f("gio","Giờ",{t:"time"})}</div>
    <div><div class="lb">Ảnh chụp máy (chỉ anh xem, khách không thấy)</div><div class="bh-anh" id="bhAnh"></div></div>
@@ -151,13 +160,20 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
     if(k==="han"){hanTay=true;datHan(i.value.trim());}
     if(k==="ngay"&&p.han){const t=bhHet(p.ngay,p.han);if(t){p.het=t;g("het").value=t;}}
     xem();};
-  let hanTay=false;
+  let hanTay=false;const DS=p.loai==="ban"?BH_BAN:BH_SUA;
+  $("#bhLoai").onclick=e=>{const b=e.target.closest("[data-loai]");if(!b||(p.loai||"sua")===b.dataset.loai)return;const ve=b.dataset.loai;
+    $("#bhLoai").style.setProperty("--i",ve==="ban"?1:0);$("#bhLoai").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    setTimeout(()=>{const cheSua=localStorage.getItem("bhChe")||BH_CHE.slice(0,2).join(" ");
+      if(ve==="ban"&&(!p.che||p.che===cheSua))p.che=localStorage.getItem("bhCheBan")||BH_CHE_BAN;
+      else if(ve==="sua"&&(!p.che||p.che===(localStorage.getItem("bhCheBan")||BH_CHE_BAN)))p.che=cheSua;
+      const cu=ve==="ban"?BH_SUA:BH_BAN;p.sua=bhMuc(p.sua).filter(x=>!cu.some(z=>x.toLowerCase().startsWith(z[0].toLowerCase()))).join(", ");
+      p.loai=ve;bhForm();},250);};
   $("#bhHanC").onclick=e=>{const b=e.target.closest("[data-h]");if(b){hanTay=true;datHan(b.dataset.h);}};
   $("#bhSuaC").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const t=b.dataset.s,ta=g("sua");let L=bhMuc(ta.value);
     if(bhCo(ta.value,t))L=L.filter(x=>!x.toLowerCase().startsWith(t.toLowerCase()));
-    else{const h=(BH_SUA.find(x=>x[0]===t)||[])[1];L.push(t+(h?" (BH "+h+")":""));}
+    else{const h=(DS.find(x=>x[0]===t)||[])[1];L.push(t+(h?" (BH "+h+")":""));}
     ta.value=L.join(", ");p.sua=ta.value;dongSua();
-    if(!hanTay){let mx="",mt=0;for(const x of L){const c=BH_SUA.find(z=>x.toLowerCase().startsWith(z[0].toLowerCase()));if(c&&bhThang(c[1])>mt){mt=bhThang(c[1]);mx=c[1];}}if(mx)datHan(mx);}
+    if(!hanTay){let mx="",mt=0;for(const x of L){const c=DS.find(z=>x.toLowerCase().startsWith(z[0].toLowerCase()));if(c&&bhThang(c[1])>mt){mt=bhThang(c[1]);mx=c[1];}}if(mx)datHan(mx);}
     xem();};
   $("#bhCheC").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const ta=g("che");
     if(b.dataset.c==="x")ta.value="";else{const t=BH_CHE[+b.dataset.c];if(!ta.value.includes(t))ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+t;}p.che=ta.value;ta.focus();};
@@ -204,7 +220,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
     if((s&&!/^0\d{9,10}$/.test(s))||(!s&&!coImei)){g("ma").classList.add("loi");g("ma").focus();return toast("Nhập số điện thoại 10 số hoặc IMEI 15 số.",1);}
     if(!String(p.may||"").trim()&&!String(p.sua||"").trim())return toast("Nhập tên máy hoặc sửa gì.",1);
     const b=$("#bhLuu");b.disabled=true;b.textContent="Đang lưu…";
-    try{const j=await api({act:"bh-luu",p:Object.assign({},p,{sdt:s})});if(p.che)localStorage.setItem("bhChe",p.che);
+    try{const j=await api({act:"bh-luu",p:Object.assign({},p,{sdt:s})});if(p.che)localStorage.setItem(p.loai==="ban"?"bhCheBan":"bhChe",p.che);
       let hong=0;if(cho.length){b.textContent="Đang lưu ảnh…";p.id=j.p.id;for(const x of cho.splice(0)){try{await len(x)}catch(er){hong++;}}}
       if(hong)toast("Đã lưu phiếu, còn "+hong+" ảnh chưa lưu được. Mở phiếu thêm lại.",1);else
       toast(moi?"Đã lưu phiếu bảo hành"+(s?" số "+bhSoDep(s):"")+".":"Đã lưu thay đổi.");

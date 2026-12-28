@@ -741,7 +741,7 @@ async function bhInit(db, ns) {
     db.prepare(`CREATE TABLE IF NOT EXISTS bh_anh${ns}(k TEXT PRIMARY KEY, bh INTEGER, mime TEXT, data BLOB, ts INTEGER)`),
   ]);
   const cols = ((await db.prepare(`PRAGMA table_info(bh${ns})`).all()).results || []).map((c) => c.name);
-  for (const [c, t] of [['gio', 'TEXT'], ['tao', 'INTEGER'], ['anh', 'TEXT'], ['ai_tao', 'TEXT'], ['ai_sua', 'TEXT']]) if (!cols.includes(c)) await db.prepare(`ALTER TABLE bh${ns} ADD COLUMN ${c} ${t}`).run();
+  for (const [c, t] of [['gio', 'TEXT'], ['tao', 'INTEGER'], ['anh', 'TEXT'], ['ai_tao', 'TEXT'], ['ai_sua', 'TEXT'], ['loai', 'TEXT']]) if (!cols.includes(c)) await db.prepare(`ALTER TABLE bh${ns} ADD COLUMN ${c} ${t}`).run();
   bhReady[ns] = true;
 }
 const bhSo = (s) => { let d = String(s ?? '').replace(/\D/g, ''); if (/^84\d{9,10}$/.test(d)) d = '0' + d.slice(2); return d.slice(0, 11); };
@@ -757,11 +757,11 @@ function bhHet(ngay, han) {
 }
 function bhSach(p) {
   const T = (x, n) => String(x ?? '').trim().slice(0, n);
-  const o = { sdt: bhSo(p.sdt), gio: /^\d{2}:\d{2}$/.test(String(p.gio ?? '')) ? p.gio : '', ten: T(p.ten, 60), may: T(p.may, 80), imei: T(p.imei, 40), sn: T(p.sn, 30).toUpperCase(), sua: T(p.sua, 400), ngay: bhNg(p.ngay), han: T(p.han, 30), het: bhNg(p.het), che: T(p.che, 800), ghi: T(p.ghi, 400) };
+  const o = { loai: p.loai === 'ban' ? 'ban' : 'sua', sdt: bhSo(p.sdt), gio: /^\d{2}:\d{2}$/.test(String(p.gio ?? '')) ? p.gio : '', ten: T(p.ten, 60), may: T(p.may, 80), imei: T(p.imei, 40), sn: T(p.sn, 30).toUpperCase(), sua: T(p.sua, 400), ngay: bhNg(p.ngay), han: T(p.han, 30), het: bhNg(p.het), che: T(p.che, 800), ghi: T(p.ghi, 400) };
   if (!o.het) o.het = bhHet(o.ngay, o.han);
   return o;
 }
-const BH_COT = ['sdt', 'gio', 'ten', 'may', 'imei', 'sn', 'sua', 'ngay', 'han', 'het', 'che', 'ghi'];
+const BH_COT = ['loai', 'sdt', 'gio', 'ten', 'may', 'imei', 'sn', 'sua', 'ngay', 'han', 'het', 'che', 'ghi'];
 async function bhLam(b, db, ns, ai = { chu: true }) {
   const ai_ten = ai && ai.nv ? String(ai.nv.ten || ai.nv.u || 'Nhân viên').slice(0, 40) : 'Chủ tiệm';
   if (db.fake) return J({ ok: false, err: 'Bản xem thử chưa nối kho dữ liệu. Nhập phiếu ở trang quản trị thật apple49.id.vn/quan-tri.' }, 400);
@@ -868,10 +868,10 @@ async function bhTra(request, db, ns) {
   const [, , , q] = await db.batch([
     up(ip, BH_TRA.may[1]), up('*', BH_TRA.tong[1]), db.prepare(`DELETE FROM bh_tra WHERE ts<?`).bind(now - 864e5),
     h.sdt
-      ? db.prepare(`SELECT may, sua, ngay, han, het, che, imei, sn FROM bh WHERE sdt=? AND xoa IS NULL ORDER BY het DESC, id DESC LIMIT 30`).bind(h.sdt)
-      : db.prepare(`SELECT may, sua, ngay, han, het, che, imei, sn FROM bh WHERE REPLACE(imei,' ','') LIKE ? AND xoa IS NULL ORDER BY het DESC, id DESC LIMIT 30`).bind('%' + h.imei + '%'),
+      ? db.prepare(`SELECT loai, may, sua, ngay, han, het, che, imei, sn FROM bh WHERE sdt=? AND xoa IS NULL ORDER BY het DESC, id DESC LIMIT 30`).bind(h.sdt)
+      : db.prepare(`SELECT loai, may, sua, ngay, han, het, che, imei, sn FROM bh WHERE REPLACE(imei,' ','') LIKE ? AND xoa IS NULL ORDER BY het DESC, id DESC LIMIT 30`).bind('%' + h.imei + '%'),
   ]);
-  const ds = (q.results || []).map((x) => ({ may: x.may, sua: x.sua, ngay: x.ngay, han: x.han, het: x.het, che: x.che, imei: bhChe(x.imei), sn: bhChe(x.sn) }));
+  const ds = (q.results || []).map((x) => ({ loai: x.loai === 'ban' ? 'ban' : 'sua', may: x.may, sua: x.sua, ngay: x.ngay, han: x.han, het: x.het, che: x.che, imei: bhChe(x.imei), sn: bhChe(x.sn) }));
   return J({ ok: true, tra: h.nhan, hom: new Date(now + 7 * 36e5).toISOString().slice(0, 10), ds });
 }
 
