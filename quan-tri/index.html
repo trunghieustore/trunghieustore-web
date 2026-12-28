@@ -291,6 +291,7 @@ body.gon .gbar{display:flex;animation:gbVao .26s cubic-bezier(.3,.7,.2,1) both}
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
 <script src="/quan-tri/bh.js?v=13"></script>
+<script src="/quan-tri/sl.js?v=1"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -363,8 +364,8 @@ const TABS=[["nha","Hôm nay",'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4
 const tabsCo=()=>TABS.filter(([k])=>k==="nha"||(k==="gia"?duoc("sua"):k==="mua"?duoc("ban"):k==="thu"?duoc("thu"):k==="bh"?duoc("bh"):true));
 const secsCo=()=>laChu()?SECS:SECS.filter(([k])=>k==="tk"&&duoc("tk"));
 const tabOf=k=>k==="anh"?"gia":TABS.some(t=>t[0]===k)?k:"them";
-const SEC_IC={nv:"👥",tk:"📈",ten:"✏️",tiem:"🏪",mau:"🎨",anh:"🖼️",banner:"🪧",trang:"🧩",ls:"🕘"};
-const SEC_MO={nv:"Tạo tài khoản, chọn quyền cho từng người",tk:"Khách vào web, bấm gọi, Zalo",ten:"Tên và mô tả các dịch vụ sửa",tiem:"Số điện thoại, địa chỉ, giờ mở",mau:"Màu và cỡ chữ cả trang",anh:"Ảnh từng linh kiện",banner:"Banner chạy đầu trang",trang:"Sửa chữ trên trang chủ",ls:"Những gì đã sửa, khôi phục khi lỡ tay"};
+const SEC_IC={sl:"☁️",nv:"👥",tk:"📈",ten:"✏️",tiem:"🏪",mau:"🎨",anh:"🖼️",banner:"🪧",trang:"🧩",ls:"🕘"};
+const SEC_MO={sl:"Mỗi đêm tự sao lưu phiếu, ảnh bảo hành",nv:"Tạo tài khoản, chọn quyền cho từng người",tk:"Khách vào web, bấm gọi, Zalo",ten:"Tên và mô tả các dịch vụ sửa",tiem:"Số điện thoại, địa chỉ, giờ mở",mau:"Màu và cỡ chữ cả trang",anh:"Ảnh từng linh kiện",banner:"Banner chạy đầu trang",trang:"Sửa chữ trên trang chủ",ls:"Những gì đã sửa, khôi phục khi lỡ tay"};
 const tenSec=k=>({gia:"Sửa máy & linh kiện",mua:"Bán máy",thu:"Thu máy",bh:"Bảo hành"})[k]||(SECS.find(x=>x[0]===k)||[,""])[1];
 function tabGiot(){const n=$("#tabs"),b=n&&n.querySelector('[aria-pressed="true"]'),g=n&&n.querySelector(".tgiot");if(!g)return;if(!b){g.style.opacity=0;return;}
   const w=Math.min(b.offsetWidth-6,64),x=b.offsetLeft+(b.offsetWidth-w)/2,cu=+(sessionStorage.getItem("qtTab")||x);g.style.width=w+"px";g.style.left=x+"px";sessionStorage.setItem("qtTab",x);
@@ -522,7 +523,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
   }).catch(()=>{so("s99","–","Chưa tải được");so("sBg","–","");const e=document.getElementById("sDy");if(e)e.innerHTML=`<p class="mu">Chưa tải được danh sách máy.</p>`;});}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__qtCai=e;});
 
-const SECS=[["tk","Thống kê khách"],["ten","Tên & mô tả"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["banner","Banner"],["trang","Sửa trang"],["ls","Đã sửa & lịch sử"],["nv","Nhân viên"]];
+const SECS=[["tk","Thống kê khách"],["ten","Tên & mô tả"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["banner","Banner"],["trang","Sửa trang"],["ls","Đã sửa & lịch sử"],["nv","Nhân viên"],["sl","Sao lưu Drive"]];
 const cntP=()=>Object.keys(P).length;
 const dirtyW=()=>JSON.stringify(WD)!==JSON.stringify(WS);
 function render(){
@@ -544,7 +545,7 @@ function render(){
   $("#undo").onclick=()=>{P={};WD=clone(WS);toast("Đã bỏ các thay đổi chưa lưu");render();};
   $("#save").onclick=save;$("#cmpb").onclick=soSanh;
   if(ui.sec!=="nha"&&!(tabsCo().some(t=>t[0]===ui.sec)||secsCo().some(t=>t[0]===ui.sec)||(ui.sec==="anh"&&laChu()))){ui.sec="nha";return render();}
-  ({nv:secNv,nha:secNha,gia:secGia,mua:secMua,thu:secThu,ten:secTen,tiem:secTiem,mau:secMau,anh:secAnh,banner:secBanner,trang:secTrang,tk:secTk,ls:secLs,bh:secBh})[ui.sec]();
+  ({nv:secNv,nha:secNha,gia:secGia,mua:secMua,thu:secThu,ten:secTen,tiem:secTiem,mau:secMau,anh:secAnh,banner:secBanner,trang:secTrang,tk:secTk,ls:secLs,bh:secBh,sl:secSl})[ui.sec]();
   barSync();}
 function barSync(){const n=cntP(),w=dirtyW(),a=document.activeElement;
   $("#save").disabled=!(n||w);document.body.classList.toggle("co-luu",!!(n||w));$("#undo").style.display=n||w?"":"none";$("#cmpb").style.display=n||w?"":"none";
@@ -1400,7 +1401,7 @@ function secLs(){$("#sub").innerHTML="";
  document.addEventListener("touchstart",e=>{const m=e.target.closest&&e.target.closest("#main");y0=m&&m.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
  document.addEventListener("touchmove",e=>{if(y0==null||!B.classList.contains("gon"))return;if(e.touches[0].clientY-y0>36){y0=null;mo()}},{passive:true});
  const r0=render;render=function(){B.classList.remove("gon");cu=0;return r0.apply(this,arguments)};})();
-(async()=>{localStorage.removeItem("qtpw");try{const j=await api({act:"login"});AI=j.ai||{chu:true};PW="";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
+(async()=>{localStorage.removeItem("qtpw");try{const j=await api({act:"login"});AI=j.ai||{chu:true};PW="";if(location.hash.startsWith("#sl=")&&AI.chu)ui.sec="sl";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
 </body>
 </html>

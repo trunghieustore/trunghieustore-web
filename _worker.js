@@ -584,6 +584,10 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
     return done();
   }
   if (typeof b.act === 'string' && b.act.startsWith('bh-')) return bhLam(b, db, ns, ai);
+  if (typeof b.act === 'string' && b.act.startsWith('sl-')) {
+    if (ns || db.fake) return J({ ok: false, err: 'Sao lưu chỉ làm trên trang quản trị thật apple49.id.vn/quan-tri' }, 400);
+    const r = await slLam(b, db); if (r) return r;
+  }
   if (b.act !== 'luu' || !b.doi || typeof b.doi !== 'object') return J({ ok: false, err: 'Thiếu dữ liệu' }, 400);
   const cur = (await state(env, ns, true)).gia, st = [];
   let n = 0;
@@ -957,10 +961,154 @@ function cspOf(url) {
   ].join('; ');
 }
 // Khách vào bằng http:// thì chuyển sang https:// để trình duyệt hiện ổ khóa (không còn dấu chấm than "không an toàn")
+
+// ===== 28/12 Sao lưu phiếu và ảnh bảo hành sang Google Drive của chủ tiệm =====
+// Mật mã do chủ tiệm đặt trong trang quản trị, chỉ dùng trên trình duyệt: trình duyệt tạo cặp khoá ECDH, khoá riêng được khoá bằng mật mã (PBKDF2 + AES-GCM).
+// Máy chủ chỉ giữ khoá công khai, nên tự khoá được tệp mỗi đêm mà không đọc lại được. Mở tệp cần mật mã.
+// Pages không có giờ hẹn chạy: lần đầu có người vào web sau 2 giờ sáng (giờ VN) mỗi ngày thì chạy một lần.
+const SL_TEN = 'TrungHieuStore-sao-luu-bao-hanh.thsl';
+const SL_GG_CB = `https://${MAIN}/api/sl-gg`;
+const slB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const slNgayVN = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
+async function slDoc(db) { try { return JSON.parse((await cfgGet(db, '', 'sl')) || '{}') || {}; } catch { return {}; } }
+const slGhi = (db, o) => cfgSet(db, '', 'sl', JSON.stringify(o)).run();
+const slRa = (c) => ({ mk: !!c.pub, gg: !!c.grt, gid: c.gid ? String(c.gid).slice(0, 18) + '…' : '', fid: !!c.fid, kq: c.kq || null });
+async function slGom(db) {
+  await bhInit(db, '');
+  const phieu = (await db.prepare('SELECT * FROM bh ORDER BY id').all()).results || [];
+  const ds = (await db.prepare('SELECT k, bh, mime, ts, xoa, ai_xoa FROM bh_anh ORDER BY ts').all()).results || [];
+  const bufs = [], anh = [];
+  for (let i = 0; i < ds.length; i += 15) {
+    const ks = ds.slice(i, i + 15).map((x) => x.k);
+    const r = (await db.prepare(`SELECT k, data FROM bh_anh WHERE k IN (${ks.map(() => '?').join(',')})`).bind(...ks).all()).results || [];
+    const m = new Map(r.map((x) => [x.k, x.data instanceof ArrayBuffer ? new Uint8Array(x.data) : new Uint8Array(x.data || [])]));
+    for (const x of ds.slice(i, i + 15)) { const d = m.get(x.k); if (!d) continue; anh.push({ ...x, n: d.length }); bufs.push(d); }
+  }
+  const dau = new TextEncoder().encode(JSON.stringify({ v: 1, tao: Date.now(), phieu, anh }));
+  const tong = 4 + dau.length + bufs.reduce((a, b) => a + b.length, 0), out = new Uint8Array(tong);
+  new DataView(out.buffer).setUint32(0, dau.length); out.set(dau, 4);
+  let o = 4 + dau.length; for (const b of bufs) { out.set(b, o); o += b.length; }
+  return { out, so_phieu: phieu.length, so_anh: anh.length };
+}
+async function slKhoa(c, data) {
+  const pub = await crypto.subtle.importKey('jwk', c.pub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const e = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, e.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, data.out));
+  const vo = new TextEncoder().encode(JSON.stringify({ v: 1, tao: Date.now(), so_phieu: data.so_phieu, so_anh: data.so_anh, khoa: c.khoa, epub: await crypto.subtle.exportKey('jwk', e.publicKey), iv: slB64(iv) }));
+  const f = new Uint8Array(5 + 4 + vo.length + ct.length);
+  f.set(new TextEncoder().encode('THSL1')); new DataView(f.buffer).setUint32(5, vo.length); f.set(vo, 9); f.set(ct, 9 + vo.length);
+  return f;
+}
+async function slToken(c) {
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: c.gid, client_secret: c.gsec, refresh_token: c.grt, grant_type: 'refresh_token' }) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.access_token) throw new Error(j.error === 'invalid_grant' ? 'Google đã thu hồi quyền ghi Drive, cần bấm Nối Google Drive lại' : 'Không lấy được quyền Google: ' + (j.error || r.status));
+  return j.access_token;
+}
+async function slDay(c, tk, f) {
+  const H = { authorization: 'Bearer ' + tk, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': 'application/octet-stream', 'x-upload-content-length': String(f.length) };
+  const mo = async (fid) => fid
+    ? fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fid)}?uploadType=resumable`, { method: 'PATCH', headers: H, body: '{}' })
+    : fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', { method: 'POST', headers: H, body: JSON.stringify({ name: SL_TEN, mimeType: 'application/octet-stream', description: 'Sao lưu phiếu và ảnh bảo hành Trung Hiếu Store. Mở bằng trang quản trị, mục Sao lưu Drive, cần mật mã sao lưu.' }) });
+  let r = await mo(c.fid);
+  if (c.fid && (r.status === 404 || r.status === 403)) r = await mo(null);
+  const loc = r.headers.get('location');
+  if (!r.ok || !loc) throw new Error('Drive không nhận tệp (' + r.status + ')');
+  const u = await fetch(loc, { method: 'PUT', headers: { 'content-type': 'application/octet-stream' }, body: f });
+  const j = await u.json().catch(() => ({}));
+  if (!u.ok || !j.id) throw new Error('Đẩy lên Drive lỗi (' + u.status + ')');
+  return j.id;
+}
+async function slChay(db) {
+  const c = await slDoc(db), t0 = Date.now();
+  let kq;
+  try {
+    if (!c.pub || !c.khoa) throw new Error('Chưa đặt mật mã sao lưu');
+    if (!c.grt) throw new Error('Chưa nối Google Drive');
+    const d = await slGom(db), f = await slKhoa(c, d), tk = await slToken(c);
+    c.fid = await slDay(c, tk, f);
+    kq = { ok: true, ts: t0, kb: Math.round(f.length / 1024), so_phieu: d.so_phieu, so_anh: d.so_anh };
+  } catch (e) { kq = { ok: false, ts: t0, err: String(e.message || e).slice(0, 200) }; }
+  const c2 = await slDoc(db); c2.kq = kq; if (c.fid) c2.fid = c.fid; await slGhi(db, c2);
+  return kq;
+}
+let slXem = 0;
+async function slTuDong(env) {
+  const now = Date.now();
+  if (now - slXem < 10 * 60e3) return; slXem = now;
+  if (new Date(now + 7 * 3600e3).getUTCHours() < 2) return;
+  const db = env.DB, hom = slNgayVN(now), cu = (await cfgGet(db, '', 'sl_ngay')) || '';
+  if (cu === hom) return;
+  const c = await slDoc(db); if (!c.pub || !c.grt) return;
+  // giành lượt chạy: chỉ một yêu cầu đổi được ngày
+  await cfgSet(db, '', 'sl_ngay', cu).run();
+  const r = await db.prepare(`UPDATE cfg SET v=? WHERE k='sl_ngay' AND v=?`).bind(hom, cu).run();
+  if (!(r.meta?.changes > 0)) return;
+  await slChay(db);
+}
+async function slLam(b, db) {
+  if (b.act === 'sl-xem') return J({ ok: true, sl: slRa(await slDoc(db)) });
+  if (b.act === 'sl-dat') {
+    const ok = b.pub && b.pub.kty === 'EC' && b.pub.crv === 'P-256' && !b.pub.d && b.khoa && typeof b.khoa.ct === 'string' && b.khoa.ct.length < 2000;
+    if (!ok) return J({ ok: false, err: 'Dữ liệu mật mã lỗi' }, 400);
+    const c = await slDoc(db); c.pub = { kty: 'EC', crv: 'P-256', x: String(b.pub.x), y: String(b.pub.y) }; c.khoa = b.khoa; await slGhi(db, c);
+    return J({ ok: true, sl: slRa(c) });
+  }
+  if (b.act === 'sl-gg') {
+    const gid = String(b.gid || '').trim(), gsec = String(b.gsec || '').trim();
+    if (!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(gid) || gsec.length < 10 || gsec.length > 200) return J({ ok: false, err: 'Client ID hoặc Client secret chưa đúng' }, 400);
+    const c = await slDoc(db), st = slB64(crypto.getRandomValues(new Uint8Array(18))).replace(/[+/=]/g, '');
+    c.gid = gid; c.gsec = gsec; c.st = st; c.stt = Date.now(); await slGhi(db, c);
+    const u = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: gid, redirect_uri: SL_GG_CB, response_type: 'code', scope: 'https://www.googleapis.com/auth/drive.file', access_type: 'offline', prompt: 'consent', state: st });
+    return J({ ok: true, url: u });
+  }
+  if (b.act === 'sl-chay') { const kq = await slChay(db); return J({ ok: true, kq, sl: slRa(await slDoc(db)) }); }
+  if (b.act === 'sl-tat') { const c = await slDoc(db); delete c.grt; delete c.fid; await slGhi(db, c); return J({ ok: true, sl: slRa(c) }); }
+  if (b.act === 'sl-khoi-phieu') {
+    await bhInit(db, '');
+    const cols = ((await db.prepare('PRAGMA table_info(bh)').all()).results || []).map((x) => x.name);
+    const ds = Array.isArray(b.ds) ? b.ds.slice(0, 500) : [];
+    let n = 0;
+    for (const p of ds) {
+      const ks = Object.keys(p || {}).filter((k) => cols.includes(k));
+      if (!ks.includes('id')) continue;
+      const r = await db.prepare(`INSERT OR IGNORE INTO bh(${ks.join(',')}) VALUES(${ks.map(() => '?').join(',')})`).bind(...ks.map((k) => (p[k] == null ? null : typeof p[k] === 'object' ? JSON.stringify(p[k]) : p[k]))).run();
+      n += r.meta?.changes || 0;
+    }
+    return J({ ok: true, them: n });
+  }
+  if (b.act === 'sl-khoi-anh') {
+    await bhInit(db, '');
+    const a = b.a || {};
+    let bin; try { bin = Uint8Array.from(atob(String(b.b64 || '')), (x) => x.charCodeAt(0)); } catch { return J({ ok: false, err: 'Ảnh lỗi' }, 400); }
+    if (!a.k || !bin.length || bin.length > 2e6) return J({ ok: false, err: 'Ảnh lỗi' }, 400);
+    const r = await db.prepare('INSERT OR IGNORE INTO bh_anh(k,bh,mime,data,ts,xoa,ai_xoa) VALUES(?,?,?,?,?,?,?)').bind(String(a.k), +a.bh || 0, /^image\/(webp|png|jpeg)$/.test(a.mime) ? a.mime : 'image/jpeg', bin, +a.ts || Date.now(), a.xoa || null, a.ai_xoa || null).run();
+    return J({ ok: true, them: r.meta?.changes || 0 });
+  }
+  return null;
+}
+async function slGgVe(request, env) {
+  const url = new URL(request.url), db = env.DB, ai = await phienAi(request, db, '');
+  const ve = (m) => Response.redirect(`https://${MAIN}/quan-tri/#sl=` + encodeURIComponent(m), 302);
+  if (!ai || !ai.chu) return ve('Cần đăng nhập trang quản trị bằng tài khoản chủ tiệm rồi nối lại');
+  const c = await slDoc(db);
+  if (!c.st || url.searchParams.get('state') !== c.st || Date.now() - (c.stt || 0) > 30 * 60e3) return ve('Phiên nối Google đã cũ, bấm Nối Google Drive lại');
+  if (url.searchParams.get('error')) { delete c.st; await slGhi(db, c); return ve('Anh chưa cho phép ghi Drive'); }
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code') || '', client_id: c.gid, client_secret: c.gsec, redirect_uri: SL_GG_CB, grant_type: 'authorization_code' }) });
+  const j = await r.json().catch(() => ({}));
+  delete c.st;
+  if (!j.refresh_token) { await slGhi(db, c); return ve('Google chưa cấp quyền (' + (j.error || r.status) + ')'); }
+  c.grt = j.refresh_token; await slGhi(db, c);
+  return ve('ok');
+}
+
 export default {
   async fetch(request, env, ctx) {
     const res = await handle(request, env, ctx);
     const url = new URL(request.url);
+    if (env.DB && url.hostname === MAIN && ctx && ctx.waitUntil) ctx.waitUntil(slTuDong(env).catch(() => {}));
     const hd = new Headers(res.headers);
     if (url.protocol === 'https:') hd.set('strict-transport-security', 'max-age=31536000');
     hd.set('x-content-type-options', 'nosniff');
@@ -1003,6 +1151,9 @@ async function handle(request, env, ctx) {
     }
     if (url.pathname === '/thong-ke' || url.pathname === '/thong-ke/') {
       try { return await stats(url, env, request); } catch (e) { return html(page('Thống kê', `<p class="note">Lỗi đọc dữ liệu: ${esc(e.message)}</p>`), 500); }
+    }
+    if (url.pathname === '/api/sl-gg' && !ns && env.DB) {
+      try { return await slGgVe(request, env); } catch (e) { return Response.redirect(`https://${MAIN}/quan-tri/#sl=` + encodeURIComponent('Lỗi: ' + e.message), 302); }
     }
     if (url.pathname === '/api/gia') {
       try { return await api(request, env, ns); } catch (e) { return J({ ok: false, err: 'Lỗi: ' + e.message }, 500); }
