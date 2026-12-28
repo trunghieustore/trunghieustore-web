@@ -1346,3 +1346,6 @@ html.dang-bung .minihead,html.dang-bung .gs.pin{opacity:0!important;transition:o
 :is(#trangDv,#trangThu,#trangMua)[hidden].dang-ra{display:block!important;visibility:visible!important;content-visibility:visible!important;z-index:20!important;transform:none!important;pointer-events:none!important}
 .dang-ra,.dang-ra::before,.dang-ra::after,.dang-ra *,.dang-ra *::before,.dang-ra *::after{animation:none!important;transition:none!important}
 html.co-trang,html.co-trang body,html.dang-bung,html.dang-bung body{overflow-anchor:none}
+
+/* 28/12 video anh Hiếu: hết bung trang thì trang nháy trắng 2 khung rồi hiện mờ dần. Do hiệu ứng vào cũ của trang (mờ từ 0) chạy lại khi bỏ lớp zoom-vao. Trang đã bung thì tắt hẳn hiệu ứng vào cũ (trừ lúc vuốt ngang đổi trang) */
+html:not(.vt-l):not(.vt-r) .da-zoom,.da-zoom .dv2-than,.da-zoom .tm2-than{animation:none!important}

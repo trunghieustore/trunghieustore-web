@@ -268,6 +268,22 @@ body.co-luu .bar{display:flex}
 .them-o .lo{margin-top:6px;border-top:1px solid rgba(255,255,255,.07)!important;border-radius:0 0 16px 16px}
 
 html,html *{-webkit-tap-highlight-color:transparent}
+/* 28/12 anh Hiếu: vuốt bảng lên thì phần lọc phía trên thu gọn, bảng chiếm gần hết màn hình; về đầu bảng hoặc kéo xuống thì hiện lại. Không gì tràn ngang */
+html,body{max-width:100%;overflow-x:hidden}
+.top{min-width:0;max-width:100%;overflow:hidden;transition:max-height .26s cubic-bezier(.3,.7,.2,1),opacity .2s ease,padding .26s cubic-bezier(.3,.7,.2,1),border-color .26s;will-change:max-height}
+.chips button{max-width:100%;white-space:normal;text-align:center;line-height:1.25}
+.chips{padding-bottom:2px}
+body.gon .top{max-height:0!important;opacity:0;padding-top:0;padding-bottom:0;border-bottom-color:transparent;pointer-events:none}
+.gbar{display:none;flex:none;align-items:center;gap:8px;padding:6px 10px 6px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(18,18,22,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);min-width:0}
+body.gon .gbar{display:flex;animation:gbVao .26s cubic-bezier(.3,.7,.2,1) both}
+.gbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;color:var(--mu)}.gbar span b{color:var(--tx)}
+.gbar button{flex:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--tx)}
+@keyframes gbVao{from{opacity:0;transform:translateY(-8px)}}
+.bar{min-width:0;max-width:100%}
+.bar .info{flex:1 1 0}
+@media(max-width:430px){.bar{gap:6px;padding-left:10px;padding-right:10px}.bar button{padding:10px 11px!important;font-size:13px}.bar .save{padding:10px 14px!important}}
+@media(max-width:380px){#cmpb{font-size:0!important;padding:10px!important}#cmpb::before{content:"👁";font-size:15px}}
+@media (prefers-reduced-motion:reduce){.top{transition:none}body.gon .gbar{animation:none}}
 </style>
 </head>
 <body>
@@ -613,7 +629,7 @@ function gBody(){const w=$("#main"),Q=qParse(ui.q),q=Q.t,sv=$("#sv");
   const br=D.brands.find(b=>b.b===ui.b),svs=SVO.filter(s=>br.models.some(m=>m.sv[s]));
   if(ui.s!=="all"&&!svs.includes(ui.s))ui.s="all";
   const sOn=Q.s&&svs.includes(Q.s)?Q.s:ui.s;
-  sv.innerHTML=[["all","Tất cả mục"]].concat(svs.map(s=>[s,SVL[s]])).map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===sOn}">${n}</button>`).join("");
+  sv.innerHTML=[["all","Tất cả mục"]].concat(svs.map(s=>[s,SVL[s]])).map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===sOn}" title="${esc(n)}">${String(n).replace(/\s*\(.*$/,"")}</button>`).join("");
   sv.onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.s=b.dataset.s;gBody();};
   const cols=columns(br,sOn==="all"?svs:[sOn]);
   const groups=[];for(const c of cols){const g=groups[groups.length-1];if(g&&g.s===c.s)g.n++;else groups.push({s:c.s,n:1});}
@@ -1366,6 +1382,24 @@ function secLs(){$("#sub").innerHTML="";
     $("#npok").onclick=async()=>{const n=$("#np").value.trim();if(n.length<8)return toast("Mật khẩu phải từ 8 ký tự",1);try{await api({act:"pw",moi:n});toast("Đã đổi mật khẩu. Máy khác phải đăng nhập lại.");$("#cpf").innerHTML="";}catch(e){toast(e.message,1);}};};
   $("#lo").onclick=async()=>{try{await api({act:"logout"})}catch(e){}localStorage.removeItem("qtpw");PW="";loginView();};}
 
+/* 28/12: thu gọn phần lọc khi vuốt bảng lên (anh Hiếu "vuốt lên mất hết phía trên để có nhiều thông tin xem") */
+(()=>{const B=document.body;let cu=0,khoa=0,y0=null;
+ const nhan=()=>{const a=document.querySelector("#tb [aria-pressed=true]"),s=document.querySelector("#sv [aria-pressed=true]"),d=document.querySelector(".dmuc b");
+  return [d&&d.textContent,a&&a.textContent,s&&s.dataset.s!=="all"&&s.textContent].filter(Boolean).map(t=>esc(t.replace(/\s*\(.*$/,""))).join(" · ")};
+ const thanh=()=>{let g=document.querySelector(".gbar");const m=$("#main");if(!m)return;if(!g||g.nextElementSibling!==m){g&&g.remove();g=document.createElement("div");g.className="gbar";m.before(g);
+   g.onclick=()=>mo(1)}
+  g.innerHTML=`<span>${nhan()||"Bộ lọc"}</span><button type="button">Bộ lọc ▾</button>`};
+ const gon=()=>{const t=document.querySelector(".top");if(!t||B.classList.contains("gon"))return;t.style.maxHeight=t.scrollHeight+"px";t.offsetHeight;thanh();B.classList.add("gon");khoa=Date.now()+380};
+ const mo=lenDau=>{const t=document.querySelector(".top");if(!t||!B.classList.contains("gon"))return;B.classList.remove("gon");t.style.maxHeight=t.scrollHeight+"px";khoa=Date.now()+380;
+  const xong=()=>{t.style.maxHeight="";t.removeEventListener("transitionend",xong)};t.addEventListener("transitionend",xong);setTimeout(xong,420);
+  if(lenDau){const m=$("#main");if(m)m.scrollTop=0}};
+ const coChoTrong=m=>{const t=document.querySelector(".top");return m.scrollHeight-m.clientHeight>(t?t.offsetHeight:0)+120};
+ document.addEventListener("scroll",e=>{const m=e.target;if(!m||m.id!=="main")return;const st=m.scrollTop;
+  if(Date.now()>khoa){if(ui.sec!=="nha"&&!B.classList.contains("gon")&&st>cu+3&&st>36&&coChoTrong(m))gon();else if(B.classList.contains("gon")&&st<=0&&st<cu)mo()}
+  cu=st},{capture:true,passive:true});
+ document.addEventListener("touchstart",e=>{const m=e.target.closest&&e.target.closest("#main");y0=m&&m.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+ document.addEventListener("touchmove",e=>{if(y0==null||!B.classList.contains("gon"))return;if(e.touches[0].clientY-y0>36){y0=null;mo()}},{passive:true});
+ const r0=render;render=function(){B.classList.remove("gon");cu=0;return r0.apply(this,arguments)};})();
 (async()=>{localStorage.removeItem("qtpw");try{const j=await api({act:"login"});AI=j.ai||{chu:true};PW="";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
 </body>

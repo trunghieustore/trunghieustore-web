@@ -1113,7 +1113,9 @@ luot();
  let phien=0,tabCu=null;
  /* 28/12 anh Hiếu "vẫn bị nháy": chỗ cũ (trang chủ hoặc trang đang mở) đứng yên phía sau tới khi trang mới bung ra phủ kín, rồi mới ẩn; không còn khung trống */
  let giu=null;const thaGiu=()=>{H.classList.remove("dang-bung");if(giu){giu.classList.remove("dang-ra");giu=null}};
- const bung=(pg,g,p0)=>{cat();thaGiu();if(nhe)return;pg.classList.add("zoom-vao");
+ const bung=(pg,g,p0)=>{cat();thaGiu();pg.classList.add("da-zoom");if(nhe)return;pg.classList.add("zoom-vao");
+  /* cùng một trang đổi nội dung (Giá tận kho <-> Phụ kiện): nội dung cũ đã thay, nên không phóng từ nhỏ (sẽ lộ nền trống), chỉ trượt nhẹ từ phía ô vừa bấm */
+  if(p0===pg){const a=pg.animate([{transform:`translate3d(${Math.round(g.x*.12)}px,18px,0) scale(.97)`,opacity:.55},{transform:"none",opacity:1}],{duration:300,easing:"cubic-bezier(.2,.85,.25,1)"});a.id="zoom";a.onfinish=a.oncancel=()=>{if(!pg.getAnimations().some(x=>x.id==="zoom"&&x!==a))pg.classList.remove("zoom-vao")};return}
   if(!p0)H.classList.add("dang-bung");else if(p0!==pg&&p0.hidden){giu=p0;p0.classList.add("dang-ra")}
   const a=pg.animate([{transform:`translate3d(${g.x}px,${g.y}px,0) scale(.1)`,opacity:0},{opacity:1,offset:.3},{transform:"none",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.85,.25,1)"});a.id="zoom";
   a.onfinish=a.oncancel=()=>{if(!pg.getAnimations().some(x=>x.id==="zoom"&&x!==a)){pg.classList.remove("zoom-vao");thaGiu()}}};
