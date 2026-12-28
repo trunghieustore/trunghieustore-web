@@ -1267,13 +1267,13 @@ let ED={el:null,doc:null};
 function secTrang(){$("#sub").innerHTML="";document.body.classList.add("web-full");ED.sua=!!ED.sua;
   $("#main").innerHTML=`<div class="ed mb${ED.sua?" sua":""}" id="ed"><div class="wbar"><button type="button" class="wb-ve" id="wbVe" aria-label="Về trang quản trị">‹ Quản trị</button>
    <div class="wb-tg" role="group" aria-label="Chế độ"><i aria-hidden="true"></i><button type="button" data-m="xem" aria-pressed="${!ED.sua}">Xem</button><button type="button" data-m="sua" aria-pressed="${ED.sua}">✏️ Sửa</button></div>
-   <button type="button" class="wb-ds" id="dsc">Đã sửa ${nChg()}</button></div>
-   <div class="whint" id="whint">${ED.sua?"Chạm vào chữ, ảnh hoặc khối để sửa. Bấm Xem để dùng web như khách.":"Đang xem như khách. Bấm Sửa rồi chạm vào chỗ muốn sửa."}</div>
+   <button type="button" class="wb-ds" id="dsc">Đã sửa ${nChg()+cntP()}</button></div>
+   <div class="whint" id="whint">${ED.sua?"Chạm vào giá, chữ, ảnh để sửa. Bấm Xem để dùng web như khách.":"Đang xem như khách. Bấm Sửa rồi chạm vào chỗ muốn sửa."}</div>
    <div class="fw" id="fw"><iframe id="ef" title="Trang web"></iframe></div></div>`;
   $("#wbVe").onclick=()=>{ui.sec="nha";render();};$("#dsc").onclick=dsChg;
   $("#ed").querySelector(".wb-tg").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;ED.sua=b.dataset.m==="sua";
     $("#ed").classList.toggle("sua",ED.sua);b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-    $("#whint").textContent=ED.sua?"Chạm vào chữ, ảnh hoặc khối để sửa. Bấm Xem để dùng web như khách.":"Đang xem như khách. Bấm Sửa rồi chạm vào chỗ muốn sửa.";
+    $("#whint").textContent=ED.sua?"Chạm vào giá, chữ, ảnh để sửa. Bấm Xem để dùng web như khách.":"Đang xem như khách. Bấm Sửa rồi chạm vào chỗ muốn sửa.";
     if(!ED.sua){if(ED.el){ED.el.classList.remove("qt-sel");ED.el=null;}sheet();}};
   const f=$("#ef");f.src="/?qt=1&_="+Date.now();f.onload=()=>edInit(f);}
 const nChg=()=>(WD.thay||[]).length+(WD.an||[]).length+(WD.kieu||[]).length+(WD.them||[]).length;
@@ -1287,8 +1287,31 @@ function edInit(f){const d=f.contentDocument;ED={el:null,doc:d,khoi:"",sua:!!ED.
   for(const [a,b] of WD.thay||[])if(!WS.thay||!WS.thay.some(p=>p[0]===a&&p[1]===b))d.querySelectorAll("body *").forEach(x=>{if(x.children.length===0&&x.innerHTML===a)x.innerHTML=b;});
   let hov=null;
   d.addEventListener("pointerover",e=>{if(e.pointerType==="touch"||!ED.sua)return;const t=pick(e.target);if(hov)hov.classList.remove("qt-hov");hov=t;if(t&&t!==ED.el)t.classList.add("qt-hov");},true);
-  d.addEventListener("click",e=>{if(!ED.sua)return;e.preventDefault();e.stopPropagation();const t=pick(e.target);if(t)sel(t);},true);
+  d.addEventListener("click",e=>{if(!ED.sua)return;e.preventDefault();e.stopPropagation();const g=e.target.closest&&e.target.closest("[data-gk]");if(g)return giaSheet(g);const t=pick(e.target);if(t)sel(t);},true);
   d.addEventListener("submit",e=>e.preventDefault(),true);}
+/* 29/12 Sửa trên web, phần 2: chạm vào giá (bảng giá, trang Dịch vụ) để sửa giá ngay. Dùng chung P và nút Lưu lên web như bảng giá cũ */
+function giaGoc(k){const a=k.split("|");
+  if(a[0]==="s"){for(const b of D.brands){const m=b.models.find(x=>x.n===a[1]);if(!m)continue;const e=(m.sv[a[2]]||[]).find(x=>x[0]===a.slice(3).join("|"));if(e)return e[1]??null;}return null;}
+  if(a[0]==="f"){const g=D.fid&&D.fid[a[1]];return g?(g[1][+a[2]]??null):null;}return null;}
+function giaTen(k){const a=k.split("|");if(a[0]==="f")return{t:(D.fidcols||["Face ID","Lỗi cảm biến"])[+a[2]]||"Face ID",m:(D.fid&&D.fid[a[1]]?D.fid[a[1]][0]:a[1])};return{t:a.slice(3).join("|"),m:a[1]+" · "+(SVL&&SVL[a[2]]?String(SVL[a[2]]).replace(/\s*\(.*$/,""):a[2])};}
+function giaSheet(el){if(ED.el){ED.el.classList.remove("qt-sel");}ED.el=null;
+  const k=el.dataset.gk,base=giaGoc(k),cur=eff(k,base),T=giaTen(k);
+  let s=$("#sheet");if(!s){s=document.createElement("div");s.id="sheet";s.className="sheet";$("#fw").appendChild(s);}$("#ed").classList.add("son");
+  el.classList.add("qt-sel");ED.gel=el;
+  s.innerHTML=`<div class="sh"><b>Sửa giá</b><button class="btn sec sm" data-g="dong">✕</button></div>
+  <div class="pre"><b style="color:var(--tx)">${esc(T.t)}</b><br>${esc(T.m)}</div>
+  <label class="fld"><span>Giá mới (gõ kiểu 1tr2, 750k; hoặc "liên hệ", "hết", "miễn phí")</span><input id="gNew" inputmode="text" autocomplete="off" value="${esc(cur==null?"liên hệ":fmt(cur))}" style="font-size:20px;font-weight:800"></label>
+  <div class="note" style="margin:4px 0 10px">Giá gốc: <b>${base==null?"Liên hệ":fmt(base)}</b>${isO(k)?" · đang dùng giá anh đã sửa":""}. Giá này áp cho đúng máy và đúng mục này trên cả web.</div>
+  <div class="btns"><button class="btn" data-g="ok">Áp dụng</button>${isO(k)||k in P?`<button class="btn sec sm" data-g="goc">Về giá gốc</button>`:""}</div>`;
+  const inp=s.querySelector("#gNew");setTimeout(()=>{try{inp.focus();inp.select()}catch(e){}},50);
+  const ve=v=>{const st=el.querySelector("strong");const txt=v==null?"Liên hệ":v<0?"Tạm hết hàng":v===0?"Miễn phí":el.tagName==="TD"?fmt(v):vnd(v);if(st)st.textContent=txt;else el.textContent=txt;el.style.setProperty("color","#ff7a1a","important");};
+  const xong=()=>{el.classList.remove("qt-sel");s.remove();$("#ed").classList.remove("son");barSync();$("#dsc").textContent="Đã sửa "+(nChg()+cntP());};
+  s.onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=b.dataset.g;
+    if(g==="dong")return xong();
+    if(g==="goc"){setP(k,base,base);ve(base);toast("Đã về giá gốc (chưa lưu). Bấm Lưu lên web để áp dụng.");return xong();}
+    const v=parse(inp.value);if(v===undefined){toast("Giá chưa đúng. Gõ kiểu 1tr2, 750k, liên hệ, hết.",1);inp.focus();return;}
+    setP(k,v,base);ve(v);toast(k in P?"Đã đổi giá (chưa lưu). Bấm Lưu lên web để khách thấy.":"Giá không đổi.");xong();};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();s.querySelector('[data-g="ok"]').click();}};}
 function pick(t){if(!t||t.nodeType!==1)return null;const sv=t.closest("svg");if(sv)t=sv.parentElement||sv;if(t.closest(".qt-khoi"))t=t.closest(".qt-khoi");if(["HTML","BODY"].includes(t.tagName))return null;return t;}
 function selector(el){const parts=[];let e=el;const d=el.ownerDocument;
   while(e&&e.nodeType===1&&e!==d.body){
