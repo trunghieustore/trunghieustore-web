@@ -972,7 +972,7 @@ const slB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) 
 const slNgayVN = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 async function slDoc(db) { try { return JSON.parse((await cfgGet(db, '', 'sl')) || '{}') || {}; } catch { return {}; } }
 const slGhi = (db, o) => cfgSet(db, '', 'sl', JSON.stringify(o)).run();
-const slRa = (c) => ({ mk: !!c.pub, gg: !!c.grt, gid: c.gid ? String(c.gid).slice(0, 18) + '…' : '', fid: !!c.fid, kq: c.kq || null });
+const slRa = (c) => ({ mk: !!c.pub, gg: !!c.grt, mat: c.mat || 0, gid: c.gid ? String(c.gid).slice(0, 18) + '…' : '', fid: !!c.fid, kq: c.kq || null });
 async function slGom(db) {
   await bhInit(db, '');
   const phieu = (await db.prepare('SELECT * FROM bh ORDER BY id').all()).results || [];
@@ -1031,7 +1031,7 @@ async function slChay(db) {
     c.fid = await slDay(c, tk, f);
     kq = { ok: true, ts: t0, kb: Math.round(f.length / 1024), so_phieu: d.so_phieu, so_anh: d.so_anh };
   } catch (e) { kq = { ok: false, ts: t0, err: String(e.message || e).slice(0, 200) }; }
-  const c2 = await slDoc(db); c2.kq = kq; if (c.fid) c2.fid = c.fid; await slGhi(db, c2);
+  const c2 = await slDoc(db); c2.kq = kq; if (c.fid) c2.fid = c.fid; if (!kq.ok && /thu hồi/.test(kq.err)) { delete c2.grt; c2.mat = kq.ts; } await slGhi(db, c2);
   return kq;
 }
 let slXem = 0;
@@ -1100,7 +1100,7 @@ async function slGgVe(request, env) {
   const j = await r.json().catch(() => ({}));
   delete c.st;
   if (!j.refresh_token) { await slGhi(db, c); return ve('Google chưa cấp quyền (' + (j.error || r.status) + ')'); }
-  c.grt = j.refresh_token; await slGhi(db, c);
+  c.grt = j.refresh_token; delete c.mat; await slGhi(db, c);
   return ve('ok');
 }
 

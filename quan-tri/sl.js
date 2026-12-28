@@ -29,6 +29,7 @@ async function secSl(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onc
   w.innerHTML=`<div class="pg sl" style="max-width:640px;margin:0 auto">
   <p class="note" style="margin:0 0 12px">Mỗi đêm sau 2 giờ sáng, web tự gói toàn bộ phiếu và ảnh bảo hành (cả ảnh đã xoá), khoá bằng mật mã sao lưu của anh, rồi ghi đè lên một tệp trong Google Drive của anh. Người khác lấy được tệp cũng không mở được.</p>
   ${tb?`<div class="thu" style="margin-bottom:10px">${esc(tb)}</div>`:""}
+  ${S.mat?`<div class="thu" style="margin-bottom:10px;background:#3a1416;border-color:#7a2a2e;color:#ffb3b3"><b>Sao lưu đã dừng từ ${slGio(S.mat)}:</b> Google không cho ghi Drive nữa (quyền hết hạn hoặc đã bị thu hồi). Làm lại Bước 2 bên dưới để nối Google Drive lại.</div>`:""}
   <div class="card" style="padding:12px;display:grid;gap:6px;margin-bottom:12px">
    <div>Mật mã sao lưu: <b style="color:${S.mk?"#3ecf8e":"#f5b301"}">${S.mk?"Đã đặt":"Chưa đặt"}</b></div>
    <div>Google Drive: <b style="color:${S.gg?"#3ecf8e":"#f5b301"}">${S.gg?"Đã nối":"Chưa nối"}</b></div>
