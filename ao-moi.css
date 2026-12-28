@@ -988,3 +988,9 @@ html.co-trang body>#trangThu{visibility:visible}
 html.co-thu .tm2-luinoi{display:none!important}
 .thu2-than{padding:0 0 calc(120px + env(safe-area-inset-bottom))}
 #trangThu #thu-mua{padding-top:1.2rem}
+.dv2-o4{display:flex;flex-wrap:wrap;justify-content:center}
+.dv2-o4>.dv2-v{flex:0 0 calc((100% - 24px)/4)}
+@media(max-width:340px){.dv2-o4>.dv2-v{flex-basis:calc((100% - 16px)/3)}}
+.dv2-pick .dv2-hang{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dv2-pick .dv2-hang>button{font-size:.7rem;border-radius:14px;gap:3px}
+.dv2-pick .dv2-hang img{height:24px}.dv2-pick .dv2-chu{width:24px;height:24px;font-size:.8rem}

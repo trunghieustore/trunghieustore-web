@@ -924,7 +924,7 @@ luot();
  const ve0=()=>{const m=may(),ds=DV[S.g][1].map((d,j)=>[d,j]).filter(([d])=>apple()||!/face ?id/i.test(d[0]));
   let h=dau()+`<div class="dv2-than"><div class="dv2-chon"><span>Máy của bạn</span><b>${m?tenMay(m):"Chưa chọn"}</b><button type="button" data-dv2="doimay">${S.mo?"Đóng":m?"Đổi máy":"Chọn máy"}</button></div>`+
   `<div class="dv2-seg" role="tablist" aria-label="Nhóm dịch vụ">${NHOM.map((t,i)=>`<button type="button" role="tab" data-dv2s="${i}" aria-selected="${i===S.g}">${t}</button>`).join("")}</div>`+
-  `<div class="dv2-o4">${ds.map(([d,j])=>`<button type="button" class="dv2-v${S.i===S.g&&S.j===j&&S.mo?" cho":""}" data-dv2o="${j}">${anh(S.g,j,d)}<b>${ten(d).replace(/^Thay /,"")}</b></button>`).join("")}</div>`;
+  `<div class="dv2-o4">${ds.map(([d,j])=>`<button type="button" class="dv2-v${S.i===S.g&&S.j===j&&S.mo?" cho":""}" data-dv2o="${j}">${anh(S.g,j,d)}<b>${(t=>t[0].toUpperCase()+t.slice(1))(ten(d).replace(/^Thay /,""))}</b></button>`).join("")}</div>`;
   if(S.mo||!m)h+=chonMay();
   else h+=`<div class="dv2-bg"><p class="dv2-pt">Giá cho <b>${tenMay(m)}</b></p>${ds.map(([d,j])=>{const g=tuGia(d,m);return `<button type="button" class="dv2-gr" data-dv2o="${j}"><span>${ten(d)}</span><em>${g||"Xem giá"}</em><i aria-hidden="true">›</i></button>${S.x===S.g+","+j?`<div class="dv2-gia">${gia1(d)}<div class="dv2-nut"><a class="dv2-goi" href="${tel()}">Gọi đặt lịch</a><a class="dv2-zl" href="${zl()}" target="_blank" rel="noopener">Nhắn Zalo</a></div></div>`:""}`}).join("")}</div>`;
   return h+`<p class="dv2-ghi">Kiểm tra máy miễn phí · Báo giá trước khi sửa · Bảo hành rõ ràng</p></div>`};
