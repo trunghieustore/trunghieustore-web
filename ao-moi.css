@@ -1326,8 +1326,9 @@ html .gs.pin::before{content:none!important;display:none!important}
    - Ẩn trang chủ phía sau bằng content-visibility: chỉ ~15 khối đầu bị đổi, không bắt cả 1.100 phần tử tính lại như visibility:hidden. Kích thước cũ được nhớ (auto) nên về trang chủ vẫn đúng chỗ đang xem
    - Trang bung ra từ ô vừa bấm (ao-moi.js), chỉ dùng transform và opacity */
 @supports (content-visibility:hidden){
- html.co-trang body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,.tm2-luinoi,.xa-xem,dialog,script,style,link){visibility:visible;content-visibility:hidden;contain-intrinsic-size:auto 300px}
- html.co-trang body>:is(#trangDv,#trangThu){content-visibility:visible}
+ /* 28/12 sửa gấp: vẫn phải visibility:hidden, chỉ content-visibility thì khung ngoài (thanh logo, ô tìm kiếm ghim) vẫn nằm trên trang riêng và chặn bấm */
+ html.co-trang body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,.tm2-luinoi,.xa-xem,dialog,script,style,link){visibility:hidden;content-visibility:hidden;contain-intrinsic-size:auto 300px}
+ html.co-trang body>:is(#trangDv,#trangThu){visibility:visible;content-visibility:visible}
 }
 .zoom-vao{will-change:transform,opacity}
 .zoom-vao,.zoom-vao .dv2-than,.zoom-vao .tm2-than{animation:none!important}
