@@ -671,9 +671,13 @@ luot();
  /* 28/12 (sau): anh Hiếu muốn khách lướt, không phải chọn: một dải liền máy mới, rồi máy 99%, rồi phụ kiện, mỗi thẻ có nhãn nhỏ */
  const the=(i,k)=>oMayK(i).replace('class="tm2-may"',`class="tm2-may nm-${k==="99"?"c99":k}"`).replace(/^(<button[^>]*>)/,`$1<i class="nm-tag">${TC[k]}</i>`);
  const sec=document.createElement("section");sec.className="nha-mua";sec.id="nhaMua";
- sec.innerHTML=`<div class="nm-dau"><div><span class="nm-e">Mua máy</span><h2>Máy mới <span>giá tận kho</span></h2><p>Giá cập nhật ${window.MUA_KHO_NGAY||""}. Máy mới, máy 99% và phụ kiện đang có ở tiệm. Bấm để xem màu, dung lượng, thông số.</p></div></div>
-  <div class="nm-luoi">${co.map(k=>`<h3 class="nm-nhom nm-n${k==="99"?"c99":k}">${TC[k]}</h3>`+NH[k]().map(i=>the(i,k)).join("")).join("")}</div>
-  <div class="nm-nut"><button type="button" data-nm="moi">Xem tất cả máy mới ›</button>${co.includes("99")?`<button type="button" data-nm="99">Tất cả máy 99% ›</button>`:""}${co.includes("pk")?`<button type="button" data-nm="pk">Tất cả phụ kiện ›</button>`:""}</div>
+ /* 28/12 anh Hiếu: tiêu đề nhóm nhìn quê, không chia rõ. Mỗi nhóm một thanh tiêu đề riêng: biểu tượng, tên, dòng phụ, số mẫu, nút Xem tất cả ngay trên thanh */
+ const PHU={moi:"Nguyên seal, bảo hành hãng",99:"Đã kiểm tra kỹ, bảo hành 1 tháng",pk:"Sạc, tai nghe, cường lực, pin dự phòng"};
+ const ICN={moi:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 5h3"/>',99:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M9.6 12.2l1.7 1.7 3.2-3.4"/>',pk:'<path d="M9 3v5M15 3v5M6.8 8h10.4v3.2a5.2 5.2 0 0 1-10.4 0z"/><path d="M12 16.4V21"/>'};
+ const soMau=k=>K.filter(x=>x.l===k&&x.c?.length).length;
+ const thanh=k=>`<div class="nm-nhom nm-n${k==="99"?"c99":k}" role="heading" aria-level="3"><span class="nm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICN[k]}</svg></span><span class="nm-tt"><b>${TC[k]}<em class="nm-so">${soMau(k)} mẫu</em></b><small>${PHU[k]}</small></span><button type="button" class="nm-xem" data-nm="${k}">Xem tất cả<i aria-hidden="true">›</i></button></div>`;
+ sec.innerHTML=`<div class="nm-dau"><div><span class="nm-e">Mua máy</span><h2>Máy mới <span>giá tận kho</span></h2><p>Cập nhật ${window.MUA_KHO_NGAY||""} · Bấm máy để xem màu, dung lượng</p></div></div>
+  <div class="nm-luoi">${co.map(k=>thanh(k)+NH[k]().map(i=>the(i,k)).join("")).join("")}</div>
   <button type="button" class="nm-ban" data-nm="ban"><b>Bán máy cũ, thu xác máy hư</b><span>Máy còn dùng hay đã hư vỡ đều thu. Xem giá thu ›</span></button>`;
  mc.after(sec);
  sec.addEventListener("click",e=>{const m=e.target.closest("[data-mk]");if(m)return moMayK(+m.dataset.mk);const b=e.target.closest("[data-nm]");if(!b)return;const k=b.dataset.nm;
