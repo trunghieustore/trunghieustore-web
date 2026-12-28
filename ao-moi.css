@@ -1267,3 +1267,5 @@ body.dang-luot .pin-drop{animation-play-state:paused!important}
 @property --gp{syntax:"<number>";inherits:true;initial-value:0}
 #gs{transition:--gp .32s cubic-bezier(.22,1,.36,1)}
 @media (prefers-reduced-motion:reduce){#gs{transition:none}}
+/* 28/12 anh Hiếu: "Chỉ lấy thanh tìm kiếm thôi, cái nền hình vuông bỏ đi": ô tìm kiếm ghim trên đầu không còn dải nền ngang phía sau, chỉ còn viên ô tìm kiếm và viên nút 3 gạch nổi trên nội dung */
+html .gs.pin::before{content:none!important;display:none!important}
