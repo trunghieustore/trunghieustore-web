@@ -33,7 +33,10 @@ const hienBung=()=>!bh.hidden&&!document.body.classList.contains("mua");
 /* mỗi lướt một chặng: máy nguyên, bung ra kèm giá. từng món bay vào ô thành bảng giá. Lướt lên thì gom lại đúng như vậy. Từng chặng tự chạy theo thời gian */
 const tienDo=()=>{if(el.classList.contains("co-o")){bt0=performance.now();return bp}const t=performance.now(),dt=Math.min(.05,(t-bt0)/1000);bt0=t;const d=DUNG[bn]-bp;if(d){const toc=(bp<.36?.17:bp<(d>0?.67:.68)?.21:.206)*(d<0?1.7:1);bp=Math.abs(d)<=toc*dt?DUNG[bn]:bp+Math.sign(d)*toc*dt;if(bp===DUNG[bn])setTimeout(()=>{try{luot()}catch(e){}},30)}return bp};
 window.DAT_BUNG=(n)=>{bn=n;bp=DUNG[n]};
-const doiMay=async()=>{const ma=maCua(),cu=bh.hidden;bh.hidden=!ma;document.body.classList.toggle("co-bung",!!ma);veLoi(ma);if(cu!==bh.hidden)xin();if(dang===3){bh.hidden=true;document.body.classList.remove("co-bung");veLoi("");return}if(!ma||ma===maNay)return;maNay=ma;if(K&&dang===2)await K.may(ma);else if(!dang&&gan)moBung()};
+const doiMay=async()=>{const ma=maCua(),cu=bh.hidden;bh.hidden=!ma;document.body.classList.toggle("co-bung",!!ma);veLoi(ma);if(cu!==bh.hidden)xin();if(dang===3){bh.hidden=true;document.body.classList.remove("co-bung");veLoi("");return}if(!ma||ma===maNay)return;if(cheTrang()){choBung=1;return}maNay=ma;if(K&&dang===2)await K.may(ma);else if(!dang&&gan)moBung()};
+/* 28/12 hiệu năng: khách chọn máy ở trang Dịch vụ thì khối bung 3D ở trang chủ (đang bị che) đợi khách về trang chủ mới tải hình máy đó. Tải ngay là giải mã cả chục ảnh lớn đúng lúc khách đang lướt trang Dịch vụ */
+let choBung=0;const cheTrang=()=>/\bco-(trang|dv|thu)\b/.test(document.documentElement.className);
+new MutationObserver(()=>{if(choBung&&!cheTrang()){choBung=0;doiMay()}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 let gan=0;
 const moBung=async()=>{if(dang||!maNay)return;dang=1;const ma=maNay;try{const B=await import("./bung/bung.js"+V);giaAndroid(Object.fromEntries(Object.entries(B.DL).filter(([,x])=>x.hang)));K=await B.default(bs,ma,{gia:window.GIA_SUA||{},tienDo,nhom:nhomCua});dang=2;window.K=K;window.NHOM=nhomCua;if(maNay!==ma)await K.may(maNay)}catch(e){console.warn("bung",e);dang=3;bh.hidden=true;document.body.classList.remove("co-bung");veLoi("")}};
 Promise.all([import("./bung/du-lieu.js"+V),import("./bung/anh-them.js"+V),import("./bung/du-lieu-ipad.js"+V),import("./bung/du-lieu-android.js"+V)]).then(([m,t,p,a])=>{DL={...m.default,...p.default,...a.default};setTimeout(()=>dispatchEvent(new Event("dl-xong")));CO={...t.default};for(const[k,x]of Object.entries(a.default)){CO[k]=x.co;if(x.kc)KC[k]=x.kc}giaAndroid(a.default);doiMay();new IntersectionObserver(e=>{if(e[0].isIntersecting){gan=1;moBung()}},{rootMargin:"120% 0px"}).observe($("s2"))}).catch(()=>{});
@@ -181,10 +184,10 @@ renderModels();tmRender();
 let luotLuc=0,banPho=0;const hienO=new Set,ioO=new IntersectionObserver(e=>e.forEach(x=>hienO[x.isIntersecting?"add":"delete"](x.target)));
 const doiO=async b=>{const x=MAYM[b.dataset.may],im=b.querySelectorAll(".hai img"),f=+(b.dataset.f||0),n=+(b.dataset.n||0)+1,k=im[1-f];if(!x||x[1].length<2||!k)return;
   k.src=anhMay(b.dataset.may,n);try{await k.decode()}catch{return}k.style.opacity=1;im[f].style.opacity=0;b.dataset.f=1-f;b.dataset.n=n};
-if(motionOK)setInterval(async()=>{if(banPho||document.hidden||performance.now()-luotLuc<250)return;
+if(motionOK)setInterval(async()=>{if(banPho||document.hidden||performance.now()-luotLuc<250||(window.__ranh&&!window.__ranh(null,1)))return;
   for(const h of[$("models"),$("tmM")])h.querySelectorAll("[data-may]:not([data-may=''],[data-xem])").forEach(b=>{b.dataset.xem=1;ioO.observe(b)});
   const o=[...hienO].filter(b=>b.isConnected||(hienO.delete(b),ioO.unobserve(b),0)).sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1);if(!o.length)return;banPho=1;
-  for(const b of o){if(document.hidden||performance.now()-luotLuc<250)break;doiO(b);await hen(Math.min(150,1500/o.length))}banPho=0},2600);
+  for(const b of o){if(document.hidden||performance.now()-luotLuc<250)break;if(window.__ranh&&!window.__ranh(b))continue;doiO(b);await hen(Math.min(150,1500/o.length))}banPho=0},2600);
 addEventListener("scroll",()=>{luotLuc=performance.now()},{passive:true});
 
 /* phần nào khuất màn hình thì cho hiệu ứng lặp của phần đó nghỉ: đây là chỗ ngốn máy nhất khi lướt */

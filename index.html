@@ -1266,7 +1266,11 @@ const tangO=m=>`<div class="tang"><div>${tangAnh("kinh",m)||'<i aria-hidden="tru
 function phStack(f,alt,cls){const A=(window.WEB_ANH_THEM||{})[f],c=cls?` class="${cls}"`:"";
   if(!A||!A.length)return `<img${c} src="ph/${f}.webp" alt="${alt}" loading="lazy">`;
   return `<span class="ph-sl${cls?" "+cls:""}">`+[`ph/${f}.webp`].concat(A.map(u=>"/"+u)).map((u,i)=>`<img src="${u}" alt="${i?"":alt}"${i?"":' class="on"'}>`).join("")+`</span>`;}
-if(window.WEB_ANH_THEM&&Object.keys(WEB_ANH_THEM).length)setInterval(()=>document.querySelectorAll(".ph-sl").forEach(x=>{const im=[...x.children];let k=im.findIndex(y=>y.classList.contains("on"));if(k<0)k=0;im[k].classList.remove("on");im[(k+1)%im.length].classList.add("on");}),(window.WEB_TG||{}).anh||2500);
+/* 28/12 hiệu năng: các hình tự đổi trên trang chủ nghỉ khi khách đang lướt (bất kỳ trang nào) hoặc đang mở trang riêng che trang chủ: đổi hình là giải mã ảnh, rớt khung */
+window.__luotLuc=0;addEventListener("scroll",()=>{window.__luotLuc=performance.now()},{passive:true,capture:true});
+/* el: phần tử sắp đổi hình. Nằm trong trang riêng đang mở thì vẫn chạy; nằm ở trang chủ mà trang riêng đang che thì nghỉ. chiLuot: chỉ xét đang lướt */
+window.__ranh=(el,chiLuot)=>{if(document.hidden||performance.now()-window.__luotLuc<450)return false;if(chiLuot)return true;const c=document.documentElement.classList;if(!(c.contains("co-trang")||c.contains("co-dv")||c.contains("co-thu")))return true;return !!(el&&el.closest&&el.closest("#trangMua,#trangDv,#trangThu"))};
+if(window.WEB_ANH_THEM&&Object.keys(WEB_ANH_THEM).length)setInterval(()=>window.__ranh(null,1)&&document.querySelectorAll(".ph-sl").forEach(x=>{if(!window.__ranh(x))return;const im=[...x.children];let k=im.findIndex(y=>y.classList.contains("on"));if(k<0)k=0;im[k].classList.remove("on");im[(k+1)%im.length].classList.add("on");}),(window.WEB_TG||{}).anh||2500);
 function devImg(b,m){try{const g=BR[b].kind==="ip"?grpOf(m.n):grpAnd(b,m);return g&&IMG[g]?imgSrc(g,IMG[g][0][0]):null}catch(e){return null}}
 const minPrice=a=>{const v=a.map(t=>t.p).filter(p=>p!=null);return v.length?Math.min(...v):null};
 const illKey=(b,m)=>BR[b].kind==="ip"?"ip":BR[b].kind==="pad"?"pad":"and";
@@ -1436,7 +1440,7 @@ function pvShow(i){
   const lab=$("preview").querySelector(".pv-color");lab.querySelector("i").style.background=c[2];lab.querySelector("span").textContent=c[1];
   $("preview").querySelectorAll(".dot").forEach((d,k)=>d.setAttribute("aria-pressed",k===pv.i));});
 }
-function pvTimer(fast){clearInterval(pv.timer);if(!motionOK)return;pv.timer=setInterval(()=>pvShow(pv.i+1),fast?1500:2600);}
+function pvTimer(fast){clearInterval(pv.timer);if(!motionOK)return;pv.timer=setInterval(()=>window.__ranh(null,1)&&pvShow(pv.i+1),fast?1500:2600);}
 $("preview").addEventListener("click",e=>{const d=e.target.closest(".dot");if(!d)return;pvShow(+d.dataset.i);pvTimer(false);});
 let hoverT=0;
 $("models").addEventListener("pointerover",e=>{const t=e.target.closest(".model");if(!t||t.dataset.other||t.dataset.b||e.pointerType!=="mouse")return;clearTimeout(hoverT);
@@ -1802,7 +1806,7 @@ $("gsChips").innerHTML=(h=>`<div class="gs-rail">${h}</div>`)(GCHIP.map(([l,q])=
     manP:(m,j)=>{const g=grpOf(m.n);if(!g||!IMG[g])return SVG.man(m,j);const c=IMG[g][j%IMG[g].length];return `<img src="${imgSrc(g,c[0])}" alt="">`;}};
   /* 28/12 hiệu năng: khung ưu đãi chỉ đổi hình khi đang nằm trên màn hình và khách không lướt, đổi hình lúc đang lướt là rớt khung */
   let adThay=1,adLuot=0;try{new IntersectionObserver(e=>{adThay=e[e.length-1].isIntersecting}).observe(ad)}catch(e){}addEventListener("scroll",()=>{adLuot=performance.now()},{passive:true});
-  const adRanh=()=>adThay&&!document.hidden&&performance.now()-adLuot>450;
+  const adRanh=()=>adThay&&!document.hidden&&performance.now()-adLuot>450&&(!window.__ranh||window.__ranh(ad));
   const partStep=()=>{const sl=S[i];if(!sl||!sl.dataset.part)return;const k=sl.dataset.part,L=LIST[k];if(!L.length)return;const x=L[pk%L.length];
     {const pv=sl.querySelector(".kmx-pv");if(L.length===1&&pv.firstChild&&pk>0){pk++;return;}pv.innerHTML=SVG[k==="man"?"manP":k](x.m,pk);}sl.querySelector(".am").textContent=x.m.n;const ap=sl.querySelector(".ap");ap.textContent=gk(x.p);ap.classList.remove("flip");void ap.offsetWidth;ap.classList.add("flip");pk++;};
   const go=n=>{i=(n+S.length)%S.length;T.style.transform=`translateX(${-i*100}%)`;S.forEach((s,k)=>s.classList.toggle("on",k===i));D.forEach((d,k)=>{d.classList.remove("on");void d.offsetWidth;d.classList.toggle("on",k===i)});
@@ -1939,7 +1943,7 @@ function tmPvRender(m,fast){const el=$("tmPv"),b=BR[tm.b];clearInterval(tpv.time
     <div class="dots">${tpv.cols.map((c,i)=>`<button class="dot" type="button" data-i="${i}" title="${c[1]}" aria-label="Màu ${c[1]}" aria-pressed="false" style="background:${c[2]}"></button>`).join("")}</div>
     <div class="pv-hint">${cols?"Ảnh máy thật, bấm chấm màu đúng màu máy của bạn":g?"Ảnh máy thật. Bấm chấm màu đúng màu máy của bạn":"Ảnh máy đang cập nhật. Bấm chấm màu đúng màu máy của bạn"}</div>`;
   if(g)tmPvImg(0);tmGlow(cols?cols[0][2]:"#16c8f0");
-  if(cols&&motionOK)tpv.timer=setInterval(()=>{tpv.i=(tpv.i+1)%cols.length;tmPvImg(tpv.i);tmGlow(cols[tpv.i][2]);tmLabel(cols[tpv.i],false)},fast?1500:2600);
+  if(cols&&motionOK)tpv.timer=setInterval(()=>{if(!window.__ranh(null,1))return;tpv.i=(tpv.i+1)%cols.length;tmPvImg(tpv.i);tmGlow(cols[tpv.i][2]);tmLabel(cols[tpv.i],false)},fast?1500:2600);
   if(cols)tmLabel(cols[0],false);
 }
 function tmGlow(c){const gl=$("tmPv").querySelector(".tm-glow");if(!gl)return;c=c.startsWith("conic")?"#16c8f0":c;
@@ -2085,7 +2089,7 @@ const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{p
 </script>
 <script src="mo-man.js?v=4"></script>
 <script src="mua-may.js?v=11"></script>
-<script src="ao-moi.js?v=127"></script>
+<script src="ao-moi.js?v=128"></script>
 
 </body>
 </html>
