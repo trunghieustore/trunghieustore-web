@@ -1074,3 +1074,10 @@ html.co-thu .tm2-luinoi{display:none!important}
 .nm-nc99::before{background:#ff7a1a}.nm-npk::before{background:#13a150}
 .nm-luoi .nm-nhom:first-child{margin-top:0}
 .nm-nut{justify-content:center}
+
+/* 28/12: khoá kéo ngang toàn trang trên iPhone (Safari), mọi trang riêng chỉ cuộn dọc */
+html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+#trangMua,#trangDv,#trangThu{overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+#trangMua>*,#trangDv>*,#trangThu>*{max-width:100%}
+.dv2-hang,.dv2-pick,.dv2-hl,.nm-luoi{min-width:0;max-width:100%}
+.dv2-hang>button,.dv2-hl>button{min-width:0}
