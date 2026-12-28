@@ -950,3 +950,19 @@ html.co-trang body>#trangDv{visibility:visible}
 .truot>:is(.dv2-seg>button,.dv2-hang>button,.dv2-dong>button,.dv2-may>button){position:relative;z-index:1}
 #trangDv{padding:0;margin:0}
 html.co-dv .tm2-luinoi{display:none!important}
+/* 28/12: trang Dịch vụ mỗi dịch vụ một hàng gọn, ảnh linh kiện thật từ kho ảnh của web */
+.dv2-ds{display:grid;gap:8px}
+.dv2-r{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:8px 12px 8px 8px;border:0;border-radius:20px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;
+ background:var(--o-kinh);box-shadow:var(--o-vien);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%)}
+.dv2-anh{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:16px;overflow:hidden;
+ background:radial-gradient(circle at 30% 22%,#fff,rgba(255,255,255,0) 62%),linear-gradient(180deg,#f4f7fc,#e6edf8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 -3px 6px rgba(11,37,69,.06)}
+.dv2-anh img{width:50px;height:50px;object-fit:contain}
+.dv2-anh.phu img{width:56px;height:56px;object-fit:cover}
+.dv2-dv .dv2-anh{width:64px;height:64px}.dv2-dv .dv2-anh img{width:58px;height:58px}.dv2-dv .dv2-anh.phu img{width:64px;height:64px}
+.dv2-tt{flex:1;min-width:0;display:grid;gap:2px}
+.dv2-tt b{font-size:.95rem;line-height:1.25;font-weight:800}
+.dv2-tt small{font-size:.75rem;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv2-r em{flex:none;font-style:normal;font-size:.8rem;font-weight:800;color:#d9560a;white-space:nowrap}
+.dv2-mui{flex:none;font-style:normal;font-size:1.3rem;line-height:1;color:#9aa8bb}
+.dv2-dv0{justify-content:center;text-align:center}
+.dv2-than>.dv2-ghi{margin:2px 0 0}
