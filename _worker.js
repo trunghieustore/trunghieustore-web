@@ -409,7 +409,7 @@ async function saiGhi(db, ns, ip) {
 }
 const J = (o, status = 200, ck) => { const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); if (ck) h.append('set-cookie', ck); return new Response(JSON.stringify(o), { status, headers: h }); };
 const KEY_OK = /^(s\|[^|]{1,80}\|[a-z]{2,8}\|[^|]{1,120}|t\|[^|]{1,80}(\|[a-z0-9]{1,3})?|f\|[a-z0-9]{1,4}\|[01])$/;
-const ANH_OK = /^(ph|img|u)\/[A-Za-z0-9._-]{1,120}\.(webp|png|jpe?g)$/;
+const ANH_OK = /^(ph|img|u|pk|dv)\/[A-Za-z0-9._-]{1,120}\.(webp|png|jpe?g)$/; // 29/12: thêm ảnh phụ kiện (pk) và ảnh linh kiện (dv) để đổi ngay trên web
 async function api(request, env, ns) {
   if (!env.DB) return J({ ok: false, err: 'Chưa nối kho dữ liệu (biến DB).' }, 500);
   await qtInit(env.DB, ns);
@@ -1164,7 +1164,7 @@ async function handle(request, env, ctx) {
       hd.set('x-robots-tag', 'noindex'); hd.set('cache-control', 'no-cache');
       return new Response(r.body, { status: r.status, headers: hd });
     }
-    if (/^\/(ph|img|u)\//.test(url.pathname) && request.method === 'GET') {
+    if (/^\/(ph|img|u|pk|dv)\//.test(url.pathname) && request.method === 'GET') {
       try { const r = await serveAnh(url, env, ns); if (r) return r; } catch {}
       if (url.pathname.startsWith('/u/')) return new Response('Không có ảnh', { status: 404 });
     }
