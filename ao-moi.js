@@ -414,7 +414,7 @@ const dangMo=()=>document.querySelector("dialog[open]");
 document.addEventListener("touchstart",e=>{chamY=e.touches[0].clientY;chamX=e.touches[0].clientX},{passive:true});
 document.addEventListener("touchmove",e=>{if(!dangMo()||e.touches.length>1)return;const t=e.touches[0];if(e.cancelable&&!cuonDuoc(e.target,t.clientY-chamY,t.clientX-chamX))e.preventDefault()},{passive:false});
 document.addEventListener("wheel",e=>{if(dangMo()&&!cuonDuoc(e.target,-e.deltaY,-e.deltaX))e.preventDefault()},{passive:false});
-let tDongMn=0;const moMn=(cat,tu)=>{clearTimeout(tDongMn);tDongMn=0;el.classList.remove("an-thanh");{const f=document.querySelector(".fabs.thanh"),cs=f&&getComputedStyle(f);el.style.setProperty("--thH",(f&&cs.display!=="none"&&innerWidth<=760?f.offsetHeight+(parseFloat(cs.bottom)||0)+6:0)+"px")}veMn(cat||"noi");mn.classList.remove("dong");mn.style.removeProperty("--ox");mn.style.removeProperty("--oy");if(!mn.open)mn.showModal();el.classList.add("co-o");
+let tDongMn=0;const moMn=(cat,tu)=>{clearTimeout(tDongMn);tDongMn=0;document.querySelector(".fabs.thanh")?.classList.remove("an-thanh");{const f=document.querySelector(".fabs.thanh"),cs=f&&getComputedStyle(f);el.style.setProperty("--thH",(f&&cs.display!=="none"&&innerWidth<=760?f.offsetHeight+(parseFloat(cs.bottom)||0)+6:0)+"px")}veMn(cat||"noi");mn.classList.remove("dong");mn.style.removeProperty("--ox");mn.style.removeProperty("--oy");if(!mn.open)mn.showModal();el.classList.add("co-o");
   if(tu){const r=tu.getBoundingClientRect(),d=mn.getBoundingClientRect();mn.style.setProperty("--ox",Math.round(r.left+r.width/2-d.left)+"px");mn.style.setProperty("--oy",Math.round(r.top+r.height/2-d.top)+"px")}};
 const dongMn=()=>new Promise(r=>{if(!mn.open)return r();clearTimeout(tDongMn);if(!motionOK){mn.close();return r()}mn.classList.add("dong");tDongMn=setTimeout(()=>{tDongMn=0;mn.close();r()},300)});
 /* ===== Nút 3 gạch trên cùng: menu chung của web (trượt từ phải), khác bảng Dịch vụ ở thanh dưới ===== */
@@ -634,8 +634,8 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(k==="dv"){if(mn.open)mn.close();window.__moDv?.();return datTab()}tabTam=null;moMn(k,t);datTab()});
   /* ô đang mở: Trang chủ, Giá tận kho (đang ở trang mua), Bán máy (đang ở phần bán), Dịch vụ (đang mở danh mục sửa hoặc đã chọn máy để sửa) */
   let tabTam=null;
-  const datTab=()=>{const k=tabTam&&mn.open?tabTam:window.__dvMo?.()?"dv":!tr.hidden?(tm2.loai==="pk"?"pk":"mua"):window.__thuMo?.()?"ban":"nha";
-    nav.querySelectorAll("[data-tb]").forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
+  let tabCu=null;const datTab=()=>{const k=tabTam&&mn.open?tabTam:window.__dvMo?.()?"dv":!tr.hidden?(tm2.loai==="pk"?"pk":"mua"):window.__thuMo?.()?"ban":"nha";
+    if(k===tabCu)return;tabCu=k;nav.querySelectorAll("[data-tb]").forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
   document.addEventListener("click",()=>setTimeout(datTab,60),true);mn.addEventListener("close",()=>{tabTam=null;datTab()});addEventListener("popstate",()=>setTimeout(datTab,30));window.__datTab=datTab;datTab();
   let tkT=0;addEventListener("scroll",()=>{if(tkT)return;tkT=requestAnimationFrame(()=>{tkT=0;datTab()})},{passive:true});
   }}
@@ -783,13 +783,15 @@ luot();
 })();
 
 /* ===== Lướt xuống: ô tìm kiếm trượt lên thay chỗ logo, nút 3 gạch nằm trong ô tìm kiếm, ở cuối ô. Lướt lên: logo co giãn trở lại ===== */
-(()=>{const H=document.documentElement,g=document.getElementById("gs"),bx=g&&g.querySelector(".gs-box");if(!bx)return;let y0=scrollY,don=0,tk=0,kp=0,tkp=0;
- const datK=v=>{kp=Math.max(0,Math.min(1,v));H.style.setProperty("--kp",kp.toFixed(3));H.classList.toggle("an-dau",kp>.5)};
+(()=>{const H=document.documentElement,g=document.getElementById("gs"),bx=g&&g.querySelector(".gs-box");if(!bx)return;let y0=scrollY,don=0,tk=0,kp=0,tkp=0,tayK=0;
+ /* 28/12 hiệu năng: --kp chỉ đặt trên 3 phần tử cần nó. Đặt trên html là bắt trình duyệt tính lại kiểu cho cả trang mỗi khung hình (đo: 3,4 giây tính kiểu trong 14 giây lướt) */
+ const mh=document.getElementById("minihead"),bg=document.querySelector("body>.ba-gach"),KE=[mh,g,bg].filter(Boolean);let kpS="";
+ const datK=v=>{kp=Math.max(0,Math.min(1,v));const s=kp.toFixed(3);if(s!==kpS){kpS=s;for(const e of KE)e.style.setProperty("--kp",s)}const a=kp>.5;if(mh&&mh.classList.contains("kp-an")!==a)mh.classList.toggle("kp-an",a)};
  const dat=v=>{if(H.classList.contains("an-dau")===v)return;if(v){H.style.setProperty("--dh",bx.offsetHeight+"px");const r=g.getBoundingClientRect();H.style.setProperty("--gsr",Math.max(0,document.documentElement.clientWidth-(parseFloat(g.style.getPropertyValue("--gsl"))||r.left)-(parseFloat(g.style.getPropertyValue("--gsw"))||r.width))+"px")}H.classList.toggle("an-dau",v)};
  const up=()=>{tk=0;const y=scrollY,d=y-y0;y0=y;if(H.classList.contains("co-o")||H.classList.contains("co-trang"))return;
   /* 28/12: chuyển cảnh theo tay lướt: --kp đi từ 0 (thanh logo) tới 1 (ô tìm kiếm lên đầu) theo đúng số px khách lướt, lướt ngược chạy ngược. Thả tay thì tự về nấc gần nhất */
   if(!g.classList.contains("pin")){don=0;if(kp)datK(0);return}
-  if(!d)return;H.classList.add("kp-tay");datK(kp+d/90);clearTimeout(tkp);tkp=setTimeout(()=>{H.classList.remove("kp-tay");datK(kp>.5?1:0)},130)};
+  if(!d)return;if(!tayK){tayK=1;for(const e of KE)e.classList.add("kp-tay")}datK(kp+d/90);clearTimeout(tkp);tkp=setTimeout(()=>{tayK=0;for(const e of KE)e.classList.remove("kp-tay");datK(kp>.5?1:0)},130)};
  addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(up)},{passive:true})
 })();
 
@@ -832,7 +834,7 @@ luot();
 (()=>{const H=document.documentElement,nav=document.querySelector("nav.thanh");if(!nav)return;
  let tay=0,khoa=0,don=0,yCu=new WeakMap();
  const cham=()=>{tay=Date.now()};["touchstart","touchmove","wheel","keydown"].forEach(k=>addEventListener(k,cham,{passive:true,capture:true}));
- const hien=()=>{don=0;H.classList.remove("an-thanh")};
+ const hien=()=>{don=0;if(nav.classList.contains("an-thanh"))nav.classList.remove("an-thanh")};
  nav.addEventListener("click",()=>{hien();khoa=Date.now()+1600},true);
  addEventListener("scroll",e=>{const t=e.target===document?document.scrollingElement:e.target;if(!t||t.nodeType!==1)return;
   const y=t.scrollTop,c=yCu.has(t)?yCu.get(t):y,d=y-c;yCu.set(t,y);
@@ -840,10 +842,10 @@ luot();
   if(Math.sign(d)!==Math.sign(don))don=0;don+=d;
   /* vuốt lên: luôn hiện lại, kể cả lúc máy còn trôi theo đà; vuốt xuống: chỉ ẩn khi chính khách vuốt */
   if(don<-10)return hien();
-  if(don>40&&Date.now()>=khoa&&Date.now()-tay<1500)H.classList.add("an-thanh")},{passive:true,capture:true});
+  if(don>40&&Date.now()>=khoa&&Date.now()-tay<1500&&!nav.classList.contains("an-thanh"))nav.classList.add("an-thanh")},{passive:true,capture:true});
  /* chạm vào thanh dưới khi nó đang ẩn mép dưới, hoặc vừa chạm màn hình ở sát đáy: cũng hiện lại */
  addEventListener("touchstart",e=>{const t=e.touches&&e.touches[0];if(t&&t.clientY>innerHeight-70)hien()},{passive:true});
- addEventListener("scrollend",e=>{const t=e.target===document?document.scrollingElement:e.target;if(t&&t.nodeType===1&&t.scrollTop<60)hien()},{passive:true,capture:true});
+ addEventListener("scrollend",e=>{if(!nav.classList.contains("an-thanh"))return;const t=e.target===document?document.scrollingElement:e.target;if(t&&t.nodeType===1&&t.scrollTop<60)hien()},{passive:true,capture:true});
 })();
 /* 27/12: giọt kính trượt cho mọi nhóm ô chọn (anh Hiếu: "bấm vào các ô cũng có hiệu ứng di chuyển, tất cả").
    Bấm ô mới: viên kính cam đi từ ô cũ sang ô mới, kéo dài, vượt nhẹ, nảy lại rồi đứng yên. Bấm giữa chừng thì đi tiếp từ chỗ đang đứng. */
@@ -1057,3 +1059,7 @@ luot();
 (()=>{const ve=()=>{try{sessionStorage.setItem("boIntro","1")}catch(e){}try{history.scrollRestoration="manual"}catch(e){}location.replace(location.origin+location.pathname)};
  window.__veNha=ve;
  document.addEventListener("click",e=>{const b=e.target.closest?.('nav.thanh [data-tb="nha"],[data-go="nha"],[data-mc="nha"],.tm2-logo');if(!b)return;e.preventDefault();e.stopImmediatePropagation();ve()},true)})();
+
+/* 28/12 hiệu năng: đánh dấu body đang lướt (cả trang chính lẫn các trang riêng) để các hiệu ứng lặp nghỉ, dừng tay 0,3 giây thì bỏ dấu */
+(()=>{const b=document.body;let t=0,on=0;const tat=()=>{on=0;b.classList.remove("dang-luot")};
+ addEventListener("scroll",()=>{if(!on){on=1;b.classList.add("dang-luot")}clearTimeout(t);t=setTimeout(tat,300)},{passive:true,capture:true})})();

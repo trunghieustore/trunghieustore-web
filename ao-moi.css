@@ -828,7 +828,7 @@ html.xa-mo{overflow:hidden}html.xa-mo .tm2-luinoi{display:none}
 /* thanh dưới: không ẩn theo ô tìm kiếm nữa, chỉ ẩn khi khách tự vuốt xuống, trôi xuống và mờ dần */
 .fabs.thanh{transition:translate .6s cubic-bezier(.22,.8,.3,1),opacity .5s ease}
 html.an-dau:not(.co-o) .fabs.thanh:not(.co-lh),html.tm2-an .fabs.thanh:not(.co-lh){translate:none}
-html.an-thanh:not(.co-o) .fabs.thanh:not(.co-lh){translate:0 calc(100% + 30px + env(safe-area-inset-bottom,0px));opacity:0;pointer-events:none}
+html:not(.co-o) .fabs.thanh.an-thanh:not(.co-lh){translate:0 calc(100% + 30px + env(safe-area-inset-bottom,0px));opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.fabs.thanh{transition:opacity .3s}}
 /* link tra bảo hành ở bước 4 quy trình */
 .proc .bh-tra{display:inline-block;margin-top:8px;font-weight:700;font-size:.92rem;color:var(--accent);text-decoration:none}
@@ -1169,12 +1169,101 @@ body.gsf .gs-box,body.gsf .gs.pin .gs-box{scale:1.015;box-shadow:inset 0 1px 0 #
 html:not(.co-o) .minihead{transform:translate3d(0,calc(-105% * var(--kp,0)),0)!important;opacity:calc(1 - var(--kp,0))!important}
 html:not(.co-o) .gs.pin .gs-box,html:not(.co-o) .gs.pin::before{transform:translate3d(0,calc((env(safe-area-inset-top,0px) + 6px - var(--gst,8px)) * var(--kp,0)),0)!important}
 html:not(.co-o) .gs.pin .gs-res{transform:translate3d(0,calc((env(safe-area-inset-top,0px) + 6px - var(--gst,8px)) * var(--kp,0)),0)!important}
-html:not(.co-o,.co-trang,.co-dv,.co-thu) body:has(.gs.pin) .ba-gach{transform:translate3d(calc((1 - var(--kp,0)) * (100vw - var(--gsl,0px) - var(--gsw,100vw) - 2px)),calc(var(--kp,0) * (env(safe-area-inset-top,0px) + 6px - var(--gst,8px)) + (1 - var(--kp,0)) * (env(safe-area-inset-top,0px) + 21px - var(--gst,8px) - var(--gsh,54px) / 2)),0)!important}
-html:not(.co-trang,.co-dv,.co-thu) body:has(.gs.pin) .ba-gach::after{opacity:var(--kp,0);scale:calc(.6 + .4 * var(--kp,0))}
-html:not(.co-trang,.co-dv,.co-thu) body:has(.gs.pin) .ba-gach i:not(:nth-child(2)){background:color-mix(in srgb,#0b2545 calc(var(--kp,0) * 100%),#ffffff)!important}
+html:not(.co-o,.co-trang,.co-dv,.co-thu) body:has(.gs.pin)>.ba-gach{transform:translate3d(calc((1 - var(--kp,0)) * (100vw - var(--gsl,0px) - var(--gsw,100vw) - 2px)),calc(var(--kp,0) * (env(safe-area-inset-top,0px) + 6px - var(--gst,8px)) + (1 - var(--kp,0)) * (env(safe-area-inset-top,0px) + 21px - var(--gst,8px) - var(--gsh,54px) / 2)),0)!important}
+html:not(.co-trang,.co-dv,.co-thu) body:has(.gs.pin)>.ba-gach::after{opacity:var(--kp,0);scale:calc(.6 + .4 * var(--kp,0))}
+html:not(.co-trang,.co-dv,.co-thu) body:has(.gs.pin)>.ba-gach i:not(:nth-child(2)){background:color-mix(in srgb,#0b2545 calc(var(--kp,0) * 100%),#ffffff)!important}
 /* đang lướt: bám sát tay, không trễ. Thả tay: trượt êm về nấc gần nhất */
 html .minihead,html .gs.pin .gs-box,html .gs.pin::before,html .gs.pin .gs-res,html body:has(.gs.pin) .ba-gach,html body:has(.gs.pin) .ba-gach::after{transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .28s ease,scale .32s cubic-bezier(.22,1,.36,1),box-shadow .35s ease!important}
-html.kp-tay .minihead,html.kp-tay .gs.pin .gs-box,html.kp-tay .gs.pin::before,html.kp-tay .gs.pin .gs-res,html.kp-tay body:has(.gs.pin) .ba-gach,html.kp-tay body:has(.gs.pin) .ba-gach::after{transition:none!important}
-html.kp-tay body.gsf .gs-box{transition:scale .5s cubic-bezier(.34,1.56,.64,1)!important}
+.minihead.kp-tay,.gs.pin.kp-tay .gs-box,.gs.pin.kp-tay::before,.gs.pin.kp-tay .gs-res,body>.ba-gach.kp-tay,body>.ba-gach.kp-tay::after,body>.ba-gach.kp-tay i{transition:none!important}
+html:not(.co-o) .minihead.kp-an{pointer-events:none}
+body.gsf .gs.kp-tay .gs-box{transition:scale .5s cubic-bezier(.34,1.56,.64,1)!important}
 .minihead,.gs.pin .gs-box,body:has(.gs.pin) .ba-gach{will-change:transform,opacity}
 @media (prefers-reduced-motion:reduce){html .minihead,html .gs.pin .gs-box,html .gs.pin::before,html .gs.pin .gs-res,html body:has(.gs.pin) .ba-gach,html body:has(.gs.pin) .ba-gach::after{transition:none!important}}
+
+/* 28/12 hiệu năng (anh Hiếu: lướt vẫn giật, muốn 60 khung hình). Đo bằng máy giả lập chậm 4 lần:
+   - đang lướt thì các hiệu ứng lặp nghỉ (nền loang, vệt sáng, chữ chạy). Dừng tay 0,3 giây là chạy tiếp. Lớp class chỉ đặt trên body, quy tắc nhắm đúng từng phần tử nên không bắt cả trang tính lại
+   - hai lớp phủ mờ toàn màn hình lúc ẩn vẫn bắt máy làm mờ cả màn hình mỗi khung hình: ẩn hẳn khi không dùng */
+body.dang-luot::before,body.dang-luot::after,body.dang-luot :is(#trangMua,#trangDv,#trangThu,#oMon,#mnDv)::before,body.dang-luot :is(#trangMua,#trangDv,#trangThu,#oMon,#mnDv)::after,body.dang-luot .lg-shine,body.dang-luot .scr.zin::after,body.dang-luot .tb-mua .fl,body.dang-luot .tb-mua .ti,body.dang-luot .gs-chips.chay .gs-rail{animation-play-state:paused!important}
+body.dang-luot .chay .ek-cu,
+body.dang-luot .chay .ek-moi,
+body.dang-luot .chay .ek-sang,
+body.dang-luot .chay .ek-loe,
+body.dang-luot .chay .ek-loe::after,
+body.dang-luot .chay .ek-buoc li,
+body.dang-luot .lh-nut .lh-ic::before,
+body.dang-luot .tm2-noibat::after,
+body.dang-luot .thanh .tb-mua .fl,
+body.dang-luot .thanh .tb-mua .ti,
+body.dang-luot .gs-chips.chay .gs-rail,
+body.dang-luot :is(#mnDv .dm-trai button,.tm2-loai button,.tm-tab)[aria-selected="true"],
+body.dang-luot :is(.tm2-chip button,.model,.ser,.tm2-hang button,.brand,.svc)[aria-pressed="true"],
+body.dang-luot .mc-ds button.on,
+body.dang-luot #mnDv .dm-o.chon,
+body.dang-luot .giot-o,
+body.dang-luot :is(.type,.bg-chon>button,#tmC>button,#tmZ>button)[aria-pressed="true"],
+body.dang-luot .dv2-seg>button[aria-selected="true"],
+body.dang-luot #trangDv :is(.dv2-hang,.dv2-dong,.dv2-may)>button[aria-pressed="true"],
+body.dang-luot .dv2-v.cho,
+body.dang-luot .dv2-ds-ds>button[aria-pressed="true"],
+body.dang-luot .dv2-ds-hop .dv2-hl>button[aria-pressed="true"],
+body.dang-luot .rdot::after,
+body.dang-luot .tp-tag i,
+body.dang-luot .btn-call::after,
+body.dang-luot .btn-zalo::after,
+body.dang-luot .btn-fb::after,
+body.dang-luot .btn-tt::after,
+body.dang-luot .btn-map::after,
+body.dang-luot .btn-call,
+body.dang-luot .btn-call .bi,
+body.dang-luot .btn .go,
+body.dang-luot .free,
+body.dang-luot .free-in::after,
+body.dang-luot .giftline,
+body.dang-luot .fid tbody tr:not(.me) td,
+body.dang-luot .mode-sw button[aria-selected="false"],
+body.dang-luot .mode-sw button[aria-selected="false"] .mi,
+body.dang-luot .mode-sw button::after,
+body.dang-luot .mode-sw .live,
+body.dang-luot .mode-sw .live::after,
+body.dang-luot .tm-flags .tf-z.need-z,
+body.dang-luot .tm-pv .tm-glow i:nth-child(1),
+body.dang-luot .tm-pv .tm-glow i:nth-child(2),
+body.dang-luot .tm-pv .tm-glow i:nth-child(3),
+body.dang-luot .tm-tab[aria-selected="false"],
+body.dang-luot .tm-tab[aria-selected="false"] .ti,
+body.dang-luot .tm-tab .live,
+body.dang-luot .tm-tab .live::after,
+body.dang-luot .go-up .go-hint,
+body.dang-luot .sec-head .n,
+body.dang-luot .tm-step .lbl i,
+body.dang-luot .brand[aria-pressed="false"]::after,
+body.dang-luot .svc[aria-pressed="false"]::after,
+body.dang-luot .tm-tab[aria-selected="false"]::after,
+body.dang-luot .band .track.loop,
+body.dang-luot .gs-h span,
+body.dang-luot .gs-box,
+body.dang-luot .gs-box:has(input:placeholder-shown) .gs-ic,
+body.dang-luot .gs-res .gp,
+body.dang-luot .gs-res .gp::after,
+body.dang-luot .fab::before,
+body.dang-luot .fab-call .bi,
+body.dang-luot .lg-shine,
+body.dang-luot .scrollhint i::after,
+body.dang-luot .scr i,
+body.dang-luot .scr.zin::after,
+body.dang-luot .scr.lcd::after,
+body.dang-luot .bar .btn.btn-call,
+body.dang-luot .bar .btn,
+body.dang-luot .bar .btn::before,
+body.dang-luot .bar .btn::after,
+body.dang-luot .bar .btn .bi,
+body.dang-luot .bar .btn-call .bi,
+body.dang-luot .pin-drop{animation-play-state:paused!important}
+.lh-mo{visibility:hidden;transition:opacity .35s,visibility 0s .35s}.lh-mo.on{visibility:visible;transition:opacity .35s,visibility 0s}
+.gs-dim{visibility:hidden;transition:opacity .22s ease,visibility 0s .22s}body.gsf .gs-dim{visibility:visible;transition:opacity .22s ease,visibility 0s}
+/* giọt kính ở thanh dưới nằm trong thanh đã làm mờ sẵn: bỏ lớp làm mờ thứ hai (mờ chồng mờ là thứ nặng nhất trên iPhone) */
+.thanh .tb-giot{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* ô tìm kiếm thu gọn lúc ghim: --gp chạy từ 0 tới 1 trong 0,3 giây, chỉ một lần lúc ghim */
+@property --gp{syntax:"<number>";inherits:true;initial-value:0}
+#gs{transition:--gp .32s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){#gs{transition:none}}
