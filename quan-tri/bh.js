@@ -177,9 +177,9 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   $("#bhQuetN").onclick=()=>$("#bhQuetF").click();
   $("#bhQuetF").onchange=async e=>{const fl=(e.target.files||[])[0];e.target.value="";if(!fl)return;
     const nut=$("#bhQuetN"),tt=$("#bhQuetTT"),bao=t=>{tt.className="bh-quet-tt";tt.textContent=t;};nut.disabled=true;bao("Đang mở ảnh…");
-    try{if(!window.bhQuet)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/quan-tri/quet.js?v=2";sc.onload=ok;sc.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(sc);});
+    try{if(!window.bhQuet)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/quan-tri/quet.js?v=3";sc.onload=ok;sc.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(sc);});
       const r=await window.bhQuet(fl,bao);const dien=[];
-      if(r.imei.length){const v=r.imei.slice(0,2).join(" / ");p.imei=v;if(maLa!=="sdt"){g("ma").value=r.imei[0];maLa="imei";g("ma").classList.add("quet");}maTT();dien.push("IMEI "+v);}
+      if(r.imei.length){const v=r.imei[0];p.imei=v;if(maLa!=="sdt"){g("ma").value=r.imei[0];maLa="imei";g("ma").classList.add("quet");}maTT();dien.push("IMEI "+v);}
       if(r.sn.length){p.sn=r.sn[0];g("sn").value=r.sn[0];g("sn").classList.add("quet");dien.push("SN "+r.sn[0]);}
       if(r.may&&!String(p.may||"").trim()){p.may=r.may;g("may").value=r.may;g("may").classList.add("quet");dien.push(r.may);}
       if(dien.length){const du=String(p.may||"").trim()||String(p.sua||"").trim();tt.className="bh-quet-tt ok";

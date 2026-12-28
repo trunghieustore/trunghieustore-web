@@ -20,15 +20,15 @@
       const m=v.match(/^S?([A-Z0-9]{10,12})$/);           // mã vạch số máy trên hộp Apple thường có chữ S đứng đầu
       if(m&&/[A-Z]/.test(m[1])&&/\d/.test(m[1])){const s=(v.length===11||v.length===13)&&v[0]==="S"?v.slice(1):v;if(!sn.includes(s))sn.push(s);}}
     return {imei,sn};}
-  async function maVach(img){const out=new Set();
-    if("BarcodeDetector" in window){try{const d=new BarcodeDetector({formats:["code_128","code_39","qr_code","data_matrix","ean_13"]});(await d.detect(img)).forEach(x=>out.add(x.rawValue));if(out.size)return [...out];}catch(e){}}
+  async function maVach(img){const out=new Map(),them=(t,y)=>{if(t&&(!out.has(t)||y<out.get(t)))out.set(t,y);},xep=()=>[...out.entries()].sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+    if("BarcodeDetector" in window){try{const d=new BarcodeDetector({formats:["code_128","code_39","qr_code","data_matrix","ean_13"]});(await d.detect(img)).forEach(x=>them(x.rawValue,x.boundingBox?x.boundingBox.y:0));if(out.size)return xep();}catch(e){}}
     await napJS(D+"zxing.min.js");const Z=window.ZXing,h=new Map();
     h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.QR_CODE,Z.BarcodeFormat.DATA_MATRIX]);
     const rd=new Z.MultiFormatReader();rd.setHints(h);
-    const thu=cv=>{try{out.add(rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText());}catch(e){}try{rd.reset();}catch(e){}};
-    const quet=c=>{thu(c);const n=12,hh=Math.max(40,Math.round(c.height/n*2));for(let i=0;i<n;i++){const y=Math.max(0,Math.min(c.height-hh,Math.round(i*c.height/n-hh/4)));thu(cat(c,y,hh));}};
+    const thu=(cv,y0)=>{try{const r=rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))));const pt=(r.getResultPoints()||[])[0];them(r.getText(),y0+(pt?pt.getY():0));}catch(e){}try{rd.reset();}catch(e){}};
+    const quet=c=>{thu(c,0);const n=12,hh=Math.max(40,Math.round(c.height/n*2));for(let i=0;i<n;i++){const y=Math.max(0,Math.min(c.height-hh,Math.round(i*c.height/n-hh/4)));thu(cat(c,y,hh),y);}};
     const c=ve(img,1600);quet(c);if(!out.size)quet(xoay(c));
-    return [...out];}
+    return xep();}
   let W=null;
   async function chu(img,bao){await napJS(D+"tesseract.min.js");
     if(!W){bao&&bao("Đang tải bộ đọc chữ (lần đầu hơi lâu)…");
@@ -40,6 +40,7 @@
   function docChu(t){
     const ds=[],dong=t.split(/\n/);
     for(const l of dong){
+      if(/IME[I1l|]\s*[-:]?\s*2\b|IMEI\s*thứ\s*2|\b(EID|MEID)\b(?!.*IMEI)/i.test(l)&&!/IMEI\s*\/\s*MEID/i.test(l))continue;   // bỏ dòng IMEI 2, EID, MEID: anh chỉ lấy IMEI 1
       // dãy số có thể bị cách: 35 667908 123456 7; chữ O, I, l lẫn trong dãy số thì đổi thành 0, 1
       for(const m of l.matchAll(/[\dOIl|](?:[\s\-]?[\dOIl|]){13,40}/g)){const s=m[0].replace(/[O]/g,"0").replace(/[Il|]/g,"1").replace(/[\s\-]/g,"");
         if(s.length===15)ds.push(s);
