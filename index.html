@@ -770,7 +770,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.png" fetchpriority="high"><link rel="preload" as="image" href="logo-text.png" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp"><link rel="preload" as="image" href="mo-man.webp?v=2">
-<link rel="stylesheet" href="ao-moi.css?v=97">
+<link rel="stylesheet" href="ao-moi.css?v=98">
 <div id="moMan" aria-hidden="true" hidden><div class="mm-man"><i class="mm-vien"></i><div class="mm-tam"><i class="mm-nen"></i></div></div></div>
 <script>/* Màn mở giọt nước, phần chạy ở mo-man.js. Bỏ qua khi khách tắt hiệu ứng, mở link có #, bấm nút lùi về, hoặc trang nằm trong khung xem thử của /quan-tri. mo-man.js không tải được thì 8 giây sau tự gỡ, không bao giờ che mất trang */
 (function(){var m=document.getElementById("moMan"),d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
@@ -2072,7 +2072,7 @@ document.querySelectorAll(".fab[data-i]").forEach(a=>a.insertAdjacentHTML("after
 /* Thanh tìm kiếm dính dưới logo khi lướt xuống, nhỏ lại và đổi xanh */
 (()=>{const g=$("gs"),bx=g&&g.querySelector(".gs-box"),mhd=$("minihead");if(!bx)return;const sp=document.createElement("div");sp.className="gs-ph";bx.after(sp);let tk=0;
 const up=()=>{tk=0;if(g.dataset.fly)return;const was=g.classList.contains("pin"),top=(mhd&&mhd.classList.contains("show")?mhd.offsetTop+mhd.offsetHeight:0)+8,r=(was?sp:bx).getBoundingClientRect(),pin=r.top<top;
-if(pin&&!was)sp.style.height=bx.offsetHeight+"px";g.style.setProperty("--gst",top+"px");g.style.setProperty("--gsl",r.left+"px");g.style.setProperty("--gsw",r.width+"px");g.classList.toggle("pin",pin);g.style.setProperty("--gp",pin?Math.min(1,(top-sp.getBoundingClientRect().top)/160).toFixed(3):0);if(pin)g.style.setProperty("--gsh",bx.offsetHeight+"px");};
+if(pin&&!was)sp.style.height=bx.offsetHeight+"px";{const S=(k,v)=>{g.style.setProperty(k,v);document.documentElement.style.setProperty(k,v)};S("--gst",top+"px");S("--gsl",r.left+"px");S("--gsw",r.width+"px")}g.classList.toggle("pin",pin);g.style.setProperty("--gp",pin?Math.min(1,(top-sp.getBoundingClientRect().top)/160).toFixed(3):0);if(pin){g.style.setProperty("--gsh",bx.offsetHeight+"px");document.documentElement.style.setProperty("--gsh",bx.offsetHeight+"px")}};
 const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);q();if(mhd)new MutationObserver(q).observe(mhd,{attributes:true,attributeFilter:["class"]});})();
 (()=>{const u=document.querySelector(".updating");if(!u)return;let t;const open=d=>{clearTimeout(t);u.classList.remove("mini");t=setTimeout(close,d)},close=()=>{u.classList.add("mini");t=setTimeout(()=>open(3500),8000)};u.addEventListener("click",()=>open(5000));open(6000)})();
 </script>

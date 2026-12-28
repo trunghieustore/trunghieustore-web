@@ -1120,14 +1120,14 @@ body::before,body::after,#trangMua::before,#trangMua::after,#trangDv::before,#tr
 
 /* ===== 28/12: Ô TÌM KIẾM + NÚT 3 GẠCH LÀ MỘT KHỐI. Khi ghim trên đầu, nút 3 gạch luôn nằm cuối ô tìm kiếm.
    Lướt xuống/lên chỉ trượt cả khối bằng một transform, cùng thời gian, cùng nhịp với dải logo. Không đổi top, height, padding nên không khựng ===== */
-:root{--kh-t:.38s;--kh-e:cubic-bezier(.22,1,.36,1);--kh-y:calc(env(safe-area-inset-top,0px) + 6px - var(--gst,8px))}
+:root{--kh-t:.38s;--kh-e:cubic-bezier(.22,1,.36,1)}
 .minihead{transition:transform var(--kh-t) var(--kh-e),opacity .28s}
 html .gs.pin .gs-box{top:var(--gst)!important;padding-right:50px;transform:translate3d(0,0,0);transition:transform var(--kh-t) var(--kh-e),opacity .25s!important;will-change:transform}
 html .gs.pin::before{transform:translate3d(0,0,0);transition:transform var(--kh-t) var(--kh-e);will-change:transform}
 body:has(.gs.pin) .ba-gach{top:var(--gst)!important;height:var(--gsh,54px)!important;right:calc(100vw - var(--gsl,0px) - var(--gsw,100vw) + 4px)!important;width:44px!important;transform:translate3d(0,0,0);transition:transform var(--kh-t) var(--kh-e)!important;will-change:transform}
 body:has(.gs.pin) .ba-gach::after{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1.5px;border-radius:2px;background:#d4def0}
 body:has(.gs.pin) .ba-gach i:not(:nth-child(2)){background:#0b2545}
-html.an-dau:not(.co-o) .gs.pin .gs-box,html.an-dau:not(.co-o) .gs.pin::before,html.an-dau:not(.co-o) body:has(.gs.pin) .ba-gach{transform:translate3d(0,var(--kh-y),0)}
-html.an-dau:not(.co-o) .gs.pin .gs-res{top:calc(var(--gst) + var(--gsh,54px) + 6px)!important;transform:translate3d(0,var(--kh-y),0)}
+html.an-dau:not(.co-o) .gs.pin .gs-box,html.an-dau:not(.co-o) .gs.pin::before,html.an-dau:not(.co-o) body:has(.gs.pin) .ba-gach{transform:translate3d(0,calc(env(safe-area-inset-top,0px) + 6px - var(--gst,8px)),0)}
+html.an-dau:not(.co-o) .gs.pin .gs-res{top:calc(var(--gst) + var(--gsh,54px) + 6px)!important;transform:translate3d(0,calc(env(safe-area-inset-top,0px) + 6px - var(--gst,8px)),0)}
 @media (prefers-reduced-motion:reduce){.minihead,html .gs.pin .gs-box,html .gs.pin::before,body:has(.gs.pin) .ba-gach{transition:none!important}}
 html.an-dau:not(.co-o) .gs.pin::before{height:calc(var(--gst) + var(--gsh,54px) + 9px)!important}
