@@ -966,3 +966,25 @@ html.co-dv .tm2-luinoi{display:none!important}
 .dv2-mui{flex:none;font-style:normal;font-size:1.3rem;line-height:1;color:#9aa8bb}
 .dv2-dv0{justify-content:center;text-align:center}
 .dv2-than>.dv2-ghi{margin:2px 0 0}
+/* 28/12: Dịch vụ dạng ô vuông gọn một màn hình; chọn máy và giá hiện ngay bên dưới */
+.dv2-o4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:340px){.dv2-o4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dv2-v{display:grid;justify-items:center;align-content:start;gap:5px;min-width:0;padding:8px 4px 9px;border:0;border-radius:18px;color:var(--ink);font:inherit;cursor:pointer;text-align:center;
+ background:var(--o-kinh);box-shadow:var(--o-vien);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%)}
+.dv2-v .dv2-anh{width:52px;height:52px;border-radius:14px}.dv2-v .dv2-anh img{width:46px;height:46px}.dv2-v .dv2-anh.phu img{width:52px;height:52px}
+.dv2-v b{font-size:.72rem;line-height:1.2;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dv2-v.cho{background:var(--o-chon)!important;box-shadow:var(--o-chon-vien)!important}
+.dv2-pick,.dv2-bg{display:grid;gap:10px;border-radius:22px;padding:12px;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 10px 24px -18px rgba(11,37,69,.35);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);animation:dv2Vao .38s cubic-bezier(.25,1,.4,1)}
+.dv2-pt{margin:0;text-align:center;font-size:.86rem;color:var(--muted)}.dv2-pt b{color:var(--ink)}
+.dv2-pick .dv2-hang img{height:28px}.dv2-pick .dv2-hang>button{padding:8px 4px}
+.dv2-gr{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:11px 12px;border:0;border-radius:14px;background:var(--o-kinh);box-shadow:var(--o-vien);color:var(--ink);font:700 .88rem var(--f-body);cursor:pointer;text-align:left}
+.dv2-gr span{flex:1;min-width:0}.dv2-gr em{flex:none;font-style:normal;font-weight:800;color:#d9560a;font-size:.84rem;white-space:nowrap}.dv2-gr i{font-style:normal;color:#9aa8bb;font-size:1.2rem;line-height:1}
+.dv2-bg .dv2-gia{margin-top:-4px}
+/* trang Thu mua riêng */
+#trangThu{position:fixed;inset:0;z-index:21;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:var(--ink);padding:0;margin:0;
+ background:radial-gradient(60% 28% at 0% 16%,rgba(64,118,255,.24),transparent 72%),radial-gradient(60% 28% at 100% 48%,rgba(255,122,26,.18),transparent 72%),#eef2fa}
+#trangThu[hidden]{display:none}
+html.co-trang body>#trangThu{visibility:visible}
+html.co-thu .tm2-luinoi{display:none!important}
+.thu2-than{padding:0 0 calc(120px + env(safe-area-inset-bottom))}
+#trangThu #thu-mua{padding-top:1.2rem}
