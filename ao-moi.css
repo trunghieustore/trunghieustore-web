@@ -996,3 +996,30 @@ html.co-thu .tm2-luinoi{display:none!important}
 .dv2-pick .dv2-hang img{height:24px}.dv2-pick .dv2-chu{width:24px;height:24px;font-size:.8rem}
 .tm-tab[aria-selected="true"] small{color:#9a4a12!important;opacity:1!important}
 .tm-tab[aria-selected="true"] .ti{color:#c2560f!important}
+/* 28/12: chọn hãng bằng logo, đời máy hiện bảng giữa màn */
+.dv2-pick .dv2-hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dv2-pick .dv2-hl>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:74px;padding:10px 4px;border-radius:18px;font:700 .78rem/1.15 var(--f-body);color:var(--ink);cursor:pointer;min-width:0}
+.dv2-lg{display:grid;place-items:center;height:30px;width:100%}
+.dv2-lg .lg-h{--lw:28px;--lh:28px}.dv2-lg .lg-h.ch{--lw:78px;--lh:24px}.dv2-lg .lg-s{width:28px;height:28px}
+.dv2-hl>button:has(.lg-h.ch,.lg-t)>span:last-child{display:none}
+.dv2-hl>button:has(.lg-h.ch,.lg-t){gap:0}
+.dv2-xo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:12px;padding:12px 16px;border:0;border-radius:18px;background:var(--o-kinh);box-shadow:var(--o-vien);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);cursor:pointer;text-align:left;color:var(--ink)}
+.dv2-xo small{display:block;font:600 .72rem var(--f-body);color:#6b7280}.dv2-xo b{font:800 .98rem var(--f-body)}
+.dv2-xo i{font-style:normal;font-size:1.1rem;color:#c2560f}
+.dv2-ds{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px 16px}
+.dv2-ds-nen{position:absolute;inset:0;border:0;background:rgba(15,23,42,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:default;animation:dv2Mo .2s ease both}
+.dv2-ds-hop{position:relative;width:min(100%,420px);max-height:min(78vh,620px);display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:26px;background:rgba(255,255,255,.86);box-shadow:0 20px 60px rgba(15,23,42,.28),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);animation:dv2Hop .26s cubic-bezier(.2,.9,.3,1.15) both}
+.dv2-ds-hop header{display:flex;align-items:center;gap:10px}
+.dv2-ds-hop header .dv2-lg{width:auto;flex:none}
+.dv2-ds-hop header b{flex:1;font:800 1.02rem var(--f-body);color:var(--ink);text-align:left}
+.dv2-ds-hop header button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(15,23,42,.07);font-size:.95rem;cursor:pointer;color:var(--ink)}
+.dv2-ds-hop .dv2-dong{justify-content:center}
+.dv2-ds-hop .dv2-dong>button{background:var(--o-kinh);box-shadow:var(--o-vien);border:0}
+.dv2-ds-hop .dv2-dong>button[aria-pressed="true"]{background:var(--o-chon);box-shadow:var(--o-chon-vien);font-weight:800}
+.dv2-ds-ds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.dv2-ds-ds>button{min-height:48px;padding:8px 6px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.08),inset 0 0 0 1px rgba(15,23,42,.06);font:700 .86rem/1.2 var(--f-body);color:var(--ink);cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.dv2-ds-ds>button[aria-pressed="true"]{background:var(--o-chon);box-shadow:var(--o-chon-vien)}
+.dv2-ds-ds>button.khac{grid-column:1/-1;color:#6b7280;font-weight:600}
+@keyframes dv2Mo{from{opacity:0}}
+@keyframes dv2Hop{from{opacity:0;transform:scale(.92) translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.dv2-ds-nen,.dv2-ds-hop{animation:none}}

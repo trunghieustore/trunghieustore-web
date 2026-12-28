@@ -345,7 +345,7 @@ const SI="https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/",LOGO={iphone
 const logoH=k=>{const L=LOGO[k];if(L)return `<i class="lg-h${L[2]?" ch":""}" style="--lu:url(${SI}${L[0]}.svg);--lc:${L[1]}" aria-hidden="true"></i>`;
   if(k==="realme")return `<i class="lg-t" aria-hidden="true">realme</i>`;
   if(k==="tablet")return `<svg class="lg-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`;
-  return `<svg class="lg-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>`};
+  return `<svg class="lg-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>`};window.__logoH=logoH;
 const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${i},${j}"`}),
   tim=re=>{for(let i=0;i<DV.length;i++){const j=DV[i][1].findIndex(d=>re.test(d[0]));if(j>=0)return dv(i,j)}},
   hangs=[...document.querySelectorAll("#brands .brand")].map(b=>({t:b.querySelector(".bn")?.textContent||"",a:b.querySelector("img")?.getAttribute("src"),k:b.dataset.k})),
@@ -916,31 +916,37 @@ luot();
  const chiTiet=d=>{const m=may();if(!m||m.other)return false;datSt();return !!window.__moGia?.(d)};
  const dau=()=>`<header class="tm2-dau"><button type="button" class="tm2-ve" data-dv2="dong" aria-label="Về trang chủ">‹</button><h1>Sửa chữa</h1><span class="tm2-logo"><img src="logo-mark.png" alt=""> Trung Hieu Store</span></header>`;
  const gia1=d=>{const m=may(),L=giaL(d,m);return L.length?L.map(t=>{const bh=t.bh&&!/không áp dụng/i.test(t.bh)?"BH "+String(t.bh).replace(/^bảo hành\s*/i,""):"";return `<div class="dv2-hg"><div><b>${t.n}</b>${bh||t.t?`<small>${[bh,t.t].filter(Boolean).join(" · ")}</small>`:""}</div><strong>${t.p==null?"Liên hệ":t.p===0?"Miễn phí":(t.from?"<i>từ</i> ":"")+vnd(t.p)+"đ"}</strong></div>`}).join(""):`<p class="dv2-lh">${m?.other?"Nhắn tiệm tên máy của bạn, tiệm báo giá ngay.":"Tiệm báo giá khi xem máy. Gọi hoặc nhắn Zalo để có giá."}</p>`};
- const chonMay=()=>{const d=S.i!=null?DV[S.i][1][S.j]:null,hs=hangs().filter(h=>!d||!/face ?id/i.test(d[0])||/^(iphone|ipad)$/.test(h.k)),sr=S.b?dsSer(S.b):[];
-  let h=`<div class="dv2-pick"><p class="dv2-pt">${d?`Chọn máy để xem giá <b>${ten(d)}</b>`:"Chọn máy của bạn để xem giá"}</p><div class="dv2-hang" role="group" aria-label="Chọn hãng">${hs.map(x=>`<button type="button" data-dv2b="${x.k}" aria-pressed="${x.k===S.b}">${x.a?`<img src="${x.a}" alt="" decoding="async">`:`<span class="dv2-chu">?</span>`}<span>${x.t}</span></button>`).join("")}</div>`;
-  if(S.b&&sr.length>1)h+=`<div class="dv2-dong" role="group" aria-label="Chọn dòng">${sr.map(k=>`<button type="button" data-dv2r="${k}" aria-pressed="${k===S.ser}">${BR[S.b].kind==="ip"?"iPhone "+k:k}</button>`).join("")}</div>`;
-  if(S.b)h+=`<div class="dv2-may" role="group" aria-label="Chọn đời máy">${(BR[S.b].series[S.ser]||[]).map((x,k)=>`<button type="button" data-dv2m="${k}" aria-pressed="${k===S.mi}">${tenMay(x)}</button>`).join("")}<button type="button" data-dv2m="-1" aria-pressed="${S.mi===-1}">Máy khác</button></div>`;
+ const lgH=k=>window.__logoH?window.__logoH(k):"";
+ const chonMay=()=>{const d=S.i!=null?DV[S.i][1][S.j]:null,hs=hangs().filter(h=>!d||!/face ?id/i.test(d[0])||/^(iphone|ipad)$/.test(h.k)),m=may();
+  let h=`<div class="dv2-pick"><p class="dv2-pt">${d?`Chọn máy để xem giá <b>${ten(d)}</b>`:"Chọn hãng máy của bạn"}</p><div class="dv2-hang dv2-hl" role="group" aria-label="Chọn hãng">${hs.map(x=>`<button type="button" data-dv2b="${x.k}" aria-pressed="${x.k===S.b}"><span class="dv2-lg">${lgH(x.k)}</span><span>${x.t}</span></button>`).join("")}</div>`;
+  if(S.b&&dsSer(S.b).length)h+=`<button type="button" class="dv2-xo" data-dv2="xo" aria-haspopup="dialog"><span><small>Đời máy ${hs.find(x=>x.k===S.b)?.t||""}</small><b>${m?tenMay(m):"Bấm để chọn đời máy"}</b></span><i aria-hidden="true">▾</i></button>`;
   return h+`</div>`};
+ const dsHop=()=>{if(!S.ds||!S.b||!BR[S.b])return"";const sr=dsSer(S.b),ten0=hangs().find(x=>x.k===S.b)?.t||"";
+  return `<div class="dv2-ds" role="dialog" aria-modal="true" aria-label="Chọn đời máy"><button type="button" class="dv2-ds-nen" data-dv2="dsdong" aria-label="Đóng"></button><div class="dv2-ds-hop"><header><span class="dv2-lg">${lgH(S.b)}</span><b>Chọn đời ${ten0}</b><button type="button" data-dv2="dsdong" aria-label="Đóng">✕</button></header>`+
+  (sr.length>1?`<div class="dv2-dong" role="group" aria-label="Chọn dòng">${sr.map(k=>`<button type="button" data-dv2r="${k}" aria-pressed="${k===S.ser}">${BR[S.b].kind==="ip"?"iPhone "+k:k}</button>`).join("")}</div>`:"")+
+  `<div class="dv2-ds-ds">${(BR[S.b].series[S.ser]||[]).map((x,k)=>`<button type="button" data-dv2m="${k}" aria-pressed="${k===S.mi}">${tenMay(x)}</button>`).join("")}<button type="button" class="khac" data-dv2m="-1" aria-pressed="${S.mi===-1}">Máy khác, không có trong danh sách</button></div></div></div>`};
  const ve0=()=>{const m=may(),ds=DV[S.g][1].map((d,j)=>[d,j]).filter(([d])=>apple()||!/face ?id/i.test(d[0]));
   let h=dau()+`<div class="dv2-than"><div class="dv2-chon"><span>Máy của bạn</span><b>${m?tenMay(m):"Chưa chọn"}</b><button type="button" data-dv2="doimay">${S.mo?"Đóng":m?"Đổi máy":"Chọn máy"}</button></div>`+
   `<div class="dv2-seg" role="tablist" aria-label="Nhóm dịch vụ">${NHOM.map((t,i)=>`<button type="button" role="tab" data-dv2s="${i}" aria-selected="${i===S.g}">${t}</button>`).join("")}</div>`+
   `<div class="dv2-o4">${ds.map(([d,j])=>`<button type="button" class="dv2-v${S.i===S.g&&S.j===j&&S.mo?" cho":""}" data-dv2o="${j}">${anh(S.g,j,d)}<b>${(t=>t[0].toUpperCase()+t.slice(1))(ten(d).replace(/^Thay /,""))}</b></button>`).join("")}</div>`;
   if(S.mo||!m)h+=chonMay();
   else h+=`<div class="dv2-bg"><p class="dv2-pt">Giá cho <b>${tenMay(m)}</b></p>${ds.map(([d,j])=>{const g=tuGia(d,m);return `<button type="button" class="dv2-gr" data-dv2o="${j}"><span>${ten(d)}</span><em>${g||"Xem giá"}</em><i aria-hidden="true">›</i></button>${S.x===S.g+","+j?`<div class="dv2-gia">${gia1(d)}<div class="dv2-nut"><a class="dv2-goi" href="${tel()}">Gọi đặt lịch</a><a class="dv2-zl" href="${zl()}" target="_blank" rel="noopener">Nhắn Zalo</a></div></div>`:""}`}).join("")}</div>`;
-  return h+`<p class="dv2-ghi">Kiểm tra máy miễn phí · Báo giá trước khi sửa · Bảo hành rõ ràng</p></div>`};
+  return h+`<p class="dv2-ghi">Kiểm tra máy miễn phí · Báo giá trước khi sửa · Bảo hành rõ ràng</p></div>`+dsHop()};
  const ve=()=>{pg.innerHTML=ve0();window.__datTab?.()};
  const toi=sel=>requestAnimationFrame(()=>{const e=pg.querySelector(sel);if(!e)return;const r=e.getBoundingClientRect();if(r.top>innerHeight-160)pg.scrollTo({top:pg.scrollTop+r.top-90,behavior:"smooth"})});
  const bam=(d,j)=>{const m=may();if(m&&!m.other){if(chiTiet(d))return;S.x=S.x===S.g+","+j?null:S.g+","+j;ve();return}if(m?.other){S.x=S.g+","+j;ve();return}S.i=S.g;S.j=j;S.mo=1;ve();toi(".dv2-pick")};
  pg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
   if(D.dv2==="dong")return dong();
+  if(D.dv2==="xo"){S.ds=1;ve();return}
+  if(D.dv2==="dsdong"){S.ds=0;ve();return}
   if(D.dv2==="doimay"){S.mo=S.mo?0:1;if(S.mo){S.i=S.j=null}ve();if(S.mo)toi(".dv2-pick");return}
   if(D.dv2s!=null){S.g=+D.dv2s;S.x=null;ve();return}
   if(D.dv2o!=null){const j=+D.dv2o,d=DV[S.g][1][j];
    if(/face ?id/i.test(d[0])&&S.b&&!/^(iphone|ipad)$/.test(S.b)){S.b="iphone";S.ser=dsSer("iphone")[0]||null;S.mi=null}
    return bam(d,j)}
-  if(D.dv2b!=null){if(S.b!==D.dv2b){S.b=D.dv2b;S.ser=dsSer(S.b)[0]||null;S.mi=S.ser?null:-1;if(!S.ser){S.mo=0;S.x=null}}ve();return}
-  if(D.dv2r!=null){S.ser=D.dv2r;S.mi=null;ve();return}
-  if(D.dv2m!=null){S.mi=+D.dv2m;S.mo=0;S.x=null;datSt();const d=S.i!=null?DV[S.i][1][S.j]:null,j=S.j;S.i=S.j=null;ve();toi(".dv2-bg");if(d){if(!chiTiet(d)){S.x=S.g+","+j;ve()}}return}});
+  if(D.dv2b!=null){if(S.b!==D.dv2b){S.b=D.dv2b;S.ser=dsSer(S.b)[0]||null;S.mi=S.ser?null:-1}if(S.ser){S.ds=1;ve();return}S.mo=0;S.x=null;ve();toi(".dv2-bg");return}
+  if(D.dv2r!=null){S.ser=D.dv2r;ve();pg.querySelector(".dv2-ds-ds")?.scrollTo(0,0);return}
+  if(D.dv2m!=null){S.mi=+D.dv2m;S.mo=0;S.ds=0;S.x=null;datSt();const d=S.i!=null?DV[S.i][1][S.j]:null,j=S.j;S.i=S.j=null;ve();toi(".dv2-bg");if(d){if(!chiTiet(d)){S.x=S.g+","+j;ve()}}return}});
  /* bảng giá chi tiết đóng lại: vẫn đứng ở trang Dịch vụ */
  document.addEventListener("close",e=>{if(!pg.hidden&&e.target?.tagName==="DIALOG")setTimeout(()=>{if(!pg.hidden)H.classList.add("co-o","co-trang","co-dv")},0)},true);
  const mo=(i,j,hang)=>{const moi=pg.hidden;
@@ -954,7 +960,8 @@ luot();
   if(/^#(dich-vu|mua-may)$/.test(location.hash))history.replaceState({trang:"dv",dv:0},"","#dich-vu");else{history.pushState({trang:"dv",dv:0},"","#dich-vu");S.push=1}
   if(d)bam(d,j);
   window.__datTab?.()};
- const dong=lui=>{if(pg.hidden)return;pg.hidden=true;H.classList.remove("co-dv");S.mo=0;S.x=null;
+ addEventListener("keydown",e=>{if(e.key==="Escape"&&S.ds&&!pg.hidden){S.ds=0;ve()}});
+ const dong=lui=>{if(pg.hidden)return;pg.hidden=true;H.classList.remove("co-dv");S.mo=0;S.x=null;S.ds=0;
   if($q("#trangMua")?.hidden!==false)H.classList.remove("co-trang");if(!$q("dialog[open]"))H.classList.remove("co-o");
   if(location.hash==="#dich-vu"){if(!lui&&S.push){S.push=0;history.back()}else{history.replaceState(null,"",location.pathname+location.search);S.push=0}}
   S.day=0;window.__datTab?.()};
