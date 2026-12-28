@@ -846,7 +846,7 @@ luot();
 /* 27/12: giọt kính trượt cho mọi nhóm ô chọn (anh Hiếu: "bấm vào các ô cũng có hiệu ứng di chuyển, tất cả").
    Bấm ô mới: viên kính cam đi từ ô cũ sang ô mới, kéo dài, vượt nhẹ, nảy lại rồi đứng yên. Bấm giữa chừng thì đi tiếp từ chỗ đang đứng. */
 (()=>{
- const O='.dv2-seg>button,.dv2-hang>button,.dv2-dong>button,.dv2-may>button,#mnDv .dm-trai>button,.brand,.ser,.model,.svc,.type,.tm-tab,.tm2-loai>button,.tm2-hang>button,.tm2-dong>button,.tm2-chip>button,.bg-chon>button,#tmC>button,#tmZ>button,.mc-ds>button';
+ const O='.dv2-seg>button,.dv2-hang>button,.dv2-dong>button,.dv2-may>button,#mnDv .dm-trai>button,.brand,.ser,.model,.svc,.type,.tm-tab,.tm2-loai>button,.tm2-hang>button,.tm2-dong>button,.tm2-chip>button,.bg-chon>button,#tmC>button,#tmZ>button,.mc-ds>button,.dv2-ds-ds>button';
  const CHON='[aria-pressed="true"],[aria-selected="true"],.on';
  if(!Element.prototype.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const khoa=c=>c.id?"#"+CSS.escape(c.id):(c.tagName.toLowerCase()+[...c.classList].filter(k=>!/^(truot|ani|on)$/.test(k)).map(k=>"."+CSS.escape(k)).join("")+(c.getAttribute("aria-label")?`[aria-label="${CSS.escape(c.getAttribute("aria-label"))}"]`:""));
@@ -886,7 +886,10 @@ luot();
    {transform:T(1,1,1),offset:1}];
   const a=g.animate(f,{duration:Math.min(620,Math.max(420,380+xa*.5)),easing:"cubic-bezier(.3,.7,.2,1)",fill:"forwards"});
   const x={a,g,c};dang.set(k,x);
-  a.onfinish=()=>{if(dang.get(k)!==x)return;g.remove();c.classList.remove("truot");dang.delete(k)};
+  /* tới nơi: ô mới hiện màu chọn, giọt tan nhẹ, chữ trong ô phồng lên một chút như nhìn qua kính rồi về lại */
+  a.onfinish=()=>{if(dang.get(k)!==x)return;c.classList.remove("truot");dang.delete(k);
+   const m=chonTrong(c);try{m&&m.animate([{scale:1},{scale:1.045,offset:.45},{scale:1}],{duration:300,easing:"cubic-bezier(.3,.7,.2,1)"})}catch(e){}
+   g.animate([{opacity:1},{opacity:0}],{duration:160,easing:"ease-out",fill:"forwards"}).onfinish=()=>g.remove()};
  };
 })();
 

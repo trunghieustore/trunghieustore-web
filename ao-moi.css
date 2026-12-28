@@ -1131,3 +1131,13 @@ html.an-dau:not(.co-o) .gs.pin .gs-box,html.an-dau:not(.co-o) .gs.pin::before,ht
 html.an-dau:not(.co-o) .gs.pin .gs-res{top:calc(var(--gst) + var(--gsh,54px) + 6px)!important;transform:translate3d(0,calc(env(safe-area-inset-top,0px) + 6px - var(--gst,8px)),0)}
 @media (prefers-reduced-motion:reduce){.minihead,html .gs.pin .gs-box,html .gs.pin::before,body:has(.gs.pin) .ba-gach{transition:none!important}}
 html.an-dau:not(.co-o) .gs.pin::before{height:calc(var(--gst) + var(--gsh,54px) + 9px)!important}
+
+/* ===== 28/12: GIỌT KÍNH LỎNG CÓ ĐỘ DÀY. Giọt trượt NỔI TRÊN các ô (trước đây chui dưới ô nên trong lưới gần như không thấy).
+   Kính cam trong, nhìn xuyên thấy chữ bên dưới, có viền sáng mép, lớp sáng bên trong, đáy đậm hơn và bóng đổ mềm để thấy dày ===== */
+.giot-o{z-index:2!important;border-radius:inherit;
+ background:radial-gradient(120% 80% at 28% 8%,rgba(255,255,255,.85),rgba(255,255,255,0) 46%),radial-gradient(90% 60% at 70% 100%,rgba(255,120,30,.35),rgba(255,120,30,0) 70%),linear-gradient(180deg,rgba(255,178,110,.42),rgba(255,122,26,.34))!important;
+ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -8px 14px -8px rgba(170,70,0,.4),inset 6px 0 10px -8px rgba(255,255,255,.7),0 16px 30px -14px rgba(255,110,20,.6),0 4px 10px -4px rgba(120,50,0,.25)!important;
+ -webkit-backdrop-filter:blur(1.5px) saturate(1.9) contrast(1.06);backdrop-filter:blur(1.5px) saturate(1.9) contrast(1.06)}
+/* ô đang chọn đứng yên cũng có độ dày như tấm kính */
+:is(.brand,.svc,.model,.ser,.type,.tm-tab,.tm2-loai>button,.tm2-hang>button,.tm2-dong>button,.tm2-chip>button,.bg-chon>button,#tmC>button,#tmZ>button,.mc-ds>button,.dv2-seg>button,.dv2-hang>button,.dv2-dong>button,.dv2-may>button,.dv2-ds-ds>button):is([aria-pressed="true"],[aria-selected="true"],.on){box-shadow:var(--o-chon-vien),inset 0 -8px 14px -8px rgba(170,70,0,.3),inset 0 1.5px 0 #fff,0 16px 30px -14px rgba(255,110,20,.5)!important}
+.dv2-ds-ds>button{position:relative}
