@@ -1076,7 +1076,8 @@ html.co-thu .tm2-luinoi{display:none!important}
 .nm-nut{justify-content:center}
 
 /* 28/12: khoá kéo ngang toàn trang trên iPhone (Safari), mọi trang riêng chỉ cuộn dọc */
-html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+/* clip, không dùng hidden: hidden trên html/body làm Safari iPhone hỏng position:sticky, khối tách linh kiện trôi mất để lại màn trắng */
+html,body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none}
 #trangMua,#trangDv,#trangThu{overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
 #trangMua>*,#trangDv>*,#trangThu>*{max-width:100%}
 .dv2-hang,.dv2-pick,.dv2-hl,.nm-luoi{min-width:0;max-width:100%}
@@ -1141,3 +1142,7 @@ html.an-dau:not(.co-o) .gs.pin::before{height:calc(var(--gst) + var(--gsh,54px) 
 /* ô đang chọn đứng yên cũng có độ dày như tấm kính */
 :is(.brand,.svc,.model,.ser,.type,.tm-tab,.tm2-loai>button,.tm2-hang>button,.tm2-dong>button,.tm2-chip>button,.bg-chon>button,#tmC>button,#tmZ>button,.mc-ds>button,.dv2-seg>button,.dv2-hang>button,.dv2-dong>button,.dv2-may>button,.dv2-ds-ds>button):is([aria-pressed="true"],[aria-selected="true"],.on){box-shadow:var(--o-chon-vien),inset 0 -8px 14px -8px rgba(170,70,0,.3),inset 0 1.5px 0 #fff,0 16px 30px -14px rgba(255,110,20,.5)!important}
 .dv2-ds-ds>button{position:relative}
+
+/* 28/12: trong khối tách linh kiện, ô tìm kiếm và nút 3 gạch cùng ẩn, cùng hiện lại như một khối (trước chỉ ẩn ô tìm kiếm, còn trơ nút 3 gạch) */
+body.trong-bung .gs.pin .gs-box,body.trong-bung:has(.gs.pin) .ba-gach{opacity:0!important;pointer-events:none!important}
+body:has(.gs.pin) .ba-gach{transition:transform var(--kh-t) var(--kh-e),opacity .25s!important}
