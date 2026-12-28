@@ -43,6 +43,9 @@ const BH_CSS=`<style id="bhCss">
 .bh-anh .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:16px;line-height:26px;padding:0}
 .bh-anh label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-style:dashed;color:var(--mu);font-size:11.5px;cursor:pointer}
 .bh-anh label i{font-style:normal;font-size:26px;line-height:1;color:var(--tx);font-weight:300}.bh-anh label input{display:none}
+.bh-lai{margin-top:8px}.bh-lai .lk{border:0;background:none;color:var(--or);font-weight:700;font-size:13px;padding:4px 0}
+.bh-lai .bh-anh span{display:block}.bh-lai .lai{position:absolute;left:4px;right:4px;bottom:20px;border:0;border-radius:99px;background:var(--or);color:#000;font-weight:700;font-size:12px;padding:5px 0}
+.bh-lai .bh-anh small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:10px;text-align:center;padding:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bh-anh .cho{opacity:.6}.bh-anh .cho::after{content:"Chờ lưu";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;text-align:center;padding:2px}
 .bh-quet{width:100%;margin-top:8px;padding:12px;border-radius:11px;border:1.5px dashed #a855f7;background:#a855f71a;color:#e4ccff;font-weight:700;font-size:14.5px}
 .bh-quet:disabled{opacity:.6}.bh-quet-tt{display:block;margin-top:6px;font-size:12.5px;color:var(--mu);line-height:1.45}.bh-quet-tt.ok{color:var(--gr)}.bh-quet-tt.loi{color:#ffb4b4}
@@ -186,11 +189,18 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const cho=bhUi.cho=bhUi.cho||[];
   const veAnh=()=>{const A=bhAnhDs(p);$("#bhAnh").innerHTML=A.map(k=>`<a href="${bhAnhSrc(k)}" target="_blank" rel="noopener"><img src="${bhAnhSrc(k)}" alt="" loading="lazy"><button type="button" class="x" data-xa="${esc(k)}" aria-label="Xoá ảnh">×</button></a>`).join("")+
     cho.map((x,i)=>`<span class="cho"><img src="${x.url}" alt=""><button type="button" class="x" data-xc="${i}" aria-label="Bỏ ảnh">×</button></span>`).join("")+
-    (A.length+cho.length<12?`<label><i>＋</i>Thêm ảnh<input type="file" accept="image/*" multiple></label>`:"");};
+    (A.length+cho.length<12?`<label><i>＋</i>Thêm ảnh<input type="file" accept="image/*" multiple></label>`:"");
+    /* 28/12: ảnh đã xoá chỉ ẩn, chủ tiệm bấm để xem và lấy lại */
+    let z=$("#bhAnhLai");if(!moi&&p.id&&typeof laChu==="function"&&laChu()){if(!z){z=document.createElement("div");z.id="bhAnhLai";z.className="bh-lai";$("#bhAnh").after(z);}z.onclick=laiClick;z.innerHTML=`<button type="button" class="lk" id="bhAnhLaiM">Ảnh đã xoá, lấy lại ›</button>`;}else if(z)z.remove();};
   const len=async(x)=>{const j=await api({act:"bh-anh",id:p.id,b64:x.b64,mime:x.mime});p.anh=j.p.anh;};
   $("#bhAnh").onclick=async e=>{const a=e.target.closest("[data-xa]"),c=e.target.closest("[data-xc]");if(!a&&!c)return;e.preventDefault();
     if(c){cho.splice(+c.dataset.xc,1);return veAnh();}
     if(!confirm("Xoá ảnh này?"))return;try{const j=await api({act:"bh-anh",id:p.id,k:a.dataset.xa,xoa:1});p.anh=j.p.anh;veAnh();toast("Đã xoá ảnh.");}catch(er){toast("Chưa xoá được: "+er.message,1);}};
+  async function laiClick(e){const m=e.target.closest("#bhAnhLaiM"),l=e.target.closest("[data-lai]");if(!m&&!l)return;const z=$("#bhAnhLai");if(!z)return;
+    try{if(l){const j=await api({act:"bh-anh-lai",id:p.id,k:l.dataset.lai});p.anh=j.p.anh;veAnh();toast("Đã lấy lại ảnh.");}
+      const j=await api({act:"bh-anh-lai",id:p.id});const D=j.ds||[];const z2=$("#bhAnhLai");if(!z2)return;
+      z2.innerHTML=D.length?`<div class="lb">Ảnh đã xoá (${D.length}), bấm Lấy lại để trả về phiếu</div><div class="bh-anh">${D.map(x=>`<span><img src="${bhAnhSrc(x.k)}" alt="" loading="lazy"><button type="button" class="lai" data-lai="${esc(x.k)}">Lấy lại</button><small>${esc(x.ai_xoa||"")} ${new Date(x.xoa).toLocaleDateString("vi-VN")}</small></span>`).join("")}</div>`:`<div class="lb">Phiếu này chưa có ảnh nào bị xoá.</div>`;}
+    catch(er){toast("Chưa lấy được: "+er.message,1);}}
   const themAnh=async(fs,im)=>{fs=fs.slice(0,12-bhAnhDs(p).length-cho.length);if(!fs.length)return 0;
     const lb=$("#bhAnh label");if(lb)lb.innerHTML="<i>…</i>Đang nén";
     let n=0;for(const fl of fs){try{const x=await bhNen(fl);if(moi)cho.push(x);else await len(x);n++;}catch(er){toast("Ảnh lỗi: "+er.message,1);}}

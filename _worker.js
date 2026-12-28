@@ -418,8 +418,8 @@ async function api(request, env, ns) {
     const ai0 = db.fake ? null : await phienAi(request, db, ns);
     if (!ai0 || nvCam({ act: 'bh-ds' }, ai0)) return new Response('Cần đăng nhập', { status: 403 });
     await bhInit(db, ns);
-    const r = await db.prepare(`SELECT mime, data FROM bh_anh${ns} WHERE k=?`).bind(new URL(request.url).searchParams.get('bha')).first();
-    if (!r) return new Response('Không có ảnh', { status: 404 });
+    const r = await db.prepare(`SELECT mime, data, xoa FROM bh_anh${ns} WHERE k=?`).bind(new URL(request.url).searchParams.get('bha')).first();
+    if (!r || (r.xoa && !ai0.chu)) return new Response('Không có ảnh', { status: 404 });
     return new Response(r.data instanceof ArrayBuffer ? r.data : new Uint8Array(r.data), { headers: { 'content-type': r.mime, 'cache-control': 'private, max-age=31536000, immutable' } });
   }
   if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, mm: s.mm, thu: !!ns }); }
@@ -742,6 +742,9 @@ async function bhInit(db, ns) {
   ]);
   const cols = ((await db.prepare(`PRAGMA table_info(bh${ns})`).all()).results || []).map((c) => c.name);
   for (const [c, t] of [['gio', 'TEXT'], ['tao', 'INTEGER'], ['anh', 'TEXT'], ['ai_tao', 'TEXT'], ['ai_sua', 'TEXT'], ['loai', 'TEXT']]) if (!cols.includes(c)) await db.prepare(`ALTER TABLE bh${ns} ADD COLUMN ${c} ${t}`).run();
+  // 28/12: ảnh bấm ✕ chỉ ẩn (cột xoa = lúc xoá, ai_xoa = ai xoá); chủ tiệm lấy lại được
+  const ca = ((await db.prepare(`PRAGMA table_info(bh_anh${ns})`).all()).results || []).map((c) => c.name);
+  for (const [c, t] of [['xoa', 'INTEGER'], ['ai_xoa', 'TEXT']]) if (!ca.includes(c)) await db.prepare(`ALTER TABLE bh_anh${ns} ADD COLUMN ${c} ${t}`).run();
   bhReady[ns] = true;
 }
 const bhSo = (s) => { let d = String(s ?? '').replace(/\D/g, ''); if (/^84\d{9,10}$/.test(d)) d = '0' + d.slice(2); return d.slice(0, 11); };
@@ -811,7 +814,7 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
     const now = Date.now();
     if (b.xoa) {
       ds = ds.filter((k) => k !== b.k);
-      await db.batch([db.prepare(`DELETE FROM ${A} WHERE k=? AND bh=?`).bind(String(b.k || ''), id), db.prepare(`UPDATE ${T} SET anh=? WHERE id=?`).bind(JSON.stringify(ds), id)]);
+      await db.batch([db.prepare(`UPDATE ${A} SET xoa=?, ai_xoa=? WHERE k=? AND bh=?`).bind(now, ai_ten, String(b.k || ''), id), db.prepare(`UPDATE ${T} SET anh=? WHERE id=?`).bind(JSON.stringify(ds), id)]);
     } else {
       if (ds.length >= 12) return J({ ok: false, err: 'Mỗi phiếu tối đa 12 ảnh' }, 400);
       let bin;
@@ -821,6 +824,23 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
       ds.push(k);
       await db.batch([db.prepare(`INSERT INTO ${A}(k,bh,mime,data,ts) VALUES(?,?,?,?,?)`).bind(k, id, mime, bin, now), db.prepare(`UPDATE ${T} SET anh=? WHERE id=?`).bind(JSON.stringify(ds), id)]);
     }
+    return J({ ok: true, p: await db.prepare(`SELECT * FROM ${T} WHERE id=?`).bind(id).first() });
+  }
+  if (b.act === 'bh-anh-lai') {
+    // chỉ chủ tiệm (nhân viên bị chặn ở nvCam): không có k = danh sách ảnh đã xoá của phiếu; có k = lấy ảnh đó lại
+    const id = Number.isInteger(b.id) ? b.id : 0, A = `bh_anh${ns}`;
+    const row = id && (await db.prepare(`SELECT anh FROM ${T} WHERE id=?`).bind(id).first());
+    if (!row) return J({ ok: false, err: 'Không tìm thấy phiếu' }, 404);
+    if (!b.k) {
+      const r = await db.prepare(`SELECT k, xoa, ai_xoa FROM ${A} WHERE bh=? AND xoa IS NOT NULL ORDER BY xoa DESC LIMIT 60`).bind(id).all();
+      return J({ ok: true, ds: r.results || [] });
+    }
+    let ds = []; try { ds = JSON.parse(row.anh || '[]') || []; } catch {}
+    if (ds.length >= 12) return J({ ok: false, err: 'Phiếu đã đủ 12 ảnh, xoá bớt một ảnh rồi lấy lại' }, 400);
+    const k = String(b.k), co = await db.prepare(`SELECT k FROM ${A} WHERE k=? AND bh=? AND xoa IS NOT NULL`).bind(k, id).first();
+    if (!co) return J({ ok: false, err: 'Không còn ảnh này' }, 404);
+    if (!ds.includes(k)) ds.push(k);
+    await db.batch([db.prepare(`UPDATE ${A} SET xoa=NULL, ai_xoa=NULL WHERE k=? AND bh=?`).bind(k, id), db.prepare(`UPDATE ${T} SET anh=? WHERE id=?`).bind(JSON.stringify(ds), id)]);
     return J({ ok: true, p: await db.prepare(`SELECT * FROM ${T} WHERE id=?`).bind(id).first() });
   }
   if (b.act === 'bh-xoa') {
