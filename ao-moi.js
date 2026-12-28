@@ -1058,6 +1058,11 @@ luot();
 /* 28/12: bấm Trang chủ (thanh dưới, menu 3 gạch, logo ở đầu trang riêng) là về trang chủ như vừa mở web: lên đầu trang, đóng mọi bảng, bỏ lựa chọn tạm. Không chạy lại màn mở */
 (()=>{const ve=()=>{try{sessionStorage.setItem("boIntro","1")}catch(e){}try{history.scrollRestoration="manual"}catch(e){}location.replace(location.origin+location.pathname)};
  window.__veNha=ve;
+ /* 28/12 anh Hiếu: bấm Trang chủ thì về đúng chỗ "Tất cả dịch vụ trong tìm kiếm" nằm ngay dưới thanh logo, không phải tận đầu trang. Ảnh tải xong làm trang dài ra thì canh lại, khách chạm tay là thôi */
+ if(window.__veNhaCho){try{history.scrollRestoration="manual"}catch(e){}let thoi=0;
+  const toi=()=>{if(thoi)return;const g=document.getElementById("gs"),m=document.getElementById("minihead");if(!g)return;const y=Math.max(0,Math.round(g.getBoundingClientRect().top+scrollY-(m?m.offsetHeight:0)-2));if(Math.abs(scrollY-y)>2)scrollTo({top:y,behavior:"instant"})};
+  ["touchstart","wheel","keydown"].forEach(k=>addEventListener(k,()=>{thoi=1},{once:true,passive:true,capture:true}));
+  toi();requestAnimationFrame(toi);setTimeout(toi,120);addEventListener("load",()=>{toi();setTimeout(toi,350);setTimeout(()=>{toi();thoi=1},1200)},{once:true})}
  document.addEventListener("click",e=>{const b=e.target.closest?.('nav.thanh [data-tb="nha"],[data-go="nha"],[data-mc="nha"],.tm2-logo');if(!b)return;e.preventDefault();e.stopImmediatePropagation();ve()},true)})();
 
 /* 28/12 hiệu năng: đánh dấu body đang lướt (cả trang chính lẫn các trang riêng) để các hiệu ứng lặp nghỉ, dừng tay 0,3 giây thì bỏ dấu */
