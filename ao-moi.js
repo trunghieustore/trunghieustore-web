@@ -443,13 +443,17 @@ const mc=document.createElement("dialog");mc.className="mc";mc.setAttribute("ari
   <nav class="mc-ds">${MUC.map(([k,t,d])=>`<button type="button" data-mc="${k}"><i>${sv(k)}</i><span><b>${t}</b><small>${d}</small></span><em aria-hidden="true">›</em></button>`).join("")}</nav>
   <div class="mc-cuoi"><a href="https://www.facebook.com/share/1CiXipCWGW/" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@trunghieu.apple49" target="_blank" rel="noopener">TikTok</a><span>Hotline 0372 659 937</span></div>`;
  document.body.append(mc);}
-let tDongMc=0;const dongMc=()=>{if(!mc.open)return;clearTimeout(tDongMc);mc.classList.add("dong");tDongMc=setTimeout(()=>{tDongMc=0;mc.close();mc.classList.remove("dong")},220)};
+let tDongMc=0;const dongMc=()=>{if(!mc.open)return;clearTimeout(tDongMc);mc.classList.add("dong");tDongMc=setTimeout(()=>{tDongMc=0;mc.close();mc.classList.remove("dong")},220)};window.__dongMc=dongMc;
 const toi=id=>{const t=document.getElementById(id);if(t)scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-70),behavior:"smooth"})};
 mc.addEventListener("click",e=>{if(e.target===mc||e.target.closest(".mc-x"))return dongMc();const b=e.target.closest("[data-mc]");if(!b)return;const k=b.dataset.mc;
  if(k==="tra"){mc.close();location.href="/bao-hanh/";return}
- if(k==="sua"){mc.close();window.__moDv?.();return}if(k==="gia"){mc.close();moMn("gia");return}
- dongMc();if(k==="moi"||k==="sao"||k==="pk"){moTrang(k==="moi"?"moi":k==="pk"?"pk":"99");return}
- dongTrang();setTimeout(()=>{if(k==="nha"){setMode("sua");toi("gs")}else if(k==="thu")setMode("mua",true);else toi(k==="bh"?"quy-trinh":"lien-he");window.__datTab?.()},60)});
+ if(k==="gia"){mc.close();moMn("gia");return}
+ /* 28/12 anh Hiếu: bấm mục trong menu ở bất kỳ trang nào cũng phải mở đúng trang đó, bung ra từ dòng vừa bấm. Trước đây đang ở trang Dịch vụ, Thu mua thì trang mới mở nằm dưới, nhìn như đứng im */
+ const goc=b;dongMc();
+ if(k==="sua"){window.__dongThu?.(1);dongTrang(1);window.__moDv?.();window.__bungTu?.(goc);return}
+ if(k==="moi"||k==="sao"||k==="pk"){window.__dongDv?.(1);window.__dongThu?.(1);moTrang(k==="moi"?"moi":k==="pk"?"pk":"99");window.__bungTu?.(goc);return}
+ if(k==="thu"){window.__dongDv?.(1);dongTrang(1);window.__moThu?.();window.__bungTu?.(goc);return}
+ window.__dongDv?.(1);window.__dongThu?.(1);dongTrang(1);setTimeout(()=>{if(k==="nha"){setMode("sua");toi("gs")}else toi(k==="bh"?"quy-trinh":"lien-he");window.__datTab?.()},60)});
 nutMn.setAttribute("aria-label","Mở menu");nutMn.addEventListener("click",()=>{clearTimeout(tDongMn);tDongMn=0;if(mn.open)mn.close();clearTimeout(tDongMc);tDongMc=0;mc.classList.remove("dong");if(!mc.open)mc.showModal()});
 const luiDm=()=>{veMn();const t=mn.querySelector(".mn-than"),p=mn.querySelector(".dm-phai");t?.classList.add("ve");if(p)requestAnimationFrame(()=>{p.scrollTop=dmCuon})};
 mn.addEventListener("cancel",e=>{e.preventDefault();if(mn.classList.contains("bang"))return luiDm();dongMn()});
@@ -1091,7 +1095,7 @@ luot();
   const toi=()=>{if(thoi)return;const g=document.getElementById("gs"),m=document.getElementById("minihead");if(!g)return;const y=Math.max(0,Math.round(g.getBoundingClientRect().top+scrollY-(m?m.offsetHeight:0)-2));if(Math.abs(scrollY-y)>2)scrollTo({top:y,behavior:"instant"})};
   ["touchstart","wheel","keydown"].forEach(k=>addEventListener(k,()=>{thoi=1},{once:true,passive:true,capture:true}));
   toi();requestAnimationFrame(toi);setTimeout(toi,120);addEventListener("load",()=>{toi();setTimeout(toi,350);setTimeout(()=>{toi();thoi=1},1200)},{once:true})}
- document.addEventListener("click",e=>{const b=e.target.closest?.('nav.thanh [data-tb="nha"],[data-go="nha"],[data-mc="nha"],.tm2-logo');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(window.__veNhaMem?.(b.matches('nav.thanh [data-tb]')?b:document.querySelector('nav.thanh [data-tb="nha"]')))return;ve()},true)})();
+ document.addEventListener("click",e=>{const b=e.target.closest?.('nav.thanh [data-tb="nha"],[data-go="nha"],[data-mc="nha"],.tm2-logo');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.matches("[data-mc]"))window.__dongMc?.();if(window.__veNhaMem?.(b.matches('nav.thanh [data-tb]')?b:document.querySelector('nav.thanh [data-tb="nha"]')))return;ve()},true)})();
 
 /* 28/12 hiệu năng: đánh dấu body đang lướt (cả trang chính lẫn các trang riêng) để các hiệu ứng lặp nghỉ, dừng tay 0,3 giây thì bỏ dấu */
 (()=>{const b=document.body;let t=0,on=0;const tat=()=>{on=0;b.classList.remove("dang-luot")};
@@ -1107,10 +1111,12 @@ luot();
  const tamO=b=>{const r=b.getBoundingClientRect();return{x:Math.round(r.left+r.width/2-innerWidth/2),y:Math.round(r.top+r.height/2-innerHeight/2)}};
  const cat=()=>{for(const e of TR())for(const a of e.getAnimations())if(a.id==="zoom"||a.id==="thu")a.cancel()};
  let phien=0,tabCu=null;
- const bung=(pg,g)=>{cat();pg.classList.add("zoom-vao");if(nhe)return;const a=pg.animate([{transform:`translate3d(${g.x}px,${g.y}px,0) scale(.1)`,opacity:0},{opacity:1,offset:.35},{transform:"none",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.85,.25,1)"});a.id="zoom"};
+ const bung=(pg,g)=>{cat();if(nhe)return;pg.classList.add("zoom-vao");const a=pg.animate([{transform:`translate3d(${g.x}px,${g.y}px,0) scale(.1)`,opacity:0},{opacity:1,offset:.35},{transform:"none",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.85,.25,1)"});a.id="zoom";a.onfinish=a.oncancel=()=>{if(!pg.getAnimations().some(x=>x.id==="zoom"&&x!==a))pg.classList.remove("zoom-vao")}};
  /* chạy sau khi trang đã mở xong (các xử lý bấm khác chạy trước) */
  nav.addEventListener("click",e=>{const b=e.target.closest("[data-tb]");if(!b)return;const k=b.dataset.tb;if(!/^(dv|ban|mua|pk)$/.test(k))return;cat();const g=tamO(b),p0=trangMo(),cu=tabCu;phien++;
   setTimeout(()=>{const p=trangMo();if(!p)return;tabCu=k;if(p===p0&&cu===k)return;bung(p,g)},0)},true);
+ /* mở trang từ chỗ khác (menu 3 gạch): bung ra từ dòng vừa bấm */
+ window.__bungTu=b=>{const g=b?tamO(b):{x:0,y:0};phien++;setTimeout(()=>{const p=trangMo();if(p){tabCu=null;bung(p,g)}},0)};
  /* về trang chủ có hiệu ứng: dùng ở nút Trang chủ khi đang có trang mở */
  const veToi=()=>{const g=document.getElementById("gs"),m=document.getElementById("minihead");if(!g)return;const y=Math.max(0,Math.round(g.getBoundingClientRect().top+scrollY-(m?m.offsetHeight:0)-2));scrollTo({top:y,behavior:"instant"})};
  const dongHet=()=>{window.__dongDv?.(1);window.__dongThu?.(1);window.__dongTrang?.(1);tabCu=null;window.__datTab?.()};
