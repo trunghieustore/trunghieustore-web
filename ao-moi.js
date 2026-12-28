@@ -635,16 +635,25 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   }}
 luot();
 /* ===== Trang chủ: phần Mua máy giá tận kho chen ngay sau phần sửa (sau 2 dải chữ chạy), rồi tới phần Bán máy cũ ===== */
-(()=>{const mc=document.querySelector(".band.b2");if(!mc||!KHO())return;const K=KHO(),thu=["iphone","samsung","oppo","xiaomi","vivo","realme","ipad","tablet"],chon=[];
- const gia=x=>Math.max(...x.c.map(c=>c[2]));
- for(const b of thu){const l=K.map((x,i)=>[x,i]).filter(([x])=>x.l==="moi"&&x.b===b&&x.c.length&&mauK(x)[0]).sort((a,c)=>gia(c[0])-gia(a[0])).slice(0,b==="iphone"?3:2);chon.push(...l.map(z=>z[1]))}
- const n99=K.filter(x=>x.l==="99"&&x.c.length).length,npk=K.filter(x=>x.l==="pk"&&x.c.length).length,sec=document.createElement("section");sec.className="nha-mua";sec.id="nhaMua";
- sec.innerHTML=`<div class="nm-dau"><div><span class="nm-e">Mua máy</span><h2>Máy mới <span>giá tận kho</span></h2><p>Giá cập nhật ${window.MUA_KHO_NGAY||""}. Bấm máy để xem màu, dung lượng, thông số.</p></div></div>
-  <div class="nm-ds">${chon.map(i=>oMayK(i)).join("")}</div>
-  <div class="nm-nut"><button type="button" data-nm="moi">Xem tất cả máy mới ›</button>${n99?`<button type="button" data-nm="99">Máy 99% đẹp như mới ›</button>`:""}${npk?`<button type="button" data-nm="pk">Phụ kiện ›</button>`:""}</div>
+(()=>{const mc=document.querySelector(".band.b2");if(!mc||!KHO())return;const K=KHO(),thu=["iphone","samsung","oppo","xiaomi","vivo","realme","ipad","tablet"];
+ /* 28/12: anh Hiếu muốn nhiều máy cho khách lướt hơn: 3 nhóm Máy mới / Máy 99% / Phụ kiện, chọn bằng chip kính lỏng, mỗi nhóm nhiều thẻ, ảnh thật, giá từ bảng giá chung */
+ const gia=x=>Math.max(...x.c.map(c=>c[2])),coAnh=x=>x.c?.length&&mauK(x)[0];
+ const NH={moi:()=>{const o=[];for(const b of thu)o.push(...K.map((x,i)=>[x,i]).filter(([x])=>x.l==="moi"&&x.b===b&&coAnh(x)).sort((a,c)=>gia(c[0])-gia(a[0])).slice(0,b==="iphone"?6:b==="samsung"?4:3).map(z=>z[1]));return o},
+  "99":()=>K.map((x,i)=>[x,i]).filter(([x])=>x.l==="99"&&x.c?.length).sort((a,c)=>(!!coAnh(c[0])-!!coAnh(a[0]))||gia(c[0])-gia(a[0])).slice(0,24).map(z=>z[1]),
+  pk:()=>K.map((x,i)=>[x,i]).filter(([x])=>x.l==="pk"&&x.c?.length).sort((a,c)=>(!!coAnh(c[0])-!!coAnh(a[0]))||gia(c[0])-gia(a[0])).slice(0,24).map(z=>z[1])};
+ const TD={moi:["Máy mới","giá tận kho","Bấm máy để xem màu, dung lượng, thông số."],"99":["Máy 99%","đẹp như mới","Máy đẹp, pin tốt, bảo hành 1 tháng."],pk:["Phụ kiện","chính hãng","Tai nghe, sạc, cáp, pin dự phòng, cường lực."]};
+ const TC={moi:"Máy mới","99":"Máy 99%",pk:"Phụ kiện"},co=["moi","99","pk"].filter(k=>NH[k]().length);if(!co.length)return;let l=co[0];
+ const sec=document.createElement("section");sec.className="nha-mua";sec.id="nhaMua";
+ const ve=()=>{const ds=NH[l](),t=TD[l];
+  sec.querySelector(".nm-dau").innerHTML=`<div><span class="nm-e">Mua máy</span><h2>${t[0]} <span>${t[1]}</span></h2><p>Giá cập nhật ${window.MUA_KHO_NGAY||""}. ${t[2]}</p></div>`;
+  const r=sec.querySelector(".nm-ds");r.innerHTML=ds.map(i=>oMayK(i)).join("")+`<button type="button" class="nm-het" data-nm="${l}"><b>Xem tất cả</b><span>${ds.length>=24?"":ds.length+" "}${TC[l].toLowerCase()} ›</span></button>`;r.scrollLeft=0;
+  sec.querySelector(".nm-nut").innerHTML=`<button type="button" data-nm="${l}">Xem tất cả ${TC[l].toLowerCase()} ›</button>`};
+ sec.innerHTML=`<div class="nm-dau"></div>${co.length>1?`<div class="tm2-chip nm-loai" role="group" aria-label="Chọn nhóm">${co.map(k=>`<button type="button" data-nml="${k}" aria-pressed="${k===l}">${TC[k]}</button>`).join("")}</div>`:""}
+  <div class="nm-ds"></div><div class="nm-nut"></div>
   <button type="button" class="nm-ban" data-nm="ban"><b>Bán máy cũ, thu xác máy hư</b><span>Máy còn dùng hay đã hư vỡ đều thu. Xem giá thu ›</span></button>`;
- mc.after(sec);
- sec.addEventListener("click",e=>{const m=e.target.closest("[data-mk]");if(m)return moMayK(+m.dataset.mk);const b=e.target.closest("[data-nm]");if(!b)return;const k=b.dataset.nm;
+ ve();mc.after(sec);
+ sec.addEventListener("click",e=>{const c=e.target.closest("[data-nml]");if(c){if(c.dataset.nml===l)return;l=c.dataset.nml;sec.querySelectorAll("[data-nml]").forEach(b=>b.setAttribute("aria-pressed",String(b===c)));return ve()}
+  const m=e.target.closest("[data-mk]");if(m)return moMayK(+m.dataset.mk);const b=e.target.closest("[data-nm]");if(!b)return;const k=b.dataset.nm;
   if(k==="ban")return setMode("mua",true);moTrang(k)})})();
 
 /* ===== Trang chủ: tách riêng Sửa chữa và Thu mua; vuốt ngang để đổi trang theo thanh dưới: Trang chủ ⇄ Dịch vụ ⇄ Bán máy (thu mua) ⇄ Giá tận kho ===== */
