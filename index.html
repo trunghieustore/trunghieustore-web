@@ -1083,7 +1083,9 @@ for(const [b,obj] of Object.entries(ANRAW))for(const [ser,str] of Object.entries
 for(const b of Object.values(BR))b.oth={n:"Máy khác",other:true};
 
 /* ===== Bảng giá Face ID (tạm) ===== */
-const FID_COLS=["Face ID TrueDepth","Lỗi hồng ngoại, cảm biến"];
+const FID_COLS=["Face ID TrueDepth","Lỗi cảm biến"];
+/* 29/12 anh Hiếu: sửa lỗi cảm biến chỉ nhận tới iPhone 12 Pro Max (nhóm X, 11, 12); đời mới hơn để trống. iPad giữ nguyên */
+const FID_CB=g=>/^(X|11|12|p.*)$/.test(String(g));
 const FID={X:["iPhone X, XS, XS Max, XR",[390,390]],"11":["iPhone 11, 11 Pro, 11 Pro Max",[420,420]],"12":["iPhone 12 các loại",[500,500]],"13t":["iPhone 13, 13 mini",[790,790]],"13":["iPhone 13 Pro, 13 Pro Max",[800,800]],
  "14t":["iPhone 14, 14 Plus",[800,800]],"14":["iPhone 14 Pro, 14 Pro Max",[810,810]],"15t":["iPhone 15, 15 Plus",[1060,1060]],"15":["iPhone 15 Pro, 15 Pro Max",[1140,1140]],"16t":["iPhone 16, 16 Plus, 16e",[1250,1250]],"16":["iPhone 16 Pro, 16 Pro Max",[1400,1300]],"17":["iPhone 17, Air",[1760,1640]],"18":["iPhone 18 Pro, Pro Max",[2200,2050]],
  "p18":["iPad Pro 11, 12.9 (2018)",[750,750]],"p20":["iPad Pro 11, 12.9 (2020)",[850,850]],"p21":["iPad Pro 11, 12.9 (2021, M1)",[1200,1200]],"p22":["iPad Pro 11, 12.9 (2022, M2)",[1500,1500]],"pm4":["iPad Pro 11, 13 M4",[2500,2500]],"pm5":["iPad Pro 11, 13 M5",[null,null]]};
@@ -1543,7 +1545,7 @@ function renderStage4(){
   $("p4").textContent=s==="faceid"?`Dòng ${m.n} được tô sáng trong bảng.`:"Chọn loại, giá hiện ngay bên dưới.";
   if(s==="faceid"){
     $("stage4").innerHTML=`<div class="fid ani"><table><thead><tr><th>Dòng máy</th>${FID_COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>`+
-      (st.b==="ipad"?["p18","p20","p21","p22","pm4","pm5"]:["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"]).filter(g=>FID[g]).map(g=>[g,FID[g]]).map(([g,[n,ps]],ri)=>`<tr class="${g===m.fid?"me":""}" style="--r:${ri}"><td style="--c:0">${n}</td>${ps.map((p,ci)=>`<td class="p" style="--c:${ci+1}">${p==null?"Liên hệ":`<s>${vnd(oldP(p,n+ci))}</s>${vnd(p)}`}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
+      (st.b==="ipad"?["p18","p20","p21","p22","pm4","pm5"]:["X","11","12","13t","13","14t","14","15t","15","16t","16","17","18"]).filter(g=>FID[g]).map(g=>[g,FID[g]]).map(([g,[n,ps]],ri)=>`<tr class="${g===m.fid?"me":""}" style="--r:${ri}"><td style="--c:0">${n}</td>${ps.map((p,ci)=>`<td class="p" style="--c:${ci+1}">${ci===1&&!FID_CB(g)?"–":p==null?"Liên hệ":`<s>${vnd(oldP(p,n+ci))}</s>${vnd(p)}`}</td>`).join("")}</tr>`).join("")+`</tbody></table></div>`;
     st.t=0;return;
   }
   const ts=types(st.b,m,s);if(st.t>=ts.length)st.t=0;
@@ -2096,7 +2098,7 @@ const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{p
 </script>
 <script src="mo-man.js?v=4"></script>
 <script src="mua-may.js?v=11"></script>
-<script src="ao-moi.js?v=138"></script>
+<script src="ao-moi.js?v=139"></script>
 
 </body>
 </html>

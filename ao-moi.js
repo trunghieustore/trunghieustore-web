@@ -65,7 +65,7 @@ const nhomCua=ma=>{const b=hangMa(ma),pad=b==="ipad",an=!!DL[ma].hang,m=mayTen(D
   o.cam=loc([M("cam",/camera sau/i,"Camera sau",d("cam")),M("cam",/camera trước/i,"Camera trước",d("face")),M("cam",/kính camera/i,"Kính camera",d("kc"),KC[ma]?{ek:1,kc:1}:{})]);
   o.loa=loc([pad?M("loa",/./,"Loa, mic",d("loa")):M("loa",an?/./:/loa ngoài/i,"Loa ngoài",d("loa")),trong,rung,mic]);
   o.rung=loc([rung,mic,o.loa[0],trong]);o.loa.quay=o.rung.quay=2; /* trên lưới mỗi ô nhảy hai món đầu để các ô không hiện trùng nhau, bấm vào thì đủ */
-  o.face=m.fid&&FID[m.fid]?["Face ID","Lỗi hồng ngoại"].map((ten,i)=>{const p=FID[m.fid][1][i];return{ten,gia:p==null?"Liên hệ":"từ "+vnd(p)+"đ",s:"faceid",t:0,p,anh:d("face")}}):an?[M("cam",/camera trước/i,"Camera trước",d("face"))||{ten:"Camera trước",gia:"Liên hệ",s:"cam",t:0,p:null,mo:"Camera trước mờ, đen hình, chụp không được. Tiệm xem máy miễn phí rồi báo giá đúng đời.",anh:d("face")}]:[o.cam[1]];
+  o.face=m.fid&&FID[m.fid]?["Face ID","Lỗi cảm biến"].slice(0,FID_CB(m.fid)?2:1).map((ten,i)=>{const p=FID[m.fid][1][i];return{ten,gia:p==null?"Liên hệ":"từ "+vnd(p)+"đ",s:"faceid",t:0,p,anh:d("face")}}):an?[M("cam",/camera trước/i,"Camera trước",d("face"))||{ten:"Camera trước",gia:"Liên hệ",s:"cam",t:0,p:null,mo:"Camera trước mờ, đen hình, chụp không được. Tiệm xem máy miễn phí rồi báo giá đúng đời.",anh:d("face")}]:[o.cam[1]];
   const bo=an?"sam":pad?/M4|M5|Air.*M[23]/.test(m.n)?"pm4":/Pro.*20(18|2\d)/.test(m.n)?"p18":/mini [67]/.test(m.n)?"p17":/Air [45]$|Gen 1[01]/.test(m.n)?"p14":/Air 3|mini 5|Gen [89]/.test(m.n)?"p12":"p10":MA_BENH.find(([r])=>r.test(m.n.replace("iPhone ","")))?.[1]||"14";
   o.main=loc([[/Lỗi cơ bản/,"Lỗi nhẹ"],[/Hư IC/,"Hư IC"],[/Mất sóng/,"Mất sóng"],[/Mất wifi/,"Mất wifi"],[/Không lên nguồn/,"Mất nguồn"],[/tắt nguồn/,"Nóng, tự tắt"],[/ổ cứng/,"Ổ cứng"],[/Treo logo/,an?"Treo logo":"Treo táo"]].map(([r,t],i)=>M("main",r,t,an&&DL[ma].hang!=="samsung"?d("main"):`bung/anh/benh/${bo}-${i}.webp`,{kin:!an||DL[ma].hang==="samsung"?1:0})));
   o.epkinh=loc([M("epkinh",/ép kính/i,"",d("den"),{ek:1}),M("epkinh",/cảm ứng/i,"",d("man"))]);
@@ -334,7 +334,7 @@ const giaThu=(b,n)=>{if(!BUY[n])return null;const cu={...tm};const tinh=(mode,ic
 const hangBg=k=>Object.keys(BR).filter(b=>b!=="khac"&&Object.values(BR[b].series).some(l=>l.some(m=>!m.other&&(k[2]==="mua"?BUY[m.n]:services(b,m).includes(k[2])&&(!/^(vo|nut)$/.test(k[2])||types(b,m,k[2]).some(t=>t.p!=null))))));
 const bangBg=(k,b)=>{const[,,s,cots]=k,cot=(s==="faceid"?FID_COLS:cots.map(c=>c[0])).slice(),hang=[];
   for(const[ser,ds]of Object.entries(BR[b].series)){const o=[];ds.forEach((m,mi)=>{if(m.other)return;let g;
-    if(s==="mua")g=giaThu(b,m.n);else if(!services(b,m).includes(s))return;else if(s==="faceid")g=(FID[m.fid]?.[1]||cot.map(()=>null)).map(p=>({p}));else{const ts=types(b,m,s);g=cots.map(c=>{const t=ts.find(t=>c[1].test(t.n));return t&&c[2]?.[0].test(t.n)?{...t,nho:c[2][1]}:t})}
+    if(s==="mua")g=giaThu(b,m.n);else if(!services(b,m).includes(s))return;else if(s==="faceid")g=(FID[m.fid]?.[1]||cot.map(()=>null)).map((p,i)=>i===1&&!FID_CB(m.fid)?{p:null,na:"–"}:{p});else{const ts=types(b,m,s);g=cots.map(c=>{const t=ts.find(t=>c[1].test(t.n));return t&&c[2]?.[0].test(t.n)?{...t,nho:c[2][1]}:t})}
     if(g)o.push({n:m.n,ser,mi,g})});if(o.length)hang.push([ser,o])}
   /* cột nào không máy nào có giá thì bỏ, ghi chú ở dưới */
   const all=hang.flatMap(h=>h[1]),co=cot.map((_,i)=>all.some(r=>r.g[i]?.p!=null)),het=cot.filter((_,i)=>!co[i]&&all.some(r=>r.g[i]?.na==="Tạm hết hàng"));
