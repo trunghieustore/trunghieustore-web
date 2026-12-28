@@ -381,7 +381,7 @@ function nvCam(b, ai) {
   const can = (k) => (q.has(k) ? '' : 'Tài khoản này chưa được giao việc này. Nhờ chủ tiệm cấp quyền.');
   if (a === 'login' || a === 'mm-bac') return '';
   if (a === 'thong-ke') return can('tk');
-  if (a === 'bh-ds' || a === 'bh-luu' || a === 'bh-anh') return can('bh');
+  if (a === 'bh-ds' || a === 'bh-luu' || a === 'bh-anh' || a === 'bh-xuat') return can('bh');
   if (a === 'mm') return can('ban');
   if (a === 'nhap') return q.has('sua') || q.has('thu') ? '' : can('sua');
   if (a === 'luu' && b.doi && typeof b.doi === 'object') {
@@ -778,6 +778,17 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
     sql += ' ORDER BY id DESC LIMIT 300';
     const [ds, n] = await db.batch([db.prepare(sql).bind(...a), db.prepare(`SELECT COUNT(*) AS n FROM ${T} WHERE xoa IS NULL`)]);
     return J({ ok: true, ds: ds.results || [], n: n.results?.[0]?.n || 0 });
+  }
+  if (b.act === 'bh-xuat') {
+    // xuất Excel: mọi phiếu chưa xoá, lọc theo ngày sửa/bán (tu..den, YYYY-MM-DD); không kèm ảnh
+    const d = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(String(x || '')) ? String(x) : '');
+    const tu = d(b.tu), den = d(b.den), a = [];
+    let sql = `SELECT id,loai,ngay,gio,ten,sdt,imei,sn,may,sua,han,het,che,ghi,ai_tao,ai_sua,tao,ts FROM ${T} WHERE xoa IS NULL`;
+    if (tu) { sql += ' AND ngay >= ?'; a.push(tu); }
+    if (den) { sql += ' AND ngay <= ?'; a.push(den); }
+    sql += ' ORDER BY ngay ASC, id ASC LIMIT 50000';
+    const r = await db.prepare(sql).bind(...a).all();
+    return J({ ok: true, ds: r.results || [] });
   }
   if (b.act === 'bh-luu') {
     const p = bhSach(b.p || {}), id = Number.isInteger(b.p?.id) && b.p.id > 0 ? b.p.id : 0;
