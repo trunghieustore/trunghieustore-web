@@ -449,10 +449,10 @@ mc.addEventListener("click",e=>{if(e.target===mc||e.target.closest(".mc-x"))retu
  if(k==="tra"){mc.close();location.href="/bao-hanh/";return}
  if(k==="gia"){mc.close();moMn("gia");return}
  /* 28/12 anh Hiếu: bấm mục trong menu ở bất kỳ trang nào cũng phải mở đúng trang đó, bung ra từ dòng vừa bấm. Trước đây đang ở trang Dịch vụ, Thu mua thì trang mới mở nằm dưới, nhìn như đứng im */
- const goc=b;dongMc();
- if(k==="sua"){window.__dongThu?.(1);dongTrang(1);window.__moDv?.();window.__bungTu?.(goc);return}
- if(k==="moi"||k==="sao"||k==="pk"){window.__dongDv?.(1);window.__dongThu?.(1);moTrang(k==="moi"?"moi":k==="pk"?"pk":"99");window.__bungTu?.(goc);return}
- if(k==="thu"){window.__dongDv?.(1);dongTrang(1);window.__moThu?.();window.__bungTu?.(goc);return}
+ const goc=b,p0=["trangDv","trangThu","trangMua"].map(i=>document.getElementById(i)).find(e=>e&&!e.hidden);dongMc();
+ if(k==="sua"){window.__dongThu?.(1);dongTrang(1);window.__moDv?.();window.__bungTu?.(goc,p0);return}
+ if(k==="moi"||k==="sao"||k==="pk"){window.__dongDv?.(1);window.__dongThu?.(1);moTrang(k==="moi"?"moi":k==="pk"?"pk":"99");window.__bungTu?.(goc,p0);return}
+ if(k==="thu"){window.__dongDv?.(1);dongTrang(1);window.__moThu?.();window.__bungTu?.(goc,p0);return}
  window.__dongDv?.(1);window.__dongThu?.(1);dongTrang(1);setTimeout(()=>{if(k==="nha"){setMode("sua");toi("gs")}else toi(k==="bh"?"quy-trinh":"lien-he");window.__datTab?.()},60)});
 nutMn.setAttribute("aria-label","Mở menu");nutMn.addEventListener("click",()=>{clearTimeout(tDongMn);tDongMn=0;if(mn.open)mn.close();clearTimeout(tDongMc);tDongMc=0;mc.classList.remove("dong");if(!mc.open)mc.showModal()});
 const luiDm=()=>{veMn();const t=mn.querySelector(".mn-than"),p=mn.querySelector(".dm-phai");t?.classList.add("ve");if(p)requestAnimationFrame(()=>{p.scrollTop=dmCuon})};
@@ -1111,16 +1111,22 @@ luot();
  const tamO=b=>{const r=b.getBoundingClientRect();return{x:Math.round(r.left+r.width/2-innerWidth/2),y:Math.round(r.top+r.height/2-innerHeight/2)}};
  const cat=()=>{for(const e of TR())for(const a of e.getAnimations())if(a.id==="zoom"||a.id==="thu")a.cancel()};
  let phien=0,tabCu=null;
- const bung=(pg,g)=>{cat();if(nhe)return;pg.classList.add("zoom-vao");const a=pg.animate([{transform:`translate3d(${g.x}px,${g.y}px,0) scale(.1)`,opacity:0},{opacity:1,offset:.35},{transform:"none",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.85,.25,1)"});a.id="zoom";a.onfinish=a.oncancel=()=>{if(!pg.getAnimations().some(x=>x.id==="zoom"&&x!==a))pg.classList.remove("zoom-vao")}};
+ /* 28/12 anh Hiếu "vẫn bị nháy": chỗ cũ (trang chủ hoặc trang đang mở) đứng yên phía sau tới khi trang mới bung ra phủ kín, rồi mới ẩn; không còn khung trống */
+ let giu=null;const thaGiu=()=>{H.classList.remove("dang-bung");if(giu){giu.classList.remove("dang-ra");giu=null}};
+ const bung=(pg,g,p0)=>{cat();thaGiu();if(nhe)return;pg.classList.add("zoom-vao");
+  if(!p0)H.classList.add("dang-bung");else if(p0!==pg&&p0.hidden){giu=p0;p0.classList.add("dang-ra")}
+  const a=pg.animate([{transform:`translate3d(${g.x}px,${g.y}px,0) scale(.1)`,opacity:0},{opacity:1,offset:.3},{transform:"none",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.85,.25,1)"});a.id="zoom";
+  a.onfinish=a.oncancel=()=>{if(!pg.getAnimations().some(x=>x.id==="zoom"&&x!==a)){pg.classList.remove("zoom-vao");thaGiu()}}};
  /* chạy sau khi trang đã mở xong (các xử lý bấm khác chạy trước) */
  nav.addEventListener("click",e=>{const b=e.target.closest("[data-tb]");if(!b)return;const k=b.dataset.tb;if(!/^(dv|ban|mua|pk)$/.test(k))return;cat();const g=tamO(b),p0=trangMo(),cu=tabCu;phien++;
-  setTimeout(()=>{const p=trangMo();if(!p)return;tabCu=k;if(p===p0&&cu===k)return;bung(p,g)},0)},true);
+  /* khung hình kế tiếp (trước khi vẽ), không dùng setTimeout: setTimeout có thể chạy sau một khung đã vẽ trang mới to đủ rồi mới thu về nhỏ, gây nháy */
+  requestAnimationFrame(()=>{const p=trangMo();if(!p)return;tabCu=k;if(p===p0&&cu===k)return;bung(p,g,p0)})},true);
  /* mở trang từ chỗ khác (menu 3 gạch): bung ra từ dòng vừa bấm */
- window.__bungTu=b=>{const g=b?tamO(b):{x:0,y:0};phien++;setTimeout(()=>{const p=trangMo();if(p){tabCu=null;bung(p,g)}},0)};
+ window.__bungTu=(b,p0)=>{const g=b?tamO(b):{x:0,y:0};phien++;requestAnimationFrame(()=>{const p=trangMo();if(p){tabCu=null;bung(p,g,p0)}})};
  /* về trang chủ có hiệu ứng: dùng ở nút Trang chủ khi đang có trang mở */
  const veToi=()=>{const g=document.getElementById("gs"),m=document.getElementById("minihead");if(!g)return;const y=Math.max(0,Math.round(g.getBoundingClientRect().top+scrollY-(m?m.offsetHeight:0)-2));scrollTo({top:y,behavior:"instant"})};
  const dongHet=()=>{window.__dongDv?.(1);window.__dongThu?.(1);window.__dongTrang?.(1);tabCu=null;window.__datTab?.()};
- window.__veNhaMem=b=>{const p=trangMo();if(!p)return false;cat();tabCu=null;const ph=++phien,g=b?tamO(b):{x:0,y:Math.round(innerHeight/2)};
+ window.__veNhaMem=b=>{const p=trangMo();if(!p)return false;cat();thaGiu();tabCu=null;const ph=++phien,g=b?tamO(b):{x:0,y:Math.round(innerHeight/2)};
   H.classList.remove("co-trang");veToi();
   if(nhe){dongHet();return true}
   const a=p.animate([{transform:"none",opacity:1},{opacity:1,offset:.6},{transform:`translate3d(${g.x}px,${g.y}px,0) scale(.1)`,opacity:0}],{duration:320,easing:"cubic-bezier(.45,0,.7,.4)",fill:"forwards"});a.id="thu";

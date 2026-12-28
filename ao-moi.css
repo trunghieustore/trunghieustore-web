@@ -1335,3 +1335,14 @@ html .gs.pin::before{content:none!important;display:none!important}
 /* trang Dịch vụ dựng sẵn: có mặt (đã dàn trang) nhưng nằm ngoài màn hình, không vẽ, không chạy nền */
 #trangDv[hidden].san{display:block!important;transform:translate3d(-300vw,0,0);pointer-events:none}
 #trangDv[hidden].san::before,#trangDv[hidden].san::after{animation:none!important;display:none}
+
+/* 28/12 hết nháy khi bấm thanh dưới: trong lúc trang mới bung ra, chỗ cũ vẫn đứng yên phía sau */
+@supports (content-visibility:hidden){
+ html.co-trang.dang-bung body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,.tm2-luinoi,.xa-xem,dialog,script,style,link){visibility:visible;content-visibility:visible}
+}
+html.co-trang.dang-bung body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,.tm2-luinoi,.xa-xem,dialog,script,style,link){visibility:visible}
+html.dang-bung body>:not(#trangMua,#trangDv,#trangThu,.fabs){pointer-events:none}
+html.dang-bung .minihead,html.dang-bung .gs.pin{opacity:0!important;transition:opacity .14s linear!important}
+:is(#trangDv,#trangThu,#trangMua)[hidden].dang-ra{display:block!important;visibility:visible!important;content-visibility:visible!important;z-index:20!important;transform:none!important;pointer-events:none!important}
+.dang-ra,.dang-ra::before,.dang-ra::after,.dang-ra *,.dang-ra *::before,.dang-ra *::after{animation:none!important;transition:none!important}
+html.co-trang,html.co-trang body,html.dang-bung,html.dang-bung body{overflow-anchor:none}
