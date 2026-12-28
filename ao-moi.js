@@ -975,6 +975,8 @@ luot();
   S.day=0;window.__datTab?.()};
  addEventListener("popstate",()=>{if(location.hash!=="#dich-vu"&&!pg.hidden)dong(1)});
  window.__moDv=mo;window.__dongDv=dong;window.__dvMo=()=>!pg.hidden;
+ /* tìm kiếm "sac xsm", "man 16prm": mở thẳng trang Dịch vụ đúng máy, bật bảng giá chi tiết của đúng dịch vụ */
+ window.__dvMay=(b,ser,mi,i,j)=>{if(!BR[b]||!DV[i]?.[1]?.[j])return false;S.b=b;S.ser=ser;S.mi=mi;S.ds=0;S.i=S.j=null;mo(i,j);return true};
 })();
 
 /* 28/12: TRANG THU MUA RIÊNG (anh Hiếu: tab Thu mua cũng là trang riêng, giữ nguyên kết cấu cũ). Mở thì đưa nguyên phần #thu-mua vào trang riêng, đóng thì trả về chỗ cũ ở trang chủ. */
@@ -998,4 +1000,23 @@ luot();
  const g0=glide;glide=(t,...a)=>{if(!pg.hidden&&t&&pg.contains(t)){const r=t.getBoundingClientRect(),q=pg.getBoundingClientRect();pg.scrollTo({top:Math.max(0,pg.scrollTop+r.top-q.top-64),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}return g0(t,...a)};
  document.addEventListener("close",e=>{if(!pg.hidden&&e.target?.tagName==="DIALOG")setTimeout(()=>{if(!pg.hidden)H.classList.add("co-o","co-trang","co-thu")},0)},true);
  window.__moThu=mo;window.__dongThu=dong;window.__thuMo=()=>!pg.hidden;
+})();
+
+/* 28/12: TÌM KIẾM ĐƯA KHÁCH TỚI ĐÍCH (anh Hiếu: gõ "sach xsm" là ra luôn bảng giá chân sạc XS Max).
+   Kết quả có đủ máy + dịch vụ thì bấm vào mở thẳng bảng giá chi tiết của đúng dịch vụ cho đúng máy. */
+(()=>{
+ try{if(typeof TYPO!=="undefined"&&Array.isArray(TYPO))TYPO.unshift(
+  [/\b(sach|sac\s?s|sacc|sạc)\b/g,"sac"],[/\bchan s(ach|at)\b/g,"chan sac"],
+  [/\b(thay )?(mat kinh|kinh mat truoc|kinh truoc|be kinh|vo kinh|nut kinh)\b/g," ep kinh "],
+  [/\b(be|vo|nut|soc|liet) man( hinh)?\b/g," man hinh "],
+  [/\b(cam|camera) (sau|truoc)\b/g,m=>m],[/\b(may anh|camra sau)\b/g,"camera"],
+  [/\b(pjn|pinh|pịn|bin)\b/g,"pin"],[/\b(faiz|feid|fe ai di)\b/g,"face id"]);}catch(e){}
+ if(typeof gsGo!=="function")return;const g0=gsGo,X=window.__DVx;
+ const tim=x=>{if(!X)return null;const s=x.s==="camung"?"epkinh":x.s;let gi=-1,gj=-1;
+  X.DV.forEach((g,i)=>g[1].forEach((d,j)=>{if(d[1]!==s)return;if(gi<0||(x.tn&&d[3]?.test?.(x.tn)&&!(x.tn&&X.DV[gi][1][gj][3]?.test?.(x.tn)))){gi=i;gj=j}}));
+  return gi<0?null:[gi,gj]};
+ window.gsGo=gsGo=function(x){try{if(x&&!x.info&&!x.go&&x.b&&x.s&&x.s!=="mua"&&x.xac==null&&window.__dvMay){const k=tim(x);
+   if(k){const box=document.getElementById("gsRes"),q=document.getElementById("gq");if(box)box.hidden=true;q?.blur();try{window.gsFocusOff&&window.gsFocusOff()}catch(e){}
+    if(window.__dvMay(x.b,x.ser,x.mi,k[0],k[1]))return}}}catch(e){}
+  return g0(x)};
 })();
