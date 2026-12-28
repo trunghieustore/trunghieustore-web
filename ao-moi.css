@@ -1053,3 +1053,5 @@ html.co-thu .tm2-luinoi{display:none!important}
 @media(hover:hover){.gs-res button:hover{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.66))!important}}
 .gs-res .gi.ph{background:rgba(255,255,255,.85)!important;border-radius:12px}
 .gs-res .ge{background:transparent}
+/* bảng giá chi tiết: tem bảo hành xoay không được đẩy ra ngang */
+#oMon,#oMon>*{overflow-x:hidden}
