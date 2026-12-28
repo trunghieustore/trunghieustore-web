@@ -1292,3 +1292,13 @@ html .gs.pin::before{content:none!important;display:none!important}
 .lk-khung.tong .dv2-tl{max-width:118px;padding:4px 8px}
 .lk-khung.tong .dv2-tl b{font-size:.7rem}.lk-khung.tong .dv2-tl em{font-size:.8rem}
 .om-than #result>.lk-khung{order:2;align-self:stretch;width:100%;max-width:440px;margin-left:auto;margin-right:auto}
+/* 28/12 anh Hiếu: "làm nhỏ lại cho vừa khung màn đt": cả hình và nhãn nằm gọn trong một màn hình. Hình cao tối đa 60% màn (≤500px), nhãn một dòng, chìa ra hai bên hình cho vừa chiều ngang */
+.lk-khung.tong{container-type:inline-size;--h:min(500px,60svh);padding:10px 0 8px}
+.lk-khung.tong .dv2-tach{--w:min(100cqw - 20px,var(--h) / 2);--le:calc((100cqw - var(--w)) / 2);width:var(--w);max-width:none;height:auto;margin:0 auto;contain:none}
+.lk-khung.tong .dv2-tn.t{left:calc(4px - var(--le));width:calc(var(--x) + var(--le) - 4px + 7px)}
+.lk-khung.tong .dv2-tn.p{left:calc(var(--x) - 7px);right:calc(4px - var(--le))}
+.lk-khung.tong .dv2-tl{display:flex;align-items:baseline;gap:4px;max-width:none;padding:3px 7px;border-radius:10px}
+.lk-khung.tong .dv2-tl b{font-size:.66rem}.lk-khung.tong .dv2-tl em{font-size:.74rem}
+.lk-khung.tong .dv2-tc{width:11px;height:11px;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(11,37,69,.35)}
+.lk-khung.tong .dv2-tn.nay .dv2-tc{width:14px;height:14px;box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(255,122,26,.28)}
+.lk-khung.tong .dv2-td{min-width:4px;height:1.5px}
