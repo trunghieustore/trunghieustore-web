@@ -93,14 +93,14 @@ function table(cols, rows, opt = {}) {
 const STORE = {
   '@type': 'MobilePhoneRepair',
   '@id': SITE + '/#store',
-  name: 'TrungHieuStore',
-  alternateName: ['Trung Hieu Store', 'Apple49', 'Điện Thoại TrungHieuStore'],
+  name: 'Trung Hiếu Store',
+  alternateName: ['TrungHieuStore', 'Trung Hieu Store', 'Apple49'],
   url: SITE + '/',
   telephone: '+84372659937',
   image: SITE + '/logo-full.png',
   logo: SITE + '/favicon-512.png',
   priceRange: '₫₫',
-  address: { '@type': 'PostalAddress', addressLocality: 'Hóc Môn', addressRegion: 'TP. Hồ Chí Minh', addressCountry: 'VN' },
+  address: { '@type': 'PostalAddress', streetAddress: '32/9D Phan Văn Đối, Bà Điểm, Hóc Môn', addressLocality: 'Hóc Môn', addressRegion: 'TP. Hồ Chí Minh', addressCountry: 'VN' },
   areaServed: ['Hóc Môn', 'Bà Điểm', 'Quận 12', 'Củ Chi', 'TP. Hồ Chí Minh'],
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '07:30', closes: '22:00' }],
   sameAs: ['https://www.facebook.com/share/1CiXipCWGW/', 'https://www.tiktok.com/@trunghieu.apple49', ZALO],
@@ -163,7 +163,7 @@ function shell(p, main) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'TrungHieuStore', item: SITE + '/' },
+          { '@type': 'ListItem', position: 1, name: 'Trung Hiếu Store', item: SITE + '/' },
           ...(p.parent ? [{ '@type': 'ListItem', position: 2, name: p.parent[1], item: `${SITE}/${p.parent[0]}/` }] : []),
           { '@type': 'ListItem', position: p.parent ? 3 : 2, name: p.crumb, item: `${SITE}/${p.slug}/` },
         ],
@@ -190,7 +190,7 @@ function shell(p, main) {
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
-<meta property="og:site_name" content="TrungHieuStore">
+<meta property="og:site_name" content="Trung Hiếu Store">
 <meta property="og:url" content="${SITE}/${p.slug}/">
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.desc)}">
@@ -206,7 +206,7 @@ ${TRACK}
 </head>
 <body data-p="${esc(p.slug)}">
 <header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-label="TrungHieuStore - trang chủ"><img src="/logo-full.png" alt="TrungHieuStore" width="900" height="344"></a>
+  <a class="brand" href="/" aria-label="Trung Hiếu Store - trang chủ"><img src="/logo-full.png" alt="Trung Hiếu Store" width="900" height="344"></a>
   <a class="tcall" href="tel:${TEL}">${ICON.call}<span>${TEL_SHOW}</span></a>
 </div></header>
 <nav class="crumb wrap" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span>›</span>${p.parent ? `<a href="/${p.parent[0]}/">${esc(p.parent[1])}</a><span>›</span>` : ''}<span>${esc(p.crumb)}</span></nav>
@@ -225,18 +225,18 @@ ${TRACK}
 <p class="wrap tmp"><span class="dot"></span>Giá bên dưới là giá tham khảo tại tiệm, đang cập nhật. Gọi hoặc nhắn Zalo để có giá chính xác cho máy của bạn.</p>
 ${main}
 ${p.faq && p.faq.length ? `<section class="wrap blk faq"><h2>Câu hỏi thường gặp</h2>${p.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>` : ''}
-<section class="wrap blk steps"><h2>Sửa tại TrungHieuStore như thế nào?</h2><ol>
+<section class="wrap blk steps"><h2>Sửa tại Trung Hiếu Store như thế nào?</h2><ol>
 <li><b>Kiểm tra miễn phí</b><span>Mang máy tới tiệm hoặc nhắn Zalo mô tả lỗi. Tiệm kiểm tra và báo đúng lỗi, đúng giá trước khi làm.</span></li>
 <li><b>Sửa lấy liền</b><span>Phần lớn lỗi làm trong ngày, bạn có thể ngồi chờ. Linh kiện rõ loại, rõ giá.</span></li>
 <li><b>Bảo hành rõ ràng</b><span>Có bảo hành theo từng dịch vụ, tặng kính cường lực khi sửa tại tiệm. Đóng lại ron chống nước.</span></li>
 </ol></section>
 <section class="wrap blk more"><h2>Dịch vụ khác tại tiệm</h2><div class="links">${others.map(([s, n]) => `<a href="/${s}/">${esc(n)}</a>`).join('')}<a class="all" href="/">Xem bảng giá đầy đủ tất cả máy →</a></div></section>
 <section class="wrap blk store"><h2>Địa chỉ cửa hàng</h2>
-  <div class="card"><b>TrungHieuStore</b><p>${ADDR}</p><p>Mở cửa 7:30 – 22:00, tất cả các ngày trong tuần</p><p>Điện thoại, Zalo: <a href="tel:${TEL}">${TEL_SHOW}</a></p>
+  <div class="card"><b>Trung Hiếu Store</b><p>${ADDR}</p><p>Mở cửa 7:30 – 22:00, tất cả các ngày trong tuần</p><p>Điện thoại, Zalo: <a href="tel:${TEL}">${TEL_SHOW}</a></p>
   <div class="cta"><a class="btn map" href="${MAP}" target="_blank" rel="noopener">${ICON.map}Chỉ đường tới tiệm</a><a class="btn ghost" href="/">Bảng giá đầy đủ</a></div></div>
 </section>
 </main>
-<footer class="wrap foot"><img src="/logo-full.png" alt="TrungHieuStore" width="900" height="344" loading="lazy"><p><b>TrungHieuStore</b> · Mua bán, sửa chữa, thu cũ đổi mới điện thoại, iPad tại Hóc Môn, Bà Điểm, gần Quận 12, Củ Chi.</p><p>Giá trên trang là giá tham khảo, có thể thay đổi theo linh kiện.</p></footer>
+<footer class="wrap foot"><img src="/logo-full.png" alt="Trung Hiếu Store" width="900" height="344" loading="lazy"><p><b>Trung Hiếu Store</b> · Mua bán, sửa chữa, thu cũ đổi mới điện thoại, iPad tại Hóc Môn, Bà Điểm, gần Quận 12, Củ Chi.</p><p>Giá trên trang là giá tham khảo, có thể thay đổi theo linh kiện.</p></footer>
 <nav class="dock" aria-label="Liên hệ nhanh">
   <a class="d-map" href="${MAP}" target="_blank" rel="noopener">${ICON.map}<span>Chỉ đường</span></a>
   <a class="d-zalo" href="${ZALO}" target="_blank" rel="noopener"><b>Zalo</b><span>Nhắn Zalo</span></a>
@@ -269,11 +269,11 @@ function build(d) {
     const from = Math.min(...all);
     PAGES.push({
       slug: 'sua-face-id-iphone', crumb: 'Sửa Face ID iPhone, iPad', service: 'Sửa Face ID iPhone, iPad Pro',
-      title: `Sửa Face ID iPhone tại Hóc Môn, giá từ ${gk(from)} | TrungHieuStore`,
+      title: `Sửa Face ID iPhone tại Hóc Môn, giá từ ${gk(from)} | Trung Hiếu Store`,
       desc: `Sửa Face ID iPhone X đến 17 Pro Max và iPad Pro tại Bà Điểm, Hóc Môn: lỗi TrueDepth, hồng ngoại, mất Face ID sau rơi, vào nước. Giá từ ${vnd(from)}đ, kiểm tra miễn phí. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Chuyên sâu Apple · Hóc Môn, Bà Điểm',
       h1: 'Sửa Face ID iPhone, iPad Pro tại Hóc Môn',
-      lead: 'Face ID không hoạt động, báo “Đã phát hiện sự cố với Face ID”, hay mất Face ID sau khi rơi, vào nước, thay màn? TrungHieuStore sửa Face ID cho iPhone X đến iPhone 17 Pro Max và iPad Pro, sửa cả lỗi cụm TrueDepth (chiếu điểm) lẫn hồng ngoại, giữ nguyên camera trước.',
+      lead: 'Face ID không hoạt động, báo “Đã phát hiện sự cố với Face ID”, hay mất Face ID sau khi rơi, vào nước, thay màn? Trung Hiếu Store sửa Face ID cho iPhone X đến iPhone 17 Pro Max và iPad Pro, sửa cả lỗi cụm TrueDepth (chiếu điểm) lẫn hồng ngoại, giữ nguyên camera trước.',
       from, chips: ['Kiểm tra lỗi miễn phí', 'Bảo hành 3 tháng', 'Sửa 1–2 ngày', 'Tặng kính cường lực'],
       hero: 'ph/fid-15pm.webp', heroAlt: 'Cụm Face ID iPhone 15 Pro Max',
       offers: all,
@@ -285,7 +285,7 @@ function build(d) {
           ['Sửa Face ID có giữ được camera trước không?', ['Có. Tiệm sửa đúng linh kiện bị lỗi (cụm chiếu điểm hoặc camera hồng ngoại), camera trước vẫn chụp, quay bình thường. Sau khi sửa máy cài lại Face ID như mới, dùng được để mở khoá và thanh toán.']],
         ]),
       faq: [
-        ['Sửa Face ID iPhone bao nhiêu tiền?', `Giá sửa Face ID tại TrungHieuStore từ ${vnd(from)}đ tuỳ đời máy và lỗi cụm TrueDepth hay hồng ngoại. iPhone X đến 12 khoảng ${gk(G.X[1][0])} đến ${gk(G['12'][1][0])}, iPhone 13 đến 16 từ ${gk(G['13t'][1][0])}. Kiểm tra lỗi miễn phí.`],
+        ['Sửa Face ID iPhone bao nhiêu tiền?', `Giá sửa Face ID tại Trung Hiếu Store từ ${vnd(from)}đ tuỳ đời máy và lỗi cụm TrueDepth hay hồng ngoại. iPhone X đến 12 khoảng ${gk(G.X[1][0])} đến ${gk(G['12'][1][0])}, iPhone 13 đến 16 từ ${gk(G['13t'][1][0])}. Kiểm tra lỗi miễn phí.`],
         ['Sửa Face ID mất bao lâu?', 'Thường 1 đến 2 ngày tuỳ lỗi. Tiệm báo trước thời gian khi nhận máy.'],
         ['iPhone rơi nước mất Face ID có sửa được không?', 'Đa số sửa được. Nên mang máy tới sớm, tắt nguồn và không sạc. Tiệm sấy, vệ sinh miễn phí rồi kiểm tra Face ID.'],
         ['Sửa Face ID có bảo hành không?', 'Có, bảo hành 3 tháng và tặng kính cường lực khi sửa tại tiệm.'],
@@ -303,7 +303,7 @@ function build(d) {
     const from = Math.min(...all);
     PAGES.push({
       slug: 'thay-man-hinh-iphone', crumb: 'Thay màn hình iPhone', service: 'Thay màn hình iPhone',
-      title: `Thay màn hình iPhone tại Hóc Môn, giá từ ${gk(from)} | TrungHieuStore`,
+      title: `Thay màn hình iPhone tại Hóc Môn, giá từ ${gk(from)} | Trung Hiếu Store`,
       desc: `Bảng giá thay màn hình iPhone 6 đến 17 Pro Max tại Bà Điểm, Hóc Môn: màn LCD, OLED, màn zin tháo máy. Thay lấy liền 30–45 phút, bảo hành đến 9 tháng, tặng cường lực. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Thay lấy liền 30–45 phút',
       h1: 'Thay màn hình iPhone tại Hóc Môn',
@@ -317,7 +317,7 @@ function build(d) {
           ['Thay màn có mất dữ liệu, mất Face ID không?', ['Không. Thay màn không đụng tới dữ liệu và Face ID. Tiệm giữ nguyên cụm loa trong, cảm biến và đóng lại ron chống nước như lúc xuất xưởng.']],
         ]),
       faq: [
-        ['Thay màn hình iPhone bao nhiêu tiền?', `Tại TrungHieuStore thay màn iPhone từ ${vnd(from)}đ tuỳ đời máy và loại màn LCD, OLED hay zin tháo máy. Xem bảng giá chi tiết từng đời ở trên.`],
+        ['Thay màn hình iPhone bao nhiêu tiền?', `Tại Trung Hiếu Store thay màn iPhone từ ${vnd(from)}đ tuỳ đời máy và loại màn LCD, OLED hay zin tháo máy. Xem bảng giá chi tiết từng đời ở trên.`],
         ['Thay màn iPhone mất bao lâu?', 'Khoảng 30 đến 45 phút, có thể ngồi chờ lấy liền.'],
         ['Màn thay được bảo hành bao lâu?', 'Màn LCD và màn zin tháo máy bảo hành 6 tháng, màn OLED bảo hành 9 tháng. Tặng kính cường lực.'],
         ['Chỉ vỡ kính, màn vẫn lên hình thì sao?', 'Nên ép kính để giữ màn zin, rẻ hơn thay màn. Xem bảng giá ép kính iPhone.'],
@@ -332,11 +332,11 @@ function build(d) {
     const from = Math.min(...all);
     PAGES.push({
       slug: 'thay-pin-iphone', crumb: 'Thay pin iPhone', service: 'Thay pin iPhone',
-      title: `Thay pin iPhone tại Hóc Môn, giá từ ${gk(from)}, bảo hành 12 tháng | TrungHieuStore`,
+      title: `Thay pin iPhone tại Hóc Môn, giá từ ${gk(from)}, bảo hành 12 tháng | Trung Hiếu Store`,
       desc: `Thay pin iPhone 6 đến 16 Pro Max tại Bà Điểm, Hóc Môn, giá từ ${vnd(from)}đ. Pin nguyên quả, thay 20–30 phút, bảo hành 12 tháng lỗi là đổi. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Thay 20–30 phút · Bảo hành 12 tháng',
       h1: 'Thay pin iPhone tại Hóc Môn',
-      lead: 'iPhone sụt pin nhanh, tình trạng pin dưới 80%, tự tắt nguồn khi còn pin, máy nóng hay pin phồng đẩy màn? Thay pin nguyên quả tại TrungHieuStore, làm nhanh 20–30 phút, bảo hành 12 tháng, lỗi là đổi không mất phí.',
+      lead: 'iPhone sụt pin nhanh, tình trạng pin dưới 80%, tự tắt nguồn khi còn pin, máy nóng hay pin phồng đẩy màn? Thay pin nguyên quả tại Trung Hiếu Store, làm nhanh 20–30 phút, bảo hành 12 tháng, lỗi là đổi không mất phí.',
       from, chips: ['Bảo hành 12 tháng', 'Lỗi là đổi', 'Thay 20–30 phút', 'Tặng kính cường lực'],
       hero: 'ph/pin-15pm.webp', heroAlt: 'Pin iPhone 15 Pro Max', offers: all,
       main: sec('Bảng giá thay pin iPhone', table(['Pin nguyên quả'], rows) +
@@ -345,7 +345,7 @@ function build(d) {
           ['Khi nào nên thay pin iPhone?', ['Khi tình trạng pin (Cài đặt → Pin → Tình trạng pin) dưới 80%, máy báo “Bảo dưỡng”, sạc đầy mà dùng nửa ngày đã hết, hoặc máy tự sập nguồn khi còn 20–30%. Pin phồng làm hở màn cần thay ngay để tránh hư màn.']],
         ]),
       faq: [
-        ['Thay pin iPhone bao nhiêu tiền?', `Thay pin iPhone tại TrungHieuStore từ ${vnd(from)}đ tuỳ đời máy, bảo hành 12 tháng. Xem giá từng đời ở bảng trên.`],
+        ['Thay pin iPhone bao nhiêu tiền?', `Thay pin iPhone tại Trung Hiếu Store từ ${vnd(from)}đ tuỳ đời máy, bảo hành 12 tháng. Xem giá từng đời ở bảng trên.`],
         ['Thay pin iPhone mất bao lâu?', 'Khoảng 20 đến 30 phút, ngồi chờ lấy liền.'],
         ['Pin thay có bảo hành không?', 'Có, bảo hành 12 tháng, pin lỗi là đổi, không mất phí.'],
       ],
@@ -360,7 +360,7 @@ function build(d) {
     const from = Math.min(...all);
     PAGES.push({
       slug: 'ep-kinh-iphone', crumb: 'Ép kính, ép cảm ứng iPhone', service: 'Ép kính, ép cảm ứng iPhone',
-      title: `Ép kính iPhone, ép cảm ứng tại Hóc Môn, giá từ ${gk(from)} | TrungHieuStore`,
+      title: `Ép kính iPhone, ép cảm ứng tại Hóc Môn, giá từ ${gk(from)} | Trung Hiếu Store`,
       desc: `Ép kính màn hình iPhone, ép cảm ứng giữ nguyên màn zin tại Bà Điểm, Hóc Môn. Giá từ ${vnd(from)}đ, làm 2–3 giờ, bảo hành 3 tháng. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Giữ nguyên màn zin của máy',
       h1: 'Ép kính iPhone, ép cảm ứng tại Hóc Môn',
@@ -373,7 +373,7 @@ function build(d) {
           ['Ép kính khác thay màn thế nào?', ['Ép kính là tách lớp kính vỡ ra và ép kính mới lên chính màn zin của máy, nên màu sắc, độ sáng, True Tone giữ nguyên như cũ. Thay màn là thay cả tấm màn khác. Nếu màn đã sọc, chảy mực, không lên hình thì phải thay màn.']],
         ]),
       faq: [
-        ['Ép kính iPhone giá bao nhiêu?', `Ép kính iPhone tại TrungHieuStore từ ${vnd(from)}đ tuỳ đời máy, bảo hành 3 tháng.`],
+        ['Ép kính iPhone giá bao nhiêu?', `Ép kính iPhone tại Trung Hiếu Store từ ${vnd(from)}đ tuỳ đời máy, bảo hành 3 tháng.`],
         ['Ép kính mất bao lâu?', 'Khoảng 2 đến 3 giờ.'],
         ['Khi nào cần ép cảm ứng?', 'Khi cảm ứng liệt, loạn, tự bấm hoặc nhảy, nhưng màn vẫn lên hình đẹp.'],
       ],
@@ -388,7 +388,7 @@ function build(d) {
     const from = Math.min(...all);
     PAGES.push({
       slug: 'sua-camera-iphone', crumb: 'Sửa camera iPhone', service: 'Sửa camera iPhone, thay kính camera',
-      title: `Sửa camera iPhone, thay kính camera tại Hóc Môn từ ${gk(from)} | TrungHieuStore`,
+      title: `Sửa camera iPhone, thay kính camera tại Hóc Môn từ ${gk(from)} | Trung Hiếu Store`,
       desc: `Sửa camera iPhone rung, mờ, không lấy nét, đen camera; thay kính camera nứt vỡ tại Bà Điểm, Hóc Môn. Thay kính camera từ ${vnd(from)}đ, làm 20–60 phút. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Làm nhanh 20–60 phút',
       h1: 'Sửa camera iPhone, thay kính camera tại Hóc Môn',
@@ -412,7 +412,7 @@ function build(d) {
     const from = Math.min(...all);
     PAGES.push({
       slug: 'thay-kinh-lung-iphone', crumb: 'Thay kính lưng iPhone', service: 'Thay kính lưng iPhone bằng máy laser',
-      title: `Thay kính lưng iPhone bằng laser tại Hóc Môn từ ${gk(from)} | TrungHieuStore`,
+      title: `Thay kính lưng iPhone bằng laser tại Hóc Môn từ ${gk(from)} | Trung Hiếu Store`,
       desc: `Thay kính lưng iPhone 8 đến 17 bị nứt, vỡ bằng máy laser tại Bà Điểm, Hóc Môn. Giữ nguyên khung và linh kiện, giá từ ${vnd(from)}đ, làm 1–2 giờ. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Bóc kính bằng máy laser',
       h1: 'Thay kính lưng iPhone tại Hóc Môn',
@@ -437,11 +437,11 @@ function build(d) {
     const from = Math.min(...priced(list.map((m) => (find(m.s.main, /cơ bản/) || {}).p)));
     PAGES.push({
       slug: 'sua-main-iphone', crumb: 'Sửa main iPhone', service: 'Sửa main iPhone, thay IC',
-      title: `Sửa main iPhone tại Hóc Môn: mất nguồn, mất sóng, treo táo từ ${gk(from)} | TrungHieuStore`,
+      title: `Sửa main iPhone tại Hóc Môn: mất nguồn, mất sóng, treo táo từ ${gk(from)} | Trung Hiếu Store`,
       desc: `Sửa main iPhone tại Bà Điểm, Hóc Môn: không lên nguồn, treo táo, mất sóng, mất wifi, hư IC sạc, IC nguồn, lỗi ổ cứng. Từ ${vnd(from)}đ, đo kiểm miễn phí. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Chuyên sâu main Apple',
       h1: 'Sửa main iPhone tại Hóc Môn',
-      lead: 'iPhone không lên nguồn, treo táo, khởi động lại liên tục, mất sóng, mất wifi, nóng máy, không nhận sạc? Đây là lỗi trên main, thế mạnh chuyên sâu của TrungHieuStore. Tiệm đo kiểm miễn phí, báo đúng lỗi và giá trước khi sửa.',
+      lead: 'iPhone không lên nguồn, treo táo, khởi động lại liên tục, mất sóng, mất wifi, nóng máy, không nhận sạc? Đây là lỗi trên main, thế mạnh chuyên sâu của Trung Hiếu Store. Tiệm đo kiểm miễn phí, báo đúng lỗi và giá trước khi sửa.',
       from, fromLabel: 'lỗi cơ bản từ', chips: ['Đo kiểm miễn phí', 'Bảo hành 3 tháng', 'Không sửa được không lấy tiền', 'Tặng kính cường lực'],
       hero: 'ph/mn-ip-15.webp', heroAlt: 'Main iPhone 15', offers: all,
       main: sec('Các lỗi main thường gặp', `<ul class="faults">${faults.map((t) => `<li><span>${esc(t.n)}</span><b>${t.from ? 'từ ' : ''}${vnd(t.p)}đ</b></li>`).join('')}</ul>` +
@@ -464,7 +464,7 @@ function build(d) {
     const sm = d.and.samsung; const sAll = priced(Object.values(sm.ser).flat().flatMap((m) => (m.s.sac || []).map((t) => t.p)));
     PAGES.push({
       slug: 'thay-chan-sac-iphone', crumb: 'Thay chân sạc iPhone', service: 'Thay chân sạc iPhone, Samsung',
-      title: `Thay chân sạc iPhone tại Hóc Môn: sạc không vào, lỏng cáp từ ${gk(from)} | TrungHieuStore`,
+      title: `Thay chân sạc iPhone tại Hóc Môn: sạc không vào, lỏng cáp từ ${gk(from)} | Trung Hiếu Store`,
       desc: `Thay cụm chân sạc iPhone Lightning, Type-C (gồm mic) tại Bà Điểm, Hóc Môn: không nhận sạc, sạc chập chờn, lỏng cáp. Từ ${vnd(from)}đ, làm 30–60 phút, bảo hành 6 tháng. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Làm 30–60 phút · Bảo hành 6 tháng',
       h1: 'Thay chân sạc iPhone tại Hóc Môn',
@@ -489,11 +489,11 @@ function build(d) {
     const from = Math.min(...all);
     PAGES.push({
       slug: 'sua-ipad', crumb: 'Sửa iPad', service: 'Sửa iPad: thay màn, ép kính, thay pin, Face ID',
-      title: `Sửa iPad tại Hóc Môn: thay màn, ép kính, thay pin từ ${gk(from)} | TrungHieuStore`,
+      title: `Sửa iPad tại Hóc Môn: thay màn, ép kính, thay pin từ ${gk(from)} | Trung Hiếu Store`,
       desc: `Sửa iPad Gen, mini, Air, Pro tại Bà Điểm, Hóc Môn: thay màn, ép kính cảm ứng, thay pin, sửa Face ID iPad Pro, chân sạc, main. Giá từ ${vnd(from)}đ, kiểm tra miễn phí. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'iPad Gen, mini, Air, Pro',
       h1: 'Sửa iPad tại Hóc Môn',
-      lead: 'iPad vỡ kính, liệt cảm ứng, màn sọc, chai pin, không nhận sạc hay iPad Pro mất Face ID? TrungHieuStore sửa đủ các dòng iPad Gen, mini, Air, Pro. Kiểm tra miễn phí, báo giá trước khi làm.',
+      lead: 'iPad vỡ kính, liệt cảm ứng, màn sọc, chai pin, không nhận sạc hay iPad Pro mất Face ID? Trung Hiếu Store sửa đủ các dòng iPad Gen, mini, Air, Pro. Kiểm tra miễn phí, báo giá trước khi làm.',
       from, chips: ['Kiểm tra miễn phí', 'Ép kính giữ màn zin', 'Pin bảo hành 12 tháng', 'Tặng kính cường lực'],
       hero: 'ph/pd-pro11inm4-spaceblack.webp', heroAlt: 'iPad Pro 11 M4', offers: all,
       main: sec('Bảng giá sửa iPad', table(['Màn hình', 'Ép kính, cảm ứng', 'Thay pin', 'Face ID'], rows, { first: 'Đời iPad' }) +
@@ -515,11 +515,11 @@ function build(d) {
     const from = Math.min(...all);
     PAGES.push({
       slug: 'sua-samsung', crumb: 'Sửa điện thoại Samsung', service: 'Sửa điện thoại Samsung',
-      title: `Sửa Samsung tại Hóc Môn: thay màn, thay pin, chân sạc | TrungHieuStore`,
+      title: `Sửa Samsung tại Hóc Môn: thay màn, thay pin, chân sạc | Trung Hiếu Store`,
       desc: `Sửa điện thoại Samsung Galaxy S, Note, Z Fold, Z Flip, A, M tại Bà Điểm, Hóc Môn: thay màn hình từ ${vnd(Math.min(...manAll))}đ, thay pin, chân sạc, ép kính, camera. Kiểm tra miễn phí. Gọi/Zalo ${TEL_SHOW}.`,
       kick: 'Galaxy S, Note, Z, A, M',
       h1: 'Sửa điện thoại Samsung tại Hóc Môn',
-      lead: 'Samsung vỡ màn, sọc màn, chai pin, không nhận sạc, camera mờ? TrungHieuStore sửa đủ các dòng Galaxy S, Note, Z Fold, Z Flip, A, M. Kiểm tra miễn phí, báo giá trước khi làm.',
+      lead: 'Samsung vỡ màn, sọc màn, chai pin, không nhận sạc, camera mờ? Trung Hiếu Store sửa đủ các dòng Galaxy S, Note, Z Fold, Z Flip, A, M. Kiểm tra miễn phí, báo giá trước khi làm.',
       from, chips: ['Kiểm tra miễn phí', 'Màn chính hãng và loại tốt', 'Pin bảo hành 12 tháng', 'Tặng kính cường lực'],
       hero: 'ph/s26u-black.webp', heroAlt: 'Samsung Galaxy S26 Ultra', offers: all,
       main: body + `<p class="wrap note">“từ” là giá loại linh kiện rẻ nhất của máy đó. Xem từng loại và dịch vụ khác (ép kính, camera, kính lưng, main) trên <a href="/">trang bảng giá</a>.</p>`,
@@ -539,18 +539,18 @@ function build(d) {
     const top = Math.max(...list.map((m) => rng(m).b));
     PAGES.push({
       slug: 'thu-mua-iphone-cu', crumb: 'Thu mua iPhone cũ', service: 'Thu mua iPhone cũ, điện thoại cũ', serviceType: 'Thu mua điện thoại cũ',
-      title: `Thu mua iPhone cũ giá cao tại Hóc Môn, Bà Điểm | TrungHieuStore`,
+      title: `Thu mua iPhone cũ giá cao tại Hóc Môn, Bà Điểm | Trung Hiếu Store`,
       desc: `Thu mua iPhone cũ, điện thoại cũ, iPad, Samsung giá cao tại Bà Điểm, Hóc Môn. Bảng giá thu tham khảo iPhone 7 đến 17 Pro Max, thu cả máy lỗi, xác máy vỡ. Định giá nhanh qua Zalo ${TEL_SHOW}.`,
       kick: 'Thu cũ đổi mới · Trả tiền ngay',
       h1: 'Thu mua iPhone cũ giá cao tại Hóc Môn',
-      lead: 'Cần bán iPhone cũ, đổi máy mới? TrungHieuStore thu mua iPhone, iPad, Samsung và các hãng, thu cả máy lỗi, máy vỡ màn, xác máy hư. Định giá nhanh qua Zalo, kiểm máy tại tiệm, trả tiền ngay.',
+      lead: 'Cần bán iPhone cũ, đổi máy mới? Trung Hiếu Store thu mua iPhone, iPad, Samsung và các hãng, thu cả máy lỗi, máy vỡ màn, xác máy hư. Định giá nhanh qua Zalo, kiểm máy tại tiệm, trả tiền ngay.',
       from: null, chips: ['Định giá nhanh qua Zalo', 'Trả tiền ngay', 'Thu cả máy lỗi, vỡ', 'Thu cũ đổi mới'],
       hero: 'ph/g16p-deserttitanium.webp', heroAlt: 'iPhone 16 Pro cũ', offers: [],
       main: sec('Bảng giá thu iPhone cũ tham khảo', table(['Bản', 'Giá thu máy đẹp'], rows) +
         note(`Giá cho máy đẹp như mới, bản dung lượng thấp nhất, máy zin chưa sửa. Bản dung lượng cao hơn thu giá cao hơn, bấm vào từng đời để xem. Máy trầy, pin dưới 85%, đã thay màn, lỗi Face ID thì trừ theo tình trạng. Đời cao nhất thu tới khoảng ${gk(top)}. Muốn biết giá chính xác vui lòng gửi ảnh máy qua Zalo hoặc mang tới tiệm.`), 'bang-gia') +
         sec('Thu cả xác máy hư, vỡ', `<p class="ptxt">Máy vỡ màn còn lên nguồn, không lên nguồn, vào nước nặng hay thiếu linh kiện tiệm vẫn thu. Xem giá thu xác từng đời và giá thu Samsung, Xiaomi, OPPO, Vivo, iPad, tablet trên <a href="/#thu-mua">mục Thu mua của trang chủ</a>.</p>`),
       faq: [
-        ['Bán iPhone cũ ở Hóc Môn chỗ nào giá tốt?', 'TrungHieuStore tại 32/9D Phan Văn Đối, Bà Điểm, Hóc Môn thu mua iPhone cũ giá sát thị trường, đời càng cao thu càng sát giá bán. Gửi ảnh máy qua Zalo để định giá nhanh.'],
+        ['Bán iPhone cũ ở Hóc Môn chỗ nào giá tốt?', 'Trung Hiếu Store tại 32/9D Phan Văn Đối, Bà Điểm, Hóc Môn thu mua iPhone cũ giá sát thị trường, đời càng cao thu càng sát giá bán. Gửi ảnh máy qua Zalo để định giá nhanh.'],
         ['Máy bị lỗi, vỡ màn có thu không?', 'Có, tiệm thu cả máy lỗi, máy vỡ màn, xác máy hư.'],
         ['Có thu cũ đổi mới không?', 'Có, tiệm thu máy cũ và trừ thẳng vào máy mới hoặc máy cũ khác bạn muốn mua.'],
       ],
@@ -589,7 +589,7 @@ function buildModels(d) {
       if (label) svc.push(label);
       if (q && priced.length) {
         const lo = Math.min(...priced.map(([, t]) => t.p)), hi = Math.max(...priced.map(([, t]) => t.p));
-        faq.push([`${q} ${n} giá bao nhiêu?`, `${q} ${n} tại TrungHieuStore (Bà Điểm, Hóc Môn) ${lo === hi ? `giá ${vnd(lo)}đ` : `từ ${vnd(lo)}đ đến ${vnd(hi)}đ`}: ${priced.map(([nm, t]) => `${nm.replace(/ \(.*\)/, '')} ${gk(t.p)}`).join(', ')}. Giá tham khảo, kiểm tra máy miễn phí. Gọi/Zalo ${TEL_SHOW}.`]);
+        faq.push([`${q} ${n} giá bao nhiêu?`, `${q} ${n} tại Trung Hiếu Store (Bà Điểm, Hóc Môn) ${lo === hi ? `giá ${vnd(lo)}đ` : `từ ${vnd(lo)}đ đến ${vnd(hi)}đ`}: ${priced.map(([nm, t]) => `${nm.replace(/ \(.*\)/, '')} ${gk(t.p)}`).join(', ')}. Giá tham khảo, kiểm tra máy miễn phí. Gọi/Zalo ${TEL_SHOW}.`]);
       }
     };
     const L = (slug, txt) => [`/${slug}/`, txt];
@@ -617,22 +617,22 @@ function buildModels(d) {
       const its = g.slice(0, 4).map((x, i) => { const p = d.thu[n][i]; return [`Bản ${gb(x)}`, { p: r50(p), from: false, na: null, bh: '', lo: Math.max(100, r50(p * 0.94)) }]; });
       groups.push({ id: 'thu-mua', h: 'Thu mua', html: `<section class="wrap blk mg" id="thu-mua"><h2>Thu mua ${esc(n)} cũ</h2><ul class="faults">${its.map(([nm, t]) => `<li><span>${esc(nm)}</span><b>${vnd(t.lo)} – ${vnd(t.p)}đ</b></li>`).join('')}</ul><p class="ptxt" style="margin-top:10px">Giá thu tham khảo cho máy đẹp, zin chưa sửa. Máy trầy, pin dưới 85%, đã thay màn hay lỗi Face ID thì trừ theo tình trạng. Thu cả máy lỗi, vỡ, xác máy. Gửi ảnh máy qua Zalo ${TEL_SHOW} để định giá nhanh, trả tiền ngay.</p>${ip ? '<p class="mlink"><a href="/thu-mua-iphone-cu/">Giá thu các đời iPhone khác →</a></p>' : ''}</section>` });
       svc.push('thu mua máy cũ');
-      faq.push([`Thu mua ${n} cũ giá bao nhiêu?`, `TrungHieuStore thu ${n} máy đẹp bản ${gb(g[0])} khoảng ${vnd(a0)}đ đến ${vnd(b0)}đ, bản dung lượng cao hơn thu giá cao hơn. Thu cả máy lỗi, vỡ. Định giá qua Zalo ${TEL_SHOW}.`]);
+      faq.push([`Thu mua ${n} cũ giá bao nhiêu?`, `Trung Hiếu Store thu ${n} máy đẹp bản ${gb(g[0])} khoảng ${vnd(a0)}đ đến ${vnd(b0)}đ, bản dung lượng cao hơn thu giá cao hơn. Thu cả máy lỗi, vỡ. Định giá qua Zalo ${TEL_SHOW}.`]);
     }
     if (!offers.length && !bu) return null;
     const from = offers.length ? Math.min(...offers) : null;
     const al = cfg.alias ? cfg.alias(n) : [];
     const jump = `<nav class="wrap mjump" aria-label="Chọn dịch vụ">${groups.map((g) => `<a href="#${g.id}">${g.h}</a>`).join('')}</nav>`;
-    faq.push([`Sửa ${n} ở đâu tại Hóc Môn?`, `TrungHieuStore ở ${ADDR}, mở cửa 7:30 đến 22:00 tất cả các ngày. Kiểm tra miễn phí, báo giá trước khi sửa, tặng kính cường lực khi sửa.`]);
+    faq.push([`Sửa ${n} ở đâu tại Hóc Môn?`, `Trung Hiếu Store ở ${ADDR}, mở cửa 7:30 đến 22:00 tất cả các ngày. Kiểm tra miễn phí, báo giá trước khi sửa, tặng kính cường lực khi sửa.`]);
     const url = `${cfg.base}/${mslug(n)}`;
     PAGES.push({
       slug: url, parent: [cfg.base, cfg.parentName], crumb: n,
       service: `Sửa ${n}`, serviceType: cfg.type,
-      title: `Bảng giá sửa ${n}: ${svc.slice(0, 3).join(', ')} | TrungHieuStore Hóc Môn`,
+      title: `Bảng giá sửa ${n}: ${svc.slice(0, 3).join(', ')} | Trung Hiếu Store Hóc Môn`,
       desc: `Giá sửa ${n}${al[0] ? ` (${al[0]})` : ''} tại Bà Điểm, Hóc Môn: ${svc.join(', ')}.${from ? ` Giá từ ${vnd(from)}đ,` : ''} kiểm tra miễn phí, tặng cường lực. Gọi/Zalo ${TEL_SHOW}.`,
       kick: al.length ? `${n} · còn gọi ${al.slice(0, 2).join(', ')}` : `${n} · Hóc Môn, Bà Điểm`,
       h1: `Bảng giá sửa ${esc(n)} tại Hóc Môn`,
-      lead: `Tất cả giá ${esc(n)} ở một chỗ: ${svc.join(', ')}. Đây là giá tham khảo tại TrungHieuStore, Bà Điểm, Hóc Môn. Mang máy tới để kiểm tra miễn phí và báo đúng giá trước khi sửa.`,
+      lead: `Tất cả giá ${esc(n)} ở một chỗ: ${svc.join(', ')}. Đây là giá tham khảo tại Trung Hiếu Store, Bà Điểm, Hóc Môn. Mang máy tới để kiểm tra miễn phí và báo đúng giá trước khi sửa.`,
       from, chips: ['Kiểm tra miễn phí', 'Báo giá trước khi sửa', 'Tặng kính cường lực', 'Mở cửa 7:30–22:00'],
       hero: m.img || 'logo-full.png', heroAlt: n, offers,
       main: jump + groups.map((g) => g.html).join(''), faq,
@@ -643,7 +643,7 @@ function buildModels(d) {
   const hub = d.ip.filter((m) => MURL[m.n]).map((m) => one(m, { kind: 'iphone', base: 'sua-iphone', parentName: 'Sửa iPhone', type: 'Sửa điện thoại iPhone', alias: aliases })).filter(Boolean);
   PAGES.push({
     slug: 'sua-iphone', crumb: 'Sửa iPhone', service: 'Sửa iPhone tất cả các đời', serviceType: 'Sửa điện thoại iPhone',
-    title: 'Sửa iPhone tại Hóc Môn: bảng giá từng đời máy | TrungHieuStore',
+    title: 'Sửa iPhone tại Hóc Môn: bảng giá từng đời máy | Trung Hiếu Store',
     desc: `Bảng giá sửa iPhone theo từng đời, từ iPhone 6 đến 17 Pro Max, tại Bà Điểm, Hóc Môn: thay màn, thay pin, sửa Face ID, ép kính, camera, chân sạc, loa, vào nước, sửa main, thu mua máy cũ. Gọi/Zalo ${TEL_SHOW}.`,
     kick: 'Chuyên sâu Apple · Hóc Môn, Bà Điểm',
     h1: 'Sửa iPhone tại Hóc Môn: chọn đời máy để xem giá',
@@ -651,7 +651,7 @@ function buildModels(d) {
     from: Math.min(...hub.filter((h) => h.from).map((h) => h.from)), chips: ['Kiểm tra miễn phí', 'Sửa lấy liền', 'Tặng kính cường lực', 'Mở cửa 7:30–22:00'],
     hero: 'ph/g16p-deserttitanium.webp', heroAlt: 'Sửa iPhone tại Hóc Môn', offers: hub.filter((h) => h.from).map((h) => h.from),
     main: sec('Chọn đời iPhone', grid(hub), 'chon-may'),
-    faq: [['Sửa iPhone ở Hóc Môn chỗ nào uy tín?', `TrungHieuStore ở ${ADDR}, chuyên sâu iPhone (main, Face ID, camera), kiểm tra miễn phí, báo giá trước khi sửa, bảo hành rõ ràng. Gọi/Zalo ${TEL_SHOW}.`]],
+    faq: [['Sửa iPhone ở Hóc Môn chỗ nào uy tín?', `Trung Hiếu Store ở ${ADDR}, chuyên sâu iPhone (main, Face ID, camera), kiểm tra miễn phí, báo giá trước khi sửa, bảo hành rõ ràng. Gọi/Zalo ${TEL_SHOW}.`]],
   });
   /* iPad: trang riêng nằm dưới /sua-ipad/ */
   const pads = d.ipad.map((m) => one(m, { kind: 'ipad', base: 'sua-ipad', parentName: 'Sửa iPad', type: 'Sửa máy tính bảng iPad' })).filter(Boolean);
@@ -676,7 +676,7 @@ function buildModels(d) {
     const all = secs.flatMap(([, l]) => l).filter((h) => h.from);
     PAGES.push({
       slug: base, crumb: parentName, service: `Sửa ${nm}`, serviceType: type,
-      title: `Sửa ${nm} tại Hóc Môn: bảng giá thay màn, pin, chân sạc từng máy | TrungHieuStore`,
+      title: `Sửa ${nm} tại Hóc Môn: bảng giá thay màn, pin, chân sạc từng máy | Trung Hiếu Store`,
       desc: `Bảng giá sửa ${nm} (${lines}) tại Bà Điểm, Hóc Môn: thay màn, thay pin, ép kính, camera, chân sạc, loa, vào nước, sửa main, thu mua máy cũ. Kiểm tra miễn phí. Gọi/Zalo ${TEL_SHOW}.`,
       kick: lines, h1: `Sửa ${nm} tại Hóc Môn`,
       lead: `Bấm vào máy ${nm} của bạn để xem đủ giá: màn hình, pin, ép kính, camera, chân sạc, loa, vào nước, main và giá thu mua. Kiểm tra miễn phí, báo giá trước khi sửa.`,
@@ -684,7 +684,7 @@ function buildModels(d) {
       chips: ['Kiểm tra miễn phí', 'Pin bảo hành 12 tháng', 'Tặng kính cường lực', 'Mở cửa 7:30–22:00'],
       hero: (secs[0] && secs[0][1].find((h) => h.img) || {}).img || 'logo-full.png', heroAlt: `Sửa ${nm}`, offers: all.map((h) => h.from),
       main: secs.map(([ser, l]) => sec(`${esc(/^Dòng|^Realme|^Redmi|^Xiaomi|^Samsung|^OPPO|^Lenovo|^Huawei/.test(ser) ? ser : nm + ' ' + ser)}`, grid(l))).join(''),
-      faq: [[`Sửa ${nm} ở Hóc Môn ở đâu?`, `TrungHieuStore ở ${ADDR}, sửa đủ các dòng ${lines}. Kiểm tra miễn phí, báo giá trước khi sửa. Gọi/Zalo ${TEL_SHOW}.`]],
+      faq: [[`Sửa ${nm} ở Hóc Môn ở đâu?`, `Trung Hiếu Store ở ${ADDR}, sửa đủ các dòng ${lines}. Kiểm tra miễn phí, báo giá trước khi sửa. Gọi/Zalo ${TEL_SHOW}.`]],
     });
   }
 }
@@ -705,7 +705,7 @@ const grid = (list) => `<div class="mgrid">${list.map((h) => `<a href="${h.url}"
   }
   // sitemap
   // mỗi địa chỉ chỉ ghi 1 lần (máy có dấu "+" trùng trang với máy thường)
-  const urls = [['', '1.0', 'weekly']].concat([...new Set(PAGES.map((p) => p.slug))].map((s) => [s + '/', '0.8', 'weekly']));
+  const urls = [['', '1.0', 'weekly'], ['bao-hanh/', '0.6', 'monthly']].concat([...new Set(PAGES.map((p) => p.slug))].map((s) => [s + '/', '0.8', 'weekly']));
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, pr, cf]) => `  <url>
