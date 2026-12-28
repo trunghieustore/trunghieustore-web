@@ -1125,10 +1125,10 @@ body::before,body::after,#trangMua::before,#trangMua::after,#trangDv::before,#tr
 .minihead{transition:transform var(--kh-t) var(--kh-e),opacity .28s}
 html .gs.pin .gs-box{top:var(--gst)!important;padding-right:50px;transform:translate3d(0,0,0);transition:transform var(--kh-t) var(--kh-e),opacity .25s!important;will-change:transform}
 html .gs.pin::before{transform:translate3d(0,0,0);transition:transform var(--kh-t) var(--kh-e);will-change:transform}
-body:has(.gs.pin) .ba-gach{top:var(--gst)!important;height:var(--gsh,54px)!important;right:calc(100vw - var(--gsl,0px) - var(--gsw,100vw) + 4px)!important;width:44px!important;transform:translate3d(0,0,0);transition:transform var(--kh-t) var(--kh-e)!important;will-change:transform}
-body:has(.gs.pin) .ba-gach::after{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1.5px;border-radius:2px;background:#d4def0}
-body:has(.gs.pin) .ba-gach i:not(:nth-child(2)){background:#0b2545}
-html.an-dau:not(.co-o) .gs.pin .gs-box,html.an-dau:not(.co-o) .gs.pin::before,html.an-dau:not(.co-o) body:has(.gs.pin) .ba-gach{transform:translate3d(0,calc(env(safe-area-inset-top,0px) + 6px - var(--gst,8px)),0)}
+html:not(.co-trang,.co-dv,.co-thu) body:has(.gs.pin) .ba-gach{top:var(--gst)!important;height:var(--gsh,54px)!important;right:calc(100vw - var(--gsl,0px) - var(--gsw,100vw) + 4px)!important;width:44px!important;transform:translate3d(0,0,0);transition:transform var(--kh-t) var(--kh-e)!important;will-change:transform}
+html:not(.co-trang,.co-dv,.co-thu) body:has(.gs.pin) .ba-gach::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:38px;height:38px;translate:-50% -50%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(240,244,250,.7));box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(11,37,69,.1),inset 0 0 0 .5px rgba(11,37,69,.12),0 1px 2px rgba(11,37,69,.08),0 6px 14px -8px rgba(11,37,69,.35)}
+html:not(.co-trang,.co-dv,.co-thu) body:has(.gs.pin) .ba-gach i:not(:nth-child(2)){background:#0b2545}
+html.an-dau:not(.co-o) .gs.pin .gs-box,html.an-dau:not(.co-o) .gs.pin::before,html.an-dau:not(.co-o,.co-trang,.co-dv,.co-thu) body:has(.gs.pin) .ba-gach{transform:translate3d(0,calc(env(safe-area-inset-top,0px) + 6px - var(--gst,8px)),0)}
 html.an-dau:not(.co-o) .gs.pin .gs-res{top:calc(var(--gst) + var(--gsh,54px) + 6px)!important;transform:translate3d(0,calc(env(safe-area-inset-top,0px) + 6px - var(--gst,8px)),0)}
 @media (prefers-reduced-motion:reduce){.minihead,html .gs.pin .gs-box,html .gs.pin::before,body:has(.gs.pin) .ba-gach{transition:none!important}}
 html.an-dau:not(.co-o) .gs.pin::before{height:calc(var(--gst) + var(--gsh,54px) + 9px)!important}
@@ -1144,5 +1144,22 @@ html.an-dau:not(.co-o) .gs.pin::before{height:calc(var(--gst) + var(--gsh,54px) 
 .dv2-ds-ds>button{position:relative}
 
 /* 28/12: trong khối tách linh kiện, ô tìm kiếm và nút 3 gạch cùng ẩn, cùng hiện lại như một khối (trước chỉ ẩn ô tìm kiếm, còn trơ nút 3 gạch) */
-body.trong-bung .gs.pin .gs-box,body.trong-bung:has(.gs.pin) .ba-gach{opacity:0!important;pointer-events:none!important}
-body:has(.gs.pin) .ba-gach{transition:transform var(--kh-t) var(--kh-e),opacity .25s!important}
+body.trong-bung .gs.pin .gs-box,html:not(.co-trang,.co-dv,.co-thu) body.trong-bung:has(.gs.pin) .ba-gach{opacity:0!important;pointer-events:none!important}
+html:not(.co-trang,.co-dv,.co-thu) body:has(.gs.pin) .ba-gach{transition:transform var(--kh-t) var(--kh-e),opacity .25s!important}
+
+/* ===== 28/12: THANH TÌM KIẾM KIỂU APPLE: viên thuốc bo tròn hẳn, kính mờ dày, mép trên sáng mảnh, mép dưới tối nhẹ cho thấy độ cong,
+   bóng đổ mềm nhiều lớp, kính lúp và chữ gợi ý xám dịu. Bấm vào thì nở nhẹ theo kiểu lò xo. Một màu, không loè loẹt ===== */
+.gs-box,body.gsf .gs-box,.gs.pin .gs-box,body.gsf .gs.pin .gs-box{border-radius:999px!important;border:0!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.66) 55%,rgba(246,248,252,.72) 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(11,37,69,.07),inset 0 0 0 .5px rgba(11,37,69,.11),inset 0 10px 16px -12px rgba(255,255,255,.9),0 1px 2px rgba(11,37,69,.07),0 8px 22px -10px rgba(11,37,69,.26),0 22px 40px -26px rgba(31,107,255,.28)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(1.8)!important;backdrop-filter:blur(22px) saturate(1.8)!important;
+ scale:1;transition:transform var(--kh-t,.38s) var(--kh-e,ease),scale .5s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease!important}
+.gs-box{padding:6px 14px 6px 8px}
+body.gsf .gs-box,body.gsf .gs.pin .gs-box{scale:1.015;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(11,37,69,.07),inset 0 0 0 .5px rgba(11,37,69,.16),inset 0 10px 16px -12px rgba(255,255,255,.9),0 2px 4px rgba(11,37,69,.08),0 14px 30px -12px rgba(11,37,69,.3),0 28px 50px -30px rgba(31,107,255,.35)!important}
+.gs-ic{width:30px!important;height:30px!important;color:#8a95a6!important}
+.gs-ic svg{width:18px;height:18px;stroke-width:2.2}
+.gs-box input{font-weight:500;letter-spacing:-.01em;color:#1d2433}
+.gs-box input::placeholder{color:#8f99a8!important;font-weight:500}
+.gs-ph{color:#8f99a8}
+.gs-x{background:rgba(120,130,150,.16)!important;color:#5c6677!important;width:24px!important;height:24px!important;font-size:.75rem!important}
+@media (prefers-reduced-motion:reduce){.gs-box{transition:none!important}}
