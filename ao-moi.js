@@ -488,7 +488,7 @@ const timMay=n=>{for(const b of hangMua())for(const[ser,l]of dsMay(b)){const m=l
 const tenLoai=k=>LOAI.find(x=>x[0]===k)[1];
 const khoMay=(n,gb,ma)=>{const K=window.MUA_MAY||{};return K[[n,tm2.loai,gb??"",ma??""].join("|")]||K[[n,tm2.loai,gb??"",""].join("|")]||K[[n,tm2.loai,"",""].join("|")]||null};
 const giaO=k=>k&&k.p!=null?(k.p*1000).toLocaleString("vi-VN")+"đ":"Liên hệ";
-const oMay=(b,m)=>{const a=mauMay(b,m)[0];return `<button type="button" class="tm2-may" data-may="${m.n}">${a?`<img src="${a.src}" alt="" loading="lazy" decoding="async">`:'<span class="tm2-khong">📱</span>'}<b>${m.n}</b><span class="tm2-tk">Giá tận kho</span><span class="tm2-gia">${giaO(khoMay(m.n))}</span></button>`};
+const oMay=(b,m)=>{const a=mauMay(b,m)[0];return `<button type="button" class="tm2-may" data-may="${m.n}">${a?`<img src="${a.src}" alt="" loading="lazy" decoding="async">`:'<span class="tm2-khong">📱</span>'}<b>${m.n}</b><span class="tm2-tk">${x.l==="99"?"Giá máy 99%":"Giá tận kho"}</span><span class="tm2-gia">${giaO(khoMay(m.n))}</span></button>`};
 const veDs=()=>{const hs=hangMua();if(!hs.includes(tm2.b))tm2.b=hs[0];const ds=dsMay(tm2.b);if(!ds.some(x=>x[0]===tm2.ser))tm2.ser=ds[0]?.[0];
   let ket="";if(tm2.q){let t="";try{t=qTerm(tm2.q)}catch(e){t=tm2.q.toLowerCase()}const kq=[];for(const b of hs)for(const[,l]of dsMay(b))for(const m of l){let ok;try{ok=qMatch(m.n,t)}catch(e){ok=m.n.toLowerCase().includes(t)}if(ok&&kq.length<40)kq.push(oMay(b,m))}
     ket=`<h3>Kết quả tìm</h3><div class="tm2-luoi">${kq.join("")||'<p class="tm2-ghi">Chưa thấy máy này. Anh chị nhắn Zalo để hỏi nhé.</p>'}</div>`}
