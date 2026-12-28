@@ -20,6 +20,12 @@ const bs=$("bung"),bh=$("bungHop"),DUNG=[0,.67,1],MA_BENH=[[/^XS?( Max)?$/,"x"],
 let K=null,DL=null,dang=0,bp=0,bn=0,maNay="",bt0=0;
 /* hãng của đời máy: Android ghi hẳn hãng trong bảng dữ liệu */
 const hangMa=ma=>DL?.[ma]?.hang||(ma.startsWith("ipad")?"ipad":"iphone");
+/* 28/12: ảnh linh kiện theo đúng máy đang chọn. dv/m/<đời>.webp là dải 16 ô: đời đó thiếu món nào thì đã lấy của máy cùng hãng */
+const LKO={manzin:0,pin:1,lung:2,cam:3,face:4,kc:5,sac:6,loa:7,loatrong:8,mic:9,rung:10,nut:11,long:12,den:13,man:14,main:15},LKH={iphone:1,ipad:1,samsung:1,xiaomi:1,oppo:1,vivo:1,realme:1};
+window.__anhLK=(b,n,d)=>{if(!b||!d)return null;const f=String(d[4]||"").split("/").pop().replace(/\.webp$/,"");let c=/^lung-/.test(f)?2:/^mic-/.test(f)?9:LKO[f];
+ if(/^15-\d/.test(f)){if(/^(iphone|ipad)$/.test(b))return null;c=15}if(c==null)return null;
+ const ma=n&&DL?Object.keys(DL).find(k=>DL[k].ten===n&&hangMa(k)===b)||"":"",sp=ma||(LKH[b]?"hang-"+b:"");return sp?{sp,c}:null};
+window.__oLK=x=>x?`<i class="lk-sp" style="background-image:url(dv/m/${x.sp}.webp?v=1);background-position:${(x.c/15*100).toFixed(3)}% 50%"></i>`:"";
 const maCua=()=>{if(!DL||!st.chon||st.mi<0)return"";const n=model().n;return Object.keys(DL).find(k=>DL[k].ten===n&&hangMa(k)===st.b)||""};
 const coBung=()=>!!maCua()&&!bh.hidden&&!document.body.classList.contains("mua");
 const hienBung=()=>!bh.hidden&&!document.body.classList.contains("mua");
@@ -29,7 +35,7 @@ window.DAT_BUNG=(n)=>{bn=n;bp=DUNG[n]};
 const doiMay=async()=>{const ma=maCua(),cu=bh.hidden;bh.hidden=!ma;document.body.classList.toggle("co-bung",!!ma);veLoi(ma);if(cu!==bh.hidden)xin();if(dang===3){bh.hidden=true;document.body.classList.remove("co-bung");veLoi("");return}if(!ma||ma===maNay)return;maNay=ma;if(K&&dang===2)await K.may(ma);else if(!dang&&gan)moBung()};
 let gan=0;
 const moBung=async()=>{if(dang||!maNay)return;dang=1;const ma=maNay;try{const B=await import("./bung/bung.js"+V);giaAndroid(Object.fromEntries(Object.entries(B.DL).filter(([,x])=>x.hang)));K=await B.default(bs,ma,{gia:window.GIA_SUA||{},tienDo,nhom:nhomCua});dang=2;window.K=K;window.NHOM=nhomCua;if(maNay!==ma)await K.may(maNay)}catch(e){console.warn("bung",e);dang=3;bh.hidden=true;document.body.classList.remove("co-bung");veLoi("")}};
-Promise.all([import("./bung/du-lieu.js"+V),import("./bung/anh-them.js"+V),import("./bung/du-lieu-ipad.js"+V),import("./bung/du-lieu-android.js"+V)]).then(([m,t,p,a])=>{DL={...m.default,...p.default,...a.default};CO={...t.default};for(const[k,x]of Object.entries(a.default)){CO[k]=x.co;if(x.kc)KC[k]=x.kc}giaAndroid(a.default);doiMay();new IntersectionObserver(e=>{if(e[0].isIntersecting){gan=1;moBung()}},{rootMargin:"120% 0px"}).observe($("s2"))}).catch(()=>{});
+Promise.all([import("./bung/du-lieu.js"+V),import("./bung/anh-them.js"+V),import("./bung/du-lieu-ipad.js"+V),import("./bung/du-lieu-android.js"+V)]).then(([m,t,p,a])=>{DL={...m.default,...p.default,...a.default};setTimeout(()=>dispatchEvent(new Event("dl-xong")));CO={...t.default};for(const[k,x]of Object.entries(a.default)){CO[k]=x.co;if(x.kc)KC[k]=x.kc}giaAndroid(a.default);doiMay();new IntersectionObserver(e=>{if(e[0].isIntersecting){gan=1;moBung()}},{rootMargin:"120% 0px"}).observe($("s2"))}).catch(()=>{});
 {const f=renderFrom;renderFrom=l=>{document.body.classList.toggle("chua-chon",!st.chon);f(l);doiMay()}}
 document.body.classList.toggle("chua-chon",!st.chon);
 {const f=setMode;setMode=(...a)=>{f(...a);xin()}}
@@ -386,8 +392,8 @@ const anhDvMay=(d)=>{const a=d[4];if(!a)return{src:""};const ma=typeof maCua==="
 const giaDv=(d)=>{if(!st.chon||st.mi<0)return null;try{const L=types(st.b,model(),d[1]).filter(t=>d[3].test(t.n));if(!L.length)return null;const p=minPrice(L);return{p,from:L.length>1||L.some(t=>t.from),bh:L.find(t=>t.bh)?.bh||"",t:L.find(t=>t.t)?.t||""}}catch(e){return null}};
 const veSua=()=>{let k=0;const may=false;
   return `<div class="sv-dau"><div><span>Báo giá sửa</span><b>Chọn dịch vụ, rồi chọn máy</b></div></div>`+
-   DV.map(([ten,ds],i)=>`<h3 class="sv-nhom" style="--k:${k}">${ten}</h3><div class="sv-ds">${ds.map((d,j)=>{const ap=/^(iphone|ipad)$/.test(st.b);if(!ap&&/face ?id/i.test(d[0]))return"";const a={src:d[4]||""},g=null,tn=(ap?d[0]:d[0].replace(/treo táo/i,"Treo logo")).replace("Nút nguồn, âm lượng, đèn flash","Nút bấm, đèn flash");k++;
-    return `<button type="button" class="sv-o" style="--k:${k}" data-dv="${i},${j}"><span class="sv-anh">${a.src?`<img src="${a.src}" alt="" decoding="async" fetchpriority="low"${a.du?` onerror="this.onerror=null;this.src='${a.du}'"`:""}>`:""}</span><span class="sv-tt"><b>${tn}</b><small>${DVMO[d[0]]||""}</small>${g?`<span class="sv-gia">${g.p==null?"Liên hệ báo giá":g.p===0?"Sấy miễn phí":(g.from?"<i>từ</i> ":"")+vnd(g.p)+"đ"}</span>`:may?`<span class="sv-gia na">Liên hệ báo giá</span>`:""}${g&&((g.bh&&!/không áp dụng/i.test(g.bh))||g.t)?`<span class="sv-the">${g.bh&&!/không áp dụng/i.test(g.bh)?`<em>BH ${String(g.bh).replace(/^bảo hành\s*/i,"")}</em>`:""}${g.t?`<em>${g.t}</em>`:""}</span>`:""}</span><span class="sv-mui" aria-hidden="true">›</span></button>`}).join("")}</div>`).join("")};
+   DV.map(([ten,ds],i)=>`<h3 class="sv-nhom" style="--k:${k}">${ten}</h3><div class="sv-ds">${ds.map((d,j)=>{const ap=/^(iphone|ipad)$/.test(st.b);if(!ap&&/face ?id/i.test(d[0]))return"";const a={src:d[4]||""},lk=(()=>{try{return st.chon?window.__anhLK(st.b,st.mi>=0?model().n:"",d):null}catch(e){return null}})(),g=null,tn=(ap?d[0]:d[0].replace(/treo táo/i,"Treo logo")).replace("Nút nguồn, âm lượng, đèn flash","Nút bấm, đèn flash");k++;
+    return `<button type="button" class="sv-o" style="--k:${k}" data-dv="${i},${j}"><span class="sv-anh">${lk?window.__oLK(lk):a.src?`<img src="${a.src}" alt="" decoding="async" fetchpriority="low"${a.du?` onerror="this.onerror=null;this.src='${a.du}'"`:""}>`:""}</span><span class="sv-tt"><b>${tn}</b><small>${DVMO[d[0]]||""}</small>${g?`<span class="sv-gia">${g.p==null?"Liên hệ báo giá":g.p===0?"Sấy miễn phí":(g.from?"<i>từ</i> ":"")+vnd(g.p)+"đ"}</span>`:may?`<span class="sv-gia na">Liên hệ báo giá</span>`:""}${g&&((g.bh&&!/không áp dụng/i.test(g.bh))||g.t)?`<span class="sv-the">${g.bh&&!/không áp dụng/i.test(g.bh)?`<em>BH ${String(g.bh).replace(/^bảo hành\s*/i,"")}</em>`:""}${g.t?`<em>${g.t}</em>`:""}</span>`:""}</span><span class="sv-mui" aria-hidden="true">›</span></button>`}).join("")}</div>`).join("")};
 const vePhai=(ds=DM())=>{const c=ds.find(c=>c[0]===dmK)||ds[0],p=mn.querySelector(".dm-phai");if(!p)return;let k=0;
   if(c[0]==="sua"){p.innerHTML=veSua();p.scrollTop=0;mn.querySelectorAll("[data-dm]").forEach(b=>b.setAttribute("aria-selected",b.dataset.dm===c[0]));p.classList.remove("doi");void p.offsetWidth;p.classList.add("doi");return}
   p.innerHTML=(c[3]?`<p class="dm-ghi">${c[3]}</p>`:"")+(/^(noi|sua)$/.test(c[0])?`<p class="mn-may">Bấm dịch vụ, chọn đời máy là có giá.</p>`:"")+
@@ -925,7 +931,9 @@ luot();
  const NHOM=["Thay linh kiện","Ép kính, main, Face ID"];
  const apple=()=>!S.b||/^(iphone|ipad)$/.test(S.b);
  const ten=d=>(apple()?d[0]:d[0].replace(/treo táo/i,"Treo logo")).replace("Nút nguồn, âm lượng, đèn flash","Nút bấm, đèn flash");
- const anh=(i,j,d)=>`<span class="dv2-anh${/^bung\/anh\/benh\/15-/.test(d[4]||"")?" phu":""}"><img src="dv/g${i}-${j}.webp?v=1" alt="" decoding="async"></span>`;
+ const anh=(i,j,d)=>{const m=may(),x=S.b&&m?window.__anhLK?.(S.b,m.other?"":m.n,d):null;if(x)return `<span class="dv2-anh">${window.__oLK(x)}</span>`;
+  return `<span class="dv2-anh${/^bung\/anh\/benh\/15-/.test(d[4]||"")?" phu":""}"><img src="dv/g${i}-${j}.webp?v=1" alt="" decoding="async"></span>`};
+ addEventListener("dl-xong",()=>{if(!pg.hidden)ve()});
  const hangs=()=>[...document.querySelectorAll("#brands .brand")].map(b=>({k:b.dataset.k,t:b.querySelector(".bn")?.textContent||"",a:b.querySelector("img")?.getAttribute("src")||""})).filter(x=>BR[x.k]);
  const dsSer=b=>Object.keys(BR[b]?.series||{}).filter(k=>(BR[b].series[k]||[]).length);
  const may=()=>{if(!S.b||S.mi==null)return null;return S.mi<0?BR[S.b].oth:(BR[S.b].series[S.ser]||[])[S.mi]||null};

@@ -1081,3 +1081,32 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
 #trangMua>*,#trangDv>*,#trangThu>*{max-width:100%}
 .dv2-hang,.dv2-pick,.dv2-hl,.nm-luoi{min-width:0;max-width:100%}
 .dv2-hang>button,.dv2-hl>button{min-width:0}
+
+/* ===== 28/12: NỀN LOANG SƠN, KÍNH LỎNG CÓ CHIỀU SÂU cho mọi chỗ nền trắng =====
+   3 màu cơ bản (xanh dương, cam, xanh ngọc nhạt). Lớp xa to, mờ, trôi chậm; lớp gần nhỏ hơn, rõ hơn, trôi nhanh hơn, có vệt sáng như mặt nước.
+   Chỉ chạy transform nên mượt trên iPhone; giảm chuyển động thì đứng yên. */
+:root{--nen-goc:linear-gradient(165deg,#e8effc 0%,#f3f1fb 45%,#fbf0e8 100%);
+ --loang-xa:radial-gradient(34% 30% at 18% 22%,rgba(47,107,255,.34),rgba(47,107,255,0) 72%),radial-gradient(36% 32% at 84% 64%,rgba(255,122,26,.28),rgba(255,122,26,0) 72%),radial-gradient(40% 34% at 58% 10%,rgba(40,190,210,.2),rgba(40,190,210,0) 72%),radial-gradient(38% 30% at 30% 92%,rgba(47,107,255,.22),rgba(47,107,255,0) 72%);
+ --loang-gan:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.22),rgba(255,122,26,0) 70%),radial-gradient(16% 13% at 74% 30%,rgba(47,107,255,.24),rgba(47,107,255,0) 70%),radial-gradient(22% 9% at 52% 46%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(14% 10% at 88% 88%,rgba(40,190,210,.2),rgba(40,190,210,0) 70%);
+ --surface:rgba(255,255,255,.62)}
+html{background:var(--nen-goc) fixed,#eef2fa}
+body{background:transparent!important}
+body::before,body::after,#trangMua::before,#trangMua::after,#trangDv::before,#trangDv::after,#trangThu::before,#trangThu::after{content:"";position:fixed;inset:-25%;pointer-events:none;z-index:-1;will-change:transform;backface-visibility:hidden}
+#oMon::before,#oMon::after,#mnDv::before,#mnDv::after{content:"";position:absolute;inset:-25%;pointer-events:none;z-index:0;will-change:transform;backface-visibility:hidden}
+:is(body,#trangMua,#trangDv,#trangThu,#oMon,#mnDv)::before{background:var(--loang-xa);animation:loangXa 34s ease-in-out infinite alternate;opacity:.95}
+:is(body,#trangMua,#trangDv,#trangThu,#oMon,#mnDv)::after{background:var(--loang-gan);animation:loangGan 17s ease-in-out infinite alternate}
+@keyframes loangXa{0%{transform:translate3d(-5%,3%,0) rotate(0deg) scale(1)}50%{transform:translate3d(4%,-4%,0) rotate(14deg) scale(1.12)}100%{transform:translate3d(-2%,5%,0) rotate(-10deg) scale(1.05)}}
+@keyframes loangGan{0%{transform:translate3d(6%,-3%,0) rotate(0deg) scale(1)}50%{transform:translate3d(-7%,6%,0) rotate(-18deg) scale(1.18)}100%{transform:translate3d(4%,4%,0) rotate(12deg) scale(.95)}}
+#trangMua,#trangDv,#trangThu{background:var(--nen-goc)!important;isolation:isolate}
+#oMon,#mnDv{background:var(--nen-goc)!important;isolation:isolate}
+#oMon>*,#mnDv>*{position:relative;z-index:1}
+/* ô, thẻ: tấm kính trong mờ nổi lên trên nền, có bóng đổ tạo khoảng cách */
+:is(.brand,.svc,.sv-o,.tm2-may,.mn-o,.dv2-v,.tm-tab,.fact,.model,.ser,.type,.tm-cond button,.om-chon button,.tx button,.bg-bang,.mn-c,.bg-chon button):not([aria-pressed="true"],[aria-selected="true"],.chon,.on,.cho){background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.5))!important;border-color:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),0 14px 28px -16px rgba(18,42,96,.38),0 2px 6px -3px rgba(18,42,96,.14)!important}
+@media (prefers-reduced-motion:reduce){:is(body,#trangMua,#trangDv,#trangThu,#oMon,#mnDv)::before,:is(body,#trangMua,#trangDv,#trangThu,#oMon,#mnDv)::after{animation:none}}
+/* giá trong ô dùng font chung của web */
+:root{--f-num:var(--f-body)}
+/* ảnh linh kiện theo đời máy */
+.lk-sp{display:block;width:88%;height:88%;margin:auto;background-repeat:no-repeat;background-size:1600% 100%}
+.dv2-anh .lk-sp{width:46px;height:46px}
+.sv-anh .lk-sp{width:92%;height:92%}
+.sv-anh:has(.lk-sp){display:grid;place-items:center}
