@@ -25,6 +25,7 @@ const LKO={manzin:0,pin:1,lung:2,cam:3,face:4,kc:5,sac:6,loa:7,loatrong:8,mic:9,
 window.__anhLK=(b,n,d)=>{if(!b||!d)return null;const f=String(d[4]||"").split("/").pop().replace(/\.webp$/,"");let c=/^lung-/.test(f)?2:/^mic-/.test(f)?9:LKO[f];
  if(/^15-\d/.test(f)){if(/^(iphone|ipad)$/.test(b))return null;c=15}if(c==null)return null;
  const ma=n&&DL?Object.keys(DL).find(k=>DL[k].ten===n&&hangMa(k)===b)||"":"",sp=ma||(LKH[b]?"hang-"+b:"");return sp?{sp,c}:null};
+window.__maLK=b=>n=>{const ma=n&&DL?Object.keys(DL).find(k=>DL[k].ten===n&&hangMa(k)===b)||"":"";return ma||(LKH[b]?"hang-"+b:"")};
 window.__oLK=x=>x?`<i class="lk-sp" style="background-image:url(dv/m/${x.sp}.webp?v=1);background-position:${(x.c/15*100).toFixed(3)}% 50%"></i>`:"";
 const maCua=()=>{if(!DL||!st.chon||st.mi<0)return"";const n=model().n;return Object.keys(DL).find(k=>DL[k].ten===n&&hangMa(k)===st.b)||""};
 const coBung=()=>!!maCua()&&!bh.hidden&&!document.body.classList.contains("mua");
@@ -969,13 +970,24 @@ luot();
   `<div class="dv2-seg" role="tablist" aria-label="Nhóm dịch vụ">${NHOM.map((t,i)=>`<button type="button" role="tab" data-dv2s="${i}" aria-selected="${i===S.g}">${t}</button>`).join("")}</div>`+
   `<div class="dv2-o4">${ds.map(([d,j])=>`<button type="button" class="dv2-v${S.i===S.g&&S.j===j&&S.ds?" cho":""}" data-dv2o="${j}">${anh(S.g,j,d)}<b>${(t=>t[0].toUpperCase()+t.slice(1))(ten(d).replace(/^Thay /,""))}</b></button>`).join("")}</div>`;
   if(!m)h+=chonMay();
-  else h+=`<div class="dv2-bg"><p class="dv2-pt">Giá cho <b>${tenMay(m)}</b></p>${ds.map(([d,j])=>{const g=tuGia(d,m);return `<button type="button" class="dv2-gr" data-dv2o="${j}"><span>${ten(d)}</span><em>${g||"Xem giá"}</em><i aria-hidden="true">›</i></button>${S.x===S.g+","+j?`<div class="dv2-gia">${gia1(d)}<div class="dv2-nut"><a class="dv2-goi" href="${tel()}">Gọi đặt lịch</a><a class="dv2-zl" href="${zl()}" target="_blank" rel="noopener">Nhắn Zalo</a></div></div>`:""}`}).join("")}</div>`;
+  else h+=`<div class="dv2-bg"><p class="dv2-pt">Giá cho <b>${tenMay(m)}</b></p>${ds.map(([d,j])=>{const g=tuGia(d,m);return `<button type="button" class="dv2-gr" data-dv2o="${j}"><span>${ten(d)}</span><em>${g||"Xem giá"}</em><i aria-hidden="true">›</i></button>${S.x===S.g+","+j?`<div class="dv2-gia">${gia1(d)}<div class="dv2-nut"><a class="dv2-goi" href="${tel()}">Gọi đặt lịch</a><a class="dv2-zl" href="${zl()}" target="_blank" rel="noopener">Nhắn Zalo</a></div></div>`:""}`}).join("")}</div>`+tach(m);
   return h+`<p class="dv2-ghi">Kiểm tra máy miễn phí · Báo giá trước khi sửa · Bảo hành rõ ràng</p></div>`+dsHop()};
+ /* 28/12 anh Hiếu: dưới bảng giá có hình máy tách linh kiện của đúng đời đó, hình tĩnh, nhãn giá lấy từ bảng giá chung.
+    Bấm nhãn hay bấm vào món đều mở bảng chi tiết món đó. Vị trí từng món khớp với tools/lam-anh-tach.py (khung 780x1560) */
+ const TACH=[["man","Màn hình",0,0,"p",360,175,600,330],["face","Camera trước",0,4,"t",330,375,170,80],["cam","Camera sau",0,3,"t",330,470,240,110],["main","Main",1,3,"p",360,610,420,210],
+  ["pin","Pin",0,1,"t",380,790,400,210],["nut","Nút nguồn",0,11,"t",250,905,190,90],["loa","Loa ngoài",0,7,"p",560,950,230,120],["sac","Chân sạc",0,6,"p",470,1040,340,150],
+  ["long","Vỏ máy",0,12,"p",410,1150,600,330],["lung","Kính lưng",0,2,"t",420,1395,600,330]];
+ const tach=m=>{if(!m||m.other||!S.b)return"";const sp=window.__maLK?.(S.b)?.(m.n);if(!sp)return"";const pt=(v,t)=>(v/t*100).toFixed(2)+"%";
+  const vung=TACH.map(([k,t,g,i,,x,y,w,hh])=>DV[g]?.[1]?.[i]?`<button type="button" class="dv2-tvung" data-dv2t="${g},${i}" tabindex="-1" aria-hidden="true" style="left:${pt(x-w/2*.8,780)};top:${pt(y-hh/2*.8,1560)};width:${pt(w*.8,780)};height:${pt(hh*.8,1560)}"></button>`:"").join("");
+  const nhan=TACH.map(([k,t,g,i,b,x,y])=>{const d=DV[g]?.[1]?.[i];if(!d)return"";const gi=tuGia(d,m)||"Xem giá";
+   return `<button type="button" class="dv2-tn ${b}" data-dv2t="${g},${i}" style="top:${pt(y,1560)};--x:${pt(x,780)}" aria-label="${t} ${tenMay(m)}: ${gi}"><span class="dv2-tl"><b>${t}</b><em>${gi}</em></span><i class="dv2-td"></i><i class="dv2-tc"></i></button>`}).join("");
+  return `<div class="dv2-tach-hop"><p class="dv2-pt">Linh kiện <b>${tenMay(m)}</b></p><div class="dv2-tach"><img src="dv/t/${sp}.webp?v=1" width="780" height="1560" alt="Linh kiện ${tenMay(m)} tách rời" loading="lazy" decoding="async">${vung}${nhan}</div><p class="dv2-tgoi">Bấm vào món bị hư để xem giá, bảo hành</p></div>`};
  const ve=()=>{const mo0=!!pg.querySelector(".dv2-ds");S.dsMoi=S.ds&&!mo0;pg.innerHTML=ve0();S.dsMoi=0;window.__datTab?.()};
  const toi=sel=>requestAnimationFrame(()=>{const e=pg.querySelector(sel);if(!e)return;const r=e.getBoundingClientRect();if(r.top>innerHeight-160)pg.scrollTo({top:pg.scrollTop+r.top-90,behavior:"smooth"})});
  const bam=(d,j)=>{const m=may();if(m&&!m.other){if(chiTiet(d))return;S.x=S.x===S.g+","+j?null:S.g+","+j;ve();return}if(m?.other){S.x=S.g+","+j;ve();return}S.i=S.g;S.j=j;S.ds=1;ve()};
  pg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
   if(D.dv2==="dong")return dong();
+  if(D.dv2t){const[g,i]=D.dv2t.split(",").map(Number),d=DV[g]?.[1]?.[i];if(!d)return;if(chiTiet(d))return;S.g=g;S.x=g+","+i;ve();toi(".dv2-bg");return}
   if(D.dv2==="xo"){S.ds=1;ve();return}
   if(D.dv2==="dslui"){S.ds=1;ve();return}
   if(D.dv2==="dsdong"){S.ds=0;S.i=S.j=null;ve();return}
