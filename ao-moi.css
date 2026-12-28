@@ -1045,3 +1045,11 @@ html.co-thu .tm2-luinoi{display:none!important}
  animation:nuocChay 11s ease-in-out infinite}
 @keyframes nuocChay{0%{--nx:18%;--ny:12%}30%{--nx:82%;--ny:38%}62%{--nx:46%;--ny:92%}100%{--nx:18%;--ny:12%}}
 @media(prefers-reduced-motion:reduce){:is(.giot-o,[aria-pressed="true"],[aria-selected="true"],.on,.chon,.cho){animation:none!important}}
+/* 28/12: bảng kết quả tìm kiếm là kính lỏng, mỗi kết quả là một tấm kính mờ chồng lên bảng kính */
+.gs-res{background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(240,246,255,.34))!important;border:1px solid rgba(255,255,255,.75)!important;padding:8px!important;-webkit-backdrop-filter:blur(26px) saturate(190%)!important;backdrop-filter:blur(26px) saturate(190%)!important;box-shadow:0 22px 50px -22px rgba(15,23,42,.45),inset 0 1px 0 rgba(255,255,255,.9)!important}
+.gs-res button,.gs-res button:nth-child(even){background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.4))!important;border:0!important;border-left:0!important;border-radius:18px!important;margin:0 0 7px!important;padding:10px 12px!important;-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),0 6px 16px -12px rgba(15,23,42,.35)!important}
+.gs-res button:last-child{margin-bottom:0!important}
+.gs-res button.on,.gs-res button:focus-visible{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.66))!important}
+@media(hover:hover){.gs-res button:hover{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.66))!important}}
+.gs-res .gi.ph{background:rgba(255,255,255,.85)!important;border-radius:12px}
+.gs-res .ge{background:transparent}
