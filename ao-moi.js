@@ -341,7 +341,7 @@ const ICD={kt:'<path d="M9 11l2 2 4-4"/><circle cx="12" cy="12" r="9"/>',ban:'<r
 let dmK="noi";
 const lkLh=c=>document.querySelector("#lhBung ."+c)?.getAttribute("href")||"";
 /* logo hãng (bộ biểu tượng Simple Icons, tô màu bằng mask); realme, Tablet, Hãng khác dùng chữ hoặc hình chung */
-const SI="https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/",LOGO={iphone:["apple","#111",0],ipad:["apple","#111",0],samsung:["samsung","#1428A0",1],vivo:["vivo","#415FFF",1],xiaomi:["xiaomi","#FF6900",0],oppo:["oppo","#1f8a4c",1]};
+const SI="/logo/hang/",LOGO={iphone:["apple","#111",0],ipad:["apple","#111",0],samsung:["samsung","#1428A0",1],vivo:["vivo","#415FFF",1],xiaomi:["xiaomi","#FF6900",0],oppo:["oppo","#1f8a4c",1]};
 const logoH=k=>{const L=LOGO[k];if(L)return `<i class="lg-h${L[2]?" ch":""}" style="--lu:url(${SI}${L[0]}.svg);--lc:${L[1]}" aria-hidden="true"></i>`;
   if(k==="realme")return `<i class="lg-t" aria-hidden="true">realme</i>`;
   if(k==="tablet")return `<svg class="lg-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`;
