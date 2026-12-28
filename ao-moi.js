@@ -991,7 +991,8 @@ luot();
   if(!m)h+=chonMay();
   else h+=`<div class="dv2-bg"><p class="dv2-pt">Giá cho <b>${tenMay(m)}</b></p>${ds.map(([d,j])=>{const g=tuGia(d,m);return `<button type="button" class="dv2-gr" data-dv2o="${j}"><span>${ten(d)}</span><em>${g||"Xem giá"}</em><i aria-hidden="true">›</i></button>${S.x===S.g+","+j?`<div class="dv2-gia">${gia1(d)}<div class="dv2-nut"><a class="dv2-goi" href="${tel()}">Gọi đặt lịch</a><a class="dv2-zl" href="${zl()}" target="_blank" rel="noopener">Nhắn Zalo</a></div></div>`:""}`}).join("")}</div>`;
   return h+`<p class="dv2-ghi">Kiểm tra máy miễn phí · Báo giá trước khi sửa · Bảo hành rõ ràng</p></div>`+dsHop()};
- const ve=()=>{const mo0=!!pg.querySelector(".dv2-ds");S.dsMoi=S.ds&&!mo0;pg.innerHTML=ve0();S.dsMoi=0;window.__datTab?.()};
+ /* 28/12: trang đã được dựng sẵn lúc rảnh (pg.__h) mà nội dung không đổi thì giữ nguyên, khỏi dựng lại lúc khách bấm mở */
+ const ve=()=>{const mo0=!!pg.querySelector(".dv2-ds");S.dsMoi=S.ds&&!mo0;const h=ve0();if(!(pg.__h&&h===pg.__h))pg.innerHTML=h;pg.__h=null;S.dsMoi=0;window.__datTab?.()};
  const toi=sel=>requestAnimationFrame(()=>{const e=pg.querySelector(sel);if(!e)return;const r=e.getBoundingClientRect();if(r.top>innerHeight-160)pg.scrollTo({top:pg.scrollTop+r.top-90,behavior:"smooth"})});
  const bam=(d,j)=>{const m=may();if(m&&!m.other){if(chiTiet(d))return;S.x=S.x===S.g+","+j?null:S.g+","+j;ve();return}if(m?.other){S.x=S.g+","+j;ve();return}S.i=S.g;S.j=j;S.ds=1;ve()};
  pg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
@@ -1018,16 +1019,23 @@ luot();
   window.__dongTrang?.(1);window.__dongThu?.(1);const mn=$q("#mnDv");if(mn?.open)mn.close();
   S.mo=0;S.ds=0;S.x=null;let d=null;
   if(i!=null&&j!=null&&DV[i]?.[1]?.[j]){S.g=i;d=DV[i][1][j]}
-  pg.hidden=false;ve();pg.scrollTop=0;H.classList.add("co-o","co-trang","co-dv");
+  pg.hidden=false;pg.classList.remove("san");ve();pg.scrollTop=0;H.classList.add("co-o","co-trang","co-dv");
   if(/^#(dich-vu|mua-may)$/.test(location.hash))history.replaceState({trang:"dv",dv:0},"","#dich-vu");else{history.pushState({trang:"dv",dv:0},"","#dich-vu");S.push=1}
   if(d)bam(d,j);
   window.__datTab?.()};
  addEventListener("keydown",e=>{if(e.key==="Escape"&&S.ds&&!pg.hidden){S.ds=0;S.i=S.j=null;ve()}});
- const dong=lui=>{if(pg.hidden)return;pg.hidden=true;H.classList.remove("co-dv");S.mo=0;S.x=null;S.ds=0;
+ const dong=lui=>{if(pg.hidden)return;pg.hidden=true;pg.__h=null;setTimeout(()=>ranhRoi(()=>{if(pg.hidden&&!pg.__h)dungSan()}),900);H.classList.remove("co-dv");S.mo=0;S.x=null;S.ds=0;
   if($q("#trangMua")?.hidden!==false)H.classList.remove("co-trang");if(!$q("dialog[open]"))H.classList.remove("co-o");
   if(location.hash==="#dich-vu"){if(!lui&&S.push){S.push=0;history.back()}else{history.replaceState(null,"",location.pathname+location.search);S.push=0}}
   S.day=0;window.__datTab?.()};
  addEventListener("popstate",()=>{if(location.hash!=="#dich-vu"&&!pg.hidden)dong(1)});
+ /* 28/12 anh Hiếu: bấm Dịch vụ phải mở mượt như app. Lúc trang chủ rảnh thì dựng sẵn trang Dịch vụ, đặt ngoài màn hình (đã tính kiểu, dàn trang xong).
+    Bấm mở chỉ còn kéo trang vào, không phải dựng 600 phần tử ngay lúc bấm */
+ const dungSan=()=>{if(!pg.hidden||pg.__h)return;const S0={...S};const moi=1;
+  if(!S.b&&typeof st!=="undefined"&&st.chon&&BR[st.b]){S.b=st.b;S.ser=st.ser;S.mi=st.mi}if(!S.b){S.b="iphone";S.ser=dsSer("iphone")[0]||null;S.mi=null}S.mo=0;S.ds=0;S.x=null;
+  let h="";try{h=ve0()}catch(e){}for(const k of Object.keys(S))if(!(k in S0))delete S[k];Object.assign(S,S0);if(!h)return;pg.innerHTML=h;pg.__h=h;pg.classList.add("san")};
+ const ranhRoi=f=>("requestIdleCallback" in window)?requestIdleCallback(f,{timeout:4000}):setTimeout(f,1200);
+ addEventListener("load",()=>setTimeout(()=>ranhRoi(dungSan),2500),{once:true});
  window.__moDv=mo;window.__dongDv=dong;window.__dvMo=()=>!pg.hidden;
  /* tìm kiếm "sac xsm", "man 16prm": mở thẳng trang Dịch vụ đúng máy, bật bảng giá chi tiết của đúng dịch vụ */
  window.__dvMay=(b,ser,mi,i,j)=>{if(!BR[b]||!DV[i]?.[1]?.[j])return false;S.b=b;S.ser=ser;S.mi=mi;S.ds=0;S.i=S.j=null;mo(i,j);return true};
@@ -1088,3 +1096,11 @@ luot();
 /* 28/12 hiệu năng: đánh dấu body đang lướt (cả trang chính lẫn các trang riêng) để các hiệu ứng lặp nghỉ, dừng tay 0,3 giây thì bỏ dấu */
 (()=>{const b=document.body;let t=0,on=0;const tat=()=>{on=0;b.classList.remove("dang-luot")};
  addEventListener("scroll",()=>{if(!on){on=1;b.classList.add("dang-luot")}clearTimeout(t);t=setTimeout(tat,300)},{passive:true,capture:true})})();
+
+/* 28/12 anh Hiếu: "như mở app iPhone, bung app ra": bấm Dịch vụ, Thu mua, Giá tận kho, Phụ kiện ở thanh dưới thì trang phóng ra từ đúng ô vừa bấm. Chỉ transform, opacity: máy tự vẽ, không khựng */
+(()=>{const nav=document.querySelector("nav.thanh");if(!nav||!Element.prototype.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let goc=null;
+ nav.addEventListener("click",e=>{const b=e.target.closest("[data-tb]");if(!b||!/^(dv|ban|mua|pk)$/.test(b.dataset.tb)){goc=null;return}const r=b.getBoundingClientRect();goc={x:r.left+r.width/2,y:r.top+r.height/2,t:performance.now()}},true);
+ const bung=pg=>{pg.classList.add("zoom-vao");if(!goc||performance.now()-goc.t>700)return;const g=goc;goc=null;
+  pg.animate([{transform:`translate3d(${Math.round(g.x-innerWidth/2)}px,${Math.round(g.y-innerHeight/2)}px,0) scale(.1)`,opacity:0},{opacity:1,offset:.35},{transform:"none",opacity:1}],{duration:440,easing:"cubic-bezier(.2,.85,.25,1)"})};
+ const theo=new MutationObserver(l=>{for(const m of l){const t=m.target;if(t.hidden)t.classList.remove("zoom-vao");else if(goc)bung(t)}});
+ ["trangDv","trangThu","trangMua"].forEach(id=>{const e=document.getElementById(id);if(e)theo.observe(e,{attributes:true,attributeFilter:["hidden"]})})})();

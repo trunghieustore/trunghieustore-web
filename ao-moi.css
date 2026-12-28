@@ -1322,3 +1322,15 @@ html .gs.pin::before{content:none!important;display:none!important}
 .nm-tt b{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.nm-so{font:700 .66rem/1 var(--f-body);font-style:normal;padding:4px 7px;border-radius:999px;color:var(--c);background:var(--c2)}
 .nm-xem{flex:none;display:inline-flex;align-items:center;gap:3px;padding:8px 12px;border:0;border-radius:999px;background:var(--c2);color:var(--c);font:700 .78rem var(--f-body);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .nm-xem i{font-style:normal;font-size:1.05em;line-height:1}
+/* 28/12 anh Hiếu: bấm ô thanh dưới mở trang mượt như mở app.
+   - Ẩn trang chủ phía sau bằng content-visibility: chỉ ~15 khối đầu bị đổi, không bắt cả 1.100 phần tử tính lại như visibility:hidden. Kích thước cũ được nhớ (auto) nên về trang chủ vẫn đúng chỗ đang xem
+   - Trang bung ra từ ô vừa bấm (ao-moi.js), chỉ dùng transform và opacity */
+@supports (content-visibility:hidden){
+ html.co-trang body>:not(#trangMua,.fabs,.lh,.lh-mo,.ba-gach,.tm2-luinoi,.xa-xem,dialog,script,style,link){visibility:visible;content-visibility:hidden;contain-intrinsic-size:auto 300px}
+ html.co-trang body>:is(#trangDv,#trangThu){content-visibility:visible}
+}
+.zoom-vao{will-change:transform,opacity}
+.zoom-vao,.zoom-vao .dv2-than,.zoom-vao .tm2-than{animation:none!important}
+/* trang Dịch vụ dựng sẵn: có mặt (đã dàn trang) nhưng nằm ngoài màn hình, không vẽ, không chạy nền */
+#trangDv[hidden].san{display:block!important;transform:translate3d(-300vw,0,0);pointer-events:none}
+#trangDv[hidden].san::before,#trangDv[hidden].san::after{animation:none!important;display:none}
