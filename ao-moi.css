@@ -1065,3 +1065,4 @@ html.co-thu .tm2-luinoi{display:none!important}
 .nm-ds .tm2-may{position:relative}
 .nm-tag{position:absolute;top:8px;left:8px;z-index:2;font:800 .66rem/1 var(--f-body);font-style:normal;letter-spacing:.02em;padding:4px 7px;border-radius:999px;color:#fff;background:#1f6bff;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}
 .nm-c99 .nm-tag{background:#ff7a1a}.nm-pk .nm-tag{background:#13a150}
+.nm-ds{margin-inline:0!important;padding-inline:4px!important;scroll-padding-inline:4px}
