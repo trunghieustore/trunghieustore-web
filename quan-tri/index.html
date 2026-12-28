@@ -284,6 +284,22 @@ body.gon .gbar{display:flex;animation:gbVao .26s cubic-bezier(.3,.7,.2,1) both}
 @media(max-width:430px){.bar{gap:6px;padding-left:10px;padding-right:10px}.bar button{padding:10px 11px!important;font-size:13px}.bar .save{padding:10px 14px!important}}
 @media(max-width:380px){#cmpb{font-size:0!important;padding:10px!important}#cmpb::before{content:"👁";font-size:15px}}
 @media (prefers-reduced-motion:reduce){.top{transition:none}body.gon .gbar{animation:none}}
+/* 29/12 Sửa trên web: cả màn hình, giống web thật */
+body.web-full .top,body.web-full .tabs{display:none}
+body.web-full .main{overflow:hidden}
+.wbar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;background:rgba(14,14,18,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08);min-width:0}
+.wbar>button{flex:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:var(--tx);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.wb-ds{margin-left:auto}
+.wb-tg{position:relative;flex:1;max-width:220px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.wb-tg button{position:relative;z-index:1;border:0;background:none;color:var(--mu);font-weight:700;font-size:13.5px;padding:7px 0;border-radius:999px;transition:color .3s}
+.wb-tg button[aria-pressed=true]{color:#000}
+.wb-tg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:radial-gradient(120% 90% at 30% 0,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),var(--or);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px -6px var(--or);transition:transform .45s cubic-bezier(.34,1.4,.5,1)}
+.ed.sua .wb-tg i{transform:translateX(100%)}
+.whint{flex:none;font-size:12.5px;color:var(--mu);padding:5px 12px;text-align:center;background:rgba(14,14,18,.9);border-bottom:1px solid rgba(255,255,255,.06)}
+.ed.sua .whint{color:#ffcf9e}
+@media(max-width:899px){.ed.mb .fw>iframe{width:100%!important;max-width:none!important;border-radius:0!important}}
+@media(min-width:900px){.ed.mb .fw>iframe{width:430px}}
+@media (prefers-reduced-motion:reduce){.wb-tg i{transition:none}}
 </style>
 </head>
 <body>
@@ -365,7 +381,7 @@ const tabsCo=()=>TABS.filter(([k])=>k==="nha"||(k==="gia"?duoc("sua"):k==="mua"?
 const secsCo=()=>laChu()?SECS:SECS.filter(([k])=>k==="tk"&&duoc("tk"));
 const tabOf=k=>k==="anh"?"gia":TABS.some(t=>t[0]===k)?k:"them";
 const SEC_IC={sl:"☁️",nv:"👥",tk:"📈",ten:"✏️",tiem:"🏪",mau:"🎨",anh:"🖼️",banner:"🪧",trang:"🧩",ls:"🕘"};
-const SEC_MO={sl:"Mỗi đêm tự sao lưu phiếu, ảnh bảo hành",nv:"Tạo tài khoản, chọn quyền cho từng người",tk:"Khách vào web, bấm gọi, Zalo",ten:"Tên và mô tả các dịch vụ sửa",tiem:"Số điện thoại, địa chỉ, giờ mở",mau:"Màu và cỡ chữ cả trang",anh:"Ảnh từng linh kiện",banner:"Banner chạy đầu trang",trang:"Sửa chữ trên trang chủ",ls:"Những gì đã sửa, khôi phục khi lỡ tay"};
+const SEC_MO={trang:"Xem y hệt web, chạm vào chữ, ảnh để sửa ngay",sl:"Mỗi đêm tự sao lưu phiếu, ảnh bảo hành",nv:"Tạo tài khoản, chọn quyền cho từng người",tk:"Khách vào web, bấm gọi, Zalo",ten:"Tên và mô tả các dịch vụ sửa",tiem:"Số điện thoại, địa chỉ, giờ mở",mau:"Màu và cỡ chữ cả trang",anh:"Ảnh từng linh kiện",banner:"Banner chạy đầu trang",trang:"Sửa chữ trên trang chủ",ls:"Những gì đã sửa, khôi phục khi lỡ tay"};
 const tenSec=k=>({gia:"Sửa máy & linh kiện",mua:"Bán máy",thu:"Thu máy",bh:"Bảo hành"})[k]||(SECS.find(x=>x[0]===k)||[,""])[1];
 function tabGiot(){const n=$("#tabs"),b=n&&n.querySelector('[aria-pressed="true"]'),g=n&&n.querySelector(".tgiot");if(!g)return;if(!b){g.style.opacity=0;return;}
   const w=Math.min(b.offsetWidth-6,64),x=b.offsetLeft+(b.offsetWidth-w)/2,cu=+(sessionStorage.getItem("qtTab")||x);g.style.width=w+"px";g.style.left=x+"px";sessionStorage.setItem("qtTab",x);
@@ -529,7 +545,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
   }).catch(()=>{so("s99","–","Chưa tải được");so("sBg","–","");const e=document.getElementById("sDy");if(e)e.innerHTML=`<p class="mu">Chưa tải được danh sách máy.</p>`;});}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__qtCai=e;});
 
-const SECS=[["tk","Thống kê khách"],["ten","Tên & mô tả"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["banner","Banner"],["trang","Sửa trang"],["ls","Đã sửa & lịch sử"],["nv","Nhân viên"],["sl","Sao lưu Drive"]];
+const SECS=[["trang","Sửa trên web"],["tk","Thống kê khách"],["ten","Tên & mô tả"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["banner","Banner"],["ls","Đã sửa & lịch sử"],["nv","Nhân viên"],["sl","Sao lưu Drive"]];
 const cntP=()=>Object.keys(P).length;
 const dirtyW=()=>JSON.stringify(WD)!==JSON.stringify(WS);
 function render(){
@@ -1246,14 +1262,22 @@ function secBanner(){$("#sub").innerHTML="";const an=new Set((WD.bannerAn||[]).m
 
 /* ================= 6. SỬA TRANG (bấm vào đâu sửa đó) ================= */
 let ED={el:null,doc:null};
-function secTrang(){$("#sub").innerHTML="";
-  $("#main").innerHTML=`<div class="ed${ui.mb?" mb":""}" id="ed"><div class="ebar"><span style="flex:1">Bấm vào chữ, ảnh hoặc khối bất kỳ trên trang để sửa, ẩn, đổi màu, thêm nội dung. Chưa lưu thì web chưa đổi.</span>
-   <button class="btn sec sm" id="mb">${ui.mb?"Xem như máy tính":"Xem như điện thoại"}</button><button class="btn sec sm" id="dsc">Các chỗ đã sửa (${nChg()})</button><button class="btn sec sm" id="rl">Tải lại</button></div>
+/* 29/12 anh Hiếu: "trong trang quản trị có giao diện lướt y hệt web, tuỳ chỉnh mọi thứ". Mục Sửa trên web chiếm cả màn hình:
+   chế độ Xem thì dùng như web thật (bấm thanh dưới, mở trang, lướt); chế độ Sửa thì chạm vào chữ, ảnh, khối để sửa. */
+function secTrang(){$("#sub").innerHTML="";document.body.classList.add("web-full");ED.sua=!!ED.sua;
+  $("#main").innerHTML=`<div class="ed mb${ED.sua?" sua":""}" id="ed"><div class="wbar"><button type="button" class="wb-ve" id="wbVe" aria-label="Về trang quản trị">‹ Quản trị</button>
+   <div class="wb-tg" role="group" aria-label="Chế độ"><i aria-hidden="true"></i><button type="button" data-m="xem" aria-pressed="${!ED.sua}">Xem</button><button type="button" data-m="sua" aria-pressed="${ED.sua}">✏️ Sửa</button></div>
+   <button type="button" class="wb-ds" id="dsc">Đã sửa ${nChg()}</button></div>
+   <div class="whint" id="whint">${ED.sua?"Chạm vào chữ, ảnh hoặc khối để sửa. Bấm Xem để dùng web như khách.":"Đang xem như khách. Bấm Sửa rồi chạm vào chỗ muốn sửa."}</div>
    <div class="fw" id="fw"><iframe id="ef" title="Trang web"></iframe></div></div>`;
-  $("#mb").onclick=()=>{ui.mb=!ui.mb;secTrang();};$("#rl").onclick=()=>secTrang();$("#dsc").onclick=dsChg;
+  $("#wbVe").onclick=()=>{ui.sec="nha";render();};$("#dsc").onclick=dsChg;
+  $("#ed").querySelector(".wb-tg").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;ED.sua=b.dataset.m==="sua";
+    $("#ed").classList.toggle("sua",ED.sua);b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $("#whint").textContent=ED.sua?"Chạm vào chữ, ảnh hoặc khối để sửa. Bấm Xem để dùng web như khách.":"Đang xem như khách. Bấm Sửa rồi chạm vào chỗ muốn sửa.";
+    if(!ED.sua){if(ED.el){ED.el.classList.remove("qt-sel");ED.el=null;}sheet();}};
   const f=$("#ef");f.src="/?qt=1&_="+Date.now();f.onload=()=>edInit(f);}
 const nChg=()=>(WD.thay||[]).length+(WD.an||[]).length+(WD.kieu||[]).length+(WD.them||[]).length;
-function edInit(f){const d=f.contentDocument;ED={el:null,doc:d,khoi:""};
+function edInit(f){const d=f.contentDocument;ED={el:null,doc:d,khoi:"",sua:!!ED.sua};
   const st=d.createElement("style");st.textContent=`.qt-hov{outline:2px dashed #ff7a1a!important;outline-offset:2px;cursor:pointer}.qt-sel{outline:3px solid #ff7a1a!important;outline-offset:2px;position:relative;z-index:5}`;d.head.appendChild(st);
   // css sửa trang của web thật thay bằng css từ bản nháp, đổi gì thấy ngay
   let wc=d.getElementById("qt-css");if(wc){const t=wc.textContent,i=t.indexOf(".qt-khoi{");ED.khoi=i>=0?t.slice(i):"";}else{wc=d.createElement("style");wc.id="qt-css";d.head.appendChild(wc);}
@@ -1262,8 +1286,8 @@ function edInit(f){const d=f.contentDocument;ED={el:null,doc:d,khoi:""};
   for(const s of WD.an||[])try{d.querySelectorAll(s).forEach(x=>x.style.setProperty("display","none","important"));}catch(e){}
   for(const [a,b] of WD.thay||[])if(!WS.thay||!WS.thay.some(p=>p[0]===a&&p[1]===b))d.querySelectorAll("body *").forEach(x=>{if(x.children.length===0&&x.innerHTML===a)x.innerHTML=b;});
   let hov=null;
-  d.addEventListener("pointerover",e=>{if(e.pointerType==="touch")return;const t=pick(e.target);if(hov)hov.classList.remove("qt-hov");hov=t;if(t&&t!==ED.el)t.classList.add("qt-hov");},true);
-  d.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const t=pick(e.target);if(t)sel(t);},true);
+  d.addEventListener("pointerover",e=>{if(e.pointerType==="touch"||!ED.sua)return;const t=pick(e.target);if(hov)hov.classList.remove("qt-hov");hov=t;if(t&&t!==ED.el)t.classList.add("qt-hov");},true);
+  d.addEventListener("click",e=>{if(!ED.sua)return;e.preventDefault();e.stopPropagation();const t=pick(e.target);if(t)sel(t);},true);
   d.addEventListener("submit",e=>e.preventDefault(),true);}
 function pick(t){if(!t||t.nodeType!==1)return null;const sv=t.closest("svg");if(sv)t=sv.parentElement||sv;if(t.closest(".qt-khoi"))t=t.closest(".qt-khoi");if(["HTML","BODY"].includes(t.tagName))return null;return t;}
 function selector(el){const parts=[];let e=el;const d=el.ownerDocument;
@@ -1406,7 +1430,7 @@ function secLs(){$("#sub").innerHTML="";
   cu=st},{capture:true,passive:true});
  document.addEventListener("touchstart",e=>{const m=e.target.closest&&e.target.closest("#main");y0=m&&m.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
  document.addEventListener("touchmove",e=>{if(y0==null||!B.classList.contains("gon"))return;if(e.touches[0].clientY-y0>36){y0=null;mo()}},{passive:true});
- const r0=render;render=function(){B.classList.remove("gon");cu=0;return r0.apply(this,arguments)};})();
+ const r0=render;render=function(){B.classList.remove("gon","web-full");cu=0;return r0.apply(this,arguments)};})();
 (async()=>{localStorage.removeItem("qtpw");try{const j=await api({act:"login"});AI=j.ai||{chu:true};PW="";if(location.hash.startsWith("#sl=")&&AI.chu)ui.sec="sl";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
 </body>
