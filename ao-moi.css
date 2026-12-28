@@ -1066,3 +1066,11 @@ html.co-thu .tm2-luinoi{display:none!important}
 .nm-tag{position:absolute;top:8px;left:8px;z-index:2;font:800 .66rem/1 var(--f-body);font-style:normal;letter-spacing:.02em;padding:4px 7px;border-radius:999px;color:#fff;background:#1f6bff;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}
 .nm-c99 .nm-tag{background:#ff7a1a}.nm-pk .nm-tag{background:#13a150}
 .nm-ds{margin-inline:0!important;padding-inline:4px!important;scroll-padding-inline:4px}
+/* 28/12: mục Mua máy là lưới 2 cột lướt xuống, không lướt ngang */
+.nm-luoi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 12px}
+.nm-luoi .tm2-may{position:relative;min-width:0;max-width:none;width:100%}
+.nm-nhom{grid-column:1/-1;margin:10px 0 0;font:800 1.05rem var(--f-body);color:var(--ink);display:flex;align-items:center;gap:8px}
+.nm-nhom::before{content:"";width:10px;height:10px;border-radius:50%;background:#1f6bff}
+.nm-nc99::before{background:#ff7a1a}.nm-npk::before{background:#13a150}
+.nm-luoi .nm-nhom:first-child{margin-top:0}
+.nm-nut{justify-content:center}

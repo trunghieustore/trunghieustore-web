@@ -638,17 +638,20 @@ luot();
 (()=>{const mc=document.querySelector(".band.b2");if(!mc||!KHO())return;const K=KHO(),thu=["iphone","samsung","oppo","xiaomi","vivo","realme","ipad","tablet"];
  /* 28/12: anh Hiếu muốn nhiều máy cho khách lướt hơn: 3 nhóm Máy mới / Máy 99% / Phụ kiện, chọn bằng chip kính lỏng, mỗi nhóm nhiều thẻ, ảnh thật, giá từ bảng giá chung */
  const gia=x=>Math.max(...x.c.map(c=>c[2])),coAnh=x=>x.c?.length&&mauK(x)[0];
- const NH={moi:()=>{const o=[];for(const b of thu)o.push(...K.map((x,i)=>[x,i]).filter(([x])=>x.l==="moi"&&x.b===b&&coAnh(x)).sort((a,c)=>gia(c[0])-gia(a[0])).slice(0,b==="iphone"?6:b==="samsung"?4:3).map(z=>z[1]));return o},
-  "99":()=>K.map((x,i)=>[x,i]).filter(([x])=>x.l==="99"&&x.c?.length).sort((a,c)=>(!!coAnh(c[0])-!!coAnh(a[0]))||gia(c[0])-gia(a[0])).slice(0,24).map(z=>z[1]),
-  pk:()=>K.map((x,i)=>[x,i]).filter(([x])=>x.l==="pk"&&x.c?.length).sort((a,c)=>(!!coAnh(c[0])-!!coAnh(a[0]))||gia(c[0])-gia(a[0])).slice(0,24).map(z=>z[1])};
+ const NH={moi:()=>{const o=[];for(const b of thu)o.push(...K.map((x,i)=>[x,i]).filter(([x])=>x.l==="moi"&&x.b===b&&coAnh(x)).sort((a,c)=>gia(c[0])-gia(a[0])).slice(0,b==="iphone"?4:b==="samsung"?2:1).map(z=>z[1]));return o},
+  "99":()=>K.map((x,i)=>[x,i]).filter(([x])=>x.l==="99"&&x.c?.length&&coAnh(x)).sort((a,c)=>gia(c[0])-gia(a[0])).slice(0,10).map(z=>z[1]),
+  pk:()=>{/* mỗi loại phụ kiện một ít cho đa dạng */const L=K.map((x,i)=>[x,i]).filter(([x])=>x.l==="pk"&&x.c?.length&&coAnh(x)).sort((a,c)=>gia(c[0])-gia(a[0])),dem={},o=[];
+   const G={};for(const [x,i] of L)(G[x.b||"khac"]||=[]).push(i);
+   /* mỗi loại lấy món đắt nhất và món rẻ nhất (sạc lấy 3), sạc và tai nghe lên trước */
+   const TT=["sac","tai","pin","bao","cap","but","loa"];Object.keys(G).sort((a,c)=>((TT.indexOf(a)+99)%99)-((TT.indexOf(c)+99)%99)).forEach(k=>{const g=G[k],n=k==="sac"?3:2,c=[g[0],g[g.length-1],g[1]].filter((v,j,A)=>v!=null&&A.indexOf(v)===j).slice(0,n);o.push(...c)});return o.slice(0,14)}};
  const TD={moi:["Máy mới","giá tận kho","Bấm máy để xem màu, dung lượng, thông số."],"99":["Máy 99%","đẹp như mới","Máy đẹp, pin tốt, bảo hành 1 tháng."],pk:["Phụ kiện","chính hãng","Tai nghe, sạc, cáp, pin dự phòng, cường lực."]};
  const TC={moi:"Máy mới","99":"Máy 99%",pk:"Phụ kiện"},co=["moi","99","pk"].filter(k=>NH[k]().length);if(!co.length)return;
  /* 28/12 (sau): anh Hiếu muốn khách lướt, không phải chọn: một dải liền máy mới, rồi máy 99%, rồi phụ kiện, mỗi thẻ có nhãn nhỏ */
  const the=(i,k)=>oMayK(i).replace('class="tm2-may"',`class="tm2-may nm-${k==="99"?"c99":k}"`).replace(/^(<button[^>]*>)/,`$1<i class="nm-tag">${TC[k]}</i>`);
  const sec=document.createElement("section");sec.className="nha-mua";sec.id="nhaMua";
- sec.innerHTML=`<div class="nm-dau"><div><span class="nm-e">Mua máy</span><h2>Máy mới <span>giá tận kho</span></h2><p>Giá cập nhật ${window.MUA_KHO_NGAY||""}. Lướt để xem máy mới, máy 99% và phụ kiện. Bấm để xem màu, dung lượng, thông số.</p></div></div>
-  <div class="nm-ds">${co.map(k=>NH[k]().map(i=>the(i,k)).join("")).join("")}<button type="button" class="nm-het" data-nm="moi"><b>Xem tất cả</b><span>máy mới, máy 99%, phụ kiện ›</span></button></div>
-  <div class="nm-nut"><button type="button" data-nm="moi">Xem tất cả máy mới ›</button>${co.includes("99")?`<button type="button" data-nm="99">Máy 99% ›</button>`:""}${co.includes("pk")?`<button type="button" data-nm="pk">Phụ kiện ›</button>`:""}</div>
+ sec.innerHTML=`<div class="nm-dau"><div><span class="nm-e">Mua máy</span><h2>Máy mới <span>giá tận kho</span></h2><p>Giá cập nhật ${window.MUA_KHO_NGAY||""}. Máy mới, máy 99% và phụ kiện đang có ở tiệm. Bấm để xem màu, dung lượng, thông số.</p></div></div>
+  <div class="nm-luoi">${co.map(k=>`<h3 class="nm-nhom nm-n${k==="99"?"c99":k}">${TC[k]}</h3>`+NH[k]().map(i=>the(i,k)).join("")).join("")}</div>
+  <div class="nm-nut"><button type="button" data-nm="moi">Xem tất cả máy mới ›</button>${co.includes("99")?`<button type="button" data-nm="99">Tất cả máy 99% ›</button>`:""}${co.includes("pk")?`<button type="button" data-nm="pk">Tất cả phụ kiện ›</button>`:""}</div>
   <button type="button" class="nm-ban" data-nm="ban"><b>Bán máy cũ, thu xác máy hư</b><span>Máy còn dùng hay đã hư vỡ đều thu. Xem giá thu ›</span></button>`;
  mc.after(sec);
  sec.addEventListener("click",e=>{const m=e.target.closest("[data-mk]");if(m)return moMayK(+m.dataset.mk);const b=e.target.closest("[data-nm]");if(!b)return;const k=b.dataset.nm;
