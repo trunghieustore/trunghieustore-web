@@ -994,3 +994,5 @@ html.co-thu .tm2-luinoi{display:none!important}
 .dv2-pick .dv2-hang{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .dv2-pick .dv2-hang>button{font-size:.7rem;border-radius:14px;gap:3px}
 .dv2-pick .dv2-hang img{height:24px}.dv2-pick .dv2-chu{width:24px;height:24px;font-size:.8rem}
+.tm-tab[aria-selected="true"] small{color:#9a4a12!important;opacity:1!important}
+.tm-tab[aria-selected="true"] .ti{color:#c2560f!important}
