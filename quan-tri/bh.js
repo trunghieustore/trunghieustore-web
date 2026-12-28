@@ -51,6 +51,11 @@ const BH_CSS=`<style id="bhCss">
 .bh-loai::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:linear-gradient(180deg,rgba(168,85,247,.55),rgba(168,85,247,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px -8px #a855f7;transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
 .bh-loai button{position:relative;z-index:1;border:0;background:none;color:var(--mu);font-weight:700;font-size:15px;padding:11px 6px;-webkit-tap-highlight-color:transparent}
 .bh-loai button[aria-pressed=true]{color:#fff}
+.bh-x{background:var(--c2);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;display:grid;gap:10px}
+.bh-x .bh-loai{grid-template-columns:1fr 1fr 1fr}.bh-x .bh-loai::before{width:calc((100% - 8px)/3)}
+.bh-x .bh-ng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.bh-x .bh-ng label{display:grid;gap:4px;font-size:12.5px;color:var(--mu);min-width:0}
+.bh-x .bh-ng input{min-width:0;width:100%;-webkit-appearance:none;appearance:none;background:var(--c1,#111);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:10px;font-size:15px}
+.bh-x .bh-ng input:disabled{opacity:.6}.bh-x .bh-xtt{font-size:13px;color:var(--mu);text-align:center}
 @media(prefers-reduced-motion:reduce){.bh-loai::before{transition:none}}
 .bh-tag.ban{color:#9cc4ff;background:#2f7bff22;margin-right:6px}
 .bh-ls{display:grid;gap:6px}.bh-ls button{text-align:left;background:var(--c2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--tx);font-size:13.5px}
@@ -90,10 +95,11 @@ function secBh(){if(!document.getElementById("bhCss"))document.head.insertAdjace
   $("#sub").innerHTML="";{const br=document.querySelector(".bar");if(br)br.style.display="none";}
   if(bhUi.sua)return bhForm();
   const m=$("#main");
-  m.innerHTML=`<div class="pg bh-pg"><div class="bh-top"><h2>Bảo hành</h2><button class="btn" id="bhMoi" style="background:#a855f7;color:#fff">＋ Nhập phiếu</button></div>
+  m.innerHTML=`<div class="pg bh-pg"><div class="bh-top"><h2>Bảo hành</h2><span style="display:flex;gap:6px"><button class="btn" id="bhXuatN">⇩ Excel</button><button class="btn" id="bhMoi" style="background:#a855f7;color:#fff">＋ Nhập phiếu</button></span></div><div id="bhX"></div>
   <div class="bh-tim"><i>⌕</i><input id="bhQ" type="search" inputmode="search" placeholder="Tìm số điện thoại, IMEI, SN, tên máy" value="${esc(bhUi.q)}" autocomplete="off"></div>
   <div class="bh-loc" id="bhLoc">${[["con","Còn hạn"],["het","Hết hạn"],["tat","Tất cả"],["xoa","Đã xoá"]].map(([k,t])=>`<button data-l="${k}" aria-pressed="${bhUi.loc===k}">${t}</button>`).join("")}</div>
   <div id="bhDs"><div class="bh-rong">Đang tải…</div></div></div>`;
+  $("#bhXuatN").onclick=bhXuatMo;
   $("#bhMoi").onclick=()=>{bhUi.sua={ngay:bhHom(),gio:bhGioNay(),han:"",che:localStorage.getItem("bhChe")||BH_CHE.slice(0,2).join(" ")};secBh();};
   let t;$("#bhQ").oninput=e=>{const v=e.target.value.trim();clearTimeout(t);t=setTimeout(async()=>{bhUi.q=v;await bhVe(true);},350);};
   $("#bhLoc").onclick=async e=>{const b=e.target.closest("[data-l]");if(!b)return;const cu=bhUi.loc;bhUi.loc=b.dataset.l;
@@ -227,3 +233,60 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
       bhUi.sua=null;bhUi.cho=[];bhUi.q="";bhUi.loc=j.p.het&&j.p.het>=bhHom()?"con":"tat";bhUi.ds=null;secBh();}
     catch(e){b.disabled=false;b.textContent="Lưu phiếu";toast("Chưa lưu được: "+e.message,1);}};
   xem();maTT();if(moi)setTimeout(()=>g("ma").focus(),50);}
+
+/* ===== Xuất Excel (.xlsx) phiếu bảo hành: chọn 1 tháng, từ ngày đến ngày, hoặc tất cả ===== */
+const bhX={k:0};
+function bhXuatMo(){const h=$("#bhX");if(h.innerHTML){h.innerHTML="";return;}
+  const hom=bhHom(),d=new Date(Date.parse(hom));d.setMonth(d.getMonth()-1);const t1=d.toISOString().slice(0,10);
+  h.innerHTML=`<div class="bh-x"><div class="bh-loai" id="bhXk" style="--i:${bhX.k}">${["1 tháng","Chọn ngày","Tất cả"].map((t,i)=>`<button data-k="${i}" aria-pressed="${bhX.k===i}">${t}</button>`).join("")}</div>
+  <div class="bh-ng" id="bhXng"><label>Từ ngày<input type="date" id="bhXtu" value="${t1}"></label><label>Đến ngày<input type="date" id="bhXden" value="${hom}"></label></div>
+  <button class="btn" id="bhXgo" style="background:#16a34a;color:#fff;width:100%">Tải file Excel</button><div class="bh-xtt" id="bhXtt">Tính theo ngày sửa, ngày bán. Không kèm ảnh.</div></div>`;
+  const ve=()=>{$("#bhXk").style.setProperty("--i",bhX.k);$("#bhXk").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===bhX.k));
+    $("#bhXng").style.display=bhX.k===2?"none":"";$("#bhXtu").disabled=$("#bhXden").disabled=bhX.k===0;
+    if(bhX.k===0){$("#bhXtu").value=t1;$("#bhXden").value=hom;}};
+  $("#bhXk").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;bhX.k=+b.dataset.k;ve();};ve();
+  $("#bhXgo").onclick=bhXuat;}
+async function bhXuat(){const tt=$("#bhXtt"),nut=$("#bhXgo");
+  const tu=bhX.k===2?"":$("#bhXtu").value,den=bhX.k===2?"":$("#bhXden").value;
+  if(tu&&den&&tu>den){tt.textContent="Ngày bắt đầu đang sau ngày kết thúc.";return;}
+  nut.disabled=true;tt.textContent="Đang lấy phiếu…";
+  try{const j=await api({act:"bh-xuat",tu,den});if(!j.ok)throw new Error(j.err||"Lỗi");
+    if(!j.ds.length){tt.textContent="Khoảng này chưa có phiếu nào.";return;}
+    const hom=bhHom();
+    const H=["Ngày","Giờ","Loại","Tên khách","SĐT","IMEI","SN","Máy","Sửa gì / Bán gì","Bảo hành","Hết hạn","Tình trạng","Chế độ bảo hành","Ghi chú","Người nhập","Người sửa","Mã phiếu"];
+    const R=j.ds.map(r=>[bhNgDep(r.ngay),r.gio||"",r.loai==="ban"?"Bán":"Sửa",r.ten||"",r.sdt||"",r.imei||"",r.sn||"",r.may||"",r.sua||"",r.han||"",bhNgDep(r.het),bhTT(r)[1],r.che||"",r.ghi||"",r.ai_tao||"",r.ai_sua||"",r.id]);
+    const ten=`bao-hanh_${tu?tu.split("-").reverse().join("-"):"tu-dau"}_den_${(den||hom).split("-").reverse().join("-")}.xlsx`;
+    const blob=bhXlsx("Bảo hành",H,R,[11,7,6,18,12,17,14,18,30,11,11,14,34,24,14,14,8]);
+    let f=null;try{f=new File([blob],ten,{type:blob.type});}catch{}
+    if(f&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&"ontouchend" in document&&navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f]});tt.textContent=`Xong ${R.length} phiếu.`;return;}catch(e){if(e.name==="AbortError"){tt.textContent="Đã huỷ.";return;}}}
+    const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=ten;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(u);a.parentNode&&a.parentNode.removeChild(a);},6e4);
+    tt.textContent=`Xong ${R.length} phiếu, file ${ten}.`;
+  }catch(e){tt.textContent="Chưa xuất được: "+e.message;}finally{nut.disabled=false;}}
+/* tạo file .xlsx tối giản (zip không nén), không cần thư viện */
+function bhXlsx(tenSheet,H,R,W){
+  const x=v=>String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const col=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26;}return s;};
+  const o=(r,ri,st)=>`<row r="${ri}">`+r.map((v,ci)=>{const c=col(ci)+ri;
+    return typeof v==="number"?`<c r="${c}"${st}><v>${v}</v></c>`:`<c r="${c}" t="inlineStr"${st}><is><t xml:space="preserve">${x(v)}</t></is></c>`;}).join("")+"</row>";
+  const last=col(H.length-1)+(R.length+1);
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${o(H,1,' s="1"')}${R.map((r,i)=>o(r,i+2,"")).join("")}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;
+  const F={"[Content_Types].xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    "_rels/.rels":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    "xl/workbook.xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${x(tenSheet)}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${x(tenSheet)}'!$A$1:$${col(H.length-1)}$${R.length+1}</definedName></definedNames></workbook>`,
+    "xl/_rels/workbook.xml.rels":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    "xl/styles.xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDE4FB"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+    "xl/worksheets/sheet1.xml":sheet};
+  const enc=new TextEncoder(),T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0;}
+  const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0;};
+  const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+  const parts=[],cd=[];let off=0;
+  for(const[n,t]of Object.entries(F)){const nb=enc.encode(n),db=enc.encode(t),c=crc(db);
+    const h=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)]);
+    parts.push(h,nb,db);
+    cd.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=h.length+nb.length+db.length;}
+  const cdl=cd.reduce((a,b)=>a+b.length,0),n=Object.keys(F).length;
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(n),...u16(n),...u32(cdl),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cd,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});}
