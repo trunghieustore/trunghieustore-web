@@ -783,11 +783,13 @@ luot();
 })();
 
 /* ===== Lướt xuống: ô tìm kiếm trượt lên thay chỗ logo, nút 3 gạch nằm trong ô tìm kiếm, ở cuối ô. Lướt lên: logo co giãn trở lại ===== */
-(()=>{const H=document.documentElement,g=document.getElementById("gs"),bx=g&&g.querySelector(".gs-box");if(!bx)return;let y0=scrollY,don=0,tk=0;
+(()=>{const H=document.documentElement,g=document.getElementById("gs"),bx=g&&g.querySelector(".gs-box");if(!bx)return;let y0=scrollY,don=0,tk=0,kp=0,tkp=0;
+ const datK=v=>{kp=Math.max(0,Math.min(1,v));H.style.setProperty("--kp",kp.toFixed(3));H.classList.toggle("an-dau",kp>.5)};
  const dat=v=>{if(H.classList.contains("an-dau")===v)return;if(v){H.style.setProperty("--dh",bx.offsetHeight+"px");const r=g.getBoundingClientRect();H.style.setProperty("--gsr",Math.max(0,document.documentElement.clientWidth-(parseFloat(g.style.getPropertyValue("--gsl"))||r.left)-(parseFloat(g.style.getPropertyValue("--gsw"))||r.width))+"px")}H.classList.toggle("an-dau",v)};
  const up=()=>{tk=0;const y=scrollY,d=y-y0;y0=y;if(H.classList.contains("co-o")||H.classList.contains("co-trang"))return;
-  if(!g.classList.contains("pin")){don=0;dat(false);return}
-  if(d&&Math.sign(d)!==Math.sign(don))don=0;don+=d;if(don>18)dat(true);else if(don<-14)dat(false)};
+  /* 28/12: chuyển cảnh theo tay lướt: --kp đi từ 0 (thanh logo) tới 1 (ô tìm kiếm lên đầu) theo đúng số px khách lướt, lướt ngược chạy ngược. Thả tay thì tự về nấc gần nhất */
+  if(!g.classList.contains("pin")){don=0;if(kp)datK(0);return}
+  if(!d)return;H.classList.add("kp-tay");datK(kp+d/90);clearTimeout(tkp);tkp=setTimeout(()=>{H.classList.remove("kp-tay");datK(kp>.5?1:0)},130)};
  addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(up)},{passive:true})
 })();
 
