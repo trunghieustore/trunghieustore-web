@@ -1110,3 +1110,10 @@ body::before,body::after,#trangMua::before,#trangMua::after,#trangDv::before,#tr
 .dv2-anh .lk-sp{width:46px;height:46px}
 .sv-anh .lk-sp{width:92%;height:92%}
 .sv-anh:has(.lk-sp){display:grid;place-items:center}
+
+/* ===== 28/12: THANH TÌM KIẾM GỌN: một ô kính mờ trắng, viền mảnh một màu, kính lúp nhỏ màu xám xanh. Không gradient, không viền phát sáng, gõ chữ không đổi màu ===== */
+.gs-box,body.gsf .gs-box,.gs.pin .gs-box,body.gsf .gs.pin .gs-box{background:rgba(255,255,255,.8)!important;border:1px solid rgba(11,37,69,.14)!important;box-shadow:0 8px 20px -14px rgba(11,37,69,.4)!important;animation:none!important;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+.gs-box{padding:7px 10px}
+.gs-ic{width:30px!important;height:30px!important;background:transparent!important;color:#6f7f96!important;box-shadow:none!important}
+.gs-ic svg{width:20px;height:20px}
+.gs.pin::before{background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}

@@ -1047,3 +1047,8 @@ luot();
     if(window.__dvMay(x.b,x.ser,x.mi,k[0],k[1]))return}}}catch(e){}
   return g0(x)};
 })();
+
+/* 28/12: bấm Trang chủ (thanh dưới, menu 3 gạch, logo ở đầu trang riêng) là về trang chủ như vừa mở web: lên đầu trang, đóng mọi bảng, bỏ lựa chọn tạm. Không chạy lại màn mở */
+(()=>{const ve=()=>{try{sessionStorage.setItem("boIntro","1")}catch(e){}try{history.scrollRestoration="manual"}catch(e){}location.replace(location.origin+location.pathname)};
+ window.__veNha=ve;
+ document.addEventListener("click",e=>{const b=e.target.closest?.('nav.thanh [data-tb="nha"],[data-go="nha"],[data-mc="nha"],.tm2-logo');if(!b)return;e.preventDefault();e.stopImmediatePropagation();ve()},true)})();
