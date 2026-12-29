@@ -306,7 +306,7 @@ body.web-full .main{overflow:hidden}
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
-<script src="/quan-tri/bh.js?v=15"></script>
+<script src="/quan-tri/bh.js?v=16"></script>
 <script src="/quan-tri/sl.js?v=2"></script>
 <script>
 "use strict";
@@ -1449,7 +1449,7 @@ function secLs(){$("#sub").innerHTML="";
   if(lenDau){const m=$("#main");if(m)m.scrollTop=0}};
  const coChoTrong=m=>{const t=document.querySelector(".top");return m.scrollHeight-m.clientHeight>(t?t.offsetHeight:0)+120};
  document.addEventListener("scroll",e=>{const m=e.target;if(!m||m.id!=="main")return;const st=m.scrollTop;
-  if(Date.now()>khoa){if(ui.sec!=="nha"&&!B.classList.contains("gon")&&st>cu+3&&st>36&&coChoTrong(m))gon();else if(B.classList.contains("gon")&&st<=0&&st<cu)mo()}
+  if(Date.now()>khoa){if(ui.sec!=="nha"&&ui.sec!=="bh"&&!B.classList.contains("gon")&&st>cu+3&&st>36&&coChoTrong(m))gon();else if(B.classList.contains("gon")&&st<=0&&st<cu)mo()}
   cu=st},{capture:true,passive:true});
  document.addEventListener("touchstart",e=>{const m=e.target.closest&&e.target.closest("#main");y0=m&&m.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
  document.addEventListener("touchmove",e=>{if(y0==null||!B.classList.contains("gon"))return;if(e.touches[0].clientY-y0>36){y0=null;mo()}},{passive:true});

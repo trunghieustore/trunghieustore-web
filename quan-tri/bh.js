@@ -31,7 +31,7 @@ const BH_CSS=`<style id="bhCss">
 .bh-chip{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .bh-chip button{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx);font-size:13px}
 .bh-chip button[aria-pressed=true]{background:#a855f7;border-color:#a855f7;color:#fff;font-weight:700}
-.bh-luu{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 0 4px;background:linear-gradient(transparent,var(--bg) 35%);z-index:3}
+.bh-luu{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 0 4px;background:var(--bg);box-shadow:0 -14px 14px -2px var(--bg);z-index:3;transform:translateZ(0)}
 .bh-luu .btn{background:#a855f7;color:#fff}.bh-luu .btn.sec{background:var(--c2);color:var(--tx)}
 .bh-lui{border:0;background:none;color:#c69bff;font-size:14.5px;padding:4px 0;font-weight:600}
 .bh-rong{text-align:center;color:var(--mu);padding:30px 10px;font-size:14px;line-height:1.5}
@@ -60,7 +60,7 @@ const BH_CSS=`<style id="bhCss">
 .bh-x .bh-ng input{min-width:0;width:100%;-webkit-appearance:none;appearance:none;background:var(--c1,#111);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:10px;font-size:15px}
 .bh-x .bh-ng input:disabled{opacity:.6}.bh-x .bh-xtt{font-size:13px;color:var(--mu);text-align:center}
 .bh-v-dau{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:6px 0 12px}.bh-v-dau h2{margin:0;font-size:20px;min-width:0;overflow-wrap:anywhere}.bh-v-dau .bh-tag{flex:none;margin-top:3px}
-.bh-v{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);border-radius:16px;padding:4px 14px;margin-bottom:12px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bh-v{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);border-radius:16px;padding:4px 14px;margin-bottom:12px;}
 .bh-v-d{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}.bh-v-d:last-child{border-bottom:0}
 .bh-v-d span{color:var(--mu);font-size:13.5px}.bh-v-d b{font-weight:600;font-size:15px;overflow-wrap:anywhere;text-align:right}.bh-v-d b.mono{font-variant-numeric:tabular-nums;letter-spacing:.3px}.bh-v-d a{color:#c69bff;text-decoration:none}
 .bh-v-t{font-size:13px;color:var(--mu);padding:11px 0 6px}.bh-v p{margin:0 0 12px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bh-v .bh-anh,.bh-v .bh-ls{padding-bottom:12px}
@@ -194,8 +194,8 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   $("#bhCheC").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const ta=g("che");
     if(b.dataset.c==="x")ta.value="";else{const t=BH_CHE[+b.dataset.c];if(!ta.value.includes(t))ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+t;}p.che=ta.value;ta.focus();};
   const cho=bhUi.cho=bhUi.cho||[];
-  const veAnh=()=>{const A=bhAnhDs(p);$("#bhAnh").innerHTML=A.map(k=>`<a href="${bhAnhSrc(k)}" target="_blank" rel="noopener"><img src="${bhAnhSrc(k)}" alt="" loading="lazy"><button type="button" class="x" data-xa="${esc(k)}" aria-label="Xoá ảnh">×</button></a>`).join("")+
-    cho.map((x,i)=>`<span class="cho"><img src="${x.url}" alt=""><button type="button" class="x" data-xc="${i}" aria-label="Bỏ ảnh">×</button></span>`).join("")+
+  const veAnh=()=>{const A=bhAnhDs(p);$("#bhAnh").innerHTML=A.map(k=>`<a href="${bhAnhSrc(k)}" target="_blank" rel="noopener"><img src="${bhAnhSrc(k)}" alt="" loading="lazy" decoding="async"><button type="button" class="x" data-xa="${esc(k)}" aria-label="Xoá ảnh">×</button></a>`).join("")+
+    cho.map((x,i)=>`<span class="cho"><img src="${x.url}" alt="" decoding="async"><button type="button" class="x" data-xc="${i}" aria-label="Bỏ ảnh">×</button></span>`).join("")+
     (A.length+cho.length<12?`<label><i>＋</i>Thêm ảnh<input type="file" accept="image/*" multiple></label>`:"");
     /* 28/12: ảnh đã xoá chỉ ẩn, chủ tiệm bấm để xem và lấy lại */
     let z=$("#bhAnhLai");if(!moi&&p.id&&typeof laChu==="function"&&laChu()){if(!z){z=document.createElement("div");z.id="bhAnhLai";z.className="bh-lai";$("#bhAnh").after(z);}z.onclick=laiClick;z.innerHTML=`<button type="button" class="lk" id="bhAnhLaiM">Ảnh đã xoá, lấy lại ›</button>`;}else if(z)z.remove();};
@@ -206,7 +206,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   async function laiClick(e){const m=e.target.closest("#bhAnhLaiM"),l=e.target.closest("[data-lai]");if(!m&&!l)return;const z=$("#bhAnhLai");if(!z)return;
     try{if(l){const j=await api({act:"bh-anh-lai",id:p.id,k:l.dataset.lai});p.anh=j.p.anh;veAnh();toast("Đã lấy lại ảnh.");}
       const j=await api({act:"bh-anh-lai",id:p.id});const D=j.ds||[];const z2=$("#bhAnhLai");if(!z2)return;
-      z2.innerHTML=D.length?`<div class="lb">Ảnh đã xoá (${D.length}), bấm Lấy lại để trả về phiếu</div><div class="bh-anh">${D.map(x=>`<span><img src="${bhAnhSrc(x.k)}" alt="" loading="lazy"><button type="button" class="lai" data-lai="${esc(x.k)}">Lấy lại</button><small>${esc(x.ai_xoa||"")} ${new Date(x.xoa).toLocaleDateString("vi-VN")}</small></span>`).join("")}</div>`:`<div class="lb">Phiếu này chưa có ảnh nào bị xoá.</div>`;}
+      z2.innerHTML=D.length?`<div class="lb">Ảnh đã xoá (${D.length}), bấm Lấy lại để trả về phiếu</div><div class="bh-anh">${D.map(x=>`<span><img src="${bhAnhSrc(x.k)}" alt="" loading="lazy" decoding="async"><button type="button" class="lai" data-lai="${esc(x.k)}">Lấy lại</button><small>${esc(x.ai_xoa||"")} ${new Date(x.xoa).toLocaleDateString("vi-VN")}</small></span>`).join("")}</div>`:`<div class="lb">Phiếu này chưa có ảnh nào bị xoá.</div>`;}
     catch(er){toast("Chưa lấy được: "+er.message,1);}}
   const themAnh=async(fs,im)=>{fs=fs.slice(0,12-bhAnhDs(p).length-cho.length);if(!fs.length)return 0;
     const lb=$("#bhAnh label");if(lb)lb.innerHTML="<i>…</i>Đang nén";
@@ -325,7 +325,7 @@ function bhXemTrang(){const p=bhUi.xem,m=$("#main"),[c,tt]=bhTT(p),A=bhAnhDs(p),
   </div>
   ${p.che?`<div class="bh-v"><div class="bh-v-t">Chế độ bảo hành</div><p>${esc(p.che)}</p></div>`:""}
   ${p.ghi?`<div class="bh-v"><div class="bh-v-t">Ghi chú (khách không thấy)</div><p>${esc(p.ghi)}</p></div>`:""}
-  ${A.length?`<div class="bh-v"><div class="bh-v-t">Ảnh (${A.length})</div><div class="bh-anh">${A.map(k=>`<a href="${bhAnhSrc(k)}" target="_blank" rel="noopener"><img src="${bhAnhSrc(k)}" alt="" loading="lazy"></a>`).join("")}</div></div>`:""}
+  ${A.length?`<div class="bh-v"><div class="bh-v-t">Ảnh (${A.length})</div><div class="bh-anh">${A.map(k=>`<a href="${bhAnhSrc(k)}" target="_blank" rel="noopener"><img src="${bhAnhSrc(k)}" alt="" loading="lazy" decoding="async"></a>`).join("")}</div></div>`:""}
   <p class="note" style="margin:2px 2px 12px">Nhập lúc ${esc(bhLuc(p.tao)||"?")}${p.ai_tao?" bởi "+esc(p.ai_tao):""}${p.ts&&p.tao&&p.ts!==p.tao?" · sửa lần cuối "+esc(bhLuc(p.ts))+(p.ai_sua?" bởi "+esc(p.ai_sua):""):""}</p>
   <div id="bhVLs"></div></div>`;
   $("#bhVLui").onclick=()=>{bhUi.xem=null;secBh();};
