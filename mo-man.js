@@ -3,7 +3,7 @@
    Đổi logo thì chạy lại tools/mo-man/khuon.py rồi dán ba dòng CHU, DAU, NAN mới vào đây */
 window.MOMAN=(()=>{
 const el=document.documentElement,mo=document.getElementById("moMan"),hen=ms=>new Promise(r=>setTimeout(r,ms)),khung=()=>new Promise(requestAnimationFrame);
-/* mỗi chữ: ô trong khuôn x, y, rộng, cao; tâm chữ trên ảnh logo x, y; bán kính giọt nước cùng diện tích. DAU: nửa cam của logo-mark.png, nửa trắng là nó xoay 180 độ. NAN: chỗ của các ô nặn, giọt tròn chảy dần thành nửa logo, mỗi ô đổi hình đều nhau */
+/* mỗi chữ: ô trong khuôn x, y, rộng, cao; tâm chữ trên ảnh logo x, y; bán kính giọt nước cùng diện tích. DAU: nửa cam của logo-mark.webp, nửa trắng là nó xoay 180 độ. NAN: chỗ của các ô nặn, giọt tròn chảy dần thành nửa logo, mỗi ô đổi hình đều nhau */
 const CHU=[[0,0,68,56,31,24,19],[68,0,71,56,93,24,24],[139,0,68,56,160,24,22],[207,0,62,56,224.5,24,23],[0,56,67,56,288.5,24,24],[67,56,64,56,378.5,24,22],[131,56,31,56,422,24,14],[162,56,61,56,464,24,24],[223,56,68,56,525,24,22],[0,112,68,56,617.5,24,24],[68,112,68,56,676.5,23.5,19],[136,112,72,56,737,24,24],[208,112,71,56,809,24,24],[0,168,61,56,873,24,24]],
   DAU=[[0,224,154,146,132,124,96]],NAN=[[154,224],[231,224],[154,297],[231,297],[0,370],[77,370],[154,370],[231,370],[0,443],[77,443],[154,443],[231,443]],KHUON=[308,516];
 /* nhịp (giây): rơi, chạm mặt nước, nảy lên, đáp xuống chỗ; NHIP: giọt sau cách giọt trước */
@@ -121,7 +121,7 @@ const cong=(a,b,c,d)=>t=>{if(t<=0)return 0;if(t>=1)return 1;let l=0,h=1,m=t;for(
 /* bốn mảnh của logo thật: dấu TL, TRUNG HIEU, STORE, dòng chữ nhỏ. o: vùng cắt trên ảnh gốc x, y, rộng, cao; k: cỡ lúc dựng; x, y: chỗ đứng lúc dựng */
 const manhLogo=B=>{
   const {s,m,W}=B,n=B.hai?Math.min(s,W*.78/680):s,T=y=>y-B.cao/2-24*s;
-  return[["logo-mark.png",420,[0,0,420,247],m,B.mx,B.md],["logo-text.png",900,[0,0,571,52],s,B.x1,T(B.h1)],["logo-text.png",900,[571,0,329,52],s,B.x2+571*s,T(B.san)],["logo-text.png",900,[0,52,900,38],n,W/2-450*n,B.san+(B.hai?12:10)*s]].map(([src,w,o,k,x,y])=>{
+  return[["logo-mark.webp",420,[0,0,420,247],m,B.mx,B.md],["logo-text.webp",900,[0,0,571,52],s,B.x1,T(B.h1)],["logo-text.webp",900,[571,0,329,52],s,B.x2+571*s,T(B.san)],["logo-text.webp",900,[0,52,900,38],n,W/2-450*n,B.san+(B.hai?12:10)*s]].map(([src,w,o,k,x,y])=>{
     const d=document.createElement("div"),i=new Image;d.className="mm-l";i.src=src;i.alt="";i.style.cssText=`left:${-o[0]*k}px;top:${-o[1]*k}px;width:${w*k}px`;d.style.cssText=`width:${o[2]*k}px;height:${o[3]*k}px;transform:translate(${x}px,${y}px)`;d.append(i);mo.append(d);return{d,w,o,k,x,y}})};
 return(async()=>{
   const xong=()=>{try{history.scrollRestoration="auto"}catch(e){}el.classList.remove("dang-intro","lg-may");el.classList.add("lg-on","vua-mo");hen(700).then(()=>el.classList.remove("vua-mo"))};

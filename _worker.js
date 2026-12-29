@@ -687,6 +687,20 @@ function khoiHTML(k) {
 function bannerHTML(b, i) {
   return `<div class="kmx-s kmx-c${(i % 6) + 1} qt-bn" role="group"><div class="kmx-tx"><span class="kmx-k"><img src="logo-mark.png" alt="">Trung Hieu Store</span><h3>${escH(b.tieu)}${b.nho ? ` <em>${escH(b.nho)}</em>` : ''}</h3>${b.chu ? `<p>${escH(b.chu)}</p>` : ''}${b.the ? `<div class="kmx-ch"><span>${escH(b.the)}</span></div>` : ''}${b.nut ? `<a class="kmx-go" href="${escH(safeUrl(b.link) || '#lien-he')}">${escH(b.nut)} ›</a>` : ''}</div>${b.anh ? `<img class="kmx-ph" src="/${escH(b.anh)}" alt="" loading="lazy">` : ''}</div>`;
 }
+// 29/12/2026: ảnh tiệm thật và đánh giá khách anh nhập ở /quan-tri > Thông tin tiệm. Chưa có gì thì không hiện mục này.
+function dgHTML(w) {
+  const dg = (Array.isArray(w.danhgia) ? w.danhgia : []).filter((d) => d && S(d.chu, 400).trim() && S(d.ten, 60).trim()).slice(0, 12);
+  const at = (Array.isArray(w.anhTiem) ? w.anhTiem : []).filter((k) => typeof k === 'string' && ANH_OK.test(k)).slice(0, 8);
+  if (!dg.length && !at.length) return '';
+  const map = safeUrl((w.info || {}).map);
+  const sao = (n) => { n = Math.max(1, Math.min(5, Math.round(+n || 5))); return `<span class="dg-sao" aria-label="${n} trên 5 sao">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`; };
+  return `<section id="danh-gia" class="dg-sec"><div class="sec-head" data-r><div class="eyebrow">${dg.length ? 'Khách nói gì' : 'Tại tiệm'}</div><h2>${dg.length ? 'Khách nói về <span>Trung Hiếu Store</span>' : 'Ghé <span>Trung Hiếu Store</span>'}</h2></div>`
+    + (at.length ? `<div class="dg-anh" data-r>${at.map((k) => `<img src="/${escH(k)}" alt="Cửa hàng Trung Hiếu Store" loading="lazy" decoding="async" width="600" height="600">`).join('')}</div>` : '')
+    + (dg.length ? `<div class="dg-ds">${dg.map((d) => `<figure class="dg-the" data-r>${sao(d.sao)}<blockquote>${escH(S(d.chu, 400).trim())}</blockquote><figcaption><b>${escH(S(d.ten, 60).trim())}</b>${d.nguon ? ` · ${escH(S(d.nguon, 20))}` : ''}</figcaption></figure>`).join('')}</div>` : '')
+    + (map ? `<a class="dg-gg" href="${escH(map)}" target="_blank" rel="noopener">Xem tiệm và đánh giá trên Google Maps ›</a>` : '')
+    + '</section>';
+}
+const ggMa = (w) => S((w.info || {}).gg, 200).replace(/^.*content=["']?/i, '').replace(/[^A-Za-z0-9_-].*$/, '').slice(0, 100);
 async function servePage(request, env, ns, url) {
   const h = new Headers(request.headers);
   h.delete('if-none-match'); h.delete('if-modified-since');
@@ -712,7 +726,11 @@ async function servePage(request, env, ns, url) {
   let rw = new HTMLRewriter().on('head', { element(e) {
     e.prepend(`<script>window.GIA_SUA=${js}</script>`, { html: true });
     e.append(`<style id="qt-css">${cssOf(w).replace(/<\//g, '<\\/')}</style>`, { html: true });
+    const gg = ggMa(w);
+    if (gg.length >= 10) e.append(`<meta name="google-site-verification" content="${gg}">`, { html: true });
   } });
+  const dgh = dgHTML(w);
+  if (dgh) rw = rw.on('#quy-trinh', { element(e) { e.after(applyText(dgh, w), { html: true }); } });
   // banner: bỏ tấm có sẵn, thêm tấm mới
   const bo = new Set((w.bannerAn || []).map(Number).filter((x) => x >= 1 && x <= 20));
   const moi = (w.banner || []).filter((b) => b && b.tieu && !b.tat);

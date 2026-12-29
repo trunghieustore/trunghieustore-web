@@ -4,21 +4,21 @@
    Khách tra bằng số điện thoại chỉ thấy máy, sửa gì, ngày giao, hạn bảo hành, chế độ; số điện thoại, IMEI, SN bị che. Tên khách và ghi chú riêng không hiện cho khách. */
 "use strict";
 const BH_CSS=`<style id="bhCss">
-.bh-top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 10px}.bh-top h2{margin:0;font-size:19px}
-.bh-tim{position:relative;margin-bottom:8px}.bh-tim input{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px 38px;color:var(--tx);font-size:16px;outline:none}
-.bh-tim input:focus{border-color:#a855f7}.bh-tim i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mu)}
+.bh-top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 10px}.bh-top h2{margin:0;font-size:20px}
+.bh-tim{position:relative;margin-bottom:8px}.bh-tim input{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 38px;color:var(--tx);font-size:16px;outline:none}
+.bh-tim input:focus{border-color:var(--or)}.bh-tim i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mu)}
 .bh-loc{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
-.bh-loc button{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--c2);color:var(--tx);font-size:13.5px}
+.bh-loc button{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--c2);color:var(--tx);font-size:14px}
 .bh-loc button[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:700}
 .bh-the{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;color:var(--tx)}
-.bh-the b{display:block;font-size:15px;line-height:1.3}.bh-the small{display:block;color:var(--mu);font-size:12.5px;margin-top:3px;line-height:1.4}
-.bh-the .sua{font-size:13.5px;margin-top:4px;color:var(--tx);opacity:.9}
+.bh-the b{display:block;font-size:15px;line-height:1.3}.bh-the small{display:block;color:var(--mu);font-size:13px;margin-top:3px;line-height:1.4}
+.bh-the .sua{font-size:14px;margin-top:4px;color:var(--tx);opacity:.9}
 .bh-dau{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
-.bh-tag{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--c2);white-space:nowrap}
+.bh-tag{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--c2);white-space:nowrap}
 .bh-tag.con{color:var(--gr);background:#3ecf8e1f}.bh-tag.sap{color:#ffc46b;background:#ffb02e22}.bh-tag.het{color:#ffb4b4;background:#ff5d5d1c}.bh-tag.khong{color:var(--mu)}
-.bh-f{display:grid;gap:13px}.bh-f label>span,.bh-f .lb{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}.bh-f .lb em{font-style:normal;color:#c69bff}
-.bh-f input,.bh-f textarea{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;color:var(--tx);font-size:16px;outline:none;font-family:inherit}
-.bh-f textarea{min-height:64px;resize:vertical;line-height:1.45}.bh-f input:focus,.bh-f textarea:focus{border-color:#a855f7}
+.bh-f{display:grid;gap:13px}.bh-f label>span,.bh-f .lb{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}.bh-f .lb em{font-style:normal;color:var(--orn)}
+.bh-f input,.bh-f textarea{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--tx);font-size:16px;outline:none;font-family:inherit}
+.bh-f textarea{min-height:64px;resize:vertical;line-height:1.45}.bh-f input:focus,.bh-f textarea:focus{border-color:var(--or)}
 .bh-f input.loi{border-color:var(--rd)}
 .bh-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .bh-pg{overflow-x:clip}
@@ -30,44 +30,44 @@ const BH_CSS=`<style id="bhCss">
 @media(max-width:380px){.bh-anh{grid-template-columns:repeat(3,1fr)}}
 .bh-chip{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .bh-chip button{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx);font-size:13px}
-.bh-chip button[aria-pressed=true]{background:#a855f7;border-color:#a855f7;color:#fff;font-weight:700}
+.bh-chip button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
 .bh-luu{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 0 4px;background:var(--bg);box-shadow:0 -14px 14px -2px var(--bg);z-index:3;transform:translateZ(0)}
-.bh-luu .btn{background:#a855f7;color:#fff}.bh-luu .btn.sec{background:var(--c2);color:var(--tx)}
-.bh-lui{border:0;background:none;color:#c69bff;font-size:14.5px;padding:4px 0;font-weight:600}
+.bh-luu .btn{background:var(--or);color:#fff}.bh-luu .btn.sec{background:var(--c2);color:var(--tx)}
+.bh-lui{border:0;background:none;color:var(--orn);font-size:15px;padding:4px 0;font-weight:600}
 .bh-rong{text-align:center;color:var(--mu);padding:30px 10px;font-size:14px;line-height:1.5}
-.bh-khach{background:var(--c2);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mu);line-height:1.5}
+.bh-khach{background:var(--c2);border:1px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--mu);line-height:1.5}
 .bh-khach b{color:var(--tx)}
 .bh-anh{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.bh-anh>*{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--c2);border:1px solid var(--line)}
+.bh-anh>*{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--c2);border:1px solid var(--line)}
 .bh-anh a img,.bh-anh span img{width:100%;height:100%;object-fit:cover;display:block}
 .bh-anh .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:16px;line-height:26px;padding:0}
-.bh-anh label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-style:dashed;color:var(--mu);font-size:11.5px;cursor:pointer}
-.bh-anh label i{font-style:normal;font-size:26px;line-height:1;color:var(--tx);font-weight:300}.bh-anh label input{display:none}
+.bh-anh label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-style:dashed;color:var(--mu);font-size:12px;cursor:pointer}
+.bh-anh label i{font-style:normal;font-size:24px;line-height:1;color:var(--tx);font-weight:300}.bh-anh label input{display:none}
 .bh-lai{margin-top:8px}.bh-lai .lk{border:0;background:none;color:var(--or);font-weight:700;font-size:13px;padding:4px 0}
-.bh-lai .bh-anh span{display:block}.bh-lai .lai{position:absolute;left:4px;right:4px;bottom:20px;border:0;border-radius:99px;background:var(--or);color:#000;font-weight:700;font-size:12px;padding:5px 0}
-.bh-lai .bh-anh small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:10px;text-align:center;padding:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bh-anh .cho{opacity:.6}.bh-anh .cho::after{content:"Chờ lưu";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;text-align:center;padding:2px}
-.bh-quet{width:100%;margin-top:8px;padding:12px;border-radius:11px;border:1.5px dashed #a855f7;background:#a855f71a;color:#e4ccff;font-weight:700;font-size:14.5px}
-.bh-quet:disabled{opacity:.6}.bh-quet-tt{display:block;margin-top:6px;font-size:12.5px;color:var(--mu);line-height:1.45}.bh-quet-tt.ok{color:var(--gr)}.bh-quet-tt.loi{color:#ffb4b4}
+.bh-lai .bh-anh span{display:block}.bh-lai .lai{position:absolute;left:4px;right:4px;bottom:20px;border:0;border-radius:999px;background:var(--or);color:#000;font-weight:700;font-size:12px;padding:5px 0}
+.bh-lai .bh-anh small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;text-align:center;padding:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh-anh .cho{opacity:.6}.bh-anh .cho::after{content:"Chờ lưu";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;text-align:center;padding:2px}
+.bh-quet{width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1.5px dashed var(--or);background:var(--or)1a;color:var(--orn);font-weight:700;font-size:15px}
+.bh-quet:disabled{opacity:.6}.bh-quet-tt{display:block;margin-top:6px;font-size:13px;color:var(--mu);line-height:1.45}.bh-quet-tt.ok{color:var(--gr)}.bh-quet-tt.loi{color:var(--rdn)}
 .bh-f input.quet{border-color:var(--gr);box-shadow:0 0 0 2px #3ecf8e33}
-.bh-loai{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.bh-loai::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:linear-gradient(180deg,rgba(168,85,247,.55),rgba(168,85,247,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px -8px #a855f7;transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.bh-loai{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.bh-loai::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:14px;background:linear-gradient(180deg,rgba(255,122,26,.55),rgba(255,122,26,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px -8px var(--or);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
 .bh-loai button{position:relative;z-index:1;border:0;background:none;color:var(--mu);font-weight:700;font-size:15px;padding:11px 6px;-webkit-tap-highlight-color:transparent}
 .bh-loai button[aria-pressed=true]{color:#fff}
-.bh-x{background:var(--c2);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;display:grid;gap:10px}
+.bh-x{background:var(--c2);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;display:grid;gap:10px}
 .bh-x .bh-loai{grid-template-columns:1fr 1fr 1fr}.bh-x .bh-loai::before{width:calc((100% - 8px)/3)}
-.bh-x .bh-ng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.bh-x .bh-ng label{display:grid;gap:4px;font-size:12.5px;color:var(--mu);min-width:0}
+.bh-x .bh-ng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.bh-x .bh-ng label{display:grid;gap:4px;font-size:13px;color:var(--mu);min-width:0}
 .bh-x .bh-ng input{min-width:0;width:100%;-webkit-appearance:none;appearance:none;background:var(--c1,#111);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:10px;font-size:15px}
 .bh-x .bh-ng input:disabled{opacity:.6}.bh-x .bh-xtt{font-size:13px;color:var(--mu);text-align:center}
 .bh-v-dau{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:6px 0 12px}.bh-v-dau h2{margin:0;font-size:20px;min-width:0;overflow-wrap:anywhere}.bh-v-dau .bh-tag{flex:none;margin-top:3px}
-.bh-v{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);border-radius:16px;padding:4px 14px;margin-bottom:12px;}
+.bh-v{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);border-radius:18px;padding:4px 14px;margin-bottom:12px;}
 .bh-v-d{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}.bh-v-d:last-child{border-bottom:0}
-.bh-v-d span{color:var(--mu);font-size:13.5px}.bh-v-d b{font-weight:600;font-size:15px;overflow-wrap:anywhere;text-align:right}.bh-v-d b.mono{font-variant-numeric:tabular-nums;letter-spacing:.3px}.bh-v-d a{color:#c69bff;text-decoration:none}
-.bh-v-t{font-size:13px;color:var(--mu);padding:11px 0 6px}.bh-v p{margin:0 0 12px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bh-v .bh-anh,.bh-v .bh-ls{padding-bottom:12px}
-.bh-v-tren{display:flex;align-items:center;justify-content:space-between;gap:10px}.bh-v-sua{flex:none;border:1px solid rgba(198,155,255,.35);background:linear-gradient(180deg,rgba(168,85,247,.28),rgba(168,85,247,.14));color:#e4d0ff;font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);-webkit-tap-highlight-color:transparent}
+.bh-v-d span{color:var(--mu);font-size:14px}.bh-v-d b{font-weight:600;font-size:15px;overflow-wrap:anywhere;text-align:right}.bh-v-d b.mono{font-variant-numeric:tabular-nums;letter-spacing:.3px}.bh-v-d a{color:var(--orn);text-decoration:none}
+.bh-v-t{font-size:13px;color:var(--mu);padding:11px 0 6px}.bh-v p{margin:0 0 12px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bh-v .bh-anh,.bh-v .bh-ls{padding-bottom:12px}
+.bh-v-tren{display:flex;align-items:center;justify-content:space-between;gap:10px}.bh-v-sua{flex:none;border:1px solid rgba(198,155,255,.35);background:linear-gradient(180deg,rgba(255,122,26,.28),rgba(255,122,26,.14));color:var(--orn);font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.bh-loai::before{transition:none}}
-.bh-tag.ban{color:#9cc4ff;background:#2f7bff22;margin-right:6px}
-.bh-ls{display:grid;gap:6px}.bh-ls button{text-align:left;background:var(--c2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--tx);font-size:13.5px}
+.bh-tag.ban{color:var(--bln);background:#2f7bff22;margin-right:6px}
+.bh-ls{display:grid;gap:6px}.bh-ls button{text-align:left;background:var(--c2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--tx);font-size:14px}
 .bh-ls button small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
 </style>`;
 const BH_HAN=["7 ngày","1 tháng","3 tháng","6 tháng","9 tháng","12 tháng","Không bảo hành"];
@@ -105,7 +105,7 @@ function secBh(){if(!document.getElementById("bhCss"))document.head.insertAdjace
   if(bhUi.sua)return bhForm();
   if(bhUi.xem)return bhXemTrang();
   const m=$("#main");
-  m.innerHTML=`<div class="pg bh-pg"><div class="bh-top"><h2>Bảo hành</h2><span style="display:flex;gap:6px"><button class="btn" id="bhXuatN">⇩ Excel</button><button class="btn" id="bhMoi" style="background:#a855f7;color:#fff">＋ Nhập phiếu</button></span></div><div id="bhX"></div>
+  m.innerHTML=`<div class="pg bh-pg"><div class="bh-top"><h2>Bảo hành</h2><span style="display:flex;gap:6px"><button class="btn" id="bhXuatN">⇩ Excel</button><button class="btn" id="bhMoi" style="background:var(--or);color:#fff">＋ Nhập phiếu</button></span></div><div id="bhX"></div>
   <div class="bh-tim"><i>⌕</i><input id="bhQ" type="search" inputmode="search" placeholder="Tìm số điện thoại, IMEI, SN, tên máy" value="${esc(bhUi.q)}" autocomplete="off"></div>
   <div class="bh-loc" id="bhLoc">${[["con","Còn hạn"],["het","Hết hạn"],["tat","Tất cả"],["xoa","Đã xoá"]].map(([k,t])=>`<button data-l="${k}" aria-pressed="${bhUi.loc===k}">${t}</button>`).join("")}</div>
   <div id="bhDs"><div class="bh-rong">Đang tải…</div></div></div>`;
@@ -115,7 +115,7 @@ function secBh(){if(!document.getElementById("bhCss"))document.head.insertAdjace
   $("#bhLoc").onclick=async e=>{const b=e.target.closest("[data-l]");if(!b)return;const cu=bhUi.loc;bhUi.loc=b.dataset.l;
     $("#bhLoc").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));await bhVe(cu==="xoa"||bhUi.loc==="xoa");};
   $("#bhDs").onclick=async e=>{const x=e.target.closest("[data-id]");if(!x)return;const p=bhUi.ds.find(r=>r.id===+x.dataset.id);if(!p)return;
-    if(bhUi.loc==="xoa"){if(!confirm("Khôi phục phiếu này?"))return;try{await api({act:"bh-xoa",id:p.id,lai:1});toast("Đã khôi phục phiếu.");await bhVe(true);}catch(er){toast("Chưa khôi phục được: "+er.message,1);}return;}
+    if(bhUi.loc==="xoa"){if(!await hoi("Khôi phục phiếu này?"))return;try{await api({act:"bh-xoa",id:p.id,lai:1});toast("Đã khôi phục phiếu.");await bhVe(true);}catch(er){toast("Chưa khôi phục được: "+er.message,1);}return;}
     bhUi.xem=p;secBh();scrollTo(0,0);};
   bhVe(!bhUi.ds);}
 async function bhVe(nap){const el=$("#bhDs");if(!el)return;
@@ -202,7 +202,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const len=async(x)=>{const j=await api({act:"bh-anh",id:p.id,b64:x.b64,mime:x.mime});p.anh=j.p.anh;};
   $("#bhAnh").onclick=async e=>{const a=e.target.closest("[data-xa]"),c=e.target.closest("[data-xc]");if(!a&&!c)return;e.preventDefault();
     if(c){cho.splice(+c.dataset.xc,1);return veAnh();}
-    if(!confirm("Xoá ảnh này?"))return;try{const j=await api({act:"bh-anh",id:p.id,k:a.dataset.xa,xoa:1});p.anh=j.p.anh;veAnh();toast("Đã xoá ảnh.");}catch(er){toast("Chưa xoá được: "+er.message,1);}};
+    if(!await hoi("Xoá ảnh này?"))return;try{const j=await api({act:"bh-anh",id:p.id,k:a.dataset.xa,xoa:1});p.anh=j.p.anh;veAnh();toast("Đã xoá ảnh.");}catch(er){toast("Chưa xoá được: "+er.message,1);}};
   async function laiClick(e){const m=e.target.closest("#bhAnhLaiM"),l=e.target.closest("[data-lai]");if(!m&&!l)return;const z=$("#bhAnhLai");if(!z)return;
     try{if(l){const j=await api({act:"bh-anh-lai",id:p.id,k:l.dataset.lai});p.anh=j.p.anh;veAnh();toast("Đã lấy lại ảnh.");}
       const j=await api({act:"bh-anh-lai",id:p.id});const D=j.ds||[];const z2=$("#bhAnhLai");if(!z2)return;
@@ -237,7 +237,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
     $("#bhLs").onclick=e=>{const b=e.target.closest("[data-lid]");if(!b)return;const r=L.find(x=>x.id===+b.dataset.lid);if(r){bhUi.sua=null;bhUi.cho=[];bhUi.xem=r;secBh();scrollTo(0,0);}};}).catch(()=>{});
   const ve=()=>{bhUi.sua=null;bhUi.cho=[];secBh();};
   $("#bhLui").onclick=$("#bhHuy").onclick=ve;
-  if($("#bhXoa"))$("#bhXoa").onclick=async()=>{if(!confirm("Xoá phiếu bảo hành này? Khôi phục được ở mục Đã xoá."))return;
+  if($("#bhXoa"))$("#bhXoa").onclick=async()=>{if(!await hoi("Xoá phiếu bảo hành này? Khôi phục được ở mục Đã xoá."))return;
     try{await api({act:"bh-xoa",id:p.id});toast("Đã xoá phiếu.");bhUi.xem=null;bhUi.sua=null;bhUi.cho=[];bhUi.ds=null;secBh();}catch(e){toast("Chưa xoá được: "+e.message,1);}};
   $("#bhLuu").onclick=async()=>{const s=bhSo(p.sdt),coImei=/\d{15}/.test(String(p.imei||"").replace(/\s/g,""));
     if((s&&!/^0\d{9,10}$/.test(s))||(!s&&!coImei)){g("ma").classList.add("loi");g("ma").focus();return toast("Nhập số điện thoại 10 số hoặc IMEI 15 số.",1);}
@@ -257,7 +257,7 @@ function bhXuatMo(){const h=$("#bhX");if(h.innerHTML){h.innerHTML="";return;}
   const hom=bhHom(),d=new Date(Date.parse(hom));d.setMonth(d.getMonth()-1);const t1=d.toISOString().slice(0,10);
   h.innerHTML=`<div class="bh-x"><div class="bh-loai" id="bhXk" style="--i:${bhX.k}">${["1 tháng","Chọn ngày","Tất cả"].map((t,i)=>`<button data-k="${i}" aria-pressed="${bhX.k===i}">${t}</button>`).join("")}</div>
   <div class="bh-ng" id="bhXng"><label>Từ ngày<input type="date" id="bhXtu" value="${t1}"></label><label>Đến ngày<input type="date" id="bhXden" value="${hom}"></label></div>
-  <button class="btn" id="bhXgo" style="background:#16a34a;color:#fff;width:100%">Tải file Excel</button><div class="bh-xtt" id="bhXtt">Tính theo ngày sửa, ngày bán. Không kèm ảnh.</div></div>`;
+  <button class="btn" id="bhXgo" style="background:var(--gr2);color:#fff;width:100%">Tải file Excel</button><div class="bh-xtt" id="bhXtt">Tính theo ngày sửa, ngày bán. Không kèm ảnh.</div></div>`;
   const ve=()=>{$("#bhXk").style.setProperty("--i",bhX.k);$("#bhXk").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===bhX.k));
     $("#bhXng").style.display=bhX.k===2?"none":"";$("#bhXtu").disabled=$("#bhXden").disabled=bhX.k===0;
     if(bhX.k===0){$("#bhXtu").value=t1;$("#bhXden").value=hom;}};

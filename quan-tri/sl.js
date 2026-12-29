@@ -29,11 +29,11 @@ async function secSl(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onc
   w.innerHTML=`<div class="pg sl" style="max-width:640px;margin:0 auto">
   <p class="note" style="margin:0 0 12px">Mỗi đêm sau 2 giờ sáng, web tự gói toàn bộ phiếu và ảnh bảo hành (cả ảnh đã xoá), khoá bằng mật mã sao lưu của anh, rồi ghi đè lên một tệp trong Google Drive của anh. Người khác lấy được tệp cũng không mở được.</p>
   ${tb?`<div class="thu" style="margin-bottom:10px">${esc(tb)}</div>`:""}
-  ${S.mat?`<div class="thu" style="margin-bottom:10px;background:#3a1416;border-color:#7a2a2e;color:#ffb3b3"><b>Sao lưu đã dừng từ ${slGio(S.mat)}:</b> Google không cho ghi Drive nữa (quyền hết hạn hoặc đã bị thu hồi). Làm lại Bước 2 bên dưới để nối Google Drive lại.</div>`:""}
+  ${S.mat?`<div class="thu" style="margin-bottom:10px;background:#3a1416;border-color:#7a2a2e;color:var(--rdn)"><b>Sao lưu đã dừng từ ${slGio(S.mat)}:</b> Google không cho ghi Drive nữa (quyền hết hạn hoặc đã bị thu hồi). Làm lại Bước 2 bên dưới để nối Google Drive lại.</div>`:""}
   <div class="card" style="padding:12px;display:grid;gap:6px;margin-bottom:12px">
-   <div>Mật mã sao lưu: <b style="color:${S.mk?"#3ecf8e":"#f5b301"}">${S.mk?"Đã đặt":"Chưa đặt"}</b></div>
-   <div>Google Drive: <b style="color:${S.gg?"#3ecf8e":"#f5b301"}">${S.gg?"Đã nối":"Chưa nối"}</b></div>
-   <div>Lần sao lưu gần nhất: ${kq?(kq.ok?`<b style="color:#3ecf8e">${slGio(kq.ts)}</b>, ${kq.so_phieu} phiếu, ${kq.so_anh} ảnh, ${kq.kb>1024?(kq.kb/1024).toFixed(1)+" MB":kq.kb+" KB"}`:`<b style="color:#ff6b6b">Lỗi lúc ${slGio(kq.ts)}</b>: ${esc(kq.err)}`):"chưa có"}</div>
+   <div>Mật mã sao lưu: <b style="color:${S.mk?"var(--gr)":"var(--vg)"}">${S.mk?"Đã đặt":"Chưa đặt"}</b></div>
+   <div>Google Drive: <b style="color:${S.gg?"var(--gr)":"var(--vg)"}">${S.gg?"Đã nối":"Chưa nối"}</b></div>
+   <div>Lần sao lưu gần nhất: ${kq?(kq.ok?`<b style="color:var(--gr)">${slGio(kq.ts)}</b>, ${kq.so_phieu} phiếu, ${kq.so_anh} ảnh, ${kq.kb>1024?(kq.kb/1024).toFixed(1)+" MB":kq.kb+" KB"}`:`<b style="color:var(--rd)">Lỗi lúc ${slGio(kq.ts)}</b>: ${esc(kq.err)}`):"chưa có"}</div>
    ${S.mk&&S.gg?`<div class="btns" style="margin-top:4px"><button class="btn sm" id="slChay">Sao lưu ngay</button></div>`:""}
   </div>
   <h3 style="margin:14px 0 6px">Bước 1. Mật mã sao lưu${S.mk?" (đặt lại)":""}</h3>
@@ -59,15 +59,15 @@ async function secSl(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onc
   </div><style>.sl .slo{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 12px;font-size:16px;color:var(--tx);outline:none;box-sizing:border-box}.sl code{word-break:break-all}</style>`;
   const bam=(id,fn)=>{const b=$("#"+id);if(b)b.onclick=async()=>{b.disabled=true;try{await fn(b);}catch(e){toast(e.message,1);}b.disabled=false;};};
   bam("slDat",async()=>{const a=$("#slMk1").value,c=$("#slMk2").value;if(a.length<8)throw new Error("Mật mã cần ít nhất 8 ký tự");if(a!==c)throw new Error("Hai lần nhập chưa giống nhau");
-    if(S.mk&&!confirm("Đặt mật mã mới? Từ lần sao lưu sau, tệp trên Drive mở bằng mật mã mới."))return;
+    if(S.mk&&!await hoi("Đặt mật mã mới? Từ lần sao lưu sau, tệp trên Drive mở bằng mật mã mới."))return;
     await api(Object.assign({act:"sl-dat"},await slDatMk(a)));toast("Đã đặt mật mã sao lưu. Anh nhớ ghi lại ở chỗ an toàn.");secSl();});
   bam("slNoi",async()=>{const j=await api({act:"sl-gg",gid:$("#slGid").value,gsec:$("#slGsec").value});location.href=j.url;});
-  bam("slTat",async()=>{if(!confirm("Ngắt Google Drive? Web sẽ ngừng sao lưu mỗi đêm."))return;await api({act:"sl-tat"});toast("Đã ngắt Google Drive.");secSl();});
+  bam("slTat",async()=>{if(!await hoi("Ngắt Google Drive? Web sẽ ngừng sao lưu mỗi đêm."))return;await api({act:"sl-tat"});toast("Đã ngắt Google Drive.");secSl();});
   bam("slChay",async b=>{b.textContent="Đang sao lưu…";const j=await api({act:"sl-chay"});toast(j.kq.ok?"Đã sao lưu lên Drive.":"Chưa sao lưu được: "+j.kq.err,!j.kq.ok);secSl();});
   bam("slMo",async b=>{const f=$("#slTep").files[0],pw=$("#slMk3").value,o=$("#slKq");if(!f)throw new Error("Chọn tệp sao lưu trước");if(!pw)throw new Error("Nhập mật mã sao lưu");
     b.textContent="Đang mở…";const d=await slMoTep(await f.arrayBuffer(),pw);b.textContent="Mở tệp";
     o.innerHTML=`Tệp sao lưu lúc <b>${slGio(d.tao)}</b>: ${d.phieu.length} phiếu, ${d.anh.length} ảnh. <button class="btn sm" id="slKhoi" style="margin-left:6px">Khôi phục phần đang thiếu</button>`;
-    bam("slKhoi",async k=>{if(!confirm(`Thêm lại phiếu và ảnh đang thiếu từ tệp ${slGio(d.tao)}?`))return;let np=0,na=0;
+    bam("slKhoi",async k=>{if(!await hoi(`Thêm lại phiếu và ảnh đang thiếu từ tệp ${slGio(d.tao)}?`))return;let np=0,na=0;
       for(let i=0;i<d.phieu.length;i+=200){k.textContent=`Phiếu ${i}/${d.phieu.length}…`;np+=(await api({act:"sl-khoi-phieu",ds:d.phieu.slice(i,i+200)})).them;}
       for(let i=0;i<d.anh.length;i++){k.textContent=`Ảnh ${i+1}/${d.anh.length}…`;const a=d.anh[i];na+=(await api({act:"sl-khoi-anh",a:{k:a.k,bh:a.bh,mime:a.mime,ts:a.ts,xoa:a.xoa,ai_xoa:a.ai_xoa},b64:slB(a.d)})).them;}
-      k.remove();o.insertAdjacentHTML("beforeend",`<div style="margin-top:6px;color:#3ecf8e">Đã thêm lại ${np} phiếu và ${na} ảnh.</div>`);toast("Khôi phục xong.");});});}
+      k.remove();o.insertAdjacentHTML("beforeend",`<div style="margin-top:6px;color:var(--gr)">Đã thêm lại ${np} phiếu và ${na} ảnh.</div>`);toast("Khôi phục xong.");});});}
