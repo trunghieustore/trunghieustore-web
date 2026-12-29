@@ -64,7 +64,7 @@ const BH_CSS=`<style id="bhCss">
 .bh-v-d{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}.bh-v-d:last-child{border-bottom:0}
 .bh-v-d span{color:var(--mu);font-size:13.5px}.bh-v-d b{font-weight:600;font-size:15px;overflow-wrap:anywhere;text-align:right}.bh-v-d b.mono{font-variant-numeric:tabular-nums;letter-spacing:.3px}.bh-v-d a{color:#c69bff;text-decoration:none}
 .bh-v-t{font-size:13px;color:var(--mu);padding:11px 0 6px}.bh-v p{margin:0 0 12px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bh-v .bh-anh,.bh-v .bh-ls{padding-bottom:12px}
-.bh-v-nut{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 96px);display:grid;margin-top:4px}.bh-v-nut .btn{padding:14px;font-size:16px;border-radius:14px;box-shadow:0 10px 26px -12px #a855f7}
+.bh-v-tren{display:flex;align-items:center;justify-content:space-between;gap:10px}.bh-v-sua{flex:none;border:1px solid rgba(198,155,255,.35);background:linear-gradient(180deg,rgba(168,85,247,.28),rgba(168,85,247,.14));color:#e4d0ff;font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.bh-loai::before{transition:none}}
 .bh-tag.ban{color:#9cc4ff;background:#2f7bff22;margin-right:6px}
 .bh-ls{display:grid;gap:6px}.bh-ls button{text-align:left;background:var(--c2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--tx);font-size:13.5px}
@@ -312,7 +312,7 @@ function bhXlsx(tenSheet,H,R,W){
 function bhXemTrang(){const p=bhUi.xem,m=$("#main"),[c,tt]=bhTT(p),A=bhAnhDs(p),ban=p.loai==="ban";
   const d=(lb,v,o={})=>v?`<div class="bh-v-d"><span>${lb}</span><b${o.mono?' class="mono"':""}>${o.html?v:esc(v)}</b></div>`:"";
   const so=bhSo(p.sdt);
-  m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhVLui">‹ Danh sách bảo hành</button>
+  m.innerHTML=`<div class="pg bh-pg"><div class="bh-v-tren"><button class="bh-lui" id="bhVLui">‹ Danh sách bảo hành</button><button type="button" class="bh-v-sua" id="bhVSua">✎ Sửa</button></div>
   <div class="bh-v-dau"><h2>${ban?`<span class="bh-tag ban">Bán</span>`:""}${esc(p.may||"Máy chưa ghi tên")}</h2><span class="bh-tag ${c}">${esc(tt)}</span></div>
   <div class="bh-v">
    ${d(ban?"Bán gì":"Sửa gì",p.sua)}
@@ -327,8 +327,7 @@ function bhXemTrang(){const p=bhUi.xem,m=$("#main"),[c,tt]=bhTT(p),A=bhAnhDs(p),
   ${p.ghi?`<div class="bh-v"><div class="bh-v-t">Ghi chú (khách không thấy)</div><p>${esc(p.ghi)}</p></div>`:""}
   ${A.length?`<div class="bh-v"><div class="bh-v-t">Ảnh (${A.length})</div><div class="bh-anh">${A.map(k=>`<a href="${bhAnhSrc(k)}" target="_blank" rel="noopener"><img src="${bhAnhSrc(k)}" alt="" loading="lazy"></a>`).join("")}</div></div>`:""}
   <p class="note" style="margin:2px 2px 12px">Nhập lúc ${esc(bhLuc(p.tao)||"?")}${p.ai_tao?" bởi "+esc(p.ai_tao):""}${p.ts&&p.tao&&p.ts!==p.tao?" · sửa lần cuối "+esc(bhLuc(p.ts))+(p.ai_sua?" bởi "+esc(p.ai_sua):""):""}</p>
-  <div id="bhVLs"></div>
-  <div class="bh-v-nut"><button class="btn" id="bhVSua" style="background:#a855f7;color:#fff">✎ Sửa phiếu</button></div></div>`;
+  <div id="bhVLs"></div></div>`;
   $("#bhVLui").onclick=()=>{bhUi.xem=null;secBh();};
   $("#bhVSua").onclick=()=>{bhUi.sua=Object.assign({},p);secBh();scrollTo(0,0);};
   const khoa=so||String(p.imei||"").replace(/\s/g,"").slice(0,15);
