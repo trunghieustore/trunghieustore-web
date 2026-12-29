@@ -332,6 +332,9 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.18),r
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
 <script src="/quan-tri/bh.js?v=16"></script>
 <script src="/quan-tri/sl.js?v=2"></script>
+<script>/* CHỈ Ở NHÁNH XEM THỬ: số liệu giả để xem giao diện, không gọi máy chủ */
+if(location.hostname.endsWith(".pages.dev")&&location.search.includes("thu=1")){const of=window.fetch;window.fetch=(u,o)=>{if(String(u).startsWith("/api/gia")){const post=o&&o.method==="POST";return Promise.resolve(new Response(JSON.stringify(post?{ok:true,ai:{chu:true},ds:[],ls:[]}:{ok:true,gia:{},web:{},anh:{}}),{headers:{"content-type":"application/json"}}))}return of(u,o)}}
+</script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
