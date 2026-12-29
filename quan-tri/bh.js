@@ -43,15 +43,15 @@ const BH_CSS=`<style id="bhCss">
 .bh-anh .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:16px;line-height:26px;padding:0}
 .bh-anh label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-style:dashed;color:var(--mu);font-size:12px;cursor:pointer}
 .bh-anh label i{font-style:normal;font-size:24px;line-height:1;color:var(--tx);font-weight:300}.bh-anh label input{display:none}
-.bh-lai{margin-top:8px}.bh-lai .lk{border:0;background:none;color:var(--or);font-weight:700;font-size:13px;padding:4px 0}
+.bh-lai{margin-top:8px}.bh-lai .lk{border:0;background:none;color:var(--ort);font-weight:700;font-size:13px;padding:4px 0}
 .bh-lai .bh-anh span{display:block}.bh-lai .lai{position:absolute;left:4px;right:4px;bottom:20px;border:0;border-radius:999px;background:var(--or);color:#000;font-weight:700;font-size:12px;padding:5px 0}
 .bh-lai .bh-anh small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;text-align:center;padding:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bh-anh .cho{opacity:.6}.bh-anh .cho::after{content:"Chờ lưu";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;text-align:center;padding:2px}
+.bh-anh .cho{opacity:.6}.bh-anh .cho::after{content:"Chờ lưu";position:absolute;left:0;right:0;bottom:0;background:rgba(20,32,60,.32);color:#fff;font-size:11px;text-align:center;padding:2px}
 .bh-quet{width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1.5px dashed var(--or);background:var(--or)1a;color:var(--orn);font-weight:700;font-size:15px}
 .bh-quet:disabled{opacity:.6}.bh-quet-tt{display:block;margin-top:6px;font-size:13px;color:var(--mu);line-height:1.45}.bh-quet-tt.ok{color:var(--gr)}.bh-quet-tt.loi{color:var(--rdn)}
 .bh-f input.quet{border-color:var(--gr);box-shadow:0 0 0 2px #3ecf8e33}
-.bh-loai{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.bh-loai::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:14px;background:linear-gradient(180deg,rgba(255,122,26,.55),rgba(255,122,26,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px -8px var(--or);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.bh-loai{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.57));border:1px solid rgba(25,40,70,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.bh-loai::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:14px;background:linear-gradient(180deg,rgba(255,122,26,.55),rgba(255,122,26,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px -8px var(--or);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
 .bh-loai button{position:relative;z-index:1;border:0;background:none;color:var(--mu);font-weight:700;font-size:15px;padding:11px 6px;-webkit-tap-highlight-color:transparent}
 .bh-loai button[aria-pressed=true]{color:#fff}
 .bh-x{background:var(--c2);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;display:grid;gap:10px}
@@ -60,11 +60,11 @@ const BH_CSS=`<style id="bhCss">
 .bh-x .bh-ng input{min-width:0;width:100%;-webkit-appearance:none;appearance:none;background:var(--c1,#111);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:10px;font-size:15px}
 .bh-x .bh-ng input:disabled{opacity:.6}.bh-x .bh-xtt{font-size:13px;color:var(--mu);text-align:center}
 .bh-v-dau{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:6px 0 12px}.bh-v-dau h2{margin:0;font-size:20px;min-width:0;overflow-wrap:anywhere}.bh-v-dau .bh-tag{flex:none;margin-top:3px}
-.bh-v{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);border-radius:18px;padding:4px 14px;margin-bottom:12px;}
-.bh-v-d{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}.bh-v-d:last-child{border-bottom:0}
+.bh-v{background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.56));border:1px solid rgba(25,40,70,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.9);border-radius:18px;padding:4px 14px;margin-bottom:12px;}
+.bh-v-d{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:10px;padding:11px 0;border-bottom:1px solid rgba(25,40,70,.1)}.bh-v-d:last-child{border-bottom:0}
 .bh-v-d span{color:var(--mu);font-size:14px}.bh-v-d b{font-weight:600;font-size:15px;overflow-wrap:anywhere;text-align:right}.bh-v-d b.mono{font-variant-numeric:tabular-nums;letter-spacing:.3px}.bh-v-d a{color:var(--orn);text-decoration:none}
 .bh-v-t{font-size:13px;color:var(--mu);padding:11px 0 6px}.bh-v p{margin:0 0 12px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bh-v .bh-anh,.bh-v .bh-ls{padding-bottom:12px}
-.bh-v-tren{display:flex;align-items:center;justify-content:space-between;gap:10px}.bh-v-sua{flex:none;border:1px solid rgba(198,155,255,.35);background:linear-gradient(180deg,rgba(255,122,26,.28),rgba(255,122,26,.14));color:var(--orn);font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);-webkit-tap-highlight-color:transparent}
+.bh-v-tren{display:flex;align-items:center;justify-content:space-between;gap:10px}.bh-v-sua{flex:none;border:1px solid rgba(198,155,255,.35);background:linear-gradient(180deg,rgba(255,122,26,.28),rgba(255,122,26,.14));color:var(--orn);font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.bh-loai::before{transition:none}}
 .bh-tag.ban{color:var(--bln);background:#2f7bff22;margin-right:6px}
 .bh-ls{display:grid;gap:6px}.bh-ls button{text-align:left;background:var(--c2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--tx);font-size:14px}

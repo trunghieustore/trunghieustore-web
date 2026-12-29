@@ -29,7 +29,7 @@ async function secSl(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onc
   w.innerHTML=`<div class="pg sl" style="max-width:640px;margin:0 auto">
   <p class="note" style="margin:0 0 12px">Mỗi đêm sau 2 giờ sáng, web tự gói toàn bộ phiếu và ảnh bảo hành (cả ảnh đã xoá), khoá bằng mật mã sao lưu của anh, rồi ghi đè lên một tệp trong Google Drive của anh. Người khác lấy được tệp cũng không mở được.</p>
   ${tb?`<div class="thu" style="margin-bottom:10px">${esc(tb)}</div>`:""}
-  ${S.mat?`<div class="thu" style="margin-bottom:10px;background:#3a1416;border-color:#7a2a2e;color:var(--rdn)"><b>Sao lưu đã dừng từ ${slGio(S.mat)}:</b> Google không cho ghi Drive nữa (quyền hết hạn hoặc đã bị thu hồi). Làm lại Bước 2 bên dưới để nối Google Drive lại.</div>`:""}
+  ${S.mat?`<div class="thu" style="margin-bottom:10px;background:#ffeaea;border-color:#f3b9b9;color:var(--rdn)"><b>Sao lưu đã dừng từ ${slGio(S.mat)}:</b> Google không cho ghi Drive nữa (quyền hết hạn hoặc đã bị thu hồi). Làm lại Bước 2 bên dưới để nối Google Drive lại.</div>`:""}
   <div class="card" style="padding:12px;display:grid;gap:6px;margin-bottom:12px">
    <div>Mật mã sao lưu: <b style="color:${S.mk?"var(--gr)":"var(--vg)"}">${S.mk?"Đã đặt":"Chưa đặt"}</b></div>
    <div>Google Drive: <b style="color:${S.gg?"var(--gr)":"var(--vg)"}">${S.gg?"Đã nối":"Chưa nối"}</b></div>
@@ -56,7 +56,7 @@ async function secSl(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onc
   <p class="note" style="margin:0 0 8px">Tải tệp ${"TrungHieuStore-sao-luu-bao-hanh.thsl"} từ Drive về máy, chọn tệp, nhập mật mã sao lưu. Web chỉ thêm lại phiếu và ảnh đang thiếu, không ghi đè phiếu đang có.</p>
   <div style="display:grid;gap:8px;margin-bottom:6px"><input id="slTep" type="file" class="slo"><input id="slMk3" type="password" autocomplete="off" placeholder="Mật mã sao lưu" class="slo"></div>
   <div class="btns"><button class="btn sec sm" id="slMo">Mở tệp</button></div><div id="slKq" class="note" style="margin-top:8px"></div>
-  </div><style>.sl .slo{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 12px;font-size:16px;color:var(--tx);outline:none;box-sizing:border-box}.sl code{word-break:break-all}</style>`;
+  </div><style>.sl .slo{width:100%;background:rgba(255,255,255,.65);border:1px solid rgba(25,40,70,.1);border-radius:14px;padding:11px 12px;font-size:16px;color:var(--tx);outline:none;box-sizing:border-box}.sl code{word-break:break-all}</style>`;
   const bam=(id,fn)=>{const b=$("#"+id);if(b)b.onclick=async()=>{b.disabled=true;try{await fn(b);}catch(e){toast(e.message,1);}b.disabled=false;};};
   bam("slDat",async()=>{const a=$("#slMk1").value,c=$("#slMk2").value;if(a.length<8)throw new Error("Mật mã cần ít nhất 8 ký tự");if(a!==c)throw new Error("Hai lần nhập chưa giống nhau");
     if(S.mk&&!await hoi("Đặt mật mã mới? Từ lần sao lưu sau, tệp trên Drive mở bằng mật mã mới."))return;
