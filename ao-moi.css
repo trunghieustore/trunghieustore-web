@@ -1352,7 +1352,9 @@ html:not(.vt-l):not(.vt-r) .da-zoom,.da-zoom .dv2-than,.da-zoom .tm2-than{animat
 
 
 /* 29/12/2026 anh Hiếu duyệt: nút Gọi và Zalo nằm ngay màn đầu, đè lên phần dưới ảnh máy, luôn trên thanh dưới. Không hiệu ứng chạm, không lớp mờ kính (giữ mượt), chỉ ánh kính vẽ bằng gradient */
-.dau-lh{position:absolute;z-index:4;left:0;right:0;top:min(calc(var(--hv,1svh)*100 - 168px),calc(var(--tam) + var(--anh)*.3));display:flex;justify-content:center;gap:10px;padding:0 16px}
+/* 29/12 sửa lại theo ảnh anh Hiếu: nút không được đè lên máy. Thu nhỏ ảnh máy vừa đủ để máy và hàng nút cùng nằm trong màn đầu, nút nằm ngay dưới máy, không chồng lên gì */
+.stage{--anh:clamp(300px,calc((var(--hv,1svh)*100 - 190px - var(--bh))*1.25),min(calc(var(--hv,1svh)*75),175vw));--tam:calc(var(--bh) + 26px + var(--anh)*.4);height:calc(var(--tam) + var(--anh)*.4 + 96px)}
+.dau-lh{position:absolute;z-index:4;left:0;right:0;top:calc(var(--tam) + var(--anh)*.4 + 14px);display:flex;justify-content:center;gap:10px;padding:0 16px}
 .dau-nut{-webkit-tap-highlight-color:transparent;flex:1 1 0;max-width:210px;display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:8px 14px;border-radius:999px;color:#fff;text-decoration:none;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.12),0 10px 26px -10px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.28)}
 .dau-goi{background:linear-gradient(180deg,#2bbf6a,#12a150 55%,#0e8a44)}
 .dau-zalo{background:linear-gradient(180deg,#3d8bff,#0068ff 55%,#0056d6)}
@@ -1381,3 +1383,5 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 .mode-sw button,.mode-sw button .mi,.mode-sw button::after,.mode-sw .live,.mode-sw .live::after,.tm-tab,.tm-tab .ti,.tm-tab .live,.tm-tab .live::after,.tm-tab::after,.go-up .go-hint,
 .sec-head .n,.tm-step .lbl i,.brand::after,.svc::after,.gs-h span,.gs-box,.gs-box .gs-ic,.gs-res .gp,.gs-res .gp::after,.fab::before,.fab-call .bi,.lg-shine,
 .bar .btn,.bar .btn::before,.bar .btn::after,.bar .btn .bi,.pin-drop,.lh-nut .lh-ic::before,.tm2-noibat::after,.thanh .tb-mua .fl,.thanh .tb-mua .ti{animation:none!important}
+/* 29/12: khe dưới thanh điều hướng nổi (chỗ vạch Home của iPhone) không lộ chữ trang chạy ngang qua nữa, phủ một lớp nền mờ dần cùng màu nền */
+.fabs.thanh::after{content:"";position:absolute;left:-10px;right:-10px;top:40%;bottom:calc(-8px - env(safe-area-inset-bottom,0px));z-index:-1;pointer-events:none;background:linear-gradient(rgba(226,236,253,0),#e2ecfd 55%)}
