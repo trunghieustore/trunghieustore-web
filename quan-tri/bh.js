@@ -31,7 +31,7 @@ const BH_CSS=`<style id="bhCss">
 .bh-chip{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .bh-chip button{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx);font-size:13px}
 .bh-chip button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
-.bh-luu{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 0 4px;background:var(--bg);box-shadow:0 -14px 14px -2px var(--bg);z-index:3;transform:translateZ(0)}
+.bh-luu{position:sticky;bottom:8px;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:6px;margin:0 -4px;border-radius:999px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 12px 26px -14px rgba(40,60,110,.35);z-index:3;transform:translateZ(0)}
 .bh-luu .btn{background:var(--or);color:#fff}.bh-luu .btn.sec{background:var(--c2);color:var(--tx)}
 .bh-lui{border:0;background:none;color:var(--orn);font-size:15px;padding:4px 0;font-weight:600}
 .bh-rong{text-align:center;color:var(--mu);padding:30px 10px;font-size:14px;line-height:1.5}
@@ -53,7 +53,7 @@ const BH_CSS=`<style id="bhCss">
 .bh-loai{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.57));border:1px solid rgba(25,40,70,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
 .bh-loai::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:14px;background:linear-gradient(180deg,rgba(255,122,26,.55),rgba(255,122,26,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px -8px var(--or);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
 .bh-loai button{position:relative;z-index:1;border:0;background:none;color:var(--mu);font-weight:700;font-size:15px;padding:11px 6px;-webkit-tap-highlight-color:transparent}
-.bh-loai button[aria-pressed=true]{color:#fff}
+.bh-loai button[aria-pressed=true]{color:#7a3300}
 .bh-x{background:var(--c2);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;display:grid;gap:10px}
 .bh-x .bh-loai{grid-template-columns:1fr 1fr 1fr}.bh-x .bh-loai::before{width:calc((100% - 8px)/3)}
 .bh-x .bh-ng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.bh-x .bh-ng label{display:grid;gap:4px;font-size:13px;color:var(--mu);min-width:0}
