@@ -13,6 +13,17 @@
   function ve(img,maxW,minW){const w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height;let k=Math.min(1,maxW/Math.max(w0,h0));if(minW&&w0*k<minW)k=minW/w0;
     const c=document.createElement("canvas");c.width=Math.round(w0*k);c.height=Math.round(h0*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c;}
   function xoay(c){const r=document.createElement("canvas");r.width=c.height;r.height=c.width;const g=r.getContext("2d");g.translate(r.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return r;}
+  // ước độ nghiêng của ảnh (chụp xiên tay): xoay thử -40..40 độ, góc nào làm các cạnh chữ, vạch dồn thành hàng ngang rõ nhất thì lấy
+  function goc(c0){const k=Math.min(1,500/Math.max(c0.width,c0.height)),w=Math.max(1,Math.round(c0.width*k)),h=Math.max(1,Math.round(c0.height*k));
+    const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(c0,0,0,w,h);const d=g.getImageData(0,0,w,h).data,L=new Float32Array(w*h);
+    for(let i=0;i<w*h;i++)L[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
+    const P=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+w]-L[i-w])>60)P.push(x,y);}
+    if(P.length<200)return 0;let best=0,bv=-1;const bins=new Float32Array(2*(w+h)+4);
+    for(let a=-40;a<=40;a++){const r=a*Math.PI/180,s=Math.sin(r),co=Math.cos(r);bins.fill(0);for(let i=0;i<P.length;i+=2)bins[Math.round(-P[i]*s+P[i+1]*co)+w]++;
+      let v=0;for(let i=0;i<bins.length;i++)v+=bins[i]*bins[i];if(v>bv){bv=v;best=a;}}
+    return best;}
+  function xoayGoc(c,deg){const a=deg*Math.PI/180,W=Math.ceil(Math.abs(c.width*Math.cos(a))+Math.abs(c.height*Math.sin(a))),H=Math.ceil(Math.abs(c.width*Math.sin(a))+Math.abs(c.height*Math.cos(a)));
+    const r=document.createElement("canvas");r.width=W;r.height=H;const g=r.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,W,H);g.translate(W/2,H/2);g.rotate(a);g.drawImage(c,-c.width/2,-c.height/2);return r;}
   function cat(c,y,h){const r=document.createElement("canvas");r.width=c.width;r.height=h;r.getContext("2d").drawImage(c,0,y,c.width,h,0,0,c.width,h);return r;}
   function loc(ds){const imei=[],sn=[];
     for(const v0 of ds){const v=String(v0||"").trim().toUpperCase().replace(/\s+/g,"");
@@ -27,7 +38,7 @@
     const rd=new Z.MultiFormatReader();rd.setHints(h);
     const thu=(cv,y0)=>{try{const r=rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))));const pt=(r.getResultPoints()||[])[0];them(r.getText(),y0+(pt?pt.getY():0));}catch(e){}try{rd.reset();}catch(e){}};
     const quet=c=>{thu(c,0);const n=12,hh=Math.max(40,Math.round(c.height/n*2));for(let i=0;i<n;i++){const y=Math.max(0,Math.min(c.height-hh,Math.round(i*c.height/n-hh/4)));thu(cat(c,y,hh),y);}};
-    const c=ve(img,1600);quet(c);if(!out.size)quet(xoay(c));
+    const c=ve(img,2000);quet(c);if(!out.size){const a=goc(c);if(Math.abs(a)>=3)quet(xoayGoc(c,-a));}if(!out.size)quet(xoay(c));
     return xep();}
   let W=null;
   async function chu(img,bao){await napJS(D+"tesseract.min.js");
@@ -36,11 +47,13 @@
     bao&&bao("Đang đọc chữ trong ảnh…");
     const c=ve(img,2400,1400),g=c.getContext("2d"),px=g.getImageData(0,0,c.width,c.height),a=px.data;
     for(let i=0;i<a.length;i+=4){const y=.299*a[i]+.587*a[i+1]+.114*a[i+2];a[i]=a[i+1]=a[i+2]=y;}g.putImageData(px,0,0); // ảnh xám cho dễ đọc
+    const n=goc(c);   // ảnh chụp xiên (vd màn *#06# cầm tay) thì xoay thẳng trước, Tesseract chỉ đọc tốt chữ nằm ngang
+    if(Math.abs(n)>=3){const r=docChu((await W.recognize(xoayGoc(c,-n))).data.text||"");if(r.imei.length)return r;bao&&bao("Đang đọc lại…");}
     return docChu((await W.recognize(c)).data.text||"");}
   function docChu(t){
     const ds=[],dong=t.split(/\n/);
     for(const l of dong){
-      if(/IME[I1l|]\s*[-:]?\s*2\b|IMEI\s*thứ\s*2|\b(EID|MEID)\b(?!.*IMEI)/i.test(l)&&!/IMEI\s*\/\s*MEID/i.test(l))continue;   // bỏ dòng IMEI 2, EID, MEID: anh chỉ lấy IMEI 1
+      if(/IME[I1l|\]]\s*[-:]?\s*2(?!\d{1,14}\b)|IMEI\s*thứ\s*2|\b(EID|MEID)\b(?!.*IMEI)/i.test(l)&&!/IMEI\s*\/\s*MEID/i.test(l))continue;   // bỏ dòng IMEI 2, EID, MEID: anh chỉ lấy IMEI 1
       // dãy số có thể bị cách: 35 667908 123456 7; chữ O, I, l lẫn trong dãy số thì đổi thành 0, 1
       for(const m of l.matchAll(/[\dOIl|](?:[\s\-]?[\dOIl|]){13,40}/g)){const s=m[0].replace(/[O]/g,"0").replace(/[Il|]/g,"1").replace(/[\s\-]/g,"");
         if(s.length===15)ds.push(s);

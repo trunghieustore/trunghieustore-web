@@ -59,6 +59,12 @@ const BH_CSS=`<style id="bhCss">
 .bh-x .bh-ng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.bh-x .bh-ng label{display:grid;gap:4px;font-size:12.5px;color:var(--mu);min-width:0}
 .bh-x .bh-ng input{min-width:0;width:100%;-webkit-appearance:none;appearance:none;background:var(--c1,#111);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:10px;font-size:15px}
 .bh-x .bh-ng input:disabled{opacity:.6}.bh-x .bh-xtt{font-size:13px;color:var(--mu);text-align:center}
+.bh-v-dau{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:6px 0 12px}.bh-v-dau h2{margin:0;font-size:20px;min-width:0;overflow-wrap:anywhere}.bh-v-dau .bh-tag{flex:none;margin-top:3px}
+.bh-v{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);border-radius:16px;padding:4px 14px;margin-bottom:12px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bh-v-d{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}.bh-v-d:last-child{border-bottom:0}
+.bh-v-d span{color:var(--mu);font-size:13.5px}.bh-v-d b{font-weight:600;font-size:15px;overflow-wrap:anywhere;text-align:right}.bh-v-d b.mono{font-variant-numeric:tabular-nums;letter-spacing:.3px}.bh-v-d a{color:#c69bff;text-decoration:none}
+.bh-v-t{font-size:13px;color:var(--mu);padding:11px 0 6px}.bh-v p{margin:0 0 12px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bh-v .bh-anh,.bh-v .bh-ls{padding-bottom:12px}
+.bh-v-nut{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 96px);display:grid;margin-top:4px}.bh-v-nut .btn{padding:14px;font-size:16px;border-radius:14px;box-shadow:0 10px 26px -12px #a855f7}
 @media(prefers-reduced-motion:reduce){.bh-loai::before{transition:none}}
 .bh-tag.ban{color:#9cc4ff;background:#2f7bff22;margin-right:6px}
 .bh-ls{display:grid;gap:6px}.bh-ls button{text-align:left;background:var(--c2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--tx);font-size:13.5px}
@@ -72,7 +78,7 @@ const bhThang=h=>{const m=String(h||"").match(/(\d+)\s*(ngày|tháng|năm)/);ret
 const bhMuc=s=>String(s||"").split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean);
 const bhCo=(s,t)=>bhMuc(s).some(x=>x.toLowerCase().startsWith(t.toLowerCase()));
 const BH_CHE=["Lỗi do linh kiện thì đổi linh kiện mới, không mất phí.","Không bảo hành khi máy rơi vỡ, vào nước, cấn móp, hoặc tem bảo hành bị rách.","Khi cần bảo hành, mang máy tới tiệm và báo số điện thoại này."];
-const bhUi={q:"",loc:"con",ds:null,n:0,sua:null};
+const bhUi={q:"",loc:"con",ds:null,n:0,sua:null,xem:null};
 const bhHom=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const bhGioNay=()=>new Date(Date.now()+7*36e5).toISOString().slice(11,16);
 const bhLuc=ts=>ts?new Date(+ts+7*36e5).toISOString().replace(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d).*/,"$3/$2/$1 $4"):"";
@@ -97,25 +103,26 @@ async function bhNap(){const j=await api({act:"bh-ds",q:bhUi.q,xoa:bhUi.loc==="x
 function secBh(){if(!document.getElementById("bhCss"))document.head.insertAdjacentHTML("beforeend",BH_CSS);
   $("#sub").innerHTML="";{const br=document.querySelector(".bar");if(br)br.style.display="none";}
   if(bhUi.sua)return bhForm();
+  if(bhUi.xem)return bhXemTrang();
   const m=$("#main");
   m.innerHTML=`<div class="pg bh-pg"><div class="bh-top"><h2>Bảo hành</h2><span style="display:flex;gap:6px"><button class="btn" id="bhXuatN">⇩ Excel</button><button class="btn" id="bhMoi" style="background:#a855f7;color:#fff">＋ Nhập phiếu</button></span></div><div id="bhX"></div>
   <div class="bh-tim"><i>⌕</i><input id="bhQ" type="search" inputmode="search" placeholder="Tìm số điện thoại, IMEI, SN, tên máy" value="${esc(bhUi.q)}" autocomplete="off"></div>
   <div class="bh-loc" id="bhLoc">${[["con","Còn hạn"],["het","Hết hạn"],["tat","Tất cả"],["xoa","Đã xoá"]].map(([k,t])=>`<button data-l="${k}" aria-pressed="${bhUi.loc===k}">${t}</button>`).join("")}</div>
   <div id="bhDs"><div class="bh-rong">Đang tải…</div></div></div>`;
   $("#bhXuatN").onclick=bhXuatMo;
-  $("#bhMoi").onclick=()=>{bhUi.sua={ngay:bhHom(),gio:bhGioNay(),han:"",che:localStorage.getItem("bhChe")||BH_CHE.slice(0,2).join(" ")};secBh();};
+  $("#bhMoi").onclick=()=>{bhUi.xem=null;bhUi.sua={ngay:bhHom(),gio:bhGioNay(),han:"",che:localStorage.getItem("bhChe")||BH_CHE.slice(0,2).join(" ")};secBh();};
   let t;$("#bhQ").oninput=e=>{const v=e.target.value.trim();clearTimeout(t);t=setTimeout(async()=>{bhUi.q=v;await bhVe(true);},350);};
   $("#bhLoc").onclick=async e=>{const b=e.target.closest("[data-l]");if(!b)return;const cu=bhUi.loc;bhUi.loc=b.dataset.l;
     $("#bhLoc").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));await bhVe(cu==="xoa"||bhUi.loc==="xoa");};
   $("#bhDs").onclick=async e=>{const x=e.target.closest("[data-id]");if(!x)return;const p=bhUi.ds.find(r=>r.id===+x.dataset.id);if(!p)return;
     if(bhUi.loc==="xoa"){if(!confirm("Khôi phục phiếu này?"))return;try{await api({act:"bh-xoa",id:p.id,lai:1});toast("Đã khôi phục phiếu.");await bhVe(true);}catch(er){toast("Chưa khôi phục được: "+er.message,1);}return;}
-    bhUi.sua=Object.assign({},p);secBh();};
+    bhUi.xem=p;secBh();scrollTo(0,0);};
   bhVe(!bhUi.ds);}
 async function bhVe(nap){const el=$("#bhDs");if(!el)return;
   if(nap){try{await bhNap();}catch(e){el.innerHTML=`<div class="bh-rong">${esc(e.message)}</div>`;return;}}
   if(!$("#bhDs"))return;
   const hom=bhHom(),L=bhUi.ds.filter(p=>bhUi.loc==="tat"||bhUi.loc==="xoa"?1:bhUi.loc==="con"?(p.het&&p.het>=hom):!(p.het&&p.het>=hom));
-  el.innerHTML=L.length?`<p class="note">${bhUi.loc==="xoa"?"Bấm vào phiếu để khôi phục.":`${L.length} phiếu${bhUi.q?" khớp":""} · tổng ${bhUi.n} phiếu đang lưu. Phiếu hết hạn vẫn giữ mãi, xem ở Hết hạn hoặc Tất cả. Bấm vào phiếu để xem, sửa.`}</p>`+L.map(p=>{const[c,tt]=bhTT(p);
+  el.innerHTML=L.length?`<p class="note">${bhUi.loc==="xoa"?"Bấm vào phiếu để khôi phục.":`${L.length} phiếu${bhUi.q?" khớp":""} · tổng ${bhUi.n} phiếu đang lưu. Phiếu hết hạn vẫn giữ mãi, xem ở Hết hạn hoặc Tất cả. Bấm vào phiếu để xem.`}</p>`+L.map(p=>{const[c,tt]=bhTT(p);
     return `<button type="button" class="bh-the" data-id="${p.id}"><div class="bh-dau"><b>${p.loai==="ban"?`<span class="bh-tag ban">Bán</span>`:""}${esc(p.may||"Máy chưa ghi tên")}</b><span class="bh-tag ${c}">${esc(tt)}</span></div>
     <small>${esc(bhSoDep(p.sdt))}${p.ten?" · "+esc(p.ten):""}${p.imei?" · IMEI "+esc(p.imei):""}${p.sn?" · SN "+esc(p.sn):""}</small>
     ${p.sua?`<div class="sua">${esc(p.sua)}</div>`:""}<small>Sửa ${esc(bhNgDep(p.ngay)||"?")}${p.gio?" "+esc(p.gio):""}${p.han?" · BH "+esc(p.han):""}${p.het?" · đến "+esc(bhNgDep(p.het)):""}${bhAnhDs(p).length?" · 📷 "+bhAnhDs(p).length:""}${p.ai_tao&&p.ai_tao!=="Chủ tiệm"?" · "+esc(p.ai_tao)+" nhập":""}</small></button>`;}).join("")
@@ -123,7 +130,7 @@ async function bhVe(nap){const el=$("#bhDs");if(!el)return;
 function bhMayDs(){try{return [...new Set((D&&D.brands||[]).flatMap(b=>b.models.map(m=>m.n)))];}catch(e){return [];}}
 function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const f=(k,lb,o={})=>`<label><span>${lb}</span><input data-f="${k}" value="${esc(p[k]||"")}"${o.t?` type="${o.t}"`:""}${o.im?` inputmode="${o.im}"`:""}${o.ph?` placeholder="${esc(o.ph)}"`:""}${o.l?` list="${o.l}"`:""} autocomplete="off"></label>`;
-  m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhLui">‹ Danh sách bảo hành</button><h2 style="margin:6px 0 12px">${moi?"Nhập phiếu bảo hành":"Sửa phiếu bảo hành"}</h2>
+  m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhLui">${moi?"‹ Danh sách bảo hành":"‹ Quay lại phiếu"}</button><h2 style="margin:6px 0 12px">${moi?"Nhập phiếu bảo hành":"Sửa phiếu bảo hành"}</h2>
   <div class="bh-f" id="bhF">
    <div class="bh-loai" id="bhLoai" style="--i:${p.loai==="ban"?1:0}"><button type="button" data-loai="sua" aria-pressed="${p.loai!=="ban"}">Sửa máy</button><button type="button" data-loai="ban" aria-pressed="${p.loai==="ban"}">Bán máy, phụ kiện</button></div>
    <div><label><span>SĐT hoặc IMEI (chỉ cần 1 trong 2)</span><input data-f="ma" value="${esc(p.sdt||String(p.imei||"").split(/\s*\/\s*/)[0]||"")}" inputmode="numeric" placeholder="0372 659 937 hoặc 15 số IMEI" autocomplete="off"></label><small class="bh-quet-tt" id="bhMaTT"></small>
@@ -209,7 +216,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   $("#bhQuetN").onclick=()=>$("#bhQuetF").click();
   $("#bhQuetF").onchange=async e=>{const fl=(e.target.files||[])[0];e.target.value="";if(!fl)return;
     const nut=$("#bhQuetN"),tt=$("#bhQuetTT"),bao=t=>{tt.className="bh-quet-tt";tt.textContent=t;};nut.disabled=true;bao("Đang mở ảnh…");
-    try{if(!window.bhQuet)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/quan-tri/quet.js?v=3";sc.onload=ok;sc.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(sc);});
+    try{if(!window.bhQuet)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/quan-tri/quet.js?v=4";sc.onload=ok;sc.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(sc);});
       const r=await window.bhQuet(fl,bao);const dien=[];
       if(r.imei.length){const v=r.imei[0];p.imei=v;if(maLa!=="sdt"){g("ma").value=r.imei[0];maLa="imei";g("ma").classList.add("quet");}maTT();dien.push("IMEI "+v);}
       if(r.sn.length){p.sn=r.sn[0];g("sn").value=r.sn[0];g("sn").classList.add("quet");dien.push("SN "+r.sn[0]);}
@@ -227,11 +234,11 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   veAnh();
   if(!moi&&p.sdt)api({act:"bh-ds",q:p.sdt}).then(j=>{const L=j.ds.filter(r=>r.id!==p.id&&r.sdt===p.sdt);if(!L.length||!$("#bhLs"))return;
     $("#bhLs").innerHTML=`<div class="lb" style="font-size:13px;color:var(--mu);margin-bottom:6px">Các lần sửa khác của số này (${L.length})</div><div class="bh-ls">${L.map(r=>`<button type="button" data-lid="${r.id}"><b>${esc(r.may||"Máy")}</b> · ${esc(r.sua||"")}<small>${esc(bhNgDep(r.ngay)||"?")}${r.gio?" "+esc(r.gio):""} · ${esc(bhTT(r)[1])}</small></button>`).join("")}</div>`;
-    $("#bhLs").onclick=e=>{const b=e.target.closest("[data-lid]");if(!b)return;const r=L.find(x=>x.id===+b.dataset.lid);if(r){bhUi.sua=Object.assign({},r);secBh();scrollTo(0,0);}};}).catch(()=>{});
+    $("#bhLs").onclick=e=>{const b=e.target.closest("[data-lid]");if(!b)return;const r=L.find(x=>x.id===+b.dataset.lid);if(r){bhUi.sua=null;bhUi.cho=[];bhUi.xem=r;secBh();scrollTo(0,0);}};}).catch(()=>{});
   const ve=()=>{bhUi.sua=null;bhUi.cho=[];secBh();};
   $("#bhLui").onclick=$("#bhHuy").onclick=ve;
   if($("#bhXoa"))$("#bhXoa").onclick=async()=>{if(!confirm("Xoá phiếu bảo hành này? Khôi phục được ở mục Đã xoá."))return;
-    try{await api({act:"bh-xoa",id:p.id});toast("Đã xoá phiếu.");bhUi.sua=null;bhUi.cho=[];bhUi.ds=null;secBh();}catch(e){toast("Chưa xoá được: "+e.message,1);}};
+    try{await api({act:"bh-xoa",id:p.id});toast("Đã xoá phiếu.");bhUi.xem=null;bhUi.sua=null;bhUi.cho=[];bhUi.ds=null;secBh();}catch(e){toast("Chưa xoá được: "+e.message,1);}};
   $("#bhLuu").onclick=async()=>{const s=bhSo(p.sdt),coImei=/\d{15}/.test(String(p.imei||"").replace(/\s/g,""));
     if((s&&!/^0\d{9,10}$/.test(s))||(!s&&!coImei)){g("ma").classList.add("loi");g("ma").focus();return toast("Nhập số điện thoại 10 số hoặc IMEI 15 số.",1);}
     if(!String(p.may||"").trim()&&!String(p.sua||"").trim())return toast("Nhập tên máy hoặc sửa gì.",1);
@@ -240,7 +247,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
       let hong=0;if(cho.length){b.textContent="Đang lưu ảnh…";p.id=j.p.id;for(const x of cho.splice(0)){try{await len(x)}catch(er){hong++;}}}
       if(hong)toast("Đã lưu phiếu, còn "+hong+" ảnh chưa lưu được. Mở phiếu thêm lại.",1);else
       toast(moi?"Đã lưu phiếu bảo hành"+(s?" số "+bhSoDep(s):"")+".":"Đã lưu thay đổi.");
-      bhUi.sua=null;bhUi.cho=[];bhUi.q="";bhUi.loc=j.p.het&&j.p.het>=bhHom()?"con":"tat";bhUi.ds=null;secBh();}
+      bhUi.xem=moi?null:j.p;bhUi.sua=null;bhUi.cho=[];bhUi.q="";bhUi.loc=j.p.het&&j.p.het>=bhHom()?"con":"tat";bhUi.ds=null;secBh();}
     catch(e){b.disabled=false;b.textContent="Lưu phiếu";toast("Chưa lưu được: "+e.message,1);}};
   xem();maTT();if(moi)setTimeout(()=>g("ma").focus(),50);}
 
@@ -300,3 +307,31 @@ function bhXlsx(tenSheet,H,R,W){
   const cdl=cd.reduce((a,b)=>a+b.length,0),n=Object.keys(F).length;
   const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(n),...u16(n),...u32(cdl),...u32(off),...u16(0)]);
   return new Blob([...parts,...cd,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});}
+
+/* ===== Xem phiếu (chỉ xem): bấm phiếu trong danh sách mở trang này; muốn chỉnh thì bấm nút Sửa phiếu ===== */
+function bhXemTrang(){const p=bhUi.xem,m=$("#main"),[c,tt]=bhTT(p),A=bhAnhDs(p),ban=p.loai==="ban";
+  const d=(lb,v,o={})=>v?`<div class="bh-v-d"><span>${lb}</span><b${o.mono?' class="mono"':""}>${o.html?v:esc(v)}</b></div>`:"";
+  const so=bhSo(p.sdt);
+  m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhVLui">‹ Danh sách bảo hành</button>
+  <div class="bh-v-dau"><h2>${ban?`<span class="bh-tag ban">Bán</span>`:""}${esc(p.may||"Máy chưa ghi tên")}</h2><span class="bh-tag ${c}">${esc(tt)}</span></div>
+  <div class="bh-v">
+   ${d(ban?"Bán gì":"Sửa gì",p.sua)}
+   ${d(ban?"Ngày bán":"Ngày sửa",(bhNgDep(p.ngay)||"")+(p.gio?" lúc "+p.gio:""))}
+   ${d("Bảo hành",[p.han,p.het?"đến "+bhNgDep(p.het):""].filter(Boolean).join(", "))}
+   ${d("Số điện thoại",so?`<a href="tel:${esc(so)}">${esc(bhSoDep(so))}</a>`:"",{html:1})}
+   ${d("Tên khách",p.ten)}
+   ${d("IMEI",p.imei,{mono:1})}
+   ${d("Số SN",p.sn,{mono:1})}
+  </div>
+  ${p.che?`<div class="bh-v"><div class="bh-v-t">Chế độ bảo hành</div><p>${esc(p.che)}</p></div>`:""}
+  ${p.ghi?`<div class="bh-v"><div class="bh-v-t">Ghi chú (khách không thấy)</div><p>${esc(p.ghi)}</p></div>`:""}
+  ${A.length?`<div class="bh-v"><div class="bh-v-t">Ảnh (${A.length})</div><div class="bh-anh">${A.map(k=>`<a href="${bhAnhSrc(k)}" target="_blank" rel="noopener"><img src="${bhAnhSrc(k)}" alt="" loading="lazy"></a>`).join("")}</div></div>`:""}
+  <p class="note" style="margin:2px 2px 12px">Nhập lúc ${esc(bhLuc(p.tao)||"?")}${p.ai_tao?" bởi "+esc(p.ai_tao):""}${p.ts&&p.tao&&p.ts!==p.tao?" · sửa lần cuối "+esc(bhLuc(p.ts))+(p.ai_sua?" bởi "+esc(p.ai_sua):""):""}</p>
+  <div id="bhVLs"></div>
+  <div class="bh-v-nut"><button class="btn" id="bhVSua" style="background:#a855f7;color:#fff">✎ Sửa phiếu</button></div></div>`;
+  $("#bhVLui").onclick=()=>{bhUi.xem=null;secBh();};
+  $("#bhVSua").onclick=()=>{bhUi.sua=Object.assign({},p);secBh();scrollTo(0,0);};
+  const khoa=so||String(p.imei||"").replace(/\s/g,"").slice(0,15);
+  if(khoa)api({act:"bh-ds",q:khoa}).then(j=>{const L=j.ds.filter(r=>r.id!==p.id&&(so?r.sdt===so:String(r.imei||"").replace(/\s/g,"").startsWith(khoa)));if(!L.length||!$("#bhVLs")||bhUi.xem!==p)return;
+    $("#bhVLs").innerHTML=`<div class="bh-v"><div class="bh-v-t">Các lần khác của ${so?"số này":"máy này"} (${L.length})</div><div class="bh-ls">${L.map(r=>`<button type="button" data-lid="${r.id}"><b>${esc(r.may||"Máy")}</b> · ${esc(r.sua||"")}<small>${esc(bhNgDep(r.ngay)||"?")}${r.gio?" "+esc(r.gio):""} · ${esc(bhTT(r)[1])}</small></button>`).join("")}</div></div>`;
+    $("#bhVLs").onclick=e=>{const b=e.target.closest("[data-lid]");if(!b)return;const r=L.find(x=>x.id===+b.dataset.lid);if(r){bhUi.xem=r;secBh();scrollTo(0,0);}};}).catch(()=>{});}
