@@ -939,7 +939,7 @@ function khoSach(p) {
   const tt = ['con', 'sua', 'ban'].includes(p.tt) ? p.tt : 'con';
   let err = '';
   if (im && im.length !== 15) err = 'IMEI phải đủ 15 số.';
-  if (!d.n && !im) err = err || 'Nhập tên máy hoặc IMEI.';
+  if (!d.n && !im && !d.sn) err = err || 'Nhập tên máy, IMEI hoặc số sê-ri.';
   if (Number.isNaN(d.gn) || Number.isNaN(d.gb) || d.lk.some((x) => Number.isNaN(x.p))) err = err || 'Có ô tiền chưa đúng.';
   if (tt === 'ban') {
     const b = p.bn || {};

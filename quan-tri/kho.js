@@ -78,8 +78,8 @@ function khoVe(){const m=$("#main"),TH=khoThangDs();if(!TH.includes(khoUi.thang)
   const no=khoUi.ds.filter(p=>!p.xoa&&p.tt==="ban"&&p.bn.no>0),tno=no.reduce((s,p)=>s+p.bn.no,0);
   const chua=MM.may.filter(u=>!u.ban&&!con.some(p=>p.im&&p.im===u.im));
   m.innerHTML=`<div class="pg kho${khoUi.an?" kho-an":""}"><div class="kho-dau"><h2>Kho máy</h2><button class="kho-mat" id="khoMat" aria-pressed="${khoUi.an}">${khoUi.an?"👁 Hiện tiền":"👁 Che tiền"}</button></div>
-  <div class="kho-quet"><button class="q" id="khoQ">📷 Quét IMEI</button><button class="t" id="khoTay">＋ Nhập tay</button></div><input type="file" accept="image/*" id="khoQF" hidden>
-  <small class="kho-tt" id="khoTT">Chụp mã vạch trên hộp, màn *#06# hoặc Cài đặt › Giới thiệu. Máy đã có trong kho thì mở ra, chưa có thì tự nhập kho và lưu ảnh.</small>
+  <div class="kho-quet"><button class="q" id="khoQ">📷 Quét IMEI, sê-ri</button><button class="t" id="khoTay">＋ Nhập tay</button></div><input type="file" accept="image/*" id="khoQF" hidden>
+  <small class="kho-tt" id="khoTT">Chụp thấy IMEI hoặc số sê-ri là đủ: màn Cài đặt › Giới thiệu, *#06#, hoặc mã vạch trên hộp. Máy đã có trong kho thì mở ra, chưa có thì tự nhập kho và lưu ảnh.</small>
   <div class="nha-so">
    <div class="o kinh c1"><small>Còn trong kho</small><b>${con.length} máy</b><span>Vốn <span class="tien">${khoT(von)}</span>${coGia.length<con.length?` · ${con.length-coGia.length} máy chưa ghi giá nhập`:""}</span></div>
    <div class="o kinh c4"><small>Bán hết thì lời</small><b class="tien ${khoMau(dkL)}">${dk.length?khoDau(dkL):"–"}</b><span>tính trên ${dk.length} máy đủ giá</span></div>
@@ -89,7 +89,7 @@ function khoVe(){const m=$("#main"),TH=khoThangDs();if(!TH.includes(khoUi.thang)
   <div class="kinh kho-bd"><div class="tt"><b>Lời 6 tháng</b><small>Bấm vào tháng để xem</small></div><div class="cot">${TH.map((th,i)=>`<button class="cc${i===5?" nay":""}${T[i].loi<0?" lo":""}" data-th="${th}" aria-pressed="${th===khoUi.thang}" aria-label="Lời ${khoTenTh(th)}: ${khoT(T[i].loi)}"><em class="tien">${T[i].n?khoT(T[i].loi):"0"}</em><i style="height:${Math.max(3,Math.round(Math.abs(T[i].loi)/mx*78))}%"></i><small>T${+th.slice(5)}</small></button>`).join("")}</div></div>
   ${tno?`<div class="kho-bao" style="margin:0 0 10px">Khách còn nợ <b class="tien">${khoT(tno)}</b> (${no.length} máy). <button class="lk" data-no="1">Xem</button></div>`:""}
   ${chua.length?`<div class="kho-bao" style="margin:0 0 10px">${chua.length} máy đang đăng trên web chưa có trong kho. <button class="lk" data-web="1">${khoUi.web?"Thu gọn":"Nhập vào kho"}</button>${khoUi.web?`<div class="bh-chip">${chua.map(u=>`<button data-tw="${esc(u.id)}">＋ ${esc([u.n,u.t].filter(Boolean).join(" "))} · ${esc(fmt(u.p))}</button>`).join("")}</div>`:""}</div>`:""}
-  <input class="kho-tim" id="khoTim" type="search" placeholder="Tìm tên máy, 4 số cuối IMEI, tên khách" value="${esc(khoUi.q)}" autocomplete="off">
+  <input class="kho-tim" id="khoTim" type="search" placeholder="Tìm tên máy, 4 số cuối IMEI, sê-ri, tên khách" value="${esc(khoUi.q)}" autocomplete="off">
   <div id="khoDs"></div><div id="khoGg"></div>
   <button class="btn sec" id="khoXl">⇩ Tải Excel</button></div>`;
   khoVeDs();khoVeGg();
@@ -129,14 +129,14 @@ function khoVeDs(){const el=$("#khoDs");if(!el)return;
 function khoThe(p){const loi=khoLoi(p),von=khoVon(p),lk=khoLk(p),ng=khoNgay(p),ban=p.tt==="ban",w=khoWeb(p),wb=!ban&&w&&w.ban&&w.bn?.p>0;
   const tag=ban?`<span class="mm-tag">Bán ${esc(bhNgDep(p.bn.ngay))}</span>`:ng==null?"":`<span class="mm-tag ${ng>30?"rd":""}">${ng?`Tồn ${ng} ngày`:"Nhập hôm nay"}</span>`;
   return `<div class="mm-the kho-the" data-id="${p.id}"><div class="mm-dau">${mmImg(khoTh(p))}<div class="tt"><b>${esc(khoTen(p))}</b><small>${esc([p.mau,p.pin?"Pin "+p.pin+"%":"",(KHO_LOAI.find(x=>x[0]===p.l)||[])[1]].filter(Boolean).join(" · "))}</small>
-    <small class="so">${p.im?"IMEI "+esc(p.im):"Chưa có IMEI"}</small>${p.lk?.length?`<small>Đã thay: ${esc(p.lk.map(x=>x.t||"món khác").join(", "))} (<span class="tien">${khoT(lk)}</span>)</small>`:""}<small>${tag}${!ban&&w&&!w.ban&&!w.an?`<span class="mm-tag gr">Đang trên web</span>`:""}${ban&&p.bn.no>0?`<span class="mm-tag rd">Nợ <span class="tien">${khoT(p.bn.no)}</span></span>`:""}</small></div></div>
+    <small class="so">${p.im?"IMEI "+esc(p.im):p.sn?"Sê-ri "+esc(p.sn):"Chưa có IMEI"}</small>${p.lk?.length?`<small>Đã thay: ${esc(p.lk.map(x=>x.t||"món khác").join(", "))} (<span class="tien">${khoT(lk)}</span>)</small>`:""}<small>${tag}${!ban&&w&&!w.ban&&!w.an?`<span class="mm-tag gr">Đang trên web</span>`:""}${ban&&p.bn.no>0?`<span class="mm-tag rd">Nợ <span class="tien">${khoT(p.bn.no)}</span></span>`:""}</small></div></div>
    <div class="kho-tien"><div><small>Vốn</small><b class="${von==null?"thieu":"tien"}">${von==null?"Chưa ghi":khoT(von)}</b></div><div><small>${ban?"Bán được":"Giá bán"}</small><b class="${ban||p.gb?"tien":"thieu"}">${ban?khoT(p.bn.p):p.gb?khoT(p.gb):"Chưa ghi"}</b></div><div><small>${loi<0?"Lỗ":"Lời"}${ban?"":" dự kiến"}</small><b class="tien ${khoMau(loi)}">${khoDau(loi)}</b></div></div>
    ${wb?`<div class="kho-bao">Mục Bán máy ghi máy này đã bán <span class="tien">${esc(fmt(w.bn.p))}</span>. <button class="lk" data-chep="${p.id}">Ghi bán vào kho</button></div>`:""}
    <div class="mm-nut">${p.xoa?`<button data-lay="${p.id}" class="chinh">Lấy lại máy này</button>`:ban?`<button data-sua="${p.id}">Xem, sửa</button>${p.bn.no>0?`<button data-tra="${p.id}" class="chinh">Khách trả nợ</button>`:""}`:`<button data-sua="${p.id}">Xem, sửa</button><button data-lkm="${p.id}">＋ Linh kiện</button><button data-ban="${p.id}" class="chinh">Bán máy</button>`}</div></div>`;}
 
 /* ---------- Quét IMEI ---------- */
-async function khoDocAnh(f,bao){if(!window.bhQuet)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="/quan-tri/quet.js?v=5";s.onload=ok;s.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(s);});
-  return window.bhQuet(f,bao,{du:1});}
+async function khoDocAnh(f,bao){if(!window.bhQuet)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="/quan-tri/quet.js?v=6";s.onload=ok;s.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(s);});
+  const r=await window.bhQuet(f,bao);if(r.snDoan)r.sn=[];return r;}   // chỉ nhận số sê-ri có nhãn hoặc mã vạch, không nhận số đoán
 /* điền kết quả quét vào máy p, trả về danh sách món đã điền. Không ghi đè tên máy, dung lượng đã có */
 function khoDien(p,r){const da=[];
   if(r.imei[0]){p.im=r.imei[0];da.push("IMEI "+p.im);}
@@ -152,15 +152,14 @@ function khoDien(p,r){const da=[];
 async function khoQuetMoi(f){const n=$("#khoQ"),tt=$("#khoTT"),bao=t=>{tt.className="kho-tt";tt.textContent=t;};n.disabled=true;bao("Đang mở ảnh…");
   try{const r=await khoDocAnh(f,bao);if(ui.sec!=="kho"||khoUi.sua)return;
     const im=r.imei[0],sn=r.sn[0];
-    if(!im&&!sn){tt.className="kho-tt loi";tt.textContent="Chưa đọc được IMEI. Chụp gần hơn, đủ sáng, không loá, giữ máy thẳng. Không được thì bấm Nhập tay.";return;}
+    if(!im&&!sn){tt.className="kho-tt loi";tt.textContent="Chưa thấy IMEI hay số sê-ri. Chụp gần cho rõ dòng IMEI hoặc Số sê-ri (chỉ cần 1 trong 2), hoặc bấm Nhập tay.";return;}
     const c=khoCon().find(p=>im&&p.im?p.im===im:sn&&p.sn===sn);
     if(c){toast("Máy này đang có trong kho");return khoMo(c.id);}
     const cu=im&&khoUi.ds.find(p=>!p.xoa&&p.tt==="ban"&&p.im===im);
     const moi=khoTrong({});const da=khoDien(moi,r);if(cu&&!moi.n)Object.assign(moi,{b:cu.b,n:cu.n,t:cu.t,mau:cu.mau,a:cu.a,ma:cu.ma});
-    if(!im){khoUi.cho=[{...await bhNen(f),l:"imei"}];return khoMoi(moi,"Đọc được "+da.join(", ")+". Chưa thấy IMEI, anh ghi thêm rồi bấm Lưu.",1);}
     bao("Đang lưu vào kho…");const p=await khoLuu(moi);let loiAnh="";
     try{await khoLenAnh(p,await bhNen(f),"imei");}catch(er){loiAnh=" Ảnh chưa lưu được: "+er.message+".";}
-    khoMo(p.id,(cu?"Máy này tiệm từng bán ngày "+bhNgDep(cu.bn.ngay)+", nay nhập lại. ":"")+"Đã lưu vào kho: "+da.join(", ")+"."+loiAnh+" Ghi thêm giá nhập, giá bán.");
+    khoMo(p.id,(cu?"Máy này tiệm từng bán ngày "+bhNgDep(cu.bn.ngay)+", nay nhập lại. ":"")+"Đã lưu vào kho: "+da.join(", ")+"."+loiAnh+(im?"":" Anh đối chiếu lại số sê-ri với máy nhé.")+" Ghi thêm giá nhập, giá bán.");
   }catch(er){if($("#khoTT")){tt.className="kho-tt loi";tt.textContent="Lỗi: "+er.message;}}
   finally{n.disabled=false;}}
 
@@ -180,7 +179,7 @@ function khoForm(){const f=khoUi.sua,moi=!f.id,m=$("#main"),ban=f.tt==="ban";if(
   ${khoUi.tin?`<small class="kho-tt ok">${esc(khoUi.tin)}</small>`:""}
   <div class="kho-tinh" id="khoTinh"></div>
   <div class="kho-o mm-f"><h3 style="margin:0">Máy</h3>
-   <button type="button" class="bh-quet" id="khoFQ" style="margin:0">📷 Chụp IMEI để tự điền</button><input type="file" accept="image/*" id="khoFF" hidden><small class="kho-tt" id="khoFT" style="margin:0"></small>
+   <button type="button" class="bh-quet" id="khoFQ" style="margin:0">📷 Chụp IMEI hoặc sê-ri để tự điền</button><input type="file" accept="image/*" id="khoFF" hidden><small class="kho-tt" id="khoFT" style="margin:0"></small>
    ${o("im","IMEI",'inputmode="numeric" maxlength="20" placeholder="15 số"')}
    <div class="mm-2"><label><span>Hãng</span><select data-s="b">${mmBRS().map(([v,n])=>op(v,n,v===f.b)).join("")}</select></label><label><span>Loại</span><select data-s="l">${KHO_LOAI.map(([v,n])=>op(v,n,v===f.l)).join("")}</select></label></div>
    <label><span>Đời máy</span><select data-s="n">${f.n||f.tay?"":op("","Chọn đời máy",1)}${mods.map(x=>op(x.n,x.n,!f.tay&&x.n===f.n)).join("")}${op("__tay","Máy khác, gõ tên…",f.tay)}</select></label>
@@ -227,7 +226,7 @@ function khoForm(){const f=khoUi.sua,moi=!f.id,m=$("#main"),ban=f.tt==="ban";if(
       if(tr){tt.className="kho-tt loi";tt.textContent="IMEI "+im+" đang có trong kho: "+khoTen(tr)+".";return;}
       if(im&&f.im&&f.im!==im&&!await hoi(`Đổi IMEI ${f.im} thành ${im}?`,{nut:"Đổi"}))return;
       const da=khoDien(f,r);if(da.length){await themAnh([fl],"imei");khoUi.tin="Đã điền "+da.join(", ")+". Kiểm tra lại rồi bấm Lưu.";khoForm();}
-      else{tt.className="kho-tt loi";tt.textContent="Chưa đọc được IMEI. Chụp gần hơn, đủ sáng, không loá, hoặc gõ tay.";}
+      else{tt.className="kho-tt loi";tt.textContent="Chưa thấy IMEI hay số sê-ri. Chụp gần cho rõ 1 trong 2 dòng đó, hoặc gõ tay.";}
     }catch(er){tt.className="kho-tt loi";tt.textContent="Lỗi: "+er.message;}finally{n.disabled=false;}};
   m.oninput=e=>{const t=e.target,d=t.dataset;if(d.f)f[d.f]=t.value;else if(d.bn)f.bn[d.bn]=t.value;else if(d.lp!=null)f.lk[+d.lp].pT=t.value;else if(d.lt!=null&&t.tagName==="INPUT")f.lk[+d.lt].t=t.value;else return;tinh();};
   m.onchange=async e=>{const t=e.target,k=t.dataset.s;if(t.id==="khoAF"){const fs=[...t.files],lb=t.closest("label");if(lb)lb.firstChild.textContent="…";const n=await themAnh(fs,"may");if(n&&!moi)toast("Đã lưu "+n+" ảnh");return;}

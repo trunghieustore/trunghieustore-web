@@ -45,13 +45,24 @@
     if(!W){bao&&bao("Đang tải bộ đọc chữ (lần đầu hơi lâu)…");
       W=await window.Tesseract.createWorker("eng",1,{workerPath:D+"worker.min.js",corePath:D,langPath:D,gzip:true,workerBlobURL:false});}
     bao&&bao("Đang đọc chữ trong ảnh…");
-    const c=ve(img,2400,1400),g=c.getContext("2d"),px=g.getImageData(0,0,c.width,c.height),a=px.data;
-    for(let i=0;i<a.length;i+=4){const y=.299*a[i]+.587*a[i+1]+.114*a[i+2];a[i]=a[i+1]=a[i+2]=y;}g.putImageData(px,0,0); // ảnh xám cho dễ đọc
-    const n=goc(c);   // ảnh chụp xiên (vd màn *#06# cầm tay) thì xoay thẳng trước, Tesseract chỉ đọc tốt chữ nằm ngang
-    if(Math.abs(n)>=3){const r=docChu((await W.recognize(xoayGoc(c,-n))).data.text||"");if(r.imei.length)return r;bao&&bao("Đang đọc lại…");}
-    return docChu((await W.recognize(c)).data.text||"");}
+    // 30/12: IMEI trên màn Giới thiệu là chữ xám nhạt, đọc ảnh thường là mất cả dòng số. San đều nền trước rồi mới đọc.
+    const xam=ve(img,2400,1400),nen=san(xam),n=goc(xam),co=r=>r.imei.length||(r.sn.length&&!r.snDoan);let hay=null;
+    const doc=async(c,psm)=>{await W.setParameters({tessedit_pageseg_mode:psm});const r=docChu((await W.recognize(c)).data.text||"");if(!hay||co(r))hay=r;return co(r);};
+    // ảnh chụp xiên (vd màn *#06# cầm tay) thì xoay thẳng trước, Tesseract chỉ đọc tốt chữ nằm ngang
+    if(Math.abs(n)>=3&&await doc(xoayGoc(nen,-n),"3"))return hay;
+    if(await doc(nen,"3"))return hay;
+    bao&&bao("Đang đọc lại lần nữa…");
+    for(const [c,p] of [[nen,"6"],[xam,"3"],[nen,"11"]])if(await doc(c,p))return hay;
+    return hay;}
+  /* đổi ra xám rồi so từng điểm với độ sáng trung bình quanh nó: nền loá, ám màu thành trắng, chữ nhạt thành đậm */
+  function san(c0){const w=c0.width,h=c0.height,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(c0,0,0);const px=g.getImageData(0,0,w,h),a=px.data,L=new Float32Array(w*h),W1=w+1,S=new Float64Array(W1*(h+1)),r=Math.max(8,Math.round(w/40));
+    for(let i=0;i<w*h;i++)L[i]=.299*a[i*4]+.587*a[i*4+1]+.114*a[i*4+2];
+    for(let y=0;y<h;y++){let q=0;for(let x=0;x<w;x++){q+=L[y*w+x];S[(y+1)*W1+x+1]=S[y*W1+x+1]+q;}}
+    for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),tb=(S[y1*W1+x1]-S[y0*W1+x1]-S[y1*W1+x0]+S[y0*W1+x0])/((x1-x0)*(y1-y0)),i=(y*w+x)*4;
+      a[i]=a[i+1]=a[i+2]=Math.max(0,Math.min(255,255+(L[y*w+x]-tb)*3));}}
+    g.putImageData(px,0,0);return c;}
   function docChu(t){
-    const ds=[],dong=t.split(/\n/);
+    const ds=[],dong=t.split(/\n/),NH=/serial|s[eéè]\s*-?\s*ri|\bs\/?n\b|s[oố]\s*serial/i,sua=x=>x.length===11?x:x.replace(/O/g,"0").replace(/I/g,"1");   // số sê-ri Apple (10, 12 ký tự) không có chữ O, I
     for(const l of dong){
       if(/IME[I1l|\]]\s*[-:]?\s*2(?!\d{1,14}\b)|IMEI\s*thứ\s*2|\b(EID|MEID)\b(?!.*IMEI)/i.test(l)&&!/IMEI\s*\/\s*MEID/i.test(l))continue;   // bỏ dòng IMEI 2, EID, MEID: anh chỉ lấy IMEI 1
       // dãy số có thể bị cách: 35 667908 123456 7; chữ O, I, l lẫn trong dãy số thì đổi thành 0, 1
@@ -59,18 +70,19 @@
         if(s.length===15)ds.push(s);
         else if(s.length<=17){const w=[];for(let i=0;i+15<=s.length;i++){const x=s.slice(i,i+15);if(luhn(x))w.push(x);}   // dính chữ số của nhãn "IMEI2" hoặc IMEISV
           const x=w.find(v=>/^(35|01|86|99)/.test(v))||w[0];if(x)ds.push(x);}}
-      if(/serial|s[eéè]\s*-?\s*ri|\bs\/?n\b|s[oố]\s*serial/i.test(l)){const m=l.toUpperCase().match(/\b[A-Z0-9]{10,12}\b/g);if(m)ds.push(...m);}}
+      if(NH.test(l)){const m=l.toUpperCase().match(/(?<!\S)[A-Z0-9]{10,12}(?!\S)/g);if(m)ds.push(...m.map(sua));}}
     let r=loc(ds);
-    const mm=t.match(/i\s?Phone\s*(1[0-9]e?|[6-9]|X[RS]?|SE)\b(\s*(Pro\s*Max|Pro|Plus|Max|mini)\b)?/i);   // tên kiểu máy trên màn Giới thiệu
+    /* không đọc được dòng IMEI mà có dòng MEID: trên iPhone MEID là 14 số đầu của IMEI, số thứ 15 tính ra được */
+    if(!r.imei.length)for(const l of dong){const m=/MEID/i.test(l)&&l.replace(/[\s\-]/g,"").match(/(?:^|\D)((?:35|01)\d{12})(?!\d)/);if(m){for(let i=0;i<10;i++)if(luhn(m[1]+i))r.imei.push(m[1]+i);break;}}
+    const mm=t.match(/i ?Phone[ \t]*(1[0-9]e?|[6-9]|X[RS]?|SE)\b(\s*(Pro\s*Max|Pro|Plus|Max|mini)\b)?/i);   // tên kiểu máy trên màn Giới thiệu
     if(mm)r.may=("iPhone "+mm[1].toUpperCase().replace(/(\d)E$/,"$1e")+(mm[3]?" "+mm[3].replace(/\s+/g," ").replace(/^max$/i,"Max").replace(/^pro/i,"Pro").replace(/plus/i,"Plus"):"")).trim();
-    const dl=t.match(/\b(64|128|256|512)\s?GB\b|\b([12])\s?TB\b/i);if(dl)r.dl=dl[1]?dl[1]+"GB":dl[2]+"TB";   // dung lượng in trên hộp hoặc màn Giới thiệu
-    if(!r.sn.length){const m=t.toUpperCase().match(/\b(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{10}(?:[A-Z0-9]{2})?\b/g)||[];r.sn=[...new Set(m)].filter(x=>!r.imei.includes(x)).slice(0,1);}
+    const dl=t.match(/(?<![\d.,])(16|32|64|128|256|512)\s?GB\b|\b([12])\s?TB\b/i);if(dl)r.dl=dl[1]?dl[1]+"GB":dl[2]+"TB";   // dung lượng in trên hộp hoặc màn Giới thiệu
+    if(!r.sn.length){const m=t.toUpperCase().match(/\b(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{10}(?:[A-Z0-9]{2})?\b/g)||[];r.sn=[...new Set(m)].filter(x=>!r.imei.includes(x)).map(sua);if(r.sn.length&&!(r.sn.length===1&&dong.some(l=>NH.test(l))))r.snDoan=true;r.sn=r.sn.slice(0,1);}   // không thấy nhãn sê-ri, chỉ đoán theo dạng chữ
     return r;}
   window.bhDocChu=docChu;
-  /* o.du: có mã vạch rồi vẫn đọc thêm chữ để lấy tên máy, dung lượng (Kho máy) */
-  window.bhQuet=async function(file,bao,o){const img=await anh(file);
+  window.bhQuet=async function(file,bao){const img=await anh(file);
     try{bao&&bao("Đang tìm mã vạch…");let r=loc(await maVach(img));
-      if(r.imei.length||r.sn.length){if(o&&o.du&&r.imei.length){try{const c=await chu(img,bao);if(c.may)r.may=c.may;if(c.dl)r.dl=c.dl;}catch(e){}}return Object.assign(r,{cach:"mã vạch"});}
+      if(r.imei.length||r.sn.length)return Object.assign(r,{cach:"mã vạch"});
       r=await chu(img,bao);return Object.assign(r,{cach:"chữ"});}
     finally{URL.revokeObjectURL(img.src);}};
   window.bhLuhn=luhn;
