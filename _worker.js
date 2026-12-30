@@ -257,6 +257,12 @@ async function qtInit(db, ns) {
   ]);
   qtReady[ns] = true;
 }
+// máy 99%: trang khách chỉ thấy máy đang bán, không thấy thông tin bán, giữ máy, IMEI (chỉ trong quản trị)
+function mmCong(m) {
+  if (!m || typeof m !== 'object') return {};
+  const may = (Array.isArray(m.may) ? m.may : []).filter((u) => u && !u.ban && !u.an && !u.giu).map(({ bn, giu, im, ...r }) => r);
+  return { ...m, may };
+}
 async function state(env, ns, fresh) {
   const c = C[ns];
   if (!fresh && c && Date.now() - c.at < 20e3) return c;
@@ -379,7 +385,7 @@ function nvCam(b, ai) {
   if (!ai || ai.chu) return '';
   const q = new Set(ai.nv.q || []), a = b.act;
   const can = (k) => (q.has(k) ? '' : 'Tài khoản này chưa được giao việc này. Nhờ chủ tiệm cấp quyền.');
-  if (a === 'login' || a === 'mm-bac') return '';
+  if (a === 'login' || a === 'mm-bac' || a === 'mm-doc') return '';
   if (a === 'thong-ke') return can('tk');
   if (a === 'bh-ds' || a === 'bh-luu' || a === 'bh-anh' || a === 'bh-xuat') return can('bh');
   if (a === 'mm') return can('ban');
@@ -422,7 +428,7 @@ async function api(request, env, ns) {
     if (!r || (r.xoa && !ai0.chu)) return new Response('Không có ảnh', { status: 404 });
     return new Response(r.data instanceof ArrayBuffer ? r.data : new Uint8Array(r.data), { headers: { 'content-type': r.mime, 'cache-control': 'private, max-age=31536000, immutable' } });
   }
-  if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, mm: s.mm, thu: !!ns }); }
+  if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, mm: mmCong(s.mm), thu: !!ns }); }
   if (request.method !== 'POST') return J({ ok: false }, 405);
   // chỉ nhận lệnh gửi từ chính trang của web (chặn trang lạ gửi lệnh thay)
   const og = request.headers.get('origin');
@@ -541,6 +547,11 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
     await db.batch([db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('web',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(s), db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES(?,?)`).bind('web@' + now, JSON.stringify(old)), log('web', 'sửa trang', b.ghi || 'lưu')]);
     return done();
   }
+  if (b.act === 'mm-doc') {
+    // quản trị đọc đủ máy đã bán, đang giữ; nhân viên không có quyền bán máy chỉ thấy phần công khai
+    const m = (await state(env, ns, true)).mm || {};
+    return J({ ok: true, mm: ai.chu || (ai.nv?.q || []).includes('ban') ? m : mmCong(m) });
+  }
   if (b.act === 'mm') {
     // trang Mua máy: giá bán sửa theo máy, máy ẩn, máy 99% và thanh lý chủ tiệm đăng
     const mm = { gia: b.mm?.gia || {}, an: b.mm?.an || {}, may: Array.isArray(b.mm?.may) ? b.mm.may.slice(0, 500) : [], moi: Array.isArray(b.mm?.moi) ? b.mm.moi.slice(0, 200) : [], pk: Array.isArray(b.mm?.pk) ? b.mm.pk.slice(0, 300) : [], anh: b.mm?.anh && typeof b.mm.anh === 'object' && !Array.isArray(b.mm.anh) ? b.mm.anh : {} };
@@ -550,6 +561,16 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
       mm.gia = cu.gia || {}; mm.an = cu.an || {}; mm.moi = Array.isArray(cu.moi) ? cu.moi : [];
       for (const x of Array.isArray(cu.may) ? cu.may : []) if (x && x.id != null && !mm.may.some((y) => y && y.id === x.id)) mm.may.push(x);
       for (const x of Array.isArray(cu.pk) ? cu.pk : []) if (x && !mm.pk.some((y) => y && y.n === x.n)) mm.pk.push(x);
+    }
+    {
+      // người bán, người giữ máy: máy chủ tự ghi theo tài khoản đang đăng nhập
+      const cu = (await state(env, ns, true)).mm || {}, cuMay = Array.isArray(cu.may) ? cu.may : [], ten = ai.nv ? S(ai.nv.ten, 60) : 'Chủ tiệm';
+      for (const x of mm.may) {
+        if (!x || typeof x !== 'object') continue;
+        const o = cuMay.find((y) => y && y.id === x.id);
+        if (x.bn && typeof x.bn === 'object' && !giongNhau(o?.bn, x.bn) && (ai.nv || !x.bn.ai)) x.bn = { ...x.bn, ai: ten };
+        if (x.giu && typeof x.giu === 'object' && !giongNhau(o?.giu, x.giu) && (ai.nv || !x.giu.ai)) x.giu = { ...x.giu, ai: ten };
+      }
     }
     const s = JSON.stringify(mm);
     if (s.length > 600000) return J({ ok: false, err: 'Dữ liệu quá lớn' }, 400);
@@ -722,7 +743,7 @@ async function servePage(request, env, ns, url) {
   const home = url.pathname === '/' || url.pathname === '/index.html';
   if (!home) return new Response(text, { status: res.status, headers: hd });
   const jj = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
-  const js = `${jj(s.gia)};window.MUA_SUA=${jj(s.mm || {})};window.WEB_TEN=${jj(tenOf(w))};window.WEB_ANH_THEM=${jj(anhThemOf(w))};window.WEB_TG=${jj(tgOf(w))}`;
+  const js = `${jj(s.gia)};window.MUA_SUA=${jj(mmCong(s.mm))};window.WEB_TEN=${jj(tenOf(w))};window.WEB_ANH_THEM=${jj(anhThemOf(w))};window.WEB_TG=${jj(tgOf(w))}`;
   let rw = new HTMLRewriter().on('head', { element(e) {
     e.prepend(`<script>window.GIA_SUA=${js}</script>`, { html: true });
     e.append(`<style id="qt-css">${cssOf(w).replace(/<\//g, '<\\/')}</style>`, { html: true });

@@ -434,7 +434,7 @@ function gTimGan(){const i=$("#gq"),r=$("#gres"),x=$("#gqx");if(!i)return;
   const ve=()=>{const q=i.value.trim();x.style.visibility=q?"visible":"hidden";if(q.length<2)return dong();const L=[];
     for(const b of D.brands||[])for(const m of b.models||[])if(gKhop(m.n,q))L.push({k:"gia",n:m.n,s:"Giá sửa · "+b.n,go:()=>{ui.sec="gia";ui.b=b.b;ui.q=m.n;}});
     if(MK&&MM){for(const x of MK)if(gKhop(x.n,q))L.push({k:"mua",n:x.n,s:x.l==="pk"?"Phụ kiện · giá bán":"Máy mới · giá bán",go:()=>{ui.sec="mua";ui.mt=x.l==="pk"?"pk":"moi";ui.mq=x.n;ui.mmF=ui.pkF=null;}});
-      for(const x of MM.may)if(gKhop(x.n,q))L.push({k:"mua",n:x.n,s:(x.ban?"Đã bán":x.l==="cu"?"Thanh lý":"Máy 99%")+" · "+vndA(x.p),go:()=>{ui.sec="mua";ui.mt="may";ui.ml=x.ban?"da":x.an?"an":"ban";ui.mmF=null;}});}
+      for(const x of MM.may)if(gKhop(x.n,q))L.push({k:"mua",n:x.n,s:(x.ban?"Đã bán":x.giu?"Khách giữ":x.l==="cu"?"Thanh lý":"Máy 99%")+" · "+vndA(x.p),go:()=>{ui.sec="mua";ui.mt="may";ui.ml=x.ban?"da":x.giu?"giu":x.an?"an":"ban";ui.mmF=null;}});}
     const g1=L.find(z=>z.k==="gia");if(g1)L.push({k:"thu",n:g1.n,s:"Giá thu máy cũ, thu xác",go:()=>{ui.sec="thu";ui.q=g1.n;}});
     const ok=z=>z.k==="gia"?duoc("sua"):z.k==="thu"?duoc("thu"):z.s.startsWith("Máy mới")?laChu():duoc("ban");
     const M=L.filter(ok).slice(0,14);
@@ -492,7 +492,7 @@ const nvGt=v=>v==null?"Liên hệ":v===-1?"hết hàng":typeof v==="number"?fmt(
 function nvDong(x){const L=[],t=x.truoc,s=x.sau;
   if(x.act==="luu"){const cu=new Map((t?.gia||[]).map(([k,co,v])=>[k,co?nvGt(v):"giá gốc"]));for(const[k,v]of s?.gia||[]){let o={m:k,t:""};try{o=label(k)}catch(e){}L.push(`${esc(o.m)}${o.t?" · "+esc(o.t):""}: ${esc(cu.get(k)||"giá gốc")} → <b>${esc(v==="goc"?"giá gốc":nvGt(v))}</b>`);}}
   else if(x.act==="mm"){const may=(lo,[id,a,b])=>{if(!a)return `${lo} mới: <b>${esc(b.n||"")}</b>${b.p?" · "+esc(vndA(b.p)):""}`;const d=[];
-      if(a.p!==b.p)d.push(`giá ${esc(vndA(a.p)||"trống")} → <b>${esc(vndA(b.p)||"trống")}</b>`);if(!!a.ban!==!!b.ban)d.push(b.ban?"<b>bấm Đã bán</b>":"<b>bán lại</b>");if(!!a.an!==!!b.an)d.push(b.an?"<b>ẩn</b>":"<b>hiện lại</b>");if(a.n!==b.n)d.push(`tên ${esc(a.n)} → <b>${esc(b.n)}</b>`);if(!d.length)d.push("sửa thông tin");
+      if(a.p!==b.p)d.push(`giá ${esc(vndA(a.p)||"trống")} → <b>${esc(vndA(b.p)||"trống")}</b>`);if(!!a.ban!==!!b.ban)d.push(b.ban?"<b>bấm Đã bán</b>":"<b>bán lại</b>");if(!!a.an!==!!b.an)d.push(b.an?"<b>ẩn</b>":"<b>hiện lại</b>");if(!!a.giu!==!!b.giu)d.push(b.giu?"<b>khách giữ máy</b>":"<b>bỏ giữ</b>");if(a.ban&&b.ban&&JSON.stringify(a.bn||null)!==JSON.stringify(b.bn||null))d.push(`thông tin bán${b.bn?.p?" · giá "+esc(vndA(b.bn.p)):""}`);else if(!a.ban&&b.ban&&b.bn?.p)d.push(`giá bán thật <b>${esc(vndA(b.bn.p))}</b>`);if(a.n!==b.n)d.push(`tên ${esc(a.n)} → <b>${esc(b.n)}</b>`);if(!d.length)d.push("sửa thông tin");
       return `${esc(b.n||a.n||"")}: ${d.join(", ")}`;};
     for(const z of s?.may||[])L.push(may("Đăng máy",z));for(const z of s?.pk||[])L.push(may("Phụ kiện",z));for(const[k]of s?.anh||[])L.push(`Đổi ảnh: ${esc(k.replace(/^[a-z0-9]+\|/,""))}`);}
   else if(x.act==="bh-luu"){if(!t)L.push(`Phiếu mới: <b>${esc([s?.may,s?.sdt,s?.sua,s?.han?s.han+" tháng":""].filter(Boolean).join(" · "))}</b>`);else for(const k of Object.keys(BHN))if(String(t[k]??"")!==String(s?.[k]??""))L.push(`${BHN[k]}: ${esc(t[k]||"trống")} → <b>${esc(s?.[k]||"trống")}</b>`);}
@@ -563,8 +563,8 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     const t=document.getElementById("sTop"),G5=(S.gia||[]).slice(0,5);if(t)t.innerHTML=G5.length?G5.map((x,i)=>`<div class="hang"><span class="stt">${i+1}</span><span class="tn">${esc(x.l)}</span><b>${x.c}</b></div>`).join(""):`<p class="mu">Chưa có ai xem giá.</p>`;
   }).catch(()=>{so("sKh","–","Chưa tải được");so("sLh","–","");const c=document.getElementById("sCot");if(c)c.innerHTML=`<p class="mu">Chưa tải được thống kê.</p>`;});
   const slP=laChu()?api({act:"sl-xem"}).then(j=>j.sl).catch(()=>null):Promise.resolve(null);
-  mmNap().then(async()=>{const SL=await slP;if(ui.sec!=="nha")return;const dang=MM.may.filter(u=>!u.ban&&!u.an),daban=MM.may.filter(u=>u.ban).length;
-    so("s99",dang.length,`${daban} máy đã bán`);
+  mmNap().then(async()=>{const SL=await slP;if(ui.sec!=="nha")return;const dang=MM.may.filter(u=>!u.ban&&!u.an&&!u.giu),th=hnay().slice(0,7),bT=MM.may.filter(u=>u.ban&&(u.bn?.ngay||"").startsWith(th)),nGiu=MM.may.filter(u=>!u.ban&&u.giu).length,dt=bT.reduce((s,u)=>s+(+(u.bn.p||u.p)||0),0);
+    so("s99",dang.length,[`tháng này bán ${bT.length}`+(laChu()&&dt?" · "+vndA(dt):""),nGiu?nGiu+" khách giữ":""].filter(Boolean).join(" · "));
     const ng=window.MKN||"",m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(ng),ngay=m?Math.floor((Date.now()-new Date(+m[3],+m[2]-1,+m[1]).getTime())/864e5):null;
     so("sBg",ng?ng.slice(0,5):"–",ngay==null?"":ngay<=0?"cập nhật hôm nay":`${ngay} ngày trước`);
     const dy=[];const nP=cntP();
@@ -904,14 +904,23 @@ function secTiem(){$("#sub").innerHTML="";const I=WD.info||{};
    Bậc tiền lời chỉ nằm trong kho dữ liệu (act "mm-bac"), không ghi trong mã và không đưa ra trang khách. */
 const MM_CSS=`<style id="mmCss">
 .mm-top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 12px}.mm-top h2{margin:0;font-size:20px}
-.mm-loc{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
-.mm-loc button{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--c2);color:var(--tx);font-size:14px}
-.mm-loc button[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:700}
+.mm-loc{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;margin-bottom:10px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.57));border:1px solid rgba(25,40,70,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.mm-loc::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:14px;background:linear-gradient(180deg,rgba(255,122,26,.55),rgba(255,122,26,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px -8px var(--or);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1);will-change:transform}
+.mm-loc button{position:relative;z-index:1;border:0;background:none;color:var(--mu);font-weight:700;font-size:13px;line-height:1.2;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;-webkit-tap-highlight-color:transparent}
+.mm-loc button small{font-size:12px;font-weight:600;opacity:.8}.mm-loc button[aria-pressed=true]{color:#7a3300}
+.mm-ban{margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(40,170,90,.08);border:1px solid rgba(40,170,90,.18);display:flex;flex-direction:column;gap:2px;font-size:14px}
+.mm-ban.giu{background:rgba(255,122,26,.08);border-color:rgba(255,122,26,.22)}.mm-ban small{color:var(--mu);font-size:12.5px}
+.mm-nut button.chinh{background:linear-gradient(180deg,rgba(255,122,26,.5),rgba(255,122,26,.3));border-color:rgba(255,122,26,.35);color:#6b2c00;font-weight:700}
+.mm-sh .them-o{max-width:560px;margin:0 auto}.mm-sh .mm-f{padding:0 6px}.mm-sh .mm-luu{position:static;margin-top:12px;padding:0 6px}
+.mm-bat{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.6);color:var(--tx);font-size:14px;text-align:left;-webkit-tap-highlight-color:transparent}
+.mm-bat i{flex:none;width:40px;height:24px;border-radius:999px;background:rgba(25,40,70,.15);position:relative;transition:background .3s}
+.mm-bat i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.mm-bat[aria-pressed=true] i{background:var(--or)}.mm-bat[aria-pressed=true] i::after{transform:translateX(16px)}
 .mm-the{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.mm-the.an{opacity:.55}
 .mm-dau{display:flex;gap:11px;align-items:center}.mm-dau img,.mm-dau .ph{width:58px;height:58px;border-radius:10px;object-fit:contain;background:var(--c2);flex:none}
 .mm-dau .tt{flex:1;min-width:0}.mm-dau b{display:block;font-size:15px;line-height:1.3}.mm-dau small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
 .mm-gia{color:var(--ort);font-weight:700;font-size:15px;margin-top:3px}
-.mm-nut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.mm-nut{display:flex;gap:6px;margin-top:10px}.mm-nut button{flex:1 1 0;min-width:0}.mm-luu .do{color:var(--rdn)}
 .mm-nut button{padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--c2);color:var(--tx);font-size:13px}
 .mm-nut button.do{color:var(--rdn)}.mm-nut button.on{border-color:var(--or);color:var(--ort)}
 .mm-ab{padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--c2);color:var(--tx);font-size:13px;flex:none}.mm-ab.on{border-color:var(--or);color:var(--ort)}
@@ -949,7 +958,7 @@ const mmK=(l,n,t,v)=>[l,n,t||"",v||""].join("|");
 const mmNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/\bplus\b/g,"+").replace(/[^a-z0-9+]+/g," ").trim();
 async function mmNap(){
   if(!MK){const t=await (await fetch("/mua-may.js?_="+Date.now(),{cache:"no-store"})).text();const w={};new Function("window",t)(w);MK=w.MUA_KHO||[];window.MKN=w.MUA_KHO_NGAY||"";}
-  if(!MM){const g=await (await fetch("/api/gia",{cache:"no-store"})).json();MM=clone(g.mm||{});}
+  if(!MM){let g;try{g=await api({act:"mm-doc"});}catch(e){g=await (await fetch("/api/gia",{cache:"no-store"})).json();}MM=clone(g.mm||{});}
   MM.gia=MM.gia||{};MM.an=MM.an||{};MM.anh=MM.anh&&typeof MM.anh==="object"&&!Array.isArray(MM.anh)?MM.anh:{};MM.may=Array.isArray(MM.may)?MM.may:[];MM.moi=Array.isArray(MM.moi)?MM.moi:[];MM.pk=Array.isArray(MM.pk)?MM.pk:[];
   if(!DLA){const L=await Promise.all(["du-lieu","du-lieu-ipad","du-lieu-android"].map(f=>import("/bung/"+f+".js").then(m=>m.default).catch(()=>({}))));DLA=[];
     L.forEach((o,i)=>{for(const[ma,x]of Object.entries(o))DLA.push({ma,n:x.ten,b:x.hang||(i===1||ma.startsWith("ipad")?"ipad":"iphone"),mau:(x.mau||[]).map(m=>[m[0],m[1],(m[2]||[])[2]||""])});});}
@@ -1071,20 +1080,70 @@ function mmPkForm(){const sua=ui.pkF!=="moi"?MM.pk.find(m=>m.id===ui.pkF):null;
 
 /* ---------- Máy 99%, thanh lý: danh sách và đăng máy ---------- */
 function mmMay(){if(ui.mmF)return mmForm();ui.ml=ui.ml||"ban";
-  const NH=[["ban","Đang bán",u=>!u.ban&&!u.an],["da","Đã bán",u=>u.ban],["an","Đang ẩn",u=>u.an&&!u.ban]],loc=NH.find(x=>x[0]===ui.ml)[2],ds=MM.may.filter(loc);
+  const NH=[["ban","Đang bán",u=>!u.ban&&!u.an&&!u.giu],["giu","Khách giữ",u=>!u.ban&&u.giu],["da","Đã bán",u=>u.ban],["an","Đang ẩn",u=>u.an&&!u.ban&&!u.giu]];
+  if(!NH.some(x=>x[0]===ui.ml))ui.ml="ban";
+  const iL=NH.findIndex(x=>x[0]===ui.ml),loc=NH[iL][2];let ds=MM.may.filter(loc);
+  if(ui.ml==="da")ds=ds.slice().sort((a,b)=>(b.bn?.ts||b.ts||0)-(a.bn?.ts||a.ts||0));
+  const chu=laChu(),coBh=duoc("bh"),ngD=s=>s?String(s).split("-").reverse().join("/"):"",soD=s=>{s=String(s||"");return s.length===10?s.slice(0,4)+" "+s.slice(4,7)+" "+s.slice(7):s;};
+  const nut=u=>ui.ml==="giu"?`<button data-ban="${u.id}" class="chinh">Đã bán</button><button data-bogiu="${u.id}">Khách không lấy</button><button data-sm="${u.id}">Sửa tin</button>`
+    :ui.ml==="da"?`${coBh?`<button data-bh="${u.id}" class="chinh">Phiếu bảo hành</button>`:""}<button data-ban="${u.id}">Sửa thông tin bán</button><button data-lai="${u.id}">Bán lại</button>`
+    :ui.ml==="an"?`<button data-an="${u.id}" class="chinh">Hiện lên web</button><button data-sm="${u.id}">Sửa tin</button>${chu?`<button data-xm="${u.id}" class="do">Xoá hẳn</button>`:""}`
+    :`<button data-sm="${u.id}">Sửa tin</button><button data-giu="${u.id}">Khách giữ</button><button data-ban="${u.id}" class="chinh">Đã bán</button><button data-an="${u.id}">Ẩn</button>`;
+  const them=u=>u.ban&&u.bn?`<div class="mm-ban"><b>Bán ${esc(ngD(u.bn.ngay))} · ${esc(vndA(u.bn.p||u.p))}</b><small>${esc([u.bn.ai?"Người bán: "+u.bn.ai:"",u.bn.ten,soD(u.bn.sdt),u.bn.imei||u.im?"IMEI "+(u.bn.imei||u.im):""].filter(Boolean).join(" · "))}</small>${u.bn.ghi?`<small>${esc(u.bn.ghi)}</small>`:""}</div>`
+    :u.ban?`<div class="mm-ban"><small>Đã bán (chưa ghi giá và ngày, bấm Sửa thông tin bán để ghi)</small></div>`
+    :u.giu?`<div class="mm-ban giu"><b>Khách giữ từ ${esc(ngD(u.giu.ngay))}${u.giu.coc?" · cọc "+esc(vndA(u.giu.coc)):""}</b><small>${esc([u.giu.ten,soD(u.giu.sdt),u.giu.ai?"ghi bởi "+u.giu.ai:""].filter(Boolean).join(" · "))}</small>${u.giu.ghi?`<small>${esc(u.giu.ghi)}</small>`:""}<small>Máy đang tạm ẩn khỏi web.</small></div>`:"";
+  const tong=ui.ml==="da"?(()=>{const th=hnay().slice(0,7),L=ds.filter(u=>(u.bn?.ngay||"").startsWith(th));return L.length?`<p class="note">Tháng này bán ${L.length} máy${chu?" · thu "+esc(vndA(L.reduce((s,u)=>s+(+(u.bn.p||u.p)||0),0))):""}.</p>`:"";})():"";
   mmVe(`<div class="mm-top"><h2>Máy 99%, thanh lý</h2><button class="btn" data-moi="1">＋ Đăng máy</button></div>
-  <div class="mm-loc">${NH.map(([k,n,f])=>`<button data-l="${k}" aria-pressed="${k===ui.ml}">${n} (${MM.may.filter(f).length})</button>`).join("")}</div>
-  ${ds.length?ds.map(u=>`<div class="mm-the${u.ban||u.an?" an":""}"><div class="mm-dau">${mmImg(mmTh(u))}<div class="tt"><b>${esc(u.n)}</b><small><span class="mm-tag ${u.l==="cu"?"rd":"gr"}">${u.l==="cu"?"Thanh lý":"99%"}</span>${esc([u.t,u.mau,u.tt?.pin?"Pin "+String(u.tt.pin).replace(/%$/,"")+"%":""].filter(Boolean).join(" · "))}</small><div class="mm-gia">${esc(vndA(u.p))}</div></div></div>
-    <div class="mm-nut"><button data-sm="${u.id}">Sửa</button><button data-ban="${u.id}" class="${u.ban?"on":""}">${u.ban?"Bán lại":"Đã bán"}</button><button data-an="${u.id}" class="${u.an?"on":""}">${u.an?"Hiện":"Ẩn"}</button><button data-xm="${u.id}" class="do">Xoá</button></div></div>`).join("")
-   :`<p class="mm-rong">${ui.ml==="ban"?"Chưa có máy nào đang bán. Bấm ＋ Đăng máy để đăng.":"Không có máy nào."}</p>`}`);
-  $("#main").onclick=async e=>{const t=e.target.closest("button");if(!t)return;
-    if(t.dataset.l){ui.ml=t.dataset.l;return mmMay();}
-    if(t.dataset.moi){ui.mmF="moi";ui.mmN=null;return mmMay();}
-    if(t.dataset.sm){ui.mmF=t.dataset.sm;ui.mmN=null;return mmMay();}
-    const id=t.dataset.ban||t.dataset.an||t.dataset.xm;if(!id)return;
-    if(t.dataset.xm&&!await hoi("Xoá hẳn máy này?"))return;
-    MM.may=t.dataset.xm?MM.may.filter(u=>u.id!==id):MM.may.map(u=>u.id!==id?u:t.dataset.ban?{...u,ban:!u.ban}:{...u,an:!u.an});
-    try{await mmLuu("máy đăng bán");mmMay();}catch(er){toast("Chưa lưu được: "+er.message,1);}};}
+  <div class="mm-loc" style="--i:${iL}">${NH.map(([k,n,f])=>`<button data-l="${k}" aria-pressed="${k===ui.ml}">${n}<small>${MM.may.filter(f).length}</small></button>`).join("")}</div>
+  ${tong}
+  ${ds.length?ds.map(u=>`<div class="mm-the${ui.ml==="an"?" an":""}"><div class="mm-dau">${mmImg(mmTh(u))}<div class="tt"><b>${esc(u.n)}</b><small><span class="mm-tag ${u.l==="cu"?"rd":"gr"}">${u.l==="cu"?"Thanh lý":"99%"}</span>${esc([u.t,u.mau,u.tt?.pin?"Pin "+String(u.tt.pin).replace(/%$/,"")+"%":""].filter(Boolean).join(" · "))}</small><div class="mm-gia">${u.ban?"Giá đăng ":""}${esc(vndA(u.p))}</div></div></div>
+    ${them(u)}<div class="mm-nut">${nut(u)}</div></div>`).join("")
+   :`<p class="mm-rong">${ui.ml==="ban"?"Chưa có máy nào đang bán. Bấm ＋ Đăng máy để đăng.":ui.ml==="giu"?"Không có máy nào khách đang giữ.":ui.ml==="da"?"Chưa bán máy nào.":"Không có máy nào đang ẩn."}</p>`}
+  <p class="note">Đăng máy là lên web ngay. Khách cọc thì bấm Khách giữ, máy tạm ẩn khỏi web. Bán xong bấm Đã bán: máy rời web, còn lưu ở mục Đã bán kèm giá, ngày, khách. Bấm nhầm thì bấm Bán lại hoặc Khách không lấy.</p>`);
+  $("#main").onclick=async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+    if(d.l){ui.ml=d.l;return mmMay();}
+    if(d.moi){ui.mmF="moi";ui.mmN=null;return mmMay();}
+    if(d.sm){ui.mmF=d.sm;ui.mmN=null;return mmMay();}
+    const id=d.ban||d.an||d.xm||d.giu||d.bogiu||d.lai||d.bh;if(!id)return;const u=MM.may.find(x=>x.id===id);if(!u)return;
+    if(d.bh)return mmBh(u,u.bn||{});
+    let moi=null,ghi="";
+    if(d.xm){if(!await hoi("Xoá hẳn máy này? Không lấy lại được."))return;MM.may=MM.may.filter(x=>x.id!==id);ghi="xoá máy "+u.n;}
+    else if(d.an){moi={...u,an:!u.an};ghi=(u.an?"hiện lại ":"ẩn ")+u.n;}
+    else if(d.bogiu){if(!await hoi("Khách không lấy máy này? Máy lên web bán lại."))return;moi={...u};delete moi.giu;ghi="bỏ giữ "+u.n;}
+    else if(d.lai){if(!await hoi("Đưa máy này lên web bán lại? Thông tin lần bán này sẽ bỏ."))return;moi={...u,ban:false,an:false};delete moi.bn;delete moi.giu;ghi="bán lại "+u.n;}
+    else if(d.giu){const v=await mmSheet("Khách giữ máy",`<p class="note" style="margin:0">${esc(u.n)} · ${esc(vndA(u.p))}. Máy tạm ẩn khỏi web cho tới khi bán hoặc khách không lấy.</p>
+      <label><span>Tên khách</span><input data-k="ten" placeholder="Không bắt buộc" autocomplete="off"></label>
+      <div class="mm-2"><label><span>Số điện thoại</span><input data-k="sdt" inputmode="tel" placeholder="Không bắt buộc" autocomplete="off"></label><label><span>Tiền cọc</span><input data-k="coc" placeholder="Ví dụ 500k" autocomplete="off"></label></div>
+      <label><span>Ghi chú</span><input data-k="ghi" placeholder="Ví dụ hẹn chiều mai lấy" autocomplete="off"></label>`,"Giữ máy cho khách");
+      if(!v)return;moi={...u,giu:{ngay:hnay(),ts:Date.now(),ten:v.ten.trim(),sdt:soK(v.sdt),coc:parse(v.coc)>0?parse(v.coc):0,ghi:v.ghi.trim()}};ghi="khách giữ "+u.n;}
+    else if(d.ban){const b=u.bn||{},g=u.giu||{};const v=await mmSheet(u.ban?"Sửa thông tin bán":"Đã bán máy này",`<p class="note" style="margin:0">${esc(u.n)}${u.t?" · "+esc(u.t):""}. Bán xong máy rời web, vẫn lưu ở mục Đã bán.</p>
+      <div class="mm-2"><label><span>Giá bán thật</span><input data-k="p" value="${esc(fmt(b.p||u.p))}" placeholder="Ví dụ 18tr5" autocomplete="off"></label><label><span>Ngày bán</span><input data-k="ngay" type="date" value="${esc(b.ngay||hnay())}"></label></div>
+      <div class="mm-2"><label><span>Số điện thoại khách</span><input data-k="sdt" inputmode="tel" value="${esc(b.sdt||g.sdt||"")}" placeholder="Không bắt buộc" autocomplete="off"></label><label><span>Tên khách</span><input data-k="ten" value="${esc(b.ten||g.ten||"")}" placeholder="Không bắt buộc" autocomplete="off"></label></div>
+      <label><span>IMEI</span><input data-k="imei" inputmode="numeric" value="${esc(b.imei||u.im||"")}" placeholder="15 số, để tra bảo hành" autocomplete="off"></label>
+      <label><span>Ghi chú</span><input data-k="ghi" value="${esc(b.ghi||"")}" placeholder="Ví dụ trả góp, tặng ốp" autocomplete="off"></label>
+      ${coBh&&!u.ban?`<button type="button" class="mm-bat" data-bat="bh" aria-pressed="true"><i></i>Làm phiếu bảo hành ${esc(u.tt?.bh&&!/không/i.test(u.tt.bh)?u.tt.bh:"1 tháng")} luôn</button>`:""}`,u.ban?"Lưu":"Xác nhận đã bán");
+      if(!v)return;const p=parse(v.p);if(!(p>0))return toast("Giá bán chưa đúng, ví dụ 18tr5",1);
+      const bn={...b,p,ngay:v.ngay||hnay(),ts:b.ts||Date.now(),sdt:soK(v.sdt),ten:v.ten.trim(),imei:String(v.imei||"").replace(/\D/g,"").slice(0,15),ghi:v.ghi.trim()};
+      if(g.coc)bn.coc=g.coc;moi={...u,ban:true,an:false,bn};delete moi.giu;ghi=(u.ban?"sửa thông tin bán ":"đã bán ")+u.n;
+      if(v.bh){MM.may=MM.may.map(x=>x.id!==id?x:moi);try{await mmLuu(ghi);}catch(er){return toast("Chưa lưu được: "+er.message,1);}return mmBh(moi,bn);}}
+    if(moi)MM.may=MM.may.map(x=>x.id!==id?x:moi);
+    try{await mmLuu(ghi);mmMay();}catch(er){toast("Chưa lưu được: "+er.message,1);}};}
+const hnay=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+const soK=s=>{let d=String(s??"").replace(/\D/g,"");if(/^84\d{9,10}$/.test(d))d="0"+d.slice(2);return d.slice(0,11);};
+/* bảng kéo lên kiểu kính: trả về giá trị các ô, bấm Thôi thì null */
+function mmSheet(tieuDe,than,ok){return new Promise(xong=>{const h=document.createElement("div");h.className="them mm-sh";
+  h.innerHTML=`<div class="them-o"><div class="them-dau"><b>${esc(tieuDe)}</b><button type="button" data-x="1" aria-label="Đóng">×</button></div><div class="mm-f">${than}</div><div class="mm-luu"><button type="button" class="btn sec" data-x="1">Thôi</button><button type="button" class="btn" data-ok="1">${esc(ok)}</button></div></div>`;
+  document.body.appendChild(h);const het=v=>{h.remove();xong(v);};
+  h.onclick=e=>{if(e.target===h)return het(null);const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.bat){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");return;}
+    if(b.dataset.x)return het(null);
+    if(b.dataset.ok){const v={};h.querySelectorAll("[data-k]").forEach(i=>v[i.dataset.k]=i.value);h.querySelectorAll("[data-bat]").forEach(i=>v[i.dataset.bat]=i.getAttribute("aria-pressed")==="true");het(v);}};
+  setTimeout(()=>{const i=h.querySelector("input[data-k]");if(i&&!i.value)i.focus();},60);});}
+/* bán xong: mở phiếu bảo hành điền sẵn máy, SĐT, IMEI */
+function mmBh(u,bn){if(!duoc("bh"))return toast("Tài khoản này chưa được giao việc bảo hành",1);
+  const han=u.tt?.bh&&!/không/i.test(u.tt.bh)?u.tt.bh:"1 tháng",ngay=bn.ngay||hnay();
+  bhUi.xem=null;bhUi.cho=[];bhUi.sua={loai:"ban",sdt:soK(bn.sdt),imei:bn.imei||u.im||"",ten:bn.ten||"",may:[u.n,u.t,u.mau].filter(Boolean).join(" "),sua:u.l==="cu"?"Máy thanh lý":"Máy 99%",ngay,gio:new Date(Date.now()+7*36e5).toISOString().slice(11,16),han,het:bhHet(ngay,han),che:localStorage.getItem("bhCheBan")||BH_CHE.slice(0,2).join(" ")};
+  ui.sec="bh";render();scrollTo(0,0);toast("Kiểm tra lại rồi bấm Lưu phiếu");}
 const vndA=p=>p>0?(Math.round(p)*1000).toLocaleString("vi-VN")+" đ":"";
 const mmOAnh=(ds,nh,pfx)=>`<div class="mm-o">${nh.map((n,i)=>{const a=ds[i];return `<label class="${a?"co":""}">${a?`<img src="/${esc(a)}" alt=""><button type="button" class="x" data-${pfx}x="${i}" aria-label="Bỏ ảnh">×</button>`:`<i>＋</i>${n}`}<input type="file" accept="image/*" data-${pfx}o="${i}"></label>`;}).join("")}</div>`;
 const MM_ANH=["Mặt trước","Mặt sau","Cạnh viền","Camera","Màn hình sáng","Thêm ảnh","Thêm ảnh","Thêm ảnh"];
@@ -1114,8 +1173,9 @@ function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
    <div class="mm-2"><label><span>Ngoại hình</span>${sel("ngoai",["Đẹp như mới 99%","Đẹp 98%, xước nhẹ","Trầy xước nhẹ","Có cấn, móp nhẹ","Có vết bể, nứt"].map(x=>[x,x]),f.tt.ngoai)}</label>
     <label><span>Phụ kiện</span>${sel("pk",["Máy + cáp sạc","Fullbox","Chỉ có máy","Máy + củ cáp sạc"].map(x=>[x,x]),f.tt.pk)}</label></div>
    <label><span>Ghi chú (không bắt buộc)</span><textarea data-v="ghi" placeholder="Máy zin, chưa sửa chữa…">${esc(f.tt.ghi||"")}</textarea></label>
+   <label><span>IMEI (chỉ tiệm thấy, để làm phiếu bảo hành khi bán)</span><input data-v="im" value="${esc(f.im||"")}" inputmode="numeric" placeholder="Không bắt buộc" autocomplete="off"></label>
   </div>
-  <div class="mm-luu">${sua?`<button class="btn sec" data-lui="1">Thôi</button>`:""}<button class="btn" id="mmOk">${sua?"Lưu máy này":"Đăng lên web"}</button></div>`);
+  <div class="mm-luu">${sua&&laChu()?`<button class="btn sec do" data-xoa="1">Xoá</button><span style="flex:1"></span>`:""}${sua?`<button class="btn sec" data-lui="1">Thôi</button>`:""}<button class="btn" id="mmOk">${sua?"Lưu máy này":"Đăng lên web"}</button></div>`);
   const tt=new Set(["pin","bh","ngoai","pk","ghi"]);
   $("#main").oninput=e=>{const k=e.target.dataset.v;if(!k||e.target.tagName==="SELECT")return;if(k==="n2")f.n=e.target.value.trim();else if(tt.has(k))f.tt[k]=e.target.value;else f[k]=e.target.value;};
   $("#main").onchange=async e=>{const t=e.target,k=t.dataset.v,v=t.value;
@@ -1129,11 +1189,12 @@ function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
     if(tt.has(k))f.tt[k]=v;};
   $("#main").onclick=async e=>{const t=e.target.closest("button");if(!t)return;
     if(t.dataset.lui){ui.mmF=null;ui.mmN=null;return mmMay();}
+    if(t.dataset.xoa&&sua){if(!await hoi("Xoá hẳn máy này? Không lấy lại được."))return;MM.may=MM.may.filter(x=>x.id!==sua.id);try{await mmLuu("xoá máy "+sua.n);ui.mmF=null;ui.mmN=null;mmMay();}catch(er){toast("Chưa lưu được: "+er.message,1);}return;}
     if(t.dataset.sv){f.l=t.dataset.sv;t.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));return;}
     if(t.dataset.mx!=null){e.preventDefault();f.anh[+t.dataset.mx]="";return mmForm();}
     if(t.id==="mmOk"){const p=parse(f.ptxt);if(!f.n)return toast("Chưa chọn đời máy",1);if(!(p>0))return toast("Giá bán chưa đúng, ví dụ 18tr5",1);
       const bm=D.brands.find(b=>b.b===f.b)?.models.find(x=>mmNorm(x.n)===mmNorm(f.n));
-      const u={id:sua?.id||Date.now().toString(36)+uid(),l:f.l==="cu"?"cu":"99",b:f.b,n:f.n,m:bm?bm.n:(f.tay?"":f.n),s:bm?.ser||"Khác",a:f.a||"",ma:f.ma||"",t:f.t,mau:f.mau,p,anh:f.anh.filter(Boolean),ban:sua?.ban||false,an:sua?.an||false,ts:Date.now(),tt:{...f.tt}};
+      const u={id:sua?.id||Date.now().toString(36)+uid(),l:f.l==="cu"?"cu":"99",b:f.b,n:f.n,m:bm?bm.n:(f.tay?"":f.n),s:bm?.ser||"Khác",a:f.a||"",ma:f.ma||"",t:f.t,mau:f.mau,p,anh:f.anh.filter(Boolean),ban:sua?.ban||false,an:sua?.an||false,ts:sua?.ts||Date.now(),tt:{...f.tt}};if(sua){u.sts=Date.now();if(sua.bn)u.bn=sua.bn;if(sua.giu)u.giu=sua.giu;}{const im=String(f.im||"").replace(/\D/g,"").slice(0,15);if(im)u.im=im;}
       MM.may=sua?MM.may.map(x=>x.id===u.id?u:x):[u,...MM.may];
       t.disabled=true;try{await mmLuu(sua?"sửa máy đăng bán":"đăng máy "+u.n);ui.mmF=null;ui.mmN=null;ui.ml="ban";mmMay();}catch(er){t.disabled=false;toast("Chưa lưu được: "+er.message,1);}}};}
 
