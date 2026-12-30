@@ -649,7 +649,7 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(k==="nha"){const v=!tr.hidden;if(mn.open)dongMn();dongTrang();setMode("sua");nhaSnap?.(1200);
       /* Trang chủ: về ô Tìm nhanh giá sửa & thu mua, ngay trên Tôi cần sửa / Tôi muốn bán */
       return setTimeout(()=>{const g=$("gs");scrollTo({top:g?Math.max(0,g.getBoundingClientRect().top+scrollY-62):0,behavior:motionOK?"smooth":"auto"})},v?120:0)}
-    if(k==="mua"||k==="pk"){if(mn.open)dongMn();const l=k==="pk"?"pk":tm2.loai==="pk"?"moi":tm2.loai;if(l!==tm2.loai){tm2.k=null;tm2.tv=null}return moTrang(l)}
+    if(k==="mua"||k==="pk"){if(mn.open)dongMn();let l=k==="pk"?"pk":t.dataset.loai||(tm2.loai==="pk"?"moi":tm2.loai);if(k==="mua"&&l!=="moi"){const K=KHO(),co=x=>!K||K.some(y=>y.l===x&&y.c.length);if(!co(l))l=co(l==="99"?"cu":"99")?(l==="99"?"cu":"99"):"moi"}if(l!==tm2.loai){tm2.k=null;tm2.tv=null}return moTrang(l)}
     if(k==="ban"){if(mn.open)dongMn();dongTrang(1);window.__dongDv?.(1);window.__moThu?.();return datTab()}
     if(k==="dv"){if(mn.open)mn.close();window.__moDv?.();return datTab()}tabTam=null;moMn(k,t);datTab()});
   /* ô đang mở: Trang chủ, Giá tận kho (đang ở trang mua), Bán máy (đang ở phần bán), Dịch vụ (đang mở danh mục sửa hoặc đã chọn máy để sửa) */
@@ -657,6 +657,15 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   let tabCu=null;const datTab=()=>{const k=tabTam&&mn.open?tabTam:window.__dvMo?.()?"dv":!tr.hidden?(tm2.loai==="pk"?"pk":"mua"):window.__thuMo?.()?"ban":"nha";
     if(k===tabCu)return;tabCu=k;nav.querySelectorAll("[data-tb]").forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})};
   document.addEventListener("click",()=>setTimeout(datTab,60),true);mn.addEventListener("close",()=>{tabTam=null;datTab()});addEventListener("popstate",()=>setTimeout(datTab,30));window.__datTab=datTab;datTab();
+  /* 30/12: ô Giá tận kho đổi chữ lần lượt: Giá tận kho, Máy 99%, Máy cũ, Thanh lý (trượt lên nhẹ, chỉ transform/opacity); bấm lúc đang hiện chữ nào thì mở đúng mục đó */
+  {const b=nav.querySelector(".tb-mua"),fl=b&&b.querySelector(".fl");if(fl){const CH=[["Giá tận kho","moi"],["Máy 99%","99"],["Máy cũ","cu"],["Thanh lý","cu"]];
+    fl.classList.add("tk-xoay");fl.innerHTML=CH.map(([c],i)=>`<span class="tk-o${i?"":" on"}" aria-hidden="true">${c}</span>`).join("");
+    b.setAttribute("aria-label","Mua máy: máy mới giá tận kho, máy 99%, máy cũ thanh lý");b.dataset.loai="moi";
+    const O=[...fl.children];let i=0,hien=true;
+    if("IntersectionObserver" in window)new IntersectionObserver(es=>{hien=es[0].isIntersecting},{threshold:0}).observe(b);
+    setInterval(()=>{if(!motionOK||document.hidden||!hien||document.body.classList.contains("dang-luot"))return;
+      const cu=O[i];i=(i+1)%O.length;const moi=O[i];cu.classList.remove("on");cu.classList.add("ra");moi.classList.remove("ra");moi.classList.add("on");b.dataset.loai=CH[i][1];
+      setTimeout(()=>cu.classList.remove("ra"),500)},2600)}}
   let tkT=0;addEventListener("scroll",()=>{if(tkT)return;tkT=requestAnimationFrame(()=>{tkT=0;datTab()})},{passive:true});
   }}
 luot();
