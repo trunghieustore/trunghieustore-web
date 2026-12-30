@@ -274,7 +274,7 @@ function build(d) {
       kick: 'Chuyên sâu Apple · Hóc Môn, Bà Điểm',
       h1: 'Sửa Face ID iPhone, iPad Pro tại Hóc Môn',
       lead: 'Face ID không hoạt động, báo “Đã phát hiện sự cố với Face ID”, hay mất Face ID sau khi rơi, vào nước, thay màn? Trung Hiếu Store sửa Face ID cho iPhone X đến iPhone 17 Pro Max và iPad Pro, sửa cả lỗi cụm TrueDepth (chiếu điểm) lẫn hồng ngoại, giữ nguyên camera trước.',
-      from, chips: ['Kiểm tra lỗi miễn phí', 'Bảo hành 3 tháng', 'Sửa 1–2 ngày', 'Tặng kính cường lực'],
+      from, chips: ['Kiểm tra lỗi miễn phí', 'Bảo hành 3 tháng', 'Sửa 30 phút – 1 giờ', 'Tặng kính cường lực'],
       hero: 'ph/fid-15pm.webp', heroAlt: 'Cụm Face ID iPhone 15 Pro Max',
       offers: all,
       main: sec('Bảng giá sửa Face ID iPhone', table(cols, order.map((k) => row(k, imgOf(k))), { first: 'Dòng máy' }) +
@@ -286,7 +286,7 @@ function build(d) {
         ]),
       faq: [
         ['Sửa Face ID iPhone bao nhiêu tiền?', `Giá sửa Face ID tại Trung Hiếu Store từ ${vnd(from)}đ tuỳ đời máy và lỗi cụm TrueDepth hay hồng ngoại. iPhone X đến 12 khoảng ${gk(G.X[1][0])} đến ${gk(G['12'][1][0])}, iPhone 13 đến 16 từ ${gk(G['13t'][1][0])}. Kiểm tra lỗi miễn phí.`],
-        ['Sửa Face ID mất bao lâu?', 'Thường 1 đến 2 ngày tuỳ lỗi. Tiệm báo trước thời gian khi nhận máy.'],
+        ['Sửa Face ID mất bao lâu?', 'Khoảng 30 phút đến 1 giờ, có thể ngồi chờ lấy liền. Tiệm báo trước thời gian khi nhận máy.'],
         ['iPhone rơi nước mất Face ID có sửa được không?', 'Đa số sửa được. Nên mang máy tới sớm, tắt nguồn và không sạc. Tiệm sấy, vệ sinh miễn phí rồi kiểm tra Face ID.'],
         ['Sửa Face ID có bảo hành không?', 'Có, bảo hành 3 tháng và tặng kính cường lực khi sửa tại tiệm.'],
       ],

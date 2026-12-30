@@ -1225,14 +1225,14 @@ function types0(b,m,s){
   if(s==="lung"&&m.F)return [T("Thay kính lưng bằng máy laser",m.F[3],3,"3 tháng","1–2 giờ","Bóc kính vỡ bằng máy laser, giữ nguyên khung và linh kiện bên trong.")];
   if(s==="lung")return [T("Thay kính lưng bằng máy laser",P?P[4]:Z&&r50(Z*.18+300),3,"3 tháng","1–2 giờ","Bóc kính vỡ bằng máy laser, giữ nguyên khung và linh kiện bên trong.")];
   if(s==="main"){const ic=P?P[1]:B&&Math.max(500,r50((Z||3000)*.12));
-    return [T("Lỗi cơ bản, kiểm tra báo giá thêm",500,3,"3 tháng","1 ngày","Lỗi nhẹ trên main. Tiệm đo kiểm miễn phí rồi báo giá chính xác.",true),
-      T("Hư IC (IC sạc, IC nguồn, IC âm thanh...)",ic,3,"3 tháng","1–2 ngày","Thay IC bị hỏng trên main, kiểm tra lại toàn bộ chức năng.",true),
-      T("Mất sóng, không nhận sim",k==="ip"?(SONG[m.n]??(/18/.test(m.n)?null:500)):500,3,"3 tháng","1–2 ngày","Mất sóng, báo không có dịch vụ, không nhận sim.",true),
-      T("Mất wifi, bluetooth",500,3,"3 tháng","1 ngày","Wifi xám, không bật được bluetooth, dò không thấy mạng.",true),
-      T("Không lên nguồn",k==="ip"?(NGUON[m.n]??(/18/.test(m.n)?null:500)):500,3,"3 tháng","1–2 ngày","Máy chết hẳn, cắm sạc không lên, không nhận sạc.",true),
-      T("Dùng một lúc tắt nguồn, nóng máy",500,3,"3 tháng","1–2 ngày","Tự tắt, tự khởi động lại, nóng bất thường ở vùng main.",true),
-      T("Lỗi ổ cứng, nâng cấp ổ cứng",500,3,"3 tháng","1 ngày","Lỗi ổ cứng, báo đầy bộ nhớ, hoặc nâng dung lượng ổ cứng.",true),
-      T("Treo logo, treo táo không lên",500,3,"3 tháng","1–2 ngày","Máy kẹt ở logo, khởi động lại liên tục, không vào được màn hình chính.",true)];}
+    return [T("Lỗi cơ bản, kiểm tra báo giá thêm",500,3,"3 tháng","6 giờ – 2 ngày, tuỳ ca nặng nhẹ","Lỗi nhẹ trên main. Tiệm đo kiểm miễn phí rồi báo giá chính xác.",true),
+      T("Hư IC (IC sạc, IC nguồn, IC âm thanh...)",ic,3,"3 tháng","6 giờ – 2 ngày, tuỳ ca nặng nhẹ","Thay IC bị hỏng trên main, kiểm tra lại toàn bộ chức năng.",true),
+      T("Mất sóng, không nhận sim",k==="ip"?(SONG[m.n]??(/18/.test(m.n)?null:500)):500,3,"3 tháng","6 giờ – 2 ngày, tuỳ ca nặng nhẹ","Mất sóng, báo không có dịch vụ, không nhận sim.",true),
+      T("Mất wifi, bluetooth",500,3,"3 tháng","6 giờ – 2 ngày, tuỳ ca nặng nhẹ","Wifi xám, không bật được bluetooth, dò không thấy mạng.",true),
+      T("Không lên nguồn",k==="ip"?(NGUON[m.n]??(/18/.test(m.n)?null:500)):500,3,"3 tháng","6 giờ – 2 ngày, tuỳ ca nặng nhẹ","Máy chết hẳn, cắm sạc không lên, không nhận sạc.",true),
+      T("Dùng một lúc tắt nguồn, nóng máy",500,3,"3 tháng","6 giờ – 2 ngày, tuỳ ca nặng nhẹ","Tự tắt, tự khởi động lại, nóng bất thường ở vùng main.",true),
+      T("Lỗi ổ cứng, nâng cấp ổ cứng",500,3,"3 tháng","6 giờ – 2 ngày, tuỳ ca nặng nhẹ","Lỗi ổ cứng, báo đầy bộ nhớ, hoặc nâng dung lượng ổ cứng.",true),
+      T("Treo logo, treo táo không lên",500,3,"3 tháng","6 giờ – 2 ngày, tuỳ ca nặng nhẹ","Máy kẹt ở logo, khởi động lại liên tục, không vào được màn hình chính.",true)];}
   if(s==="epkinh"&&b==="ipad"){if(THCU[m.n])return types0(b,m,"man").slice(0,1);const E=IPCU[m.n]??(Z&&Math.max(350,r50(Z*.25)));
     return [T("Ép kính màn hình",E&&Math.max(300,r50(E*.8)),3,"3 tháng","2–3 giờ","Màn vẫn lên hình và cảm ứng tốt, chỉ vỡ mặt kính. Giữ nguyên màn zin."),T("Ép cảm ứng",E,3,"3 tháng","2–3 giờ","Cảm ứng liệt, loạn, kính vỡ. Giữ nguyên màn hiển thị zin, chỉ thay lớp kính và cảm ứng.")];}
   if(s==="epkinh"&&m.F)return [T("Ép kính màn ngoài",Math.max(450,r50(m.F[1]*.3)),3,"3 tháng","2–3 giờ","Màn ngoài vẫn lên hình và cảm ứng tốt, chỉ vỡ mặt kính. Giữ nguyên màn zin.")];
@@ -1595,7 +1595,7 @@ const lyDo=(s,n)=>{const x=LYDO.find(([k,r])=>k===s&&r.test(n));if(!x)return"";c
 function renderResult(pop){
   if(st.s==="khac")return;
   const m=model(),s=st.s;let name,price,from=false,bh,time,desc;
-  if(s==="faceid"){const ps=FID[m.fid][1];name="Sửa Face ID";price=ps[0];from=true;bh="3 tháng";time="1–2 ngày";desc="Sửa lỗi không kích hoạt được Face ID. Kiểm tra miễn phí và báo đúng lỗi trước khi sửa.";}
+  if(s==="faceid"){const ps=FID[m.fid][1];name="Sửa Face ID";price=ps[0];from=true;bh="3 tháng";time="30 phút – 1 giờ";desc="Sửa lỗi không kích hoạt được Face ID. Kiểm tra miễn phí và báo đúng lỗi trước khi sửa.";}
   else{const t=types(st.b,m,s)[st.t];name=t.n;price=t.p;from=!!t.from;var na=t.na;bh=t.bh;time=t.t;desc=t.d;var dn=t.nn;}
   if(s==="faceid"){const T=window.WEB_TEN||{},o=name;if(T["tn|"+o])dn=T["tn|"+o];if(T["td|"+o])desc=T["td|"+o];if(T["bh|"+o])bh=T["bh|"+o];if(T["tg|"+o])time=T["tg|"+o];}
   dn=dn||name;

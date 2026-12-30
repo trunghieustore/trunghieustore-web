@@ -837,7 +837,7 @@ async function soSanh(){
   a.onload=()=>sync(a,b);b.onload=()=>sync(b,a);}
 
 /* ================= TÊN & MÔ TẢ ================= */
-const FIDT={n:"Sửa Face ID",d:"Sửa lỗi không kích hoạt được Face ID. Kiểm tra miễn phí và báo đúng lỗi trước khi sửa.",bh:"3 tháng",t:"1–2 ngày"};
+const FIDT={n:"Sửa Face ID",d:"Sửa lỗi không kích hoạt được Face ID. Kiểm tra miễn phí và báo đúng lỗi trước khi sửa.",bh:"3 tháng",t:"30 phút – 1 giờ"};
 function tenList(){if(D._tl)return D._tl;const M={};
   for(const br of D.brands)for(const m of br.models)for(const[s,l]of Object.entries(m.sv))for(const t of l){
     const o=M[t[0]]||(M[t[0]]={n:t[0],sv:new Set(),br:new Set(),c:0,d:{},bh:{},t:{}});o.c++;o.sv.add(s);o.br.add(br.n);
