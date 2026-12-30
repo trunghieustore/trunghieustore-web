@@ -603,6 +603,8 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
       const g = mmGop(mmCu, b.doi, !!ai.nv);
       if (g.dung.length) return J({ ok: false, err: `${g.dung.slice(0, 3).join(', ')} vừa được sửa ở máy khác. Trang đã lấy bản mới, anh xem rồi làm lại.`, mm: mmCu }, 409);
       b.mm = g.mm;
+      const thieu = (Array.isArray(g.mm.may) ? g.mm.may : []).find((x) => { if (!x || !x.ban || coMa(x.im || x.bn?.imei, x.sn)) return false; const o = mayCu.find((y) => y && y.id === x.id); return !o || !o.ban || coMa(o.im || o.bn?.imei, o.sn); });
+      if (thieu) return J({ ok: false, err: THIEU_MA }, 400);
     }
     const mm = { gia: b.mm?.gia || {}, an: b.mm?.an || {}, may: Array.isArray(b.mm?.may) ? b.mm.may.slice(0, 500) : [], moi: Array.isArray(b.mm?.moi) ? b.mm.moi.slice(0, 200) : [], pk: Array.isArray(b.mm?.pk) ? b.mm.pk.slice(0, 300) : [], anh: b.mm?.anh && typeof b.mm.anh === 'object' && !Array.isArray(b.mm.anh) ? b.mm.anh : {} };
     if (ai.nv) {
@@ -864,10 +866,13 @@ function bhHet(ngay, han) {
 }
 function bhSach(p) {
   const T = (x, n) => String(x ?? '').trim().slice(0, n);
-  const o = { loai: p.loai === 'ban' ? 'ban' : 'sua', sdt: bhSo(p.sdt), gio: /^\d{2}:\d{2}$/.test(String(p.gio ?? '')) ? p.gio : '', ten: T(p.ten, 60), may: T(p.may, 80), imei: T(p.imei, 40), sn: T(p.sn, 30).toUpperCase(), sua: T(p.sua, 400), ngay: bhNg(p.ngay), han: T(p.han, 30), het: bhNg(p.het), che: T(p.che, 800), ghi: T(p.ghi, 400) };
+  const o = { loai: ['ban', 'pk'].includes(p.loai) ? p.loai : 'sua', sdt: bhSo(p.sdt), gio: /^\d{2}:\d{2}$/.test(String(p.gio ?? '')) ? p.gio : '', ten: T(p.ten, 60), may: T(p.may, 80), imei: T(p.imei, 40), sn: T(p.sn, 30).toUpperCase(), sua: T(p.sua, 400), ngay: bhNg(p.ngay), han: T(p.han, 30), het: bhNg(p.het), che: T(p.che, 800), ghi: T(p.ghi, 400) };
   if (!o.het) o.het = bhHet(o.ngay, o.han);
   return o;
 }
+// 31/12: bán máy, sửa máy bắt buộc có IMEI hoặc số sê-ri; bán linh kiện, phụ kiện (loai pk) thì không cần
+const coMa = (im, sn) => /\d{15}/.test(String(im ?? '').replace(/[\s-]/g, '')) || /^[A-Z0-9]{6,20}$/i.test(String(sn ?? '').trim());
+const THIEU_MA = 'Bán máy, sửa máy phải có IMEI hoặc số sê-ri (SN).';
 // tien = khách trả, von = tiền linh kiện của phiếu (nghìn đồng, NULL = chưa ghi). von chỉ chủ tiệm xem và ghi; cả hai không ra trang khách tra bảo hành
 const bhTien = (x) => (x === null || x === undefined || x === '' ? null : Number.isInteger(x) && x >= 0 && x <= 5e6 ? x : NaN);
 const BH_COT = ['loai', 'sdt', 'gio', 'ten', 'may', 'imei', 'sn', 'sua', 'ngay', 'han', 'het', 'che', 'ghi'];
@@ -903,7 +908,12 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
     const id = Number.isInteger(b.p?.id) && b.p.id > 0 ? b.p.id : 0, p = bhSach({ ...b.p, ngay: bhNg(b.p?.ngay) || (id ? '' : vnNay()) }); // phiếu mới quên ngày thì lấy hôm nay, không để rơi khỏi Doanh thu
     if (!p.ngay) return J({ ok: false, err: 'Chọn ngày của phiếu.' }, 400);
     if (p.sdt && !/^0\d{9,10}$/.test(p.sdt)) return J({ ok: false, err: 'Số điện thoại chưa đúng: 10 số, bắt đầu bằng 0.' }, 400);
-    if (!p.sdt && !/\d{15}/.test(p.imei.replace(/\s/g, ''))) return J({ ok: false, err: 'Cần số điện thoại hoặc IMEI (1 trong 2).' }, 400);
+    if (p.loai === 'pk' && !p.sdt) return J({ ok: false, err: 'Nhập số điện thoại khách để sau này tra bảo hành.' }, 400);
+    if (p.loai !== 'pk' && !coMa(p.imei, p.sn)) {
+      // phiếu cũ nhập trước khi có luật này vẫn sửa được
+      const cu = id && (await db.prepare(`SELECT loai,imei,sn FROM ${T} WHERE id=?`).bind(id).first());
+      if (!cu || cu.loai === 'pk' || coMa(cu.imei, cu.sn)) return J({ ok: false, err: THIEU_MA }, 400);
+    }
     if (!p.may && !p.sua) return J({ ok: false, err: 'Nhập tên máy hoặc sửa gì.' }, 400);
     // thiếu khoá (bản trang cũ còn mở, hay nhân viên không thấy von) thì giữ số đang có
     const tc = ['tien', ...(ai.chu ? ['von'] : [])].filter((k) => k in (b.p || {})), tv = tc.map((k) => bhTien(b.p[k]));
@@ -1112,6 +1122,8 @@ async function khoLam(b, db, ns) {
     if (id && (!cu || cu.xoa)) return E('Không tìm thấy máy này nữa, tải lại danh sách.', 404);
     // máy khác vừa lưu sau khi trang này tải: không ghi đè, tránh bán một máy hai lần
     if (id && +p.ts !== cu.ts) return E('Máy này vừa được sửa ở nơi khác. Tải lại danh sách rồi làm lại.', 409);
+    // cu = máy web đã bán từ trước, tính bù vào sổ
+    if (m.tt === 'ban' && !b.cu && !coMa(m.im, m.d.sn) && !(cu && cu.tt === m.tt && !coMa(cu.imei, khoRa(cu).sn))) return E(THIEU_MA);
     if (m.im && m.tt !== 'ban') {
       const tr = db.fake ? L.find((x) => x.imei === m.im && x.id !== id && !x.xoa && x.tt !== 'ban') : await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt<>'ban' LIMIT 1`).bind(m.im, id).first();
       if (tr) return E('IMEI này đang có trong kho rồi.', 409, { trung: tr.id });
@@ -1251,9 +1263,11 @@ async function khoTuMm(db, ns, cuMay, moiMay, tra) {
 // phiếu bảo hành bán máy: bù tên khách, số điện thoại, sê-ri còn thiếu cho đúng máy trong kho. Không tự ghi bán vì phiếu không có giá.
 async function khoTuBh(db, ns, r) {
   const im = khoIm(String(r.imei || '').split('/')[0]);
-  if (db.fake || !im) return;
+  const sn = /^[A-Z0-9]{8,14}$/.test(String(r.sn || '')) ? r.sn : '';
+  if (db.fake || r.loai === 'pk' || (!im && !sn)) return;
   await khoInit(db, ns);
-  const x = await db.prepare(`SELECT * FROM kho${ns} WHERE imei=? AND xoa IS NULL ORDER BY id DESC LIMIT 1`).bind(im).first();
+  const x = im ? await db.prepare(`SELECT * FROM kho${ns} WHERE imei=? AND xoa IS NULL ORDER BY id DESC LIMIT 1`).bind(im).first()
+    : await db.prepare(`SELECT * FROM kho${ns} WHERE d LIKE ? AND xoa IS NULL ORDER BY id DESC LIMIT 1`).bind(`%"sn":"${sn}"%`).first();
   if (!x) return;
   const p = khoRa(x); if (!p.sn && r.sn) p.sn = r.sn;
   if (r.loai === 'ban' && p.tt === 'ban' && p.bn) p.bn = { ...p.bn, ten: p.bn.ten || r.ten, sdt: p.bn.sdt || r.sdt };
@@ -1339,7 +1353,7 @@ async function bhTra(request, db, ns) {
       ? db.prepare(`SELECT loai, may, sua, ngay, han, het, che, imei, sn FROM bh WHERE sdt=? AND xoa IS NULL AND huy IS NULL ORDER BY het DESC, id DESC LIMIT 30`).bind(h.sdt)
       : db.prepare(`SELECT loai, may, sua, ngay, han, het, che, imei, sn FROM bh WHERE REPLACE(imei,' ','') LIKE ? AND xoa IS NULL AND huy IS NULL ORDER BY het DESC, id DESC LIMIT 30`).bind('%' + h.imei + '%'),
   ]);
-  const ds = (q.results || []).map((x) => ({ loai: x.loai === 'ban' ? 'ban' : 'sua', may: x.may, sua: x.sua, ngay: x.ngay, han: x.han, het: x.het, che: x.che, imei: bhChe(x.imei), sn: bhChe(x.sn) }));
+  const ds = (q.results || []).map((x) => ({ loai: x.loai === 'ban' || x.loai === 'pk' ? 'ban' : 'sua', may: x.may, sua: x.sua, ngay: x.ngay, han: x.han, het: x.het, che: x.che, imei: bhChe(x.imei), sn: bhChe(x.sn) }));
   return J({ ok: true, tra: h.nhan, hom: new Date(now + 7 * 36e5).toISOString().slice(0, 10), ds });
 }
 
