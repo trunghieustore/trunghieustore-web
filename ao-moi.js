@@ -664,8 +664,8 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     const O=[...fl.children];let i=0,hien=true;
     if("IntersectionObserver" in window)new IntersectionObserver(es=>{hien=es[0].isIntersecting},{threshold:0}).observe(b);
     setInterval(()=>{if(!motionOK||document.hidden||!hien||document.body.classList.contains("dang-luot"))return;
-      const cu=O[i];i=(i+1)%O.length;const moi=O[i];cu.classList.remove("on");cu.classList.add("ra");moi.classList.remove("ra");moi.classList.add("on");b.dataset.loai=CH[i][1];
-      setTimeout(()=>cu.classList.remove("ra"),500)},2600)}}
+      const cu=O[i];i=(i+1)%O.length;const moi=O[i];cu.classList.remove("on");cu.classList.add("ra");moi.classList.remove("ra");moi.classList.add("on");b.dataset.loai=CH[i][1];b.dataset.tk=i;
+      setTimeout(()=>cu.classList.remove("ra"),750)},2600)}}
   let tkT=0;addEventListener("scroll",()=>{if(tkT)return;tkT=requestAnimationFrame(()=>{tkT=0;datTab()})},{passive:true});
   }}
 luot();

@@ -1388,28 +1388,17 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 
 /* 30/12: chữ ô Giá tận kho đổi lần lượt (Giá tận kho, Máy 99%, Máy cũ, Thanh lý): xếp chồng một ô, trượt lên nhẹ, chỉ transform và opacity */
 .thanh .tb-mua .fl.tk-xoay{display:grid;overflow:visible;clip-path:inset(0 -40px);background:none!important;-webkit-text-fill-color:currentColor!important;animation:none!important;line-height:1.15}
-.thanh .tb-mua .tk-o{grid-area:1/1;justify-self:center;opacity:0;transform:translate3d(0,70%,0);transition:transform .5s cubic-bezier(.2,.9,.25,1),opacity .35s ease;will-change:transform,opacity}
-.thanh .tb-mua .tk-o.on{opacity:1;transform:none}
-.thanh .tb-mua .tk-o.ra{opacity:0;transform:translate3d(0,-70%,0)}
+.thanh .tb-mua .tk-o{grid-area:1/1;justify-self:center;opacity:0;transition:opacity .7s ease;will-change:opacity}
+.thanh .tb-mua .tk-o.on{opacity:1}
+.thanh .tb-mua .tk-o.ra{opacity:0}
 @media(prefers-reduced-motion:reduce){.thanh .tb-mua .tk-o{transition:none}}
-/* 30/12 anh Hiếu: ô Máy cũ (Giá tận kho, Máy 99%, Máy cũ, Thanh lý) ra giữa thanh dưới, nổi bật: nút tròn kính cam nhô lên, vầng sáng mềm thở chậm.
-   Anh chọn chia đều 6 ô (nút cam ở ô thứ 3). Chỉ transform và opacity, ngừng khi lướt hoặc thanh ẩn, tắt khi máy giảm chuyển động */
+/* 30/12 anh Hiếu: ô Giá tận kho / Máy 99% / Máy cũ / Thanh lý nằm ô thứ 3, thanh chia đều 6 ô. Ô bình thường như các ô khác (anh thấy nút nhô lên quá nổi),
+   chỉ có chữ mờ dần sang chữ mới và màu chữ, biểu tượng đổi nhẹ theo (xanh xám thường, cam ở Máy 99% và Thanh lý) */
 @media(max-width:760px){
  .fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{grid-template-columns:repeat(6,minmax(0,1fr))}
  .thanh [data-tb="nha"]{order:1}.thanh [data-tb="dv"]{order:2}.thanh .tb-mua{order:3}.thanh [data-tb="ban"]{order:4}.thanh [data-tb="pk"]{order:5}.thanh .lh{order:6}
- .thanh .tb-mua{--tc:#ff7a1a;overflow:visible;isolation:isolate;color:#c24c00!important;font-weight:800!important}
- .thanh .tb-mua .ti,.thanh .tb-mua.on .ti,.thanh.co-giot .tb-mua.on .ti{width:26px;height:26px;padding:13px;margin-top:-30px;border-radius:50%;color:#fff;transform:none!important;animation:none!important;
-  background:radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(180deg,#ff9a45,#f26a0f);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 8px rgba(160,50,0,.35),0 10px 22px -8px rgba(242,106,15,.75),0 0 0 3px rgba(255,255,255,.85)}
- .thanh .tb-mua::after{content:"";position:absolute;left:50%;top:-24px;width:52px;height:52px;margin-left:-26px;border-radius:50%;z-index:-1;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,122,26,.55),rgba(255,122,26,0));opacity:.35;transform:scale(1);will-change:transform,opacity}
- .thanh .tb-mua::before{display:none!important}
- .thanh.co-giot:has(.tb-mua.on) .tb-giot{opacity:0}
+ .thanh .tb-mua{transition:color .7s ease}
+ .thanh .tb-mua:not(.on)[data-tk="1"],.thanh .tb-mua:not(.on)[data-tk="3"]{color:#d2560a}
  .thanh .tb-mua .fl.tk-xoay{font-size:.62rem;letter-spacing:-.01em}
 }
-@media(max-width:760px) and (prefers-reduced-motion:no-preference){
- .thanh .tb-mua::after{animation:tkTho 3.2s ease-in-out infinite}
- body.dang-luot .thanh .tb-mua::after,.fabs.thanh.an-thanh .tb-mua::after{animation-play-state:paused}
-}
-@keyframes tkTho{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.85;transform:scale(1.55)}}
 @media(max-width:360px){.thanh .tb-mua .fl.tk-xoay{font-size:.56rem}}
