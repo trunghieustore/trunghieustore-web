@@ -1392,3 +1392,24 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 .thanh .tb-mua .tk-o.on{opacity:1;transform:none}
 .thanh .tb-mua .tk-o.ra{opacity:0;transform:translate3d(0,-70%,0)}
 @media(prefers-reduced-motion:reduce){.thanh .tb-mua .tk-o{transition:none}}
+/* 30/12 anh Hiếu: ô Máy cũ (Giá tận kho, Máy 99%, Máy cũ, Thanh lý) ra giữa thanh dưới, nổi bật: nút tròn kính cam nhô lên, vầng sáng mềm thở chậm.
+   Cột giữa nằm đúng tâm: 2 ô trái rộng 3 phần, 3 ô phải rộng 2 phần. Chỉ transform và opacity, ngừng khi lướt hoặc thanh ẩn, tắt khi máy giảm chuyển động */
+@media(max-width:760px){
+ .fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{grid-template-columns:minmax(0,3fr) minmax(0,3fr) 66px minmax(0,2fr) minmax(0,2fr) minmax(0,2fr)}
+ .thanh [data-tb="nha"]{order:1}.thanh [data-tb="dv"]{order:2}.thanh .tb-mua{order:3}.thanh [data-tb="ban"]{order:4}.thanh [data-tb="pk"]{order:5}.thanh .lh{order:6}
+ .thanh .tb-mua{--tc:#ff7a1a;overflow:visible;isolation:isolate;color:#c24c00!important;font-weight:800!important}
+ .thanh .tb-mua .ti,.thanh .tb-mua.on .ti,.thanh.co-giot .tb-mua.on .ti{width:26px;height:26px;padding:13px;margin-top:-30px;border-radius:50%;color:#fff;transform:none!important;animation:none!important;
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(180deg,#ff9a45,#f26a0f);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 8px rgba(160,50,0,.35),0 10px 22px -8px rgba(242,106,15,.75),0 0 0 3px rgba(255,255,255,.85)}
+ .thanh .tb-mua::after{content:"";position:absolute;left:50%;top:-24px;width:52px;height:52px;margin-left:-26px;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,122,26,.55),rgba(255,122,26,0));opacity:.35;transform:scale(1);will-change:transform,opacity}
+ .thanh .tb-mua::before{display:none!important}
+ .thanh.co-giot:has(.tb-mua.on) .tb-giot{opacity:0}
+ .thanh .tb-mua .fl.tk-xoay{font-size:.66rem}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ .thanh .tb-mua::after{animation:tkTho 3.2s ease-in-out infinite}
+ body.dang-luot .thanh .tb-mua::after,.fabs.thanh.an-thanh .tb-mua::after{animation-play-state:paused}
+}
+@keyframes tkTho{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.85;transform:scale(1.55)}}
+@media(max-width:360px){.thanh .tb-mua .fl.tk-xoay{font-size:.6rem}.fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{grid-template-columns:minmax(0,3fr) minmax(0,3fr) 60px minmax(0,2fr) minmax(0,2fr) minmax(0,2fr)}}

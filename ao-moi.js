@@ -698,7 +698,7 @@ luot();
 
 /* ===== Trang chủ: tách riêng Sửa chữa và Thu mua; vuốt ngang để đổi trang theo thanh dưới: Trang chủ ⇄ Dịch vụ ⇄ Bán máy (thu mua) ⇄ Giá tận kho ===== */
 (()=>{const ms=document.getElementById("modeSw");if(ms){const h=document.createElement("div");h.className="sec-head sua-dau";h.id="suaDau";h.innerHTML='<div class="eyebrow">Sửa chữa</div><h2>Báo giá <span>sửa máy</span></h2><p>Chọn hãng, đời máy và lỗi cần sửa để xem giá.</p>';ms.after(h)}
- const nav=document.querySelector("nav.thanh");if(!nav)return;const T=["nha","dv","ban","mua","pk"];
+ const nav=document.querySelector("nav.thanh");if(!nav)return;const T=["nha","dv","mua","ban","pk"];
  const hien=()=>{const o=nav.querySelector("[data-tb].on");return o?.dataset.tb||"nha"};
  const keo=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches?.("input,textarea,select,.kmx,.nm-ds,.tm2-anh,.tm2-mau,.tm2-chip,.chips,table,.xa-xem"))return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+4)return true}return false};
  let x0=0,y0=0,t0=0,bo=1,khoa=0,dx=0,L=[],raf=0,chay=0;
