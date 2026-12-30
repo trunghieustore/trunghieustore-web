@@ -927,9 +927,12 @@ async function khoInit(db, ns) {
     db.prepare(`CREATE TABLE IF NOT EXISTS kho${ns}(id INTEGER PRIMARY KEY, imei TEXT, tt TEXT, d TEXT, anh TEXT, tao INTEGER, ts INTEGER, xoa INTEGER)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS kho${ns}_imei ON kho${ns}(imei)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS kho_anh${ns}(k TEXT PRIMARY KEY, kho INTEGER, mime TEXT, data BLOB, ts INTEGER, xoa INTEGER)`),
-    // thu chi khác ngoài mua bán máy và phiếu sửa: k = thu | chi, von = tiền gốc của khoản thu (vd phụ kiện)
-    db.prepare(`CREATE TABLE IF NOT EXISTS tc${ns}(id INTEGER PRIMARY KEY, ngay TEXT, k TEXT, t TEXT, p INTEGER, von INTEGER, ghi TEXT, tao INTEGER, ts INTEGER, xoa INTEGER)`),
+    // thu chi khác ngoài mua bán máy và phiếu sửa: k = thu | chi | loi, von = tiền gốc của khoản thu (vd phụ kiện)
+    db.prepare(`CREATE TABLE IF NOT EXISTS tc${ns}(id INTEGER PRIMARY KEY, ngay TEXT, k TEXT, t TEXT, p INTEGER, von INTEGER, ghi TEXT, tao INTEGER, ts INTEGER, xoa INTEGER, ma TEXT)`),
   ]);
+  // k = loi: dòng sổ cũ chỉ ghi tiền lời; ma = mã dòng trong sổ, để bấm nhập hai lần không bị trùng
+  const ct = ((await db.prepare(`PRAGMA table_info(tc${ns})`).all()).results || []).map((c) => c.name);
+  if (!ct.includes('ma')) await db.prepare(`ALTER TABLE tc${ns} ADD COLUMN ma TEXT`).run();
   khoReady[ns] = true;
 }
 const khoFake = async () => { const r = await ckGet('kho'); return r ? await r.json() : []; };
@@ -973,7 +976,7 @@ async function khoLam(b, db, ns) {
     let bh = [], tc = [];
     if (!db.fake) {
       await bhInit(db, ns);
-      const r = await db.batch([db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het,ten,tien,von FROM bh${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 20000`), db.prepare(`SELECT id,ngay,k,t,p,von,ghi FROM tc${ns} WHERE xoa IS NULL ORDER BY ngay DESC, id DESC LIMIT 20000`)]);
+      const r = await db.batch([db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het,ten,tien,von FROM bh${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 20000`), db.prepare(`SELECT id,ngay,k,t,p,von,ghi,ma FROM tc${ns} WHERE xoa IS NULL ORDER BY ngay DESC, id DESC LIMIT 20000`)]);
       bh = r[0].results || []; tc = r[1].results || [];
     }
     return J({ ok: true, bh, tc, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
@@ -989,13 +992,32 @@ async function khoLam(b, db, ns) {
       return r ? J({ ok: true, p: r }) : E('Không tìm thấy phiếu này nữa, tải lại trang.', 404);
     }
     if (b.xoa) { await db.prepare(`UPDATE tc${ns} SET xoa=?, ts=? WHERE id=?`).bind(now, now, id).run(); return J({ ok: true }); }
-    const S1 = (x, n) => String(x ?? '').trim().slice(0, n), k = b.k === 'thu' ? 'thu' : 'chi', p = bhTien(b.p), ngay = bhNg(b.ngay), v = [ngay, k, S1(b.t, 60) || 'Khác', p, k === 'thu' ? von : null, S1(b.ghi, 300)];
+    const S1 = (x, n) => String(x ?? '').trim().slice(0, n), k = ['thu', 'loi'].includes(b.k) ? b.k : 'chi', p = bhTien(b.p), ngay = bhNg(b.ngay), v = [ngay, k, S1(b.t, 60) || 'Khác', p, k === 'thu' ? von : null, S1(b.ghi, 300)];
     if (!(p > 0) || Number.isNaN(von)) return E('Nhập số tiền, ghi kiểu 350k hoặc 1tr2.');
     if (!ngay) return E('Chọn ngày.');
-    const C = 'id,ngay,k,t,p,von,ghi';
+    const C = 'id,ngay,k,t,p,von,ghi,ma';
     const r = id ? await db.prepare(`UPDATE tc${ns} SET ngay=?,k=?,t=?,p=?,von=?,ghi=?,ts=? WHERE id=? AND xoa IS NULL RETURNING ${C}`).bind(...v, now, id).first()
       : await db.prepare(`INSERT INTO tc${ns}(ngay,k,t,p,von,ghi,ts,tao) VALUES(?,?,?,?,?,?,?,?) RETURNING ${C}`).bind(...v, now, now).first();
     return r ? J({ ok: true, p: r }) : E('Không tìm thấy khoản này nữa, tải lại trang.', 404);
+  }
+  if (b.act === 'kho-so') {
+    // nhập sổ lợi nhuận cũ một lần: r = [[ngày, việc, lời, ghi chú]]; xoa = gỡ cả sổ. Dòng còn đang có thì bỏ qua, dòng đã gỡ thì hiện lại
+    if (db.fake) return E('Bản xem thử chưa nối kho dữ liệu. Nhập ở trang quản trị thật.');
+    const so = String(b.ma || '');
+    if (!/^[a-z0-9]{2,12}$/.test(so)) return E('Sổ không đúng mẫu.');
+    if (b.xoa) { await db.prepare(`UPDATE tc${ns} SET xoa=?, ts=? WHERE ma LIKE ? AND xoa IS NULL`).bind(now, now, so + '-%').run(); return J({ ok: true }); }
+    const R = Array.isArray(b.r) ? b.r.slice(0, 1000).map((x) => [bhNg(x?.[0]), String(x?.[1] ?? '').trim().slice(0, 60) || 'Khác', x?.[2], String(x?.[3] ?? '').trim().slice(0, 300), so + '-' + (+x?.[4] || 0)]) : [];
+    if (!R.length || R.some((x) => !x[0] || !Number.isInteger(x[2]) || x[2] <= 0 || x[2] > 5e6)) return E('Sổ có dòng sai ngày hoặc sai tiền.');
+    const cu = new Map(((await db.prepare(`SELECT id,ma,xoa FROM tc${ns} WHERE ma LIKE ?`).bind(so + '-%').all()).results || []).map((x) => [x.ma, x])), L = [];
+    for (const [ngay, t, p, ghi, ma] of R) {
+      const c = cu.get(ma);
+      if (c && !c.xoa) continue;
+      cu.set(ma, { ma });
+      L.push(c ? db.prepare(`UPDATE tc${ns} SET ngay=?,k='loi',t=?,p=?,von=NULL,ghi=?,ts=?,xoa=NULL WHERE id=?`).bind(ngay, t, p, ghi, now, c.id)
+        : db.prepare(`INSERT INTO tc${ns}(ngay,k,t,p,ghi,ma,ts,tao) VALUES(?,'loi',?,?,?,?,?,?)`).bind(ngay, t, p, ghi, ma, now, now));
+    }
+    if (L.length) await db.batch(L);
+    return J({ ok: true, n: L.length });
   }
   if (b.act === 'kho-gg-xem') {
     // moi = lần đổi gần nhất của kho, bán máy, bảo hành (kể cả nhân viên làm): mới hơn lần ghi Sheet trước thì trình duyệt ghi lại
