@@ -134,8 +134,8 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   <div class="bh-f" id="bhF">
    <div class="bh-loai" id="bhLoai" style="--i:${p.loai==="ban"?1:0}"><button type="button" data-loai="sua" aria-pressed="${p.loai!=="ban"}">Sửa máy</button><button type="button" data-loai="ban" aria-pressed="${p.loai==="ban"}">Bán máy, phụ kiện</button></div>
    <div><label><span>SĐT hoặc IMEI (chỉ cần 1 trong 2)</span><input data-f="ma" value="${esc(p.sdt||String(p.imei||"").split(/\s*\/\s*/)[0]||"")}" inputmode="numeric" placeholder="0372 659 937 hoặc 15 số IMEI" autocomplete="off"></label><small class="bh-quet-tt" id="bhMaTT"></small>
-    <button type="button" class="bh-quet" id="bhQuetN">📷 Chụp IMEI, SN để tự điền</button><input type="file" accept="image/*" id="bhQuetF" hidden>
-    <small class="bh-quet-tt" id="bhQuetTT">Chụp mã vạch trên hộp máy, hoặc màn Cài đặt › Cài đặt chung › Giới thiệu. Ảnh được lưu vào phiếu.</small></div>
+    <button type="button" class="bh-quet" id="bhQuetN">📷 Chụp IMEI, SN để tự điền</button><input type="file" accept="image/*" multiple id="bhQuetF" hidden>
+    <small class="bh-quet-tt" id="bhQuetTT">Chụp hộp máy, *#06# hoặc màn Giới thiệu; chọn được nhiều ảnh của cùng một máy. Tên máy, IMEI, SN tự điền, ảnh lưu vào phiếu.</small></div>
    ${f("ten","Tên khách (khách không thấy)",{ph:"Không bắt buộc"})}
    ${f("may","Máy",{ph:"VD: iPhone 13 Pro Max",l:"bhMayL"})}<datalist id="bhMayL">${bhMayDs().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
    ${f("sn","Số SN",{ph:"Không bắt buộc"})}
@@ -214,23 +214,24 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
     veAnh();if(!im){if(!moi&&n)toast("Đã lưu "+n+" ảnh.");else if(moi)toast("Ảnh sẽ lưu khi bấm Lưu phiếu.");}return n;};
   $("#bhAnh").onchange=e=>themAnh([...(e.target.files||[])]);
   $("#bhQuetN").onclick=()=>$("#bhQuetF").click();
-  $("#bhQuetF").onchange=async e=>{const fl=(e.target.files||[])[0];e.target.value="";if(!fl)return;
+  $("#bhQuetF").onchange=async e=>{const fs=[...(e.target.files||[])].slice(0,6);e.target.value="";if(!fs.length)return;
     const nut=$("#bhQuetN"),tt=$("#bhQuetTT"),bao=t=>{tt.className="bh-quet-tt";tt.textContent=t;};nut.disabled=true;bao("Đang mở ảnh…");
-    try{if(!window.bhQuet)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="/quan-tri/quet.js?v=6";sc.onload=ok;sc.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(sc);});
-      const r=await window.bhQuet(fl,bao);const dien=[];
-      if(r.imei.length){const v=r.imei[0];p.imei=v;if(maLa!=="sdt"){g("ma").value=r.imei[0];maLa="imei";g("ma").classList.add("quet");}maTT();dien.push("IMEI "+v);}
-      if(r.sn.length){p.sn=r.sn[0];g("sn").value=r.sn[0];g("sn").classList.add("quet");dien.push("SN "+r.sn[0]);}
-      if(r.may&&!String(p.may||"").trim()){p.may=r.may;g("may").value=r.may;g("may").classList.add("quet");dien.push(r.may);}
-      if(dien.length){const du=String(p.may||"").trim()||String(p.sua||"").trim();tt.className="bh-quet-tt ok";
-        tt.textContent="Đã điền "+dien.join(", ")+(du?". Đang tự lưu phiếu…":". Chọn sửa gì hoặc ghi tên máy là lưu được.");
-        xem();nut.disabled=false;await themAnh([fl],1);
+    try{const r=await khoDocAnh(fs,bao,{doan:true}),x=r.tra||{},dien=[];if(bhUi.sua!==p||!$("#bhQuetTT"))return;
+      const v=r.imei[0]||x.im||"",sn=r.sn[0]||x.sn||"",ten=r.co?[r.co.n,r.t,mmNorm(x.n)===mmNorm(r.co.n)&&x.mau||r.mau?.ten].filter(Boolean).join(" "):x.n?[x.n,x.t,x.mau].filter(Boolean).join(" "):x.may||"";
+      if(v){p.imei=v;if(maLa!=="sdt"){g("ma").value=v;maLa="imei";g("ma").classList.add("quet");}maTT();dien.push("IMEI "+v);}
+      if(sn){p.sn=sn;g("sn").value=sn;g("sn").classList.add("quet");dien.push("SN "+sn);}
+      if(ten&&!String(p.may||"").trim()){p.may=ten;g("may").value=ten;g("may").classList.add("quet");dien.push(ten);}
+      if(dien.length||ten){const du=(String(p.may||"").trim()||String(p.sua||"").trim())&&(/\d{15}/.test(p.imei||"")||bhSo(p.sdt).length>=10);tt.className="bh-quet-tt ok";
+        const cu=x.ban&&p.loai!=="ban"?` Máy này tiệm bán ngày ${bhNgDep(x.ban.ngay)}${x.ban.ten||x.ban.sdt?" cho "+[x.ban.ten,bhSoDep(x.ban.sdt)].filter(Boolean).join(", "):""}.`:"";
+        tt.textContent="Đã điền "+(dien.join(", ")||"đủ rồi")+"."+cu+(du?" Đang tự lưu phiếu…":p.imei||p.sdt?" Chọn sửa gì hoặc ghi tên máy là lưu được.":" Ảnh không có IMEI: ghi số điện thoại khách, hoặc bấm *#06# rồi chụp thêm.");
+        xem();nut.disabled=false;await themAnh(fs,1);
         if(du)$("#bhLuu").click();
         return;}
-      else{tt.className="bh-quet-tt loi";tt.textContent="Chưa đọc được IMEI hay SN. Chụp gần hơn, đủ sáng, không loá, giữ máy thẳng; hoặc chụp màn Cài đặt › Cài đặt chung › Giới thiệu. Không được thì nhập tay.";}
+      else{tt.className="bh-quet-tt loi";tt.textContent="Chưa đọc được IMEI, SN hay tên máy. Chụp gần hơn, đủ sáng, không loá, giữ máy thẳng; hoặc chụp màn Cài đặt › Cài đặt chung › Giới thiệu. Không được thì nhập tay.";}
       xem();
     }catch(er){tt.className="bh-quet-tt loi";tt.textContent="Lỗi khi đọc ảnh: "+er.message+". Anh nhập tay giúp.";}
     finally{nut.disabled=false;}
-    await themAnh([fl],1);};
+    await themAnh(fs,1);};
   veAnh();
   if(!moi&&p.sdt)api({act:"bh-ds",q:p.sdt}).then(j=>{const L=j.ds.filter(r=>r.id!==p.id&&r.sdt===p.sdt);if(!L.length||!$("#bhLs"))return;
     $("#bhLs").innerHTML=`<div class="lb" style="font-size:13px;color:var(--mu);margin-bottom:6px">Các lần sửa khác của số này (${L.length})</div><div class="bh-ls">${L.map(r=>`<button type="button" data-lid="${r.id}"><b>${esc(r.may||"Máy")}</b> · ${esc(r.sua||"")}<small>${esc(bhNgDep(r.ngay)||"?")}${r.gio?" "+esc(r.gio):""} · ${esc(bhTT(r)[1])}</small></button>`).join("")}</div>`;
