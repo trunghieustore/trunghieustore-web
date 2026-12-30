@@ -359,7 +359,7 @@ function parse(s){
   if((m=s.match(/^(\d+)[.,](\d{1,3})(?:tr|trieu|m)$/)))return +m[1]*1000+ +m[2].padEnd(3,"0");
   if((m=s.match(/^(\d+)k$/)))return +m[1];
   if(/^\d{1,3}(?:[.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,"");
-  if(/^\d+$/.test(s)){const n=+s;return n>=100000?Math.round(n/1000):n;}
+  if(/^\d+$/.test(s)){const n=+s;return n>=10000?Math.round(n/1000):n;}
   return undefined;}
 const offPct=k=>{let h=2166136261;for(const c of String(k))h=Math.imul(h^c.charCodeAt(0),16777619);return 8+((h>>>0)%8);};
 const oldP=(p,k)=>Math.round(p/(1-offPct(k)/100)/10)*10;
@@ -1118,11 +1118,11 @@ function mmMay(){if(ui.mmF)return mmForm();ui.ml=ui.ml||"ban";
     else if(d.lai){if(!await hoi("Đưa máy này lên web bán lại? Thông tin lần bán này sẽ bỏ."))return;moi={...u,ban:false,an:false};delete moi.bn;delete moi.giu;ghi="bán lại "+u.n;}
     else if(d.giu){const v=await mmSheet("Khách giữ máy",`<p class="note" style="margin:0">${esc(u.n)} · ${esc(vndA(u.p))}. Máy tạm ẩn khỏi web cho tới khi bán hoặc khách không lấy.</p>
       <label><span>Tên khách</span><input data-k="ten" placeholder="Không bắt buộc" autocomplete="off"></label>
-      <div class="mm-2"><label><span>Số điện thoại</span><input data-k="sdt" inputmode="tel" placeholder="Không bắt buộc" autocomplete="off"></label><label><span>Tiền cọc</span><input data-k="coc" placeholder="Ví dụ 500k" autocomplete="off"></label></div>
+      <div class="mm-2"><label><span>Số điện thoại</span><input data-k="sdt" inputmode="tel" placeholder="Không bắt buộc" autocomplete="off"></label><label><span>Tiền cọc</span><input data-k="coc" placeholder="Ví dụ 500.000" inputmode="numeric" autocomplete="off"></label></div>
       <label><span>Ghi chú</span><input data-k="ghi" placeholder="Ví dụ hẹn chiều mai lấy" autocomplete="off"></label>`,"Giữ máy cho khách");
       if(!v)return;moi={...u,giu:{ngay:hnay(),ts:Date.now(),ten:v.ten.trim(),sdt:soK(v.sdt),coc:parse(v.coc)>0?parse(v.coc):0,ghi:v.ghi.trim()}};ghi="khách giữ "+u.n;}
     else if(d.ban){const b=u.bn||{},g=u.giu||{};const v=await mmSheet(u.ban?"Sửa thông tin bán":"Đã bán máy này",`<p class="note" style="margin:0">${esc(u.n)}${u.t?" · "+esc(u.t):""}. Bán xong máy rời web, vẫn lưu ở mục Đã bán.</p>
-      <div class="mm-2"><label><span>Giá bán thật</span><input data-k="p" value="${esc(fmt(b.p||u.p))}" placeholder="Ví dụ 18tr5" autocomplete="off"></label><label><span>Ngày bán</span><input data-k="ngay" type="date" value="${esc(b.ngay||hnay())}"></label></div>
+      <div class="mm-2"><label><span>Giá bán thật</span><input data-k="p" value="${esc(vndO(b.p||u.p))}" placeholder="Ví dụ 18.500.000" inputmode="numeric" autocomplete="off"></label><label><span>Ngày bán</span><input data-k="ngay" type="date" value="${esc(b.ngay||hnay())}"></label></div>
       <div class="mm-2"><label><span>Số điện thoại khách</span><input data-k="sdt" inputmode="tel" value="${esc(b.sdt||g.sdt||"")}" placeholder="Không bắt buộc" autocomplete="off"></label><label><span>Tên khách</span><input data-k="ten" value="${esc(b.ten||g.ten||"")}" placeholder="Không bắt buộc" autocomplete="off"></label></div>
       <label><span>IMEI</span><input data-k="imei" inputmode="numeric" value="${esc(b.imei||u.im||"")}" placeholder="15 số, để tra bảo hành" autocomplete="off"></label>
       <label><span>Ghi chú</span><input data-k="ghi" value="${esc(b.ghi||"")}" placeholder="Ví dụ trả góp, tặng ốp" autocomplete="off"></label>
@@ -1149,6 +1149,14 @@ function mmBh(u,bn){if(!duoc("bh"))return toast("Tài khoản này chưa đượ
   const han=u.tt?.bh&&!/không/i.test(u.tt.bh)?u.tt.bh:"1 tháng",ngay=bn.ngay||hnay();
   bhUi.xem=null;bhUi.cho=[];bhUi.sua={loai:"ban",sdt:soK(bn.sdt),imei:bn.imei||u.im||"",ten:bn.ten||"",may:[u.n,u.t,u.mau].filter(Boolean).join(" "),sua:u.l==="cu"?"Máy thanh lý":"Máy 99%",ngay,gio:new Date(Date.now()+7*36e5).toISOString().slice(11,16),han,het:bhHet(ngay,han),che:localStorage.getItem("bhCheBan")||BH_CHE.slice(0,2).join(" ")};
   ui.sec="bh";render();scrollTo(0,0);toast("Kiểm tra lại rồi bấm Lưu phiếu");}
+/* ô tiền: gõ số dài (từ 5 chữ số, tức tính bằng đồng) thì tự chấm hàng nghìn 800000 -> 800.000; chữ tắt 18tr5, 850k, hết vẫn giữ nguyên */
+const vndO=p=>p>0?(Math.round(p)*1000).toLocaleString("vi-VN"):"";
+const O_TIEN='input[data-v="ptxt"],.mm-sh input[data-k="p"],.mm-sh input[data-k="coc"],input[data-mk],input[data-c$=",1"],input[data-c$=",2"],input[data-k][data-b],#gNew';
+document.addEventListener("input",e=>{const i=e.target;if(!i.matches||!i.matches(O_TIEN))return;const v=i.value;if(!/^[\d.,\s]+$/.test(v))return;const so=v.replace(/\D/g,"");
+  if(so.length<5){if(/\D/.test(v)){i.value=so;try{i.setSelectionRange(so.length,so.length);}catch(er){}}return;}
+  const moi=so.replace(/^0+(?=\d)/,"").replace(/\B(?=(\d{3})+(?!\d))/g,".");if(moi===v)return;
+  const c=i.selectionStart??v.length,truoc=v.slice(0,c).replace(/\D/g,"").length;i.value=moi;
+  let k=0,n=0;while(k<moi.length&&n<truoc){if(/\d/.test(moi[k]))n++;k++;}try{i.setSelectionRange(k,k);}catch(er){}},true);
 const vndA=p=>p>0?(Math.round(p)*1000).toLocaleString("vi-VN")+" đ":"";
 const mmOAnh=(ds,nh,pfx)=>{const n=ds.filter(Boolean).length,con=nh.length-n;return `<label class="mm-nhieu${con?"":" het"}"><input type="file" accept="image/*" multiple data-${pfx}o="0"${con?"":" disabled"}><b>📷 Chọn nhiều ảnh một lúc</b><small>${con?`Còn ${con} ô. Ảnh đầu tiên là ảnh đại diện trên web.`:"Đã đủ ảnh. Bỏ bớt ảnh để thêm."}</small></label>
   <div class="mm-o">${nh.map((t,i)=>{const a=ds[i];return `<label class="${a?"co":""}">${a?`<img src="/${esc(a)}" alt="">${i===0?`<em class="dd">Ảnh đại diện</em>`:`<button type="button" class="dd2" data-${pfx}c="${i}">Làm ảnh đại diện</button>`}<button type="button" class="x" data-${pfx}x="${i}" aria-label="Bỏ ảnh">×</button>`:`<i>＋</i>${i===0?"Ảnh đại diện":t}<input type="file" accept="image/*" multiple data-${pfx}o="${i}">`}</label>`;}).join("")}</div>`;};
@@ -1166,7 +1174,7 @@ const mmBoAnh=(f,i)=>{f.anh=f.anh.filter(Boolean);f.anh.splice(i,1);};
 const mmDauAnh=(f,i)=>{f.anh=f.anh.filter(Boolean);const [a]=f.anh.splice(i,1);if(a)f.anh.unshift(a);toast("Đã đổi ảnh đại diện");};
 const MM_ANH=["Mặt trước","Mặt sau","Cạnh viền","Camera","Màn hình sáng","Thêm ảnh","Thêm ảnh","Thêm ảnh"];
 function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
-  const f=ui.mmN||(ui.mmN=sua?{...sua,tt:{...(sua.tt||{})},anh:[...(sua.anh||[])],ptxt:fmt(sua.p),tay:!mmMods(sua.b).some(m=>m.n===sua.n)}
+  const f=ui.mmN||(ui.mmN=sua?{...sua,tt:{...(sua.tt||{})},anh:[...(sua.anh||[])],ptxt:vndO(sua.p),tay:!mmMods(sua.b).some(m=>m.n===sua.n)}
     :{l:"99",b:"iphone",n:"",t:"",mau:"",ma:"",a:"",anh:[],ptxt:"",tt:{pin:"",ngoai:"Đẹp như mới 99%",pk:"Máy + cáp sạc",bh:"1 tháng",ghi:""}});
   const mods=mmMods(f.b);if(!f.n&&!f.tay&&mods.length)f.n=mods[0].n;
   const mo=f.tay?null:mods.find(m=>m.n===f.n);f.a=mo?.a||"";
@@ -1183,7 +1191,7 @@ function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
    <label><span>Đời máy</span><select data-v="n">${mods.map(m=>op(m.n,m.n,!f.tay&&m.n===f.n)).join("")}${op("__tay","Máy khác, gõ tên…",f.tay)}</select></label>
    ${f.tay?`<label><span>Tên máy</span><input data-v="n2" value="${esc(f.n)}" placeholder="Ví dụ iPhone 14 Pro Max"></label>`:""}
    <div class="mm-2"><label><span>Dung lượng</span><select data-v="t">${[...new Set([...dls,f.t])].filter(Boolean).map(x=>op(x,x,x===f.t)).join("")}${op("__khac","Khác…")}</select></label>
-    <label><span>Giá bán</span><input data-v="ptxt" value="${esc(f.ptxt)}" placeholder="Ví dụ 18tr5"></label></div>
+    <label><span>Giá bán</span><input data-v="ptxt" value="${esc(f.ptxt)}" placeholder="Ví dụ 18.500.000" inputmode="numeric" autocomplete="off"></label></div>
    <div><span class="lb">Màu</span><div class="mm-mau">${mmImg(f.a&&f.ma?mmLung(f.a,f.ma):"")}<select data-v="mau">${mauL.map(m=>op(m[0]+"|"+m[1],m[1],m[1]===f.mau)).join("")}${f.mau&&!coMau?op("__cur",f.mau,1):""}${!mauL.length&&!f.mau?op("","Chọn màu",1):""}${op("__khac","Màu khác, gõ tên…")}</select></div></div>
    <div><span class="lb">Ảnh máy thật (bấm từng ô để thêm, không có ảnh thì web dùng ảnh mẫu theo màu)</span>${mmOAnh(f.anh,MM_ANH,"m")}</div>
    <div class="mm-2"><label><span>Pin còn (%)</span><input data-v="pin" value="${esc(f.tt.pin||"")}" placeholder="92" inputmode="numeric"></label>
