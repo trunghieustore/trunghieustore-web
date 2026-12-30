@@ -670,10 +670,11 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     b.addEventListener("pointerdown",()=>{const t=performance.now();giu={l:CH[t-luc<350?(i+CH.length-1)%CH.length:i][1],t}});
     b._bam=()=>{const g=giu;giu=null;return g&&performance.now()-g.t<1500?g.l:null};
     if("IntersectionObserver" in window)new IntersectionObserver(es=>{hien=es[0].isIntersecting},{threshold:0}).observe(b);
-    /* đổi chữ và màu mỗi 3 giây; đang lướt thì chờ lướt xong đổi ngay */
-    setInterval(()=>{const t=performance.now();if(t-luc<2950||document.hidden||!hien||document.body.classList.contains("dang-luot"))return;luc=t;
-      const cu=O[i];i=(i+1)%O.length;const moi=O[i];cu.classList.remove("on");cu.classList.add("ra");moi.classList.remove("ra");moi.classList.add("on");b.dataset.loai=CH[i][1];b.dataset.tk=i;
-      setTimeout(()=>cu.classList.remove("ra"),480)},100)}}
+    /* mỗi 3 giây đổi chữ và màu; đang lướt thì chờ lướt xong. Đang mở trang mua máy thì chữ đứng yên ở loại đang xem, chỉ đổi màu, để khách biết đang ở mục nào */
+    const sang=n=>{if(n===i)return;const cu=O[i],moi=O[n];i=n;cu.classList.remove("on");cu.classList.add("ra");moi.classList.remove("ra");moi.classList.add("on");b.dataset.loai=CH[n][1];setTimeout(()=>cu.classList.remove("ra"),480)};
+    let mau=0;setInterval(()=>{if(document.hidden||!hien||document.body.classList.contains("dang-luot"))return;const t=performance.now(),o=b.classList.contains("on");
+      if(o&&CH[i][1]!==tm2.loai){const n=CH.findIndex(c=>c[1]===tm2.loai);if(n>=0)sang(n)}
+      if(t-luc<2950)return;luc=t;mau=(mau+1)%O.length;b.dataset.tk=mau;if(!o)sang((i+1)%O.length)},100)}}
   let tkT=0;addEventListener("scroll",()=>{if(tkT)return;tkT=requestAnimationFrame(()=>{tkT=0;datTab()})},{passive:true});
   }}
 luot();
