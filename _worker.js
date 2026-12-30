@@ -389,6 +389,8 @@ function nvCam(b, ai) {
   if (a === 'thong-ke') return can('tk');
   if (a === 'bh-ds' || a === 'bh-luu' || a === 'bh-anh' || a === 'bh-xuat') return can('bh');
   if (a === 'mm') return can('ban');
+  // ảnh máy đăng bán (u/mm-...): nhân viên có quyền bán máy được tải ảnh mới, không thay hay xoá ảnh của web
+  if (a === 'anh') return /^u\/mm-[A-Za-z0-9._-]+$/.test(String(b.k || '')) && !b.xoa ? can('ban') : 'Chỉ chủ tiệm đổi được ảnh của web.';
   if (a === 'nhap') return q.has('sua') || q.has('thu') ? '' : can('sua');
   if (a === 'luu' && b.doi && typeof b.doi === 'object') {
     for (const k of Object.keys(b.doi)) { const c = k.startsWith('t|') ? can('thu') : can('sua'); if (c) return c; }

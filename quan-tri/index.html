@@ -1157,10 +1157,11 @@ let mmDangTai=0;
 async function mmNhieu(f,files,tu,max,ve){files=[...files].filter(Boolean);if(!files.length)return;if(mmDangTai)return toast("Đang tải ảnh, chờ chút",1);
   f.anh=f.anh.filter(Boolean);const con=max-f.anh.length;if(con<=0)return toast("Đã đủ "+max+" ảnh. Bỏ bớt ảnh để thêm.",1);
   if(files.length>con){toast(`Chỉ còn ${con} ô, lấy ${con} ảnh đầu`,1);files=files.slice(0,con);}
-  mmDangTai=1;let ok=0,hong=0;try{for(let k=0;k<files.length;k++){toast(`Đang tải ảnh ${k+1}/${files.length}…`);
-      try{const a=await mmAnh(files[k]);f.anh.push(a);ok++;ve();}catch(er){hong++;}await new Promise(r=>setTimeout(r,30));}}
+  mmDangTai=1;let ok=0,hong=0,ly="";try{for(let k=0;k<files.length;k++){toast(`Đang tải ảnh ${k+1}/${files.length}…`);
+      try{const a=await mmAnh(files[k]);f.anh.push(a);ok++;ve();}catch(er){hong++;ly=ly||mmLyDo(er);}await new Promise(r=>setTimeout(r,30));}}
   finally{mmDangTai=0;}
-  ve();toast(hong?`Đã thêm ${ok} ảnh, ${hong} ảnh lỗi (thử chọn lại ảnh đó)`:`Đã thêm ${ok} ảnh`,!!hong);}
+  ve();toast(hong?(ok?`Đã thêm ${ok} ảnh, ${hong} ảnh lỗi: `:`Chưa thêm được ảnh: `)+ly:`Đã thêm ${ok} ảnh`,!!hong);}
+const mmLyDo=er=>er?.code===403?(/đăng nhập/i.test(er.message)?"hết phiên đăng nhập, đăng nhập lại rồi thử":er.message):er?.code===413||/lớn|nặng/i.test(er?.message||"")?"ảnh quá nặng, chụp lại hoặc chọn ảnh khác":/đọc được/i.test(er?.message||"")?"máy không đọc được định dạng ảnh này, chọn ảnh JPEG/HEIC khác":!navigator.onLine?"mất mạng, kiểm tra wifi rồi thử lại":(er?.message||"lỗi không rõ");
 const mmBoAnh=(f,i)=>{f.anh=f.anh.filter(Boolean);f.anh.splice(i,1);};
 const mmDauAnh=(f,i)=>{f.anh=f.anh.filter(Boolean);const [a]=f.anh.splice(i,1);if(a)f.anh.unshift(a);toast("Đã đổi ảnh đại diện");};
 const MM_ANH=["Mặt trước","Mặt sau","Cạnh viền","Camera","Màn hình sáng","Thêm ảnh","Thêm ảnh","Thêm ảnh"];
