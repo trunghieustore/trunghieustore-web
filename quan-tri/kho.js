@@ -89,7 +89,14 @@ function khoThay(p){const i=khoUi.ds.findIndex(x=>x.id===p.id);if(i<0)khoUi.ds.u
 /* phiếu bảo hành của đúng máy này (theo IMEI, không có thì theo sê-ri) */
 const khoBhDs=p=>(khoUi.bh||[]).filter(r=>khoCung(r,p));
 async function khoNap(){const j=await api({act:"kho-ds"});khoUi.ds=j.ds;khoUi.bh=j.bh||[];khoUi.tc=j.tc||[];khoUi.gg=j.gg;}
-async function khoLuu(p){return khoThay((await api({act:"kho-luu",p})).p);}
+async function khoLuu(p){try{return khoThay((await api({act:"kho-luu",p})).p);}
+  catch(e){if(e.trung&&await khoHoiCu(e.trung))e.message="Đã mở máy cũ, sửa ở đây";throw e;}}
+/* máy trùng: hỏi một câu rồi mở thẳng máy cũ để sửa */
+async function khoHoiCu(id){let c=khoUi.ds?.find(x=>x.id===id);if(!c){khoUi.ds=null;try{await khoNap();}catch(e){}c=khoUi.ds?.find(x=>x.id===id);}if(!c)return false;
+  if(!await hoi(`Máy này đang có trong kho rồi: ${khoTen(c)}${c.ngn?", nhập ngày "+bhNgDep(c.ngn):""}. Mở máy cũ để sửa?`,{nut:"Mở máy cũ",thoi:"Ở lại"}))return false;khoMoCu(c);return true;}
+function khoMoCu(c){document.querySelector(".mm-sh")?.remove();ui.sec="kho";khoXemMo(c.id);const d=document.createElement("small");d.className="kho-tt loi";d.id="khoTrung";d.textContent="Máy này đã có trong kho"+(c.ngn?" từ ngày "+bhNgDep(c.ngn):"")+", không nhập thêm. Chạm dòng nào để sửa dòng đó.";$("#main").firstElementChild?.prepend(d);}
+const KHO_NGO="Ảnh hơi mờ, anh so lại từng số IMEI với máy giúp em.";
+const khoTrungMay=(im,sn,id)=>khoCon().find(p=>p.id!==id&&(im&&p.im&&p.im===im||sn&&p.sn===sn));
 async function khoLenAnh(p,x,l){const j=await api({act:"kho-anh",id:p.id,b64:x.b64,mime:x.mime,l});p.anh=j.anh;const d=khoUi.ds.find(z=>z.id===p.id);if(d)d.anh=j.anh;}
 
 /* ---------- Trang chính ----------
@@ -364,9 +371,9 @@ async function khoGiaWeb(q,gbCu){const w=khoWeb(q);if(q.tt==="ban"||!w||w.ban||!
 
 /* ---------- Quét IMEI ---------- */
 /* dùng chung cho Kho máy, Đăng máy, Bảo hành: đọc một hoặc nhiều ảnh của cùng một máy, trả {imei,sn,co:{b,n,a},t,tra}
-   tra = thông tin máy này tiệm từng ghi (kho, bán máy, bảo hành). Chỉ nhận số sê-ri có nhãn hoặc mã vạch, không nhận số đoán, trừ khi o.doan */
-async function khoDocAnh(fs,bao,o={}){if(!window.bhMau)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="/quan-tri/quet.js?v=7";s.onload=ok;s.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(s);});
-  const r=await window.bhQuetNhieu(Array.isArray(fs)?fs:[fs],bao);if(r.snDoan&&!o.doan)r.sn=[];
+   tra = thông tin máy này tiệm từng ghi (kho, bán máy, bảo hành). Chỉ nhận số sê-ri có nhãn hoặc mã vạch. ngo = IMEI đọc chưa chắc; co2 = những chỗ đã ghi máy này */
+async function khoDocAnh(fs,bao,o={}){if(!window.bhMau)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="/quan-tri/quet.js?v=8";s.onload=ok;s.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(s);});
+  const r=await window.bhQuetNhieu(Array.isArray(fs)?fs:[fs],bao);
   if(r.lech)throw new Error("các ảnh có IMEI khác nhau ("+r.imei.slice(0,2).join(", ")+"). Mỗi lần chọn ảnh của một máy thôi");
   await mmNap();let L=khoTimTen(r);
   if(L.length>1){const v=await mmSheet("Ảnh có "+L.length+" máy",`<p class="note" style="margin:0">Chọn máy muốn nhập. Muốn chắc thì chụp riêng từng máy.</p><label><span>Máy</span><select data-k="n">${L.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join("")}</select></label>`,"Lấy máy này");
@@ -375,7 +382,7 @@ async function khoDocAnh(fs,bao,o={}){if(!window.bhMau)await new Promise((ok,no)
   if(r.dl){const g=r.co&&!/^(iphone|ipad)$/.test(r.co.b);r.t=g&&r.ram?r.ram+"/"+r.dl:r.dl;}
   /* ảnh mặt lưng: đoán màu theo bảng màu của đời máy vừa đọc được, hoặc đời đang chọn sẵn trong phiếu (o.may) */
   const dm=r.co||o.may;if(r.lung.length&&dm?.n){const mo=mmMods(dm.b).find(x=>x.n===dm.n);if(mo?.mau?.length)for(const f of r.lung){const c=await window.bhMau(f,mo.mau.map(x=>[x[0],x[1],x[3]||x[2]]));if(c?.ten){r.mau=c;break;}if(c?.ngo&&!r.mauNgo)r.mauNgo=c.ngo;}}
-  if(r.imei[0]||r.sn[0])try{r.tra=(await api({act:"may-tra",im:r.imei[0]||"",sn:r.sn[0]||""})).may;}catch(e){}
+  if(r.imei[0]||r.sn[0])try{const j=await api({act:"may-tra",im:r.imei[0]||"",sn:r.sn[0]||""});r.tra=j.may;r.co2=j.co;}catch(e){}
   return r;}
 /* tìm tên máy có trong danh sách của web: so chữ liền nhau, chịu được lỗi đọc O/0, S/5, I/1. Trả nhiều tên khi ảnh có nhiều máy */
 function khoTimTen(r){const R=mmBRS().flatMap(([b])=>mmMods(b).map(x=>({b,n:x.n,a:x.a||""})));
@@ -407,10 +414,12 @@ async function khoQuetMoi(f){const n=$("#khoQ"),tt=$("#khoTT"),bao=t=>{tt.classN
     if(!khoTimThay(r)){tt.className="kho-tt loi";tt.textContent="Chưa thấy IMEI, số sê-ri hay tên máy. Chụp gần cho rõ, hoặc bấm Nhập tay.";return;}
     if(!im&&!sn){const moi=khoTrong({}),da=khoDien(moi,r);khoUi.cho=[];for(const x of f)try{khoUi.cho.push({...await bhNen(x),l:"may"});}catch(e){}
       return khoMoi(moi,"Đọc được "+da.join(", ")+". "+khoMauTin(r)+" Ảnh không có IMEI: bấm *#06# trên máy rồi chụp thêm ở nút bên dưới, hoặc bấm Lưu vào kho luôn.",1);}
-    const c=khoCon().find(p=>im&&p.im?p.im===im:sn&&p.sn===sn)||(r.tra?.im?khoCon().find(p=>p.im===r.tra.im):null);
-    if(c){toast("Máy này đang có trong kho");return khoXemMo(c.id);}
+    const c=khoTrungMay(im,sn,0)||(r.tra?.im?khoCon().find(p=>p.im===r.tra.im):null);
+    if(c)return khoMoCu(c);
     const cu=im&&khoUi.ds.find(p=>!p.xoa&&p.tt==="ban"&&p.im===im);
+    if(cu&&!await hoi(`Máy này tiệm bán ngày ${bhNgDep(cu.bn.ngay)}${cu.bn.ten?" cho "+cu.bn.ten:""}. Nhập lại vào kho hay mở lần bán cũ?`,{nut:"Nhập lại",thoi:"Mở lần bán cũ"}))return khoXemMo(cu.id);
     const moi=khoTrong({});const da=khoDien(moi,r);if(cu&&!moi.n)Object.assign(moi,{b:cu.b,n:cu.n,t:cu.t,mau:cu.mau,a:cu.a,ma:cu.ma});
+    if(r.ngo){khoUi.cho=[];for(const x of f)try{khoUi.cho.push({...await bhNen(x),l:r.lung.includes(x)?"may":"imei"});}catch(e){}return khoMoi(moi,"Đọc được "+da.join(", ")+". "+KHO_NGO+" Đúng thì bấm Lưu vào kho.",1);}
     bao("Đang lưu vào kho…");const p=await khoLuu(moi);let loiAnh="";
     try{for(const x of f)await khoLenAnh(p,await bhNen(x),r.lung.includes(x)?"may":"imei");}catch(er){loiAnh=" Ảnh chưa lưu được: "+er.message+".";}
     khoMo(p.id,(cu?"Máy này tiệm từng bán ngày "+bhNgDep(cu.bn.ngay)+", nay nhập lại. ":"")+"Đã lưu vào kho: "+da.join(", ")+"."+loiAnh+khoMauTin(r)+(im?"":p.im?"":" Anh đối chiếu lại số sê-ri, có ảnh IMEI thì chụp thêm ở nút bên dưới.")+(p.tt==="tk"?" Đang ghi vào mục Thống kê.":" Chỉ cần ghi thêm giá."));
@@ -475,14 +484,15 @@ function khoForm(){const f=khoUi.sua,moi=!f.id,gbCu=khoP(f.gb),m=$("#main"),ban=
   tinh();veLk();veAnh();
   $("#khoFQ").onclick=()=>$("#khoFF").click();
   $("#khoFF").onchange=async e=>{const fl=[...e.target.files].slice(0,6);e.target.value="";if(!fl.length)return;const tt=$("#khoFT"),n=$("#khoFQ"),bao=t=>{tt.className="kho-tt";tt.textContent=t;};n.disabled=true;
-    try{const r=await khoDocAnh(fl,bao,{may:f});if(khoUi.sua!==f)return;const im=r.imei[0],tr=im&&khoCon().find(x=>x.im===im&&x.id!==f.id);
-      if(tr){tt.className="kho-tt loi";tt.textContent="IMEI "+im+" đang có trong kho: "+khoTen(tr)+".";return;}
+    try{const r=await khoDocAnh(fl,bao,{may:f});if(khoUi.sua!==f)return;const im=r.imei[0],tr=khoTrungMay(im,r.sn[0],f.id);
+      if(tr){if(!await khoHoiCu(tr.id)){tt.className="kho-tt loi";tt.textContent="Chưa điền: máy này đang có trong kho, "+khoTen(tr)+".";}return;}
       if(im&&f.im&&f.im!==im&&!await hoi(`Đổi IMEI ${f.im} thành ${im}?`,{nut:"Đổi"}))return;
-      const da=khoDien(f,r);if(da.length){const lg=fl.filter(x=>r.lung.includes(x)),kh=fl.filter(x=>!r.lung.includes(x));if(kh.length)await themAnh(kh,"imei");if(lg.length)await themAnh(lg,"may");khoUi.tin="Đã điền "+da.join(", ")+"."+khoMauTin(r)+" Kiểm tra lại rồi bấm Lưu.";khoForm();}
+      const da=khoDien(f,r);if(da.length){const lg=fl.filter(x=>r.lung.includes(x)),kh=fl.filter(x=>!r.lung.includes(x));if(kh.length)await themAnh(kh,"imei");if(lg.length)await themAnh(lg,"may");khoUi.tin="Đã điền "+da.join(", ")+"."+(r.ngo?" "+KHO_NGO:"")+khoMauTin(r)+" Kiểm tra lại rồi bấm Lưu.";khoForm();}
       else{tt.className="kho-tt loi";tt.textContent="Chưa thấy IMEI, số sê-ri hay tên máy mới. Chụp gần cho rõ, hoặc gõ tay.";}
     }catch(er){tt.className="kho-tt loi";tt.textContent="Lỗi: "+er.message;}finally{n.disabled=false;}};
   m.oninput=e=>{const t=e.target,d=t.dataset;if(d.f)f[d.f]=t.value;else if(d.bn)f.bn[d.bn]=t.value;else if(d.lp!=null)f.lk[+d.lp].pT=t.value;else if(d.lt!=null&&t.tagName==="INPUT")f.lk[+d.lt].t=t.value;else return;tinh();};
   m.onchange=async e=>{const t=e.target,k=t.dataset.s;if(t.id==="khoAF"){const fs=[...t.files],lb=t.closest("label");if(lb)lb.firstChild.textContent="…";const n=await themAnh(fs,"may");if(n&&!moi)toast("Đã lưu "+n+" ảnh");return;}
+    if((t.dataset.f==="im"||t.dataset.f==="sn")&&!ban){const im=String(f.im||"").replace(/\D/g,""),c=khoTrungMay(im.length===15?im:"",String(f.sn||"").trim().toUpperCase(),f.id);if(c)await khoHoiCu(c.id);return;}
     if(!k)return;let v=t.value;
     if(v==="__khac"){v=await hoi(k==="t"?"Dung lượng, ví dụ 256GB":"Tên màu",{nhap:f[k]});if(v==null)v=f[k];v=v.trim();}
     if(k==="b")Object.assign(f,{b:v,n:"",t:"",mau:"",tay:false});else if(k==="n"){if(v==="__tay")Object.assign(f,{tay:true,n:""});else Object.assign(f,{tay:false,n:v,mau:""});}else f[k]=v;

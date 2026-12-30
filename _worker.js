@@ -1116,6 +1116,12 @@ async function khoLam(b, db, ns) {
       const tr = db.fake ? L.find((x) => x.imei === m.im && x.id !== id && !x.xoa && x.tt !== 'ban') : await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt<>'ban' LIMIT 1`).bind(m.im, id).first();
       if (tr) return E('IMEI này đang có trong kho rồi.', 409, { trung: tr.id });
     }
+    // máy không có IMEI thì so số sê-ri; máy cũ đã lưu sẵn số này thì cho sửa tiếp
+    const snM = /^[A-Z0-9]{8,14}$/.test(String(m.d.sn || '')) ? m.d.sn : '';
+    if (snM && m.tt !== 'ban' && !(cu && khoRa(cu).sn === snM)) {
+      const tr = db.fake ? L.find((x) => x.id !== id && !x.xoa && x.tt !== 'ban' && khoRa(x).sn === snM) : await db.prepare(`SELECT id FROM ${T} WHERE d LIKE ? AND id<>? AND xoa IS NULL AND tt<>'ban' LIMIT 1`).bind(`%"sn":"${snM}"%`, id).first();
+      if (tr) return E('Số sê-ri này đang có trong kho rồi.', 409, { trung: tr.id });
+    }
     const d = JSON.stringify(m.d), ts = id ? Math.max(now, cu.ts + 1) : now;
     let row;
     if (db.fake) {
@@ -1213,10 +1219,10 @@ async function khoTuMm(db, ns, cuMay, moiMay, tra) {
   const nay = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
   for (const u of doi) {
     const o = cu.get(u.id), im = khoIm(u.im) || khoIm(u.bn?.imei);
-    const ma = String(u.id).replace(/[^\w-]/g, '');
+    const ma = String(u.id).replace(/[^\w-]/g, ''), snU = /^[A-Z0-9]{8,14}$/.test(String(u.sn || '')) ? u.sn : '';
     if (!im && !ma) continue;
     // nối theo IMEI, máy không có IMEI thì nối theo mã tin đăng
-    const L = ((await db.prepare(`SELECT * FROM kho${ns} WHERE xoa IS NULL AND ((?<>'' AND imei=?) OR (?<>'' AND d LIKE ?)) ORDER BY id DESC`).bind(im, im, ma, `%"mm":"${ma}"%`).all()).results || [])
+    const L = ((await db.prepare(`SELECT * FROM kho${ns} WHERE xoa IS NULL AND ((?<>'' AND imei=?) OR (?<>'' AND d LIKE ?) OR (?<>'' AND d LIKE ?)) ORDER BY id DESC`).bind(im, im, ma, `%"mm":"${ma}"%`, snU, `%"sn":"${snU}"%`).all()).results || [])
       .filter((x) => !im || !x.imei || x.imei === im).sort((a, c) => (c.imei === im) - (a.imei === im));
     if (!im && !L.length && !u.ban && !o?.ban) continue; // tin đăng không IMEI thì chưa vào kho, bán rồi mới ghi
     const con = L.find((x) => x.tt !== 'ban'), gia = Math.round(+u.p) || null;
@@ -1258,15 +1264,17 @@ async function mayTra(b, env, db, ns, ai) {
   const im = khoIm(b.im), sn = /^[A-Z0-9]{8,14}$/.test(String(b.sn || '')) ? b.sn : '', xemKhach = ai.chu || (ai.nv?.q || []).includes('bh');
   if ((!im && !sn) || db.fake) return J({ ok: true, may: null });
   await khoInit(db, ns); await bhInit(db, ns);
-  const ra = {}, dien = (o) => { for (const [k, v] of Object.entries(o)) if (v && !ra[k]) ra[k] = v; };
+  const ra = {}, tin = [], phieu = [], dien = (o) => { for (const [k, v] of Object.entries(o)) if (v && !ra[k]) ra[k] = v; };
   const K = ((await db.prepare(`SELECT * FROM kho${ns} WHERE xoa IS NULL AND ((?<>'' AND imei=?) OR (?<>'' AND d LIKE ?)) ORDER BY id DESC LIMIT 3`).bind(im, im, sn, `%"sn":"${sn}"%`).all()).results || []).map(khoRa);
   for (const p of K) { dien({ b: p.b, n: p.n, t: p.t, mau: p.mau, a: p.a, ma: p.ma, im: p.im, sn: p.sn, pin: p.pin }); if (p.tt === 'ban' && p.bn && xemKhach) dien({ ban: { ngay: p.bn.ngay, ten: p.bn.ten, sdt: p.bn.sdt } }); }
-  for (const u of ((await state(env, ns, true)).mm || {}).may || []) if (im && u && (khoIm(u.im) === im || khoIm(u.bn?.imei) === im)) { dien({ b: u.b, n: u.n, t: u.t, mau: u.mau, a: u.a, ma: u.ma, im, sn: u.sn }); if (u.ban && u.bn && xemKhach) dien({ ban: { ngay: u.bn.ngay, ten: u.bn.ten, sdt: u.bn.sdt } }); }
+  for (const u of ((await state(env, ns, true)).mm || {}).may || []) if (u && ((im && (khoIm(u.im) === im || khoIm(u.bn?.imei) === im)) || (sn && u.sn === sn))) { tin.push({ id: u.id, ban: !!u.ban }); dien({ b: u.b, n: u.n, t: u.t, mau: u.mau, a: u.a, ma: u.ma, im, sn: u.sn }); if (u.ban && u.bn && xemKhach) dien({ ban: { ngay: u.bn.ngay, ten: u.bn.ten, sdt: u.bn.sdt } }); }
   if (xemKhach) {
-    const B = (await db.prepare(`SELECT loai,may,imei,sn,ngay,ten,sdt FROM bh${ns} WHERE xoa IS NULL AND ((?<>'' AND imei LIKE ?) OR (?<>'' AND sn=?)) ORDER BY id DESC LIMIT 5`).bind(im, `%${im}%`, sn, sn).all()).results || [];
-    for (const r of B) { dien({ may: r.may, im: khoIm(String(r.imei || '').split('/')[0]), sn: r.sn }); if (r.loai === 'ban') dien({ ban: { ngay: r.ngay, ten: r.ten, sdt: r.sdt } }); }
+    const B = (await db.prepare(`SELECT id,loai,may,sua,imei,sn,ngay,ten,sdt FROM bh${ns} WHERE xoa IS NULL AND ((?<>'' AND imei LIKE ?) OR (?<>'' AND sn=?)) ORDER BY id DESC LIMIT 5`).bind(im, `%${im}%`, sn, sn).all()).results || [];
+    for (const r of B) { phieu.push({ id: r.id, loai: r.loai, may: r.may, sua: r.sua, ngay: r.ngay }); dien({ may: r.may, im: khoIm(String(r.imei || '').split('/')[0]), sn: r.sn }); if (r.loai === 'ban') dien({ ban: { ngay: r.ngay, ten: r.ten, sdt: r.sdt } }); }
   }
-  return J({ ok: true, may: Object.keys(ra).length ? ra : null });
+  // co = những chỗ đã ghi máy này, để trang báo trùng và mở đúng bản cũ
+  const co = { kho: ai.chu ? K.map((p) => ({ id: p.id, tt: p.tt })) : [], tin, bh: phieu };
+  return J({ ok: true, may: Object.keys(ra).length ? ra : null, co });
 }
 async function khoDaySheet(fid, tk, bin) {
   const XL = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', bien = 'kho' + b64u(crypto.getRandomValues(new Uint8Array(12))).replace(/[-_]/g, '');

@@ -174,6 +174,10 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const maTT=()=>{const t=$("#bhMaTT");if(!t)return;const d=String(g("ma").value).replace(/\D/g,"");
     t.className="bh-quet-tt";t.textContent=!d?"Gõ số điện thoại khách, hoặc bấm Chụp IMEI bên dưới.":maLa==="sdt"&&/^0\d{9,10}$/.test(d)?"✓ Số điện thoại"+(p.imei?" · kèm IMEI "+p.imei:""):maLa==="imei"&&d.length===15?"✓ IMEI"+(p.sdt?" · kèm SĐT "+p.sdt:""):"Số điện thoại 10 số, IMEI 15 số.";
     if(/^✓/.test(t.textContent))t.className="bh-quet-tt ok";};
+  /* máy đã có phiếu: báo ngay, chọn mở phiếu cũ để sửa hoặc làm phiếu mới (khách quay lại sửa món khác) */
+  let daHoi="";const hoiCu=async L=>{L=(L||[]).filter(r=>r.id!==p.id&&r.id!==p.goc);if(!L.length||bhUi.sua!==p||daHoi===String(L[0].id))return false;daHoi=String(L[0].id);const r=L[0];
+    if(!await hoi(`Máy này đã có ${L.length} phiếu. Gần nhất ngày ${bhNgDep(r.ngay)||"?"}: ${[r.may,r.sua||(r.loai==="ban"?"bán máy":"")].filter(Boolean).join(", ")}. Mở phiếu cũ để sửa hay làm phiếu mới?`,{nut:"Mở phiếu cũ",thoi:"Phiếu mới"}))return false;
+    khoMoBh(r.id);return true;};
   const datMa=v=>{const d=String(v).replace(/\D/g,"");
     if(/^0\d{9,10}$/.test(d)||(d.startsWith("0")&&d.length<=11)){if(maLa==="imei")p.imei="";maLa="sdt";p.sdt=d;}
     else if(d.length>=12&&!d.startsWith("0")){if(maLa==="sdt")p.sdt="";maLa="imei";p.imei=d;}
@@ -181,7 +185,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
     maTT();};
   const dongSua=()=>F.querySelectorAll("#bhSuaC button").forEach(b=>b.setAttribute("aria-pressed",bhCo(p.sua,b.dataset.s)));
   F.oninput=e=>{const i=e.target.closest("[data-f]");if(!i)return;const k=i.dataset.f;p[k]=i.value;
-    if(k==="ma"){i.classList.remove("loi");datMa(i.value);}
+    if(k==="ma"){i.classList.remove("loi");datMa(i.value);if(moi&&maLa==="imei"&&laImei(p.imei))api({act:"may-tra",im:p.imei}).then(j=>hoiCu(j.co?.bh)).catch(()=>{});}
     if(k==="sua")dongSua();
     if(k==="han"){hanTay=true;datHan(i.value.trim());}
     if(k==="ngay"&&p.han){const t=bhHet(p.ngay,p.han);if(t){p.het=t;g("het").value=t;}}
@@ -226,14 +230,15 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   $("#bhQuetN").onclick=()=>$("#bhQuetF").click();
   $("#bhQuetF").onchange=async e=>{const fs=[...(e.target.files||[])].slice(0,6);e.target.value="";if(!fs.length)return;
     const nut=$("#bhQuetN"),tt=$("#bhQuetTT"),bao=t=>{tt.className="bh-quet-tt";tt.textContent=t;};nut.disabled=true;bao("Đang mở ảnh…");
-    try{const r=await khoDocAnh(fs,bao,{doan:true}),x=r.tra||{},dien=[];if(bhUi.sua!==p||!$("#bhQuetTT"))return;
+    try{const r=await khoDocAnh(fs,bao),x=r.tra||{},dien=[];if(bhUi.sua!==p||!$("#bhQuetTT"))return;
+      if(moi&&await hoiCu(r.co2?.bh))return;
       const v=r.imei[0]||x.im||"",sn=r.sn[0]||x.sn||"",ten=r.co?[r.co.n,r.t,mmNorm(x.n)===mmNorm(r.co.n)&&x.mau||r.mau?.ten].filter(Boolean).join(" "):x.n?[x.n,x.t,x.mau].filter(Boolean).join(" "):x.may||"";
       if(v){p.imei=v;if(maLa!=="sdt"){g("ma").value=v;maLa="imei";g("ma").classList.add("quet");}maTT();dien.push("IMEI "+v);}
       if(sn){p.sn=sn;g("sn").value=sn;g("sn").classList.add("quet");dien.push("SN "+sn);}
       if(ten&&!String(p.may||"").trim()){p.may=ten;g("may").value=ten;g("may").classList.add("quet");dien.push(ten);}
-      if(dien.length||ten){const du=(String(p.may||"").trim()||String(p.sua||"").trim())&&(/\d{15}/.test(p.imei||"")||bhSo(p.sdt).length>=10);tt.className="bh-quet-tt ok";
+      if(dien.length||ten){const du=!r.ngo&&(String(p.may||"").trim()||String(p.sua||"").trim())&&(/\d{15}/.test(p.imei||"")||bhSo(p.sdt).length>=10);tt.className="bh-quet-tt ok";
         const cu=x.ban&&p.loai!=="ban"?` Máy này tiệm bán ngày ${bhNgDep(x.ban.ngay)}${x.ban.ten||x.ban.sdt?" cho "+[x.ban.ten,bhSoDep(x.ban.sdt)].filter(Boolean).join(", "):""}.`:"";
-        tt.textContent="Đã điền "+(dien.join(", ")||"đủ rồi")+"."+cu+(du?" Đang tự lưu phiếu…":p.imei||p.sdt?" Chọn sửa gì hoặc ghi tên máy là lưu được.":" Ảnh không có IMEI: ghi số điện thoại khách, hoặc bấm *#06# rồi chụp thêm.");
+        tt.textContent="Đã điền "+(dien.join(", ")||"đủ rồi")+"."+(r.ngo?" "+KHO_NGO:"")+cu+(du?" Đang tự lưu phiếu…":p.imei||p.sdt?" Chọn sửa gì hoặc ghi tên máy là lưu được.":" Ảnh không có IMEI: ghi số điện thoại khách, hoặc bấm *#06# rồi chụp thêm.");
         xem();nut.disabled=false;await themAnh(fs,1);
         if(du)$("#bhLuu").click();
         return;}
