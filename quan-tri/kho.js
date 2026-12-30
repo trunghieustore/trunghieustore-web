@@ -15,8 +15,10 @@ const KHO_CSS=`<style id="khoCss">
 .kho-tt{display:block;font-size:13px;color:var(--mu);line-height:1.45;margin:0 2px 10px}.kho-tt.ok{color:var(--grn)}.kho-tt.loi{color:var(--rdn)}
 .kho .nha-so{margin-bottom:10px}.kho .nha-so b{font-size:25px}.kho .nha-so span{white-space:normal}
 .kho-bd{padding:12px;margin-bottom:12px}.kho-bd .tt{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:14px}.kho-bd .tt small{color:var(--mu)}
-.kho-bd .cot{height:128px}.kho-bd .cc{border:0;background:none;padding:0;color:var(--tx);opacity:.6;-webkit-tap-highlight-color:transparent}.kho-bd .cc[aria-pressed=true]{opacity:1}
-.kho-bd .cc.lo i{background:linear-gradient(180deg,#f58a8d,var(--rd))}.kho-bd .cc.nay i{background:linear-gradient(180deg,#ffb06b,#ff7a1a)}.kho-bd .cc.nay.lo i{background:linear-gradient(180deg,#f58a8d,var(--rd))}
+.kho-ds2.kho-v>button.d{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 12px}.kho-ds2 .d span small,.kho-ds2 .d b small{display:block;font-weight:500;font-size:12.5px}.kho-ds2 .d span small{color:var(--mu)}.kho-ds2 .d span{text-align:left;color:var(--tx)}.kho-ct>summary small{color:var(--mu);font-weight:600}
+.kho-tron{display:grid;grid-template-columns:136px minmax(0,1fr);gap:14px;align-items:center}.kho-tron .vg{position:relative}.kho-tron svg{display:block;width:100%}.kho-tron .vg>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.2}.kho-tron .vg small{font-size:12.5px;color:var(--mu)}.kho-tron .vg b{font-size:17px}
+@media(max-width:350px){.kho-tron{grid-template-columns:112px minmax(0,1fr);gap:10px}.kho-bg{font-size:13px}}
+.kho-tron .cg>div{display:grid;grid-template-columns:11px minmax(0,1fr) auto;column-gap:8px;align-items:center;padding:6px 0;font-size:14px}.kho-tron .cg i{width:11px;height:11px;border-radius:4px}.kho-tron .cg em{grid-column:3;font-style:normal;font-size:12.5px;color:var(--mu);text-align:right}
 .kho-tim{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--tx);font-size:16px;outline:none;margin-bottom:8px}.kho-tim:focus{border-color:var(--or)}
 .kho-the{cursor:pointer}.kho-the .so{font-variant-numeric:tabular-nums}
 .kho-the .mm-dau{align-items:flex-start}.kho-tien{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
@@ -49,7 +51,6 @@ body.gon .kho-tinh{top:50px}
 .kho details.kho-ct{margin-bottom:11px}.kho-ct>summary{list-style:none;cursor:pointer;background:var(--c2);border:1px solid var(--line);border-radius:14px;padding:13px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;margin-bottom:11px}.kho-ct>summary::-webkit-details-marker{display:none}.kho-ct>summary::after{content:"＋";color:var(--ort)}.kho-ct[open]>summary::after{content:"−"}
 .kho-ky{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;margin:10px 0}.kho-ky button{height:44px;border-radius:14px;border:1px solid var(--line);background:var(--c2);font-size:20px;color:var(--tx)}.kho-ky button:disabled{opacity:.35}.kho-ky b{font-size:17px}.kho-ky small{display:block;color:var(--mu);font-size:13px}
 .kho-bg{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.kho-bg th{font-size:12.5px;color:var(--mu);font-weight:600;text-align:right;padding:8px 3px}.kho-bg td{text-align:right;padding:10px 3px;border-top:1px solid rgba(25,40,70,.1);white-space:nowrap}.kho-bg th:first-child,.kho-bg td:first-child{text-align:left}.kho-bg tr[data-den]{cursor:pointer}.kho-bg tr[data-den] td:first-child{color:var(--ort);font-weight:700}.kho-bg .tg td{font-weight:800}.kho-bg .kg td{color:var(--mu)}
-.kho-bd .cc{cursor:default}.kho-bd .cot{overflow:hidden}
 .kho input.quet{border-color:var(--gr)!important;box-shadow:0 0 0 2px #3ecf8e33}
 </style>`;
 const KHO_LOAI=[["99","Máy 99%"],["cu","Thanh lý"],["moi","Máy mới"],["xac","Xác máy"]];
@@ -74,7 +75,7 @@ const khoP=v=>{const s=String(v??"").trim();if(!s)return null;const r=parse(s);r
 function khoThay(p){const i=khoUi.ds.findIndex(x=>x.id===p.id);if(i<0)khoUi.ds.unshift(p);else khoUi.ds[i]=p;return p;}
 /* phiếu bảo hành của đúng máy này (theo IMEI, không có thì theo sê-ri) */
 const khoBhDs=p=>(khoUi.bh||[]).filter(r=>p.im&&String(r.imei||"").replace(/\s/g,"").includes(p.im)||p.sn&&r.sn===p.sn);
-async function khoNap(){const j=await api({act:"kho-ds"});khoUi.ds=j.ds;khoUi.bh=j.bh||[];khoUi.gg=j.gg;}
+async function khoNap(){const j=await api({act:"kho-ds"});khoUi.ds=j.ds;khoUi.bh=j.bh||[];khoUi.tc=j.tc||[];khoUi.gg=j.gg;}
 async function khoLuu(p){return khoThay((await api({act:"kho-luu",p})).p);}
 async function khoLenAnh(p,x,l){const j=await api({act:"kho-anh",id:p.id,b64:x.b64,mime:x.mime,l});p.anh=j.anh;const d=khoUi.ds.find(z=>z.id===p.id);if(d)d.anh=j.anh;}
 
@@ -86,13 +87,21 @@ async function secKho(){if(!document.getElementById("khoCss"))document.head.inse
   try{await Promise.all([khoNap(),mmNap()]);try{const g=(await api({act:"mm-doc"})).mm||{};if(!ui.mmDoi)MM.may=Array.isArray(g.may)?g.may:[];}catch(e){}}catch(e){if(ui.sec==="kho")m.innerHTML=`<div class="pg"><p class="note">${esc(e.message)}</p></div>`;return;}
   if(ui.sec!=="kho")return;khoUi.sua?khoForm():khoVe();}
 /* ---------- Sổ tiền theo kỳ ----------
-   Thu vào = giá bán thật của máy bán trong kỳ (gồm phần khách còn nợ). Bỏ ra = giá nhập máy nhập trong kỳ + linh kiện mua trong kỳ (tính theo ngày).
-   Lời = lời của máy bán trong kỳ, trừ vốn của chính máy đó dù nhập từ kỳ trước. Máy "Chỉ thống kê" và máy đã xoá không tính. */
+   Thu vào = giá bán thật của máy bán trong kỳ (gồm phần khách còn nợ) + tiền khách trả ở phiếu sửa + khoản thu khác.
+   Bỏ ra = giá nhập máy nhập trong kỳ + linh kiện mua trong kỳ (cho máy trong kho và ở phiếu sửa) + khoản chi khác.
+   Lời = lời của máy bán trong kỳ (trừ vốn của chính máy đó dù nhập từ kỳ trước) + lời sửa chữa + thu khác, trừ chi khác.
+   Máy "Chỉ thống kê" và máy đã xoá không tính. Phiếu bán của máy đã bán trong kho không tính lại. */
 const khoCong=(ng,n)=>new Date(Date.parse(ng)+n*864e5).toISOString().slice(0,10);
 const khoDM=ng=>+ng.slice(8)+"/"+(+ng.slice(5,7));
-function khoTong(tu,den,ds=khoUi.ds){const tr=ng=>!!ng&&ng>=tu&&ng<=den,L=ds.filter(p=>!p.xoa&&p.tt!=="tk"),B=L.filter(p=>p.tt==="ban"&&tr(p.bn?.ngay)),N=L.filter(p=>tr(p.ngn)),S=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
-  const nhap=S(N,p=>p.gn),lk=S(L,p=>S((p.lk||[]).filter(x=>tr(x.ng||p.ngn)),x=>x.p));
-  return {B,n:B.length,thu:S(B,p=>p.bn.p),no:S(B,p=>p.bn.no),loi:S(B,khoLoi),thieu:B.filter(p=>p.gn==null).length,nN:N.length,nThieu:N.filter(p=>p.gn==null).length,nhap,lk,chi:nhap+lk};}
+function khoTong(tu,den,ds=khoUi.ds,bh=khoUi.bh||[],tc=khoUi.tc||[]){const tr=ng=>!!ng&&ng>=tu&&ng<=den,S=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),L=ds.filter(p=>!p.xoa&&p.tt!=="tk"),B=L.filter(p=>p.tt==="ban"&&tr(p.bn?.ngay)),N=L.filter(p=>tr(p.ngn));
+  const nhap=S(N,p=>p.gn),lkM=S(L,p=>S((p.lk||[]).filter(x=>tr(x.ng||p.ngn)),x=>x.p)),co=B.filter(p=>p.gn!=null);
+  const F=bh.filter(r=>tr(r.ngay)&&!khoTrung(r,L)),R=F.filter(r=>r.tien!=null),C=tc.filter(x=>tr(x.ngay)),U=C.filter(x=>x.k==="thu"),X=C.filter(x=>x.k==="chi");
+  const tB=S(B,p=>p.bn.p),tS=S(R,r=>r.tien),tU=S(U,x=>x.p),lkS=S(R,r=>r.von)+S(U,x=>x.von),khac=S(X,x=>x.p),lk=lkM+lkS,lB=S(B,khoLoi),lS=tS-S(R,r=>r.von),lU=tU-S(U,x=>x.von);
+  return {B,R,C,X,n:B.length,nS:R.length,co:B.length+R.length+C.length>0,tB,tS,tU,lB,lS,lU,thu:tB+tS+tU,no:S(B,p=>p.bn.no),loi:lB+lS+lU-khac,
+    thieu:B.length-co.length,nN:N.length,nThieu:N.filter(p=>p.gn==null).length,chua:F.filter(r=>r.loai!=="ban"&&r.tien==null),chuaV:R.filter(r=>r.tien>0&&r.von==null).length,
+    nhap,lk,khac,chi:nhap+lk+khac,vMay:S(co,p=>p.gn),vLk:S(co,khoLk)+lkS,ho:S(B.filter(p=>p.gn==null),p=>p.bn.p)};}
+/* phiếu "bán" của máy đã bán trong kho: tiền đã tính ở kho */
+const khoTrung=(r,L)=>r.loai==="ban"&&L.some(p=>p.tt==="ban"&&(p.im&&String(r.imei||"").replace(/\s/g,"").includes(p.im)||p.sn&&r.sn===p.sn));
 /* một kỳ và các chặng nhỏ bên trong; moc = một ngày bất kỳ trong kỳ */
 function khoKy(kieu,moc){const [y,mo]=moc.split("-").map(Number),dau=(a,b)=>new Date(Date.UTC(a,b,1)).toISOString().slice(0,10),nay=hnay();
   if(kieu==="tuan"){const tu=khoCong(moc,-((new Date(moc).getUTCDay()+6)%7)),den=khoCong(tu,6);
@@ -156,7 +165,43 @@ function khoThe(p){const loi=khoLoi(p),von=khoVon(p),ng=khoNgay(p),ban=p.tt==="b
    ${wb?`<div class="kho-bao">Mục Bán máy ghi máy này đã bán <span class="tien">${esc(fmt(w.bn.p))}</span>. <button class="lk" data-chep="${p.id}">Ghi bán vào kho</button></div>`:""}${pb?`<div class="kho-bao">Đã làm phiếu bảo hành bán máy này ngày ${esc(bhNgDep(pb.ngay))}. <button class="lk" data-ban="${p.id}">Ghi giá bán</button></div>`:""}`;}
 
 /* ---------- Doanh thu ---------- */
-function khoDt(){const m=$("#main"),nay=hnay();if(!khoUi.moc||khoUi.moc>nay)khoUi.moc=nay;const K=khoKy(khoUi.ky,khoUi.moc),t=khoTong(K.tu,K.den),tr=khoTong(khoKy(khoUi.ky,khoCong(K.tu,-1)).tu,khoCong(K.tu,-1)),C=K.con.map(c=>({...c,...khoTong(c.tu,c.den)})),mx=Math.max(1,...C.map(c=>Math.abs(c.loi))),con=t.thu-t.no-t.chi;
+/* hình tròn: phan = [[tên, số tiền, màu]], giữa vòng ghi chữ nhỏ và số; hien = vẫn ghi dòng 0đ ở chú thích */
+const KHO_MAU=["#2a6ff0","#f59a23","#8b5cf6","#0f9d63","#8d96a6"];
+function khoVong(ten,phu,phan,giua,so,hien){const S=a=>a.reduce((s,x)=>s+x,0),P=phan.filter(x=>x[1]>0),T=S(P.map(x=>x[1]));if(!T)return "";
+  /* làm tròn sao cho cộng lại đúng 100% */
+  const pt=P.map(x=>Math.floor(x[1]/T*100));P.map((x,i)=>[x[1]/T*100-pt[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,100-S(pt)).forEach(([,i])=>pt[i]++);
+  const R=42,C=2*Math.PI*R,ho=P.length>1?2.2:0;let q=0;
+  const v=P.map(([n,x,c])=>{const d=x/T*C,r=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${c}" stroke-width="19" stroke-dasharray="${Math.max(1,d-ho).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-q).toFixed(2)}"/>`;q+=d;return r;}).join("");
+  return `<div class="kinh kho-bd"><div class="tt"><b>${ten}</b><small>${phu}</small></div><div class="kho-tron"><div class="vg"><svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)">${v}</g></svg><div><small>${giua}</small><b class="tien">${so}</b></div></div><div class="cg">${(hien?phan:P).map(x=>{const i=P.indexOf(x);return `<div><i style="background:${x[2]}"></i><span>${esc(x[0])}</span><b class="tien">${khoT(x[1])}</b><em class="tien">${i<0?0:pt[i]}%</em></div>`;}).join("")}</div></div></div>`;}
+/* việc của một phiếu sửa, để gộp vào hình tròn Sửa chữa */
+const khoViecSua=r=>{const m=BH_SUA.map(x=>x[0]).filter(t=>bhCo(r.sua,t));return r.loai==="ban"?"Bán theo phiếu":m.length===1?m[0]:m.length?"Nhiều món":"Việc khác";};
+function khoTron(t,K){const [a,b,c,d,e]=KHO_MAU;
+  if(!t.thu)return `<div class="kinh kho-bd"><div class="tt" style="margin:0"><b>Tiền thu vào</b><small>${K.ten} chưa có khoản nào</small></div></div>`;
+  const lo=t.loi<0,ra=t.vMay+t.vLk+t.khac;
+  const G=new Map();for(const r of t.R)if(r.tien>0){const k=khoViecSua(r);G.set(k,(G.get(k)||0)+r.tien);}
+  const V=[...G].sort((x,y)=>y[1]-x[1]),top=V.length>5?V.slice(0,4):V,con=V.slice(top.length).reduce((s,x)=>s+x[1],0);
+  return khoVong("Tiền từ đâu vào",K.ten,[["Bán máy",t.tB,a],["Sửa chữa",t.tS,b],["Thu khác",t.tU,c]],"Thu vào",khoT(t.thu),1)
+   +khoVong(lo?"Đang lỗ, tiền ra gồm":"Trong đó vốn và lời",K.ten,lo?[["Thu lại được",ra+t.loi,a],["Lỗ",-t.loi,"#d92d3a"]]:[["Vốn máy",t.vMay,a],["Linh kiện",t.vLk,b],["Chi khác",t.khac,c],["Lời",t.loi,d],["Chưa ghi giá nhập",t.ho,e]],lo?"Lỗ":"Lời",khoT(Math.abs(t.loi)))
+   +(V.length>1?khoVong("Sửa chữa gồm việc gì",t.nS+" phiếu",[...top.map(([n,x],i)=>[n,x,KHO_MAU[i]]),["Còn lại",con,e]],"Sửa chữa",khoT(t.tS)):"");}
+/* một dòng phiếu sửa, một dòng thu chi: chạm vào là sửa */
+const khoDongBh=r=>`<button type="button" class="d" data-bht="${r.id}"><span>${esc(r.may||"Máy chưa ghi tên")}<small>${esc([khoDM(r.ngay),r.sua].filter(Boolean).join(" · "))}</small></span><b class="${r.tien==null?"":"tien"}">${r.tien==null?"Ghi tiền":khoT(r.tien)}${r.tien==null?"":`<small class="${khoMau(r.tien-(r.von||0))}">${r.von==null&&r.tien?"chưa ghi linh kiện":r.tien-(r.von||0)<0?"lỗ "+khoT((r.von||0)-r.tien):"lời "+khoT(r.tien-(r.von||0))}</small>`}</b><em>›</em></button>`;
+const khoDongTc=x=>`<button type="button" class="d" data-tc="${x.id}"><span>${esc(x.t)}<small>${esc([khoDM(x.ngay),x.ghi].filter(Boolean).join(" · "))}</small></span><b class="tien ${x.k==="thu"?"lai":"lo"}">${x.k==="thu"?"+":"−"}${khoT(x.p)}</b><em>›</em></button>`;
+const khoLoiTien=v=>v.some(Number.isNaN)&&(toast("Có ô tiền chưa đúng, ghi kiểu 350k, 1tr2",1),true);
+async function khoTienBh(r){const v=await mmSheet("Tiền phiếu sửa",`<p class="note" style="margin:0">${esc([r.may,r.sua,r.ten].filter(Boolean).join(" · "))}</p><div class="mm-2"><label><span>Khách trả</span><input data-k="a" data-tien value="${esc(bhTienChu(r.tien))}" placeholder="Ví dụ 350k" autocomplete="off"></label><label><span>Tiền linh kiện</span><input data-k="b" data-tien value="${esc(bhTienChu(r.von))}" placeholder="Không có thì ghi 0" autocomplete="off"></label></div>`,"Lưu");if(!v)return;
+  const tien=khoP(v.a),von=khoP(v.b);if(khoLoiTien([tien,von]))return;
+  try{const p=(await api({act:"kho-bh-tien",id:r.id,tien,von})).p;khoUi.bh=khoUi.bh.map(x=>x.id===p.id?p:x);khoVeLai();toast("Đã lưu");}catch(e){toast(e.message,1);}}
+const KHO_TC={thu:["Bán phụ kiện","Sửa lẻ không phiếu","Môi giới","Khác"],chi:["Mặt bằng","Điện, nước, mạng","Lương","Dụng cụ","Quảng cáo","Ăn uống, đi lại","Khác"]};
+async function khoTcMo(x){const thu=x.k==="thu",L=[...new Set([...KHO_TC[x.k],x.t])].filter(Boolean);
+  const v=await mmSheet((x.id?"Sửa khoản ":"Thêm khoản ")+x.k,`<label><span>${thu?"Thu tiền gì":"Chi vào việc gì"}</span><select data-k="t">${L.map(t=>`<option${t===x.t?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
+   <div class="mm-2"><label><span>Số tiền</span><input data-k="p" data-tien value="${esc(vndO(x.p))}" placeholder="Ví dụ 350k" autocomplete="off"></label>${thu?`<label><span>Tiền gốc</span><input data-k="von" data-tien value="${esc(bhTienChu(x.von))}" placeholder="Không có thì trống" autocomplete="off"></label>`:`<label><span>Ngày</span><input data-k="ngay" type="date" value="${esc(x.ngay)}"></label>`}</div>
+   ${thu?`<label><span>Ngày</span><input data-k="ngay" type="date" value="${esc(x.ngay)}"></label>`:""}<label><span>Ghi chú</span><input data-k="ghi" value="${esc(x.ghi||"")}" placeholder="Không bắt buộc" autocomplete="off"></label>
+   ${thu?"":`<p class="note" style="margin:0">Tiền linh kiện ghi ở phiếu sửa hoặc ở từng máy, đừng ghi lại ở đây kẻo trừ hai lần.</p>`}
+   ${x.id?`<button type="button" class="btn sec sm" data-bat="xoa" aria-pressed="false">Xoá khoản này</button>`:""}`,"Lưu");if(!v)return;
+  try{if(v.xoa){await api({act:"kho-tc",id:x.id,xoa:1});khoUi.tc=khoUi.tc.filter(y=>y.id!==x.id);khoVeLai();return toast("Đã xoá");}
+    const p=khoP(v.p),von=khoP(v.von);if(khoLoiTien([p,von]))return;
+    const r=(await api({act:"kho-tc",id:x.id,k:x.k,t:v.t,p,von,ngay:v.ngay,ghi:v.ghi})).p;khoUi.tc=[r,...khoUi.tc.filter(y=>y.id!==r.id)];khoVeLai();toast("Đã lưu");}catch(e){toast(e.message,1);}}
+const khoVeLai=()=>{const m=$("#main"),y=m.scrollTop;khoDt();m.scrollTop=y;};
+function khoDt(){const m=$("#main"),nay=hnay();if(!khoUi.moc||khoUi.moc>nay)khoUi.moc=nay;const K=khoKy(khoUi.ky,khoUi.moc),t=khoTong(K.tu,K.den),tr=khoTong(khoKy(khoUi.ky,khoCong(K.tu,-1)).tu,khoCong(K.tu,-1)),C=K.con.map(c=>({...c,...khoTong(c.tu,c.den)})),con=t.thu-t.no-t.chi;
   const le=MM.may.filter(u=>u.ban&&u.bn?.p>0&&u.bn.ngay>=K.tu&&u.bn.ngay<=K.den&&!khoUi.ds.some(p=>!p.xoa&&p.tt==="ban"&&p.im&&(p.im===u.im||p.im===u.bn.imei)));
   const hon=t.loi-tr.loi,kt={tuan:"tuần trước",thang:"tháng trước",nam:"năm trước"}[khoUi.ky];
   const o=(c,lb,v,phu,mau="")=>`<div class="o kinh ${c}"><small>${lb}</small><b class="tien ${mau}">${v}</b><span>${phu}</span></div>`;
@@ -164,21 +209,25 @@ function khoDt(){const m=$("#main"),nay=hnay();if(!khoUi.moc||khoUi.moc>nay)khoU
   <div class="mm-seg"><button data-ky="tuan" aria-pressed="${khoUi.ky==="tuan"}">Tuần</button><button data-ky="thang" aria-pressed="${khoUi.ky==="thang"}">Tháng</button><button data-ky="nam" aria-pressed="${khoUi.ky==="nam"}">Năm</button></div>
   <div class="kho-ky"><button data-di="-1" aria-label="Kỳ trước">‹</button><div><b>${K.ten}</b>${K.phu?`<small>${K.phu}</small>`:""}</div><button data-di="1" aria-label="Kỳ sau"${K.den>=nay?" disabled":""}>›</button></div>
   <div class="nha-so">
-   ${o("c3","Thu vào",khoT(t.thu),`bán ${t.n} máy${t.no?`, còn nợ <span class="tien">${khoT(t.no)}</span>`:""}`)}
-   ${o("c2","Lời",t.n?khoDau(t.loi):"0đ",tr.n||t.n?`${hon<0?"kém":"hơn"} ${kt} <span class="tien">${khoT(Math.abs(hon))}</span>`:"đã trừ vốn máy bán",khoMau(t.n?t.loi:null))}
-   ${o("c1","Vốn bỏ ra",khoT(t.chi),`${t.nN} máy <span class="tien">${khoT(t.nhap)}</span>, linh kiện <span class="tien">${khoT(t.lk)}</span>`)}
+   ${o("c3","Thu vào",khoT(t.thu),`bán ${t.n} máy, sửa ${t.nS} máy${t.no?`, còn nợ <span class="tien">${khoT(t.no)}</span>`:""}`)}
+   ${o("c2","Lời",t.co?khoDau(t.loi):"0đ",tr.co||t.co?`${hon<0?"kém":"hơn"} ${kt} <span class="tien">${khoT(Math.abs(hon))}</span>`:"đã trừ vốn và chi",khoMau(t.co?t.loi:null))}
+   ${o("c1","Vốn bỏ ra",khoT(t.chi),`${t.nN} máy <span class="tien">${khoT(t.nhap)}</span>, linh kiện <span class="tien">${khoT(t.lk)}</span>${t.khac?`, chi khác <span class="tien">${khoT(t.khac)}</span>`:""}`)}
    ${o("c4","Tiền về trừ tiền ra",khoDau(con),con<0?"đang nằm trong hàng tồn":"dư ra trong kỳ",con<0?"":"lai")}
   </div>
   ${t.thieu||t.nThieu?`<div class="kho-bao" style="margin:0 0 10px">${[t.thieu?t.thieu+" máy đã bán chưa ghi giá nhập nên chưa tính lời":"",t.nThieu?t.nThieu+" máy nhập trong kỳ chưa ghi giá nhập":""].filter(Boolean).join("; ")}.</div>`:""}
   ${le.length?`<div class="kho-bao" style="margin:0 0 10px">${le.length} máy bán ở mục Bán máy không có IMEI, <span class="tien">${khoT(le.reduce((s,u)=>s+u.bn.p,0))}</span>, chưa tính vào đây. Ghi IMEI trong Sửa thông tin bán là tự vào kho.</div>`:""}
-  <div class="kinh kho-bd"><div class="tt"><b>Lời ${K.ten.toLowerCase()}</b><small>màu đỏ là lỗ</small></div><div class="cot">${C.map(c=>`<div class="cc${c.loi<0?" lo":""}" style="opacity:1" title="${esc(c.dai)}: ${c.loi<0?"lỗ":"lời"} ${esc(khoT(Math.abs(c.loi)))}"><em class="tien">${c.n?khoT(c.loi).replace(/(tr\d)\d+$/,"$1"):""}</em><i style="height:${c.n?Math.max(3,Math.round(Math.abs(c.loi)/mx*78)):1}%"></i><small>${c.ten}</small></div>`).join("")}</div></div>
-  <div class="kinh" style="padding:4px 12px;margin-bottom:12px;border-radius:18px"><table class="kho-bg"><thead><tr><th>${khoUi.ky==="nam"?"Tháng":"Ngày"}</th><th>Bán</th><th>Thu vào</th><th>Bỏ ra</th><th>Lời</th></tr></thead><tbody>
-   ${C.filter(c=>c.tu<=nay).map(c=>`<tr class="${c.n||c.chi?"":"kg"}"${c.vao?` data-den="${c.tu}"`:""}><td>${c.dai}</td><td>${c.n||"–"}</td><td class="tien">${c.thu?khoT(c.thu):"–"}</td><td class="tien">${c.chi?khoT(c.chi):"–"}</td><td class="tien ${khoMau(c.n?c.loi:null)}">${c.n?khoT(c.loi):"–"}</td></tr>`).join("")}
-   <tr class="tg"><td>Cộng</td><td>${t.n}</td><td class="tien">${khoT(t.thu)}</td><td class="tien">${khoT(t.chi)}</td><td class="tien ${khoMau(t.n?t.loi:null)}">${khoT(t.loi)}</td></tr></tbody></table></div>
-  ${t.n?`<h3 style="margin:4px 2px 8px;font-size:15.5px">Máy bán ${K.ten.toLowerCase()}</h3>${t.B.sort((a,b)=>b.bn.ngay.localeCompare(a.bn.ngay)).slice(0,100).map(khoThe).join("")}`:""}
-  <p class="note">Chỉ tính tiền mua bán máy trong kho. Tiền sửa máy chưa có vì phiếu bảo hành không ghi giá.</p>
+  ${t.chua.length||t.chuaV?`<div class="kho-bao" style="margin:0 0 10px">${[t.chua.length?`${t.chua.length} phiếu sửa chưa ghi tiền nên chưa tính vào đây`:"",t.chuaV?`${t.chuaV} phiếu chưa ghi tiền linh kiện nên lời đang cao hơn thật`:""].filter(Boolean).join("; ")}. <button type="button" class="lk" data-mo="sua">Ghi ngay</button></div>`:""}
+  ${khoTron(t,K)}
+  <div class="mm-nut" style="margin:0 0 12px"><button data-tcm="thu">＋ Khoản thu</button><button data-tcm="chi">＋ Khoản chi</button></div>
+  <div class="kinh" style="padding:4px 12px;margin-bottom:12px;border-radius:18px"><table class="kho-bg"><thead><tr><th>${khoUi.ky==="nam"?"Tháng":"Ngày"}</th><th>Việc</th><th>Thu vào</th><th>Bỏ ra</th><th>Lời</th></tr></thead><tbody>
+   ${C.filter(c=>c.tu<=nay).map(c=>`<tr class="${c.co||c.chi?"":"kg"}"${c.vao?` data-den="${c.tu}"`:""}><td>${c.dai}</td><td>${c.n+c.nS||"–"}</td><td class="tien">${c.thu?khoT(c.thu):"–"}</td><td class="tien">${c.chi?khoT(c.chi):"–"}</td><td class="tien ${khoMau(c.co?c.loi:null)}">${c.co?khoT(c.loi):"–"}</td></tr>`).join("")}
+   <tr class="tg"><td>Cộng</td><td>${t.n+t.nS}</td><td class="tien">${khoT(t.thu)}</td><td class="tien">${khoT(t.chi)}</td><td class="tien ${khoMau(t.co?t.loi:null)}">${khoT(t.loi)}</td></tr></tbody></table></div>
+  ${[["ban","Máy đã bán",t.n,t.lB,t.B.sort((a,b)=>b.bn.ngay.localeCompare(a.bn.ngay)).slice(0,100).map(khoThe).join("")],
+    ["sua","Sửa chữa",t.nS+t.chua.length,t.lS,`<div class="kinh kho-v kho-ds2">${[...t.chua,...t.R.slice().sort((a,b)=>b.ngay.localeCompare(a.ngay))].slice(0,150).map(khoDongBh).join("")}</div>`],
+    ["tc","Thu chi khác",t.C.length,t.lU-t.khac,`<div class="kinh kho-v kho-ds2">${t.C.slice().sort((a,b)=>b.ngay.localeCompare(a.ngay)).slice(0,150).map(khoDongTc).join("")}</div>`]]
+   .filter(x=>x[2]).map(([k,ten,n,l,ds])=>`<details class="kho-ct" data-ct="${k}"${khoUi.mo?.[k]?" open":""}><summary><span>${ten} <small>${n}</small></span><span class="tien ${khoMau(l)}" style="margin:0 10px 0 auto">${khoDau(l)}</span></summary>${ds}</details>`).join("")}
   <div id="khoGg"></div><button class="btn sec" id="khoXl">⇩ Tải Excel</button></div>`;
-  khoVeGg();m.oninput=m.onchange=null;
+  khoVeGg();m.oninput=m.onchange=null;m.querySelectorAll("details[data-ct]").forEach(x=>x.ontoggle=()=>{(khoUi.mo=khoUi.mo||{})[x.dataset.ct]=x.open;});
   m.onclick=async e=>{const b=e.target.closest("button");
     if(!b){const r=e.target.closest("tr[data-den]"),c=e.target.closest(".kho-h");if(r){khoUi.ky="thang";khoUi.moc=r.dataset.den;khoDt();return khoCuon();}if(c)khoXemMo(+c.dataset.id);return;}
     const d=b.dataset;
@@ -187,6 +236,10 @@ function khoDt(){const m=$("#main"),nay=hnay();if(!khoUi.moc||khoUi.moc>nay)khoU
     if(d.ky){khoUi.ky=d.ky;khoUi.moc=K.den<nay?K.den:nay;return khoDt();}
     if(d.di){khoUi.moc=d.di==="1"?khoCong(K.den,1):khoCong(K.tu,-1);return khoDt();}
     if(d.gia){const p=khoUi.ds.find(x=>x.id===+d.gia);return p&&khoSuaO(p,"gia");}
+    if(d.bht){const r=khoUi.bh.find(x=>x.id===+d.bht);return r&&khoTienBh(r);}
+    if(d.tc){const x=khoUi.tc.find(x=>x.id===+d.tc);return x&&khoTcMo(x);}
+    if(d.tcm)return khoTcMo({k:d.tcm,ngay:K.den<nay?K.den:nay});
+    if(d.mo){(khoUi.mo=khoUi.mo||{}).sua=true;khoDt();return m.querySelector("[data-ct=sua]").scrollIntoView({behavior:"smooth",block:"start"});}
     if(b.id==="khoXl"){b.disabled=true;try{const X=await napXlsx();X.writeFile(khoWb(X),"kho-may-"+hnay()+".xlsx");}catch(er){toast(er.message,1);}b.disabled=false;return;}
     if(d.gg){b.disabled=true;try{if(d.gg==="noi"){ui.sec="sl";return render();}if(d.gg==="ghi")await khoGgGhi(true);else{await api({act:"kho-gg",tat:d.gg==="tat"});khoUi.gg.tat=d.gg==="tat";khoVeGg();khoGgHen();}}catch(er){toast(er.message,1);}b.disabled=false;}};}
 
@@ -407,7 +460,7 @@ function khoLenWeb(p){const w=khoWeb(p);khoUi.sua=null;ui.sec="mua";ui.mt="may";
   render();}
 
 /* ---------- Excel, Google Sheet ---------- */
-function khoWb(X,{ds=khoUi.ds,bh=null,may=null}={}){const L=ds.filter(p=>!p.xoa),D=v=>v==null?"":v*1000,N=s=>bhNgDep(s||""),lk=p=>(p.lk||[]).map(x=>x.t+(x.p?" "+khoT(x.p):"")).join(", "),wb=X.utils.book_new();
+function khoWb(X,{ds=khoUi.ds,bh=null,may=null,tc=khoUi.tc||[]}={}){const phieu=bh||khoUi.bh||[];const L=ds.filter(p=>!p.xoa),D=v=>v==null?"":v*1000,N=s=>bhNgDep(s||""),lk=p=>(p.lk||[]).map(x=>x.t+(x.p?" "+khoT(x.p):"")).join(", "),wb=X.utils.book_new();
   const them=(ten,dau,dong,tien,rong)=>{const ws=X.utils.aoa_to_sheet([dau,...dong]);ws["!cols"]=rong.map(w=>({wch:w}));
     for(let r=1;r<=dong.length;r++)for(let c=0;c<dau.length;c++){const o=ws[X.utils.encode_cell({r,c})];if(o)o.z=tien.includes(c)?"#,##0":o.t==="s"?"@":o.z;}
     if(dong.length)ws["!autofilter"]={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:dong.length,c:dau.length-1}})};X.utils.book_append_sheet(wb,ws,ten);};
@@ -417,9 +470,11 @@ function khoWb(X,{ds=khoUi.ds,bh=null,may=null}={}){const L=ds.filter(p=>!p.xoa)
   them("Đã bán",["Ngày bán","IMEI","SN","Tên máy","Dung lượng","Màu","Giá bán","Giá nhập","Linh kiện","Tiền linh kiện","Vốn","Lời","Khách còn nợ","Tên khách","SĐT khách","Ngày nhập","Mua của ai","Ghi chú"],
     ban.map(p=>[N(p.bn.ngay),p.im,p.sn,p.n,p.t,p.mau,D(p.bn.p),D(p.gn),lk(p),D(khoLk(p)),D(khoVon(p)),D(khoLoi(p)),D(p.bn.no),p.bn.ten,p.bn.sdt,N(p.ngn),p.nguon,[p.bn.ghi,p.ghi].filter(Boolean).join(" · ")]),[6,7,9,10,11,12],[12,18,15,22,11,14,13,13,30,13,13,13,13,18,14,12,18,30]);
   /* cộng theo tuần, tháng, năm: cùng cách tính với trang Doanh thu */
-  const mocs=L.filter(p=>p.tt!=="tk").flatMap(p=>[p.ngn,p.bn?.ngay,...(p.lk||[]).map(x=>x.ng)]).filter(Boolean);
+  const mocs=L.filter(p=>p.tt!=="tk").flatMap(p=>[p.ngn,p.bn?.ngay,...(p.lk||[]).map(x=>x.ng)]).concat(phieu.filter(r=>r.tien!=null).map(r=>r.ngay),tc.map(x=>x.ngay)).filter(Boolean);
   for(const [k,ten] of [["tuan","Theo tuần"],["thang","Theo tháng"],["nam","Theo năm"]]){const K=new Map();for(const x of mocs){const y=khoKy(k,x);K.set(y.tu,y);}
-    them(ten,["Từ ngày","Đến ngày","Số máy bán","Thu vào","Khách còn nợ","Lời","Số máy nhập","Tiền nhập máy","Tiền linh kiện","Vốn bỏ ra","Máy bán thiếu giá nhập"],[...K.values()].sort((a,b)=>b.tu.localeCompare(a.tu)).map(y=>{const t=khoTong(y.tu,y.den,ds);return [N(y.tu),N(y.den),t.n,D(t.thu),D(t.no),D(t.loi),t.nN,D(t.nhap),D(t.lk),D(t.chi),t.thieu];}),[3,4,5,7,8,9],[12,12,12,15,14,15,12,15,15,15,22]);}
+    them(ten,["Từ ngày","Đến ngày","Máy bán","Phiếu sửa","Thu vào","Thu bán máy","Thu sửa chữa","Thu khác","Khách còn nợ","Lời","Vốn bỏ ra","Tiền nhập máy","Tiền linh kiện","Chi khác","Máy nhập","Máy bán thiếu giá nhập","Phiếu chưa ghi tiền"],[...K.values()].sort((a,b)=>b.tu.localeCompare(a.tu)).map(y=>{const t=khoTong(y.tu,y.den,ds,phieu,tc);return [N(y.tu),N(y.den),t.n,t.nS,D(t.thu),D(t.tB),D(t.tS),D(t.tU),D(t.no),D(t.loi),D(t.chi),D(t.nhap),D(t.lk),D(t.khac),t.nN,t.thieu,t.chua.length];}),[4,5,6,7,8,9,10,11,12,13],[12,12,9,9,15,15,15,13,14,15,15,15,15,13,9,22,19]);}
+  them("Sửa chữa",["Ngày","Máy","Sửa gì","Tên khách","Khách trả","Tiền linh kiện","Lời","IMEI"],phieu.filter(r=>r.tien!=null&&!khoTrung(r,L)).sort((a,b)=>(b.ngay||"").localeCompare(a.ngay||"")).map(r=>[N(r.ngay),r.may||"",r.sua||"",r.ten||"",D(r.tien),D(r.von),D(r.tien-(r.von||0)),r.imei||""]),[4,5,6],[12,24,34,18,13,14,13,18]);
+  them("Thu chi khác",["Ngày","Loại","Việc","Số tiền","Tiền gốc","Ghi chú"],tc.slice().sort((a,b)=>b.ngay.localeCompare(a.ngay)).map(x=>[N(x.ngay),x.k==="thu"?"Thu":"Chi",x.t,D(x.p),D(x.von),x.ghi||""]),[3,4],[12,8,24,14,14,34]);
   them("Thống kê",["Ngày","IMEI","SN","Tên máy","Dung lượng","Màu","Giá nhập","Linh kiện","Tiền linh kiện","Tổng tiền","Người đưa máy","SĐT","Ghi chú"],tk.map(p=>[N(p.ngn),p.im,p.sn,p.n,p.t,p.mau,D(p.gn),lk(p),D(khoLk(p)),D(khoVon(p)),p.nguon,p.nsdt,p.ghi]),[6,8,9],[12,18,15,22,11,14,13,30,13,13,18,14,30]);
   them("Nhập máy",["Ngày nhập","IMEI","SN","Tên máy","Dung lượng","Màu","Giá nhập","Mua của ai","SĐT người bán","Hiện giờ"],L.slice().sort((a,b)=>(b.ngn||"").localeCompare(a.ngn||"")).map(p=>[N(p.ngn),p.im,p.sn,p.n,p.t,p.mau,D(p.gn),p.nguon,p.nsdt,p.tt==="ban"?"Đã bán":p.tt==="sua"?"Đang sửa":p.tt==="tk"?"Thống kê":"Còn hàng"]),[6],[12,18,15,22,11,14,13,18,14,12]);
   if(bh)them("Bảo hành",["Ngày","Loại","Máy","IMEI","SN","Sửa gì / Bán gì","Bảo hành","Hết hạn","Tên khách","SĐT","Ghi chú","Người nhập"],bh.slice().reverse().map(r=>[N(r.ngay),r.loai==="ban"?"Bán":"Sửa",r.may||"",r.imei||"",r.sn||"",r.sua||"",r.han||"",N(r.het),r.ten||"",r.sdt||"",r.ghi||"",r.ai_tao||""]),[],[12,7,24,18,15,32,12,12,18,14,28,14]);
@@ -432,7 +487,7 @@ async function khoGgGhi(tay){if(khoDangGg){khoCanGg=true;return;}khoDangGg=true;
   try{const x=await api({act:"kho-gg-xem"});if(!tay&&(!x.noi||x.tat||x.moi<=x.ts))return;
     /* mốc giờ lấy trước khi đọc dữ liệu: có ai lưu chen vào giữa thì lần sau vẫn ghi lại */
     const [k,b,m,X]=await Promise.all([api({act:"kho-ds"}),api({act:"bh-xuat"}),api({act:"mm-doc"}),napXlsx()]);
-    const j=await api({act:"kho-gg",ts:x.moi,b64:X.write(khoWb(X,{ds:k.ds,bh:b.ds,may:m.mm?.may||[]}),{type:"base64",bookType:"xlsx",compression:true})});khoUi.gg=j.gg;if(tay)toast("Đã ghi sang Google Sheet");}
+    const j=await api({act:"kho-gg",ts:x.moi,b64:X.write(khoWb(X,{ds:k.ds,bh:b.ds,tc:k.tc,may:m.mm?.may||[]}),{type:"base64",bookType:"xlsx",compression:true})});khoUi.gg=j.gg;if(tay)toast("Đã ghi sang Google Sheet");}
   catch(e){if(khoUi.gg)khoUi.gg.err=e.message;if(tay)throw e;}finally{khoDangGg=false;khoVeGg();}
   if(khoCanGg)khoGgHen();}
 function khoVeGg(){const el=$("#khoGg"),g=khoUi.gg;if(!el||!g)return;

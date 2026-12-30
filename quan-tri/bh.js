@@ -128,6 +128,10 @@ async function bhVe(nap){const el=$("#bhDs");if(!el)return;
     ${p.sua?`<div class="sua">${esc(p.sua)}</div>`:""}<small>Sửa ${esc(bhNgDep(p.ngay)||"?")}${p.gio?" "+esc(p.gio):""}${p.han?" · BH "+esc(p.han):""}${p.het?" · đến "+esc(bhNgDep(p.het)):""}${bhAnhDs(p).length?" · 📷 "+bhAnhDs(p).length:""}${p.ai_tao&&p.ai_tao!=="Chủ tiệm"?" · "+esc(p.ai_tao)+" nhập":""}</small></button>`;}).join("")
    :`<div class="bh-rong">${bhUi.q?"Không có phiếu nào khớp.":bhUi.loc==="xoa"?"Chưa xoá phiếu nào.":bhUi.n?"Không có phiếu nào ở mục này.":"Chưa có phiếu bảo hành nào.<br>Bấm <b>＋ Nhập phiếu</b> để nhập phiếu đầu tiên."}</div>`;}
 function bhMayDs(){try{return [...new Set((D&&D.brands||[]).flatMap(b=>b.models.map(m=>m.n)))];}catch(e){return [];}}
+/* tiền của phiếu (nghìn đồng, null = chưa ghi): khách không thấy; tiền linh kiện chỉ chủ tiệm thấy */
+const bhChu=()=>typeof laChu!=="function"||laChu(),bhTienChu=v=>v==null?"":v===0?"0":vndO(v);
+const bhTienO=p=>{const o=(k,lb)=>`<label><span>${lb}</span><input data-f="${k}T" data-tien value="${esc(p[k+"T"]??bhTienChu(p[k]))}" placeholder="Ví dụ 350k" autocomplete="off"></label>`;
+  return `<div><div class="bh-2">${o("tien","Khách trả")}${bhChu()?o("von","Tiền linh kiện"):"<span></span>"}</div><small class="bh-quet-tt">${p.loai==="ban"?"Bán máy có IMEI trong Kho máy thì để trống, kho đã tính rồi.":"Để tính doanh thu, khách không thấy. Sửa miễn phí thì ghi 0."}</small></div>`;};
 function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   const f=(k,lb,o={})=>`<label><span>${lb}</span><input data-f="${k}" value="${esc(p[k]||"")}"${o.t?` type="${o.t}"`:""}${o.im?` inputmode="${o.im}"`:""}${o.ph?` placeholder="${esc(o.ph)}"`:""}${o.l?` list="${o.l}"`:""} autocomplete="off"></label>`;
   m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhLui">${moi?"‹ Danh sách bảo hành":"‹ Quay lại phiếu"}</button><h2 style="margin:6px 0 12px">${moi?"Nhập phiếu bảo hành":"Sửa phiếu bảo hành"}</h2>
@@ -142,6 +146,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
    <div><label><span>${p.loai==="ban"?"Bán gì":"Sửa gì"}</span><textarea data-f="sua" placeholder="${p.loai==="ban"?"VD: Máy 99%, kèm cáp sạc":"VD: Thay pin nguyên quả, thay màn OLED"}">${esc(p.sua||"")}</textarea></label>
     <div class="bh-chip" id="bhSuaC">${(p.loai==="ban"?BH_BAN:BH_SUA).map(([t,h])=>`<button type="button" data-s="${esc(t)}" aria-pressed="${bhCo(p.sua,t)}">${esc(t)}${h?` <small style="opacity:.7">${esc(h.replace(" tháng","th"))}</small>`:""}</button>`).join("")}</div>
     <small class="bh-quet-tt">Bấm để chọn, bấm lần nữa để bỏ. Thời hạn bảo hành tự lấy theo món lâu nhất, vẫn sửa tay được.</small></div>
+   ${bhTienO(p)}
    <div class="bh-2">${f("ngay","Ngày sửa, giao máy",{t:"date"})}${f("gio","Giờ",{t:"time"})}</div>
    <div><div class="lb">Ảnh chụp máy (chỉ anh xem, khách không thấy)</div><div class="bh-anh" id="bhAnh"></div></div>
    <div><div class="lb">Bảo hành bao lâu</div><div class="bh-chip" id="bhHanC">${BH_HAN.map(t=>`<button type="button" data-h="${esc(t)}" aria-pressed="${p.han===t}">${esc(t)}</button>`).join("")}</div>
@@ -149,7 +154,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
    ${f("het","Hết hạn bảo hành (tự tính, sửa được)",{t:"date"})}
    <div><label><span>Chế độ bảo hành (khách thấy)</span><textarea data-f="che" rows="3">${esc(p.che||"")}</textarea></label>
     <div class="bh-chip" id="bhCheC">${BH_CHE.map((t,i)=>`<button type="button" data-c="${i}">＋ ${esc(t.split(/[,.]/)[0])}</button>`).join("")}<button type="button" data-c="x">Xoá chữ</button></div></div>
-   ${f("ghi","Ghi chú riêng (khách không thấy)",{ph:"VD: giá 550k, tem số 123"})}
+   ${f("ghi","Ghi chú riêng (khách không thấy)",{ph:"VD: tem số 123"})}
    <div class="bh-khach" id="bhXem"></div>
    ${moi?"":`<p class="note" style="margin:0">Nhập lúc ${esc(bhLuc(p.tao)||"?")}${p.ai_tao?" bởi "+esc(p.ai_tao):""}${p.ts&&p.ts!==p.tao?" · sửa lần cuối "+esc(bhLuc(p.ts))+(p.ai_sua?" bởi "+esc(p.ai_sua):""):""}</p>`}
    <div id="bhLs"></div>
@@ -243,8 +248,9 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main");
   $("#bhLuu").onclick=async()=>{const s=bhSo(p.sdt),coImei=/\d{15}/.test(String(p.imei||"").replace(/\s/g,""));
     if((s&&!/^0\d{9,10}$/.test(s))||(!s&&!coImei)){g("ma").classList.add("loi");g("ma").focus();return toast("Nhập số điện thoại 10 số hoặc IMEI 15 số.",1);}
     if(!String(p.may||"").trim()&&!String(p.sua||"").trim())return toast("Nhập tên máy hoặc sửa gì.",1);
+    const td={};for(const k of ["tien","von"])if(p[k+"T"]!==undefined){td[k]=khoP(p[k+"T"]);if(Number.isNaN(td[k])){g(k+"T").focus();return toast("Ô tiền chưa đúng, ghi kiểu 350k, 1tr2",1);}}
     const b=$("#bhLuu");b.disabled=true;b.textContent="Đang lưu…";
-    try{const j=await api({act:"bh-luu",p:Object.assign({},p,{sdt:s})});if(p.che)localStorage.setItem(p.loai==="ban"?"bhCheBan":"bhChe",p.che);
+    try{const j=await api({act:"bh-luu",p:Object.assign({},p,{sdt:s},td)});if(p.che)localStorage.setItem(p.loai==="ban"?"bhCheBan":"bhChe",p.che);
       let hong=0;if(cho.length){b.textContent="Đang lưu ảnh…";p.id=j.p.id;for(const x of cho.splice(0)){try{await len(x)}catch(er){hong++;}}}
       if(hong)toast("Đã lưu phiếu, còn "+hong+" ảnh chưa lưu được. Mở phiếu thêm lại.",1);else
       toast(moi?"Đã lưu phiếu bảo hành"+(s?" số "+bhSoDep(s):"")+".":"Đã lưu thay đổi.");
@@ -317,6 +323,7 @@ function bhXemTrang(){const p=bhUi.xem,m=$("#main"),[c,tt]=bhTT(p),A=bhAnhDs(p),
   <div class="bh-v-dau"><h2>${ban?`<span class="bh-tag ban">Bán</span>`:""}${esc(p.may||"Máy chưa ghi tên")}</h2><span class="bh-tag ${c}">${esc(tt)}</span></div>
   <div class="bh-v">
    ${d(ban?"Bán gì":"Sửa gì",p.sua)}
+   ${d("Khách trả",p.tien==null?"":khoT(p.tien))}${bhChu()&&p.tien!=null?d("Tiền linh kiện",p.von==null?"chưa ghi":khoT(p.von))+d("Lời",p.von==null?"":khoT(p.tien-p.von)):""}
    ${d(ban?"Ngày bán":"Ngày sửa",(bhNgDep(p.ngay)||"")+(p.gio?" lúc "+p.gio:""))}
    ${d("Bảo hành",[p.han,p.het?"đến "+bhNgDep(p.het):""].filter(Boolean).join(", "))}
    ${d("Số điện thoại",so?`<a href="tel:${esc(so)}">${esc(bhSoDep(so))}</a>`:"",{html:1})}

@@ -516,7 +516,7 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
       const id = sa?.id;
       if (!id) return J({ ok: false, err: 'Không thấy phiếu này' }, 404);
       if (!t) await db.prepare(`UPDATE bh${ns} SET xoa=? WHERE id=?`).bind(now, id).run();
-      else await db.prepare(`UPDATE bh${ns} SET ${BH_COT.map((k) => k + '=?').join(',')}, ts=? WHERE id=?`).bind(...BH_COT.map((k) => t[k] ?? ''), now, id).run();
+      else await db.prepare(`UPDATE bh${ns} SET ${BH_COT.map((k) => k + '=?').join(',')}, tien=?, ts=? WHERE id=?`).bind(...BH_COT.map((k) => t[k] ?? ''), t.tien ?? null, now, id).run();
     } else return J({ ok: false, err: 'Việc này không thu hồi được. Sửa tay trong mục tương ứng.' }, 400);
     await db.batch([db.prepare(`UPDATE nv_ls${ns} SET thu=? WHERE id=?`).bind(now, r.id), log('nv|' + r.ten, 'chủ tiệm thu hồi', r.mo)]);
     return J({ ok: true });
@@ -800,7 +800,7 @@ async function bhInit(db, ns) {
     db.prepare(`CREATE TABLE IF NOT EXISTS bh_anh${ns}(k TEXT PRIMARY KEY, bh INTEGER, mime TEXT, data BLOB, ts INTEGER)`),
   ]);
   const cols = ((await db.prepare(`PRAGMA table_info(bh${ns})`).all()).results || []).map((c) => c.name);
-  for (const [c, t] of [['gio', 'TEXT'], ['tao', 'INTEGER'], ['anh', 'TEXT'], ['ai_tao', 'TEXT'], ['ai_sua', 'TEXT'], ['loai', 'TEXT']]) if (!cols.includes(c)) await db.prepare(`ALTER TABLE bh${ns} ADD COLUMN ${c} ${t}`).run();
+  for (const [c, t] of [['gio', 'TEXT'], ['tao', 'INTEGER'], ['anh', 'TEXT'], ['ai_tao', 'TEXT'], ['ai_sua', 'TEXT'], ['loai', 'TEXT'], ['tien', 'INTEGER'], ['von', 'INTEGER']]) if (!cols.includes(c)) await db.prepare(`ALTER TABLE bh${ns} ADD COLUMN ${c} ${t}`).run();
   // 28/12: ảnh bấm ✕ chỉ ẩn (cột xoa = lúc xoá, ai_xoa = ai xoá); chủ tiệm lấy lại được
   const ca = ((await db.prepare(`PRAGMA table_info(bh_anh${ns})`).all()).results || []).map((c) => c.name);
   for (const [c, t] of [['xoa', 'INTEGER'], ['ai_xoa', 'TEXT']]) if (!ca.includes(c)) await db.prepare(`ALTER TABLE bh_anh${ns} ADD COLUMN ${c} ${t}`).run();
@@ -823,12 +823,14 @@ function bhSach(p) {
   if (!o.het) o.het = bhHet(o.ngay, o.han);
   return o;
 }
+// tien = khách trả, von = tiền linh kiện của phiếu (nghìn đồng, NULL = chưa ghi). von chỉ chủ tiệm xem và ghi; cả hai không ra trang khách tra bảo hành
+const bhTien = (x) => (x === null || x === undefined || x === '' ? null : Number.isInteger(x) && x >= 0 && x <= 5e6 ? x : NaN);
 const BH_COT = ['loai', 'sdt', 'gio', 'ten', 'may', 'imei', 'sn', 'sua', 'ngay', 'han', 'het', 'che', 'ghi'];
 async function bhLam(b, db, ns, ai = { chu: true }) {
   const ai_ten = ai && ai.nv ? String(ai.nv.ten || ai.nv.u || 'Nhân viên').slice(0, 40) : 'Chủ tiệm';
   if (db.fake) return J({ ok: false, err: 'Bản xem thử chưa nối kho dữ liệu. Nhập phiếu ở trang quản trị thật apple49.id.vn/quan-tri.' }, 400);
   await bhInit(db, ns);
-  const T = `bh${ns}`;
+  const T = `bh${ns}`, ra = (r) => { if (r && !ai.chu) delete r.von; return r; };
   if (b.act === 'bh-ds') {
     const q = String(b.q || '').trim().slice(0, 40);
     let sql = `SELECT * FROM ${T} WHERE xoa IS ${b.xoa ? 'NOT ' : ''}NULL`, a = [];
@@ -839,31 +841,34 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
     }
     sql += ' ORDER BY id DESC LIMIT 300';
     const [ds, n] = await db.batch([db.prepare(sql).bind(...a), db.prepare(`SELECT COUNT(*) AS n FROM ${T} WHERE xoa IS NULL`)]);
-    return J({ ok: true, ds: ds.results || [], n: n.results?.[0]?.n || 0 });
+    return J({ ok: true, ds: (ds.results || []).map(ra), n: n.results?.[0]?.n || 0 });
   }
   if (b.act === 'bh-xuat') {
     // xuất Excel: mọi phiếu chưa xoá, lọc theo ngày sửa/bán (tu..den, YYYY-MM-DD); không kèm ảnh
     const d = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(String(x || '')) ? String(x) : '');
     const tu = d(b.tu), den = d(b.den), a = [];
-    let sql = `SELECT id,loai,ngay,gio,ten,sdt,imei,sn,may,sua,han,het,che,ghi,ai_tao,ai_sua,tao,ts FROM ${T} WHERE xoa IS NULL`;
+    let sql = `SELECT id,loai,ngay,gio,ten,sdt,imei,sn,may,sua,han,het,che,ghi,ai_tao,ai_sua,tao,ts,tien,von FROM ${T} WHERE xoa IS NULL`;
     if (tu) { sql += ' AND ngay >= ?'; a.push(tu); }
     if (den) { sql += ' AND ngay <= ?'; a.push(den); }
     sql += ' ORDER BY ngay ASC, id ASC LIMIT 50000';
     const r = await db.prepare(sql).bind(...a).all();
-    return J({ ok: true, ds: r.results || [] });
+    return J({ ok: true, ds: (r.results || []).map(ra) });
   }
   if (b.act === 'bh-luu') {
     const p = bhSach(b.p || {}), id = Number.isInteger(b.p?.id) && b.p.id > 0 ? b.p.id : 0;
     if (p.sdt && !/^0\d{9,10}$/.test(p.sdt)) return J({ ok: false, err: 'Số điện thoại chưa đúng: 10 số, bắt đầu bằng 0.' }, 400);
     if (!p.sdt && !/\d{15}/.test(p.imei.replace(/\s/g, ''))) return J({ ok: false, err: 'Cần số điện thoại hoặc IMEI (1 trong 2).' }, 400);
     if (!p.may && !p.sua) return J({ ok: false, err: 'Nhập tên máy hoặc sửa gì.' }, 400);
-    const v = BH_COT.map((k) => p[k]), now = Date.now();
+    // thiếu khoá (bản trang cũ còn mở, hay nhân viên không thấy von) thì giữ số đang có
+    const tc = ['tien', ...(ai.chu ? ['von'] : [])].filter((k) => k in (b.p || {})), tv = tc.map((k) => bhTien(b.p[k]));
+    if (tv.some(Number.isNaN)) return J({ ok: false, err: 'Ô tiền chưa đúng, ghi kiểu 350k hoặc 1tr2.' }, 400);
+    const cot = [...BH_COT, ...tc], v = [...BH_COT.map((k) => p[k]), ...tv], now = Date.now();
     const row = id
-      ? await db.prepare(`UPDATE ${T} SET ${BH_COT.map((k) => k + '=?').join(',')}, ts=?, ai_sua=? WHERE id=? RETURNING *`).bind(...v, now, ai_ten, id).first()
-      : await db.prepare(`INSERT INTO ${T}(${BH_COT.join(',')},ts,tao,ai_tao) VALUES(${BH_COT.map(() => '?').join(',')},?,?,?) RETURNING *`).bind(...v, now, now, ai_ten).first();
+      ? await db.prepare(`UPDATE ${T} SET ${cot.map((k) => k + '=?').join(',')}, ts=?, ai_sua=? WHERE id=? RETURNING *`).bind(...v, now, ai_ten, id).first()
+      : await db.prepare(`INSERT INTO ${T}(${cot.join(',')},ts,tao,ai_tao) VALUES(${cot.map(() => '?').join(',')},?,?,?) RETURNING *`).bind(...v, now, now, ai_ten).first();
     if (!row) return J({ ok: false, err: 'Không tìm thấy phiếu này nữa, tải lại danh sách.' }, 404);
     try { await khoTuBh(db, ns, row); } catch (e) { console.log('kho dong bo loi', String(e)); }
-    return J({ ok: true, p: row });
+    return J({ ok: true, p: ra(row) });
   }
   if (b.act === 'bh-anh') {
     // ảnh chụp máy gắn vào phiếu: tối đa 12 ảnh, mỗi ảnh ≤ 1,5 MB; chỉ xem được khi đã đăng nhập quản trị
@@ -884,7 +889,7 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
       ds.push(k);
       await db.batch([db.prepare(`INSERT INTO ${A}(k,bh,mime,data,ts) VALUES(?,?,?,?,?)`).bind(k, id, mime, bin, now), db.prepare(`UPDATE ${T} SET anh=? WHERE id=?`).bind(JSON.stringify(ds), id)]);
     }
-    return J({ ok: true, p: await db.prepare(`SELECT * FROM ${T} WHERE id=?`).bind(id).first() });
+    return J({ ok: true, p: ra(await db.prepare(`SELECT * FROM ${T} WHERE id=?`).bind(id).first()) });
   }
   if (b.act === 'bh-anh-lai') {
     // chỉ chủ tiệm (nhân viên bị chặn ở nvCam): không có k = danh sách ảnh đã xoá của phiếu; có k = lấy ảnh đó lại
@@ -901,7 +906,7 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
     if (!co) return J({ ok: false, err: 'Không còn ảnh này' }, 404);
     if (!ds.includes(k)) ds.push(k);
     await db.batch([db.prepare(`UPDATE ${A} SET xoa=NULL, ai_xoa=NULL WHERE k=? AND bh=?`).bind(k, id), db.prepare(`UPDATE ${T} SET anh=? WHERE id=?`).bind(JSON.stringify(ds), id)]);
-    return J({ ok: true, p: await db.prepare(`SELECT * FROM ${T} WHERE id=?`).bind(id).first() });
+    return J({ ok: true, p: ra(await db.prepare(`SELECT * FROM ${T} WHERE id=?`).bind(id).first()) });
   }
   if (b.act === 'bh-xoa') {
     const id = Number.isInteger(b.id) ? b.id : 0;
@@ -922,6 +927,8 @@ async function khoInit(db, ns) {
     db.prepare(`CREATE TABLE IF NOT EXISTS kho${ns}(id INTEGER PRIMARY KEY, imei TEXT, tt TEXT, d TEXT, anh TEXT, tao INTEGER, ts INTEGER, xoa INTEGER)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS kho${ns}_imei ON kho${ns}(imei)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS kho_anh${ns}(k TEXT PRIMARY KEY, kho INTEGER, mime TEXT, data BLOB, ts INTEGER, xoa INTEGER)`),
+    // thu chi khác ngoài mua bán máy và phiếu sửa: k = thu | chi, von = tiền gốc của khoản thu (vd phụ kiện)
+    db.prepare(`CREATE TABLE IF NOT EXISTS tc${ns}(id INTEGER PRIMARY KEY, ngay TEXT, k TEXT, t TEXT, p INTEGER, von INTEGER, ghi TEXT, tao INTEGER, ts INTEGER, xoa INTEGER)`),
   ]);
   khoReady[ns] = true;
 }
@@ -963,9 +970,32 @@ async function khoLam(b, db, ns) {
     let gg = {}; try { gg = JSON.parse((await cfgGet(db, ns, 'kho_gg')) || '{}') || {}; } catch {}
     const c = ns || db.fake ? {} : await slDoc(db);
     // phiếu bảo hành có IMEI hoặc sê-ri: trang Kho máy nối vào đúng máy
-    let bh = [];
-    if (!db.fake) { try { await bhInit(db, ns); bh = (await db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het FROM bh${ns} WHERE xoa IS NULL AND (imei<>'' OR sn<>'') ORDER BY id DESC LIMIT 5000`).all()).results || []; } catch {} }
-    return J({ ok: true, bh, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
+    let bh = [], tc = [];
+    if (!db.fake) {
+      await bhInit(db, ns);
+      const r = await db.batch([db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het,ten,tien,von FROM bh${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 20000`), db.prepare(`SELECT id,ngay,k,t,p,von,ghi FROM tc${ns} WHERE xoa IS NULL ORDER BY ngay DESC, id DESC LIMIT 20000`)]);
+      bh = r[0].results || []; tc = r[1].results || [];
+    }
+    return J({ ok: true, bh, tc, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
+  }
+  if (b.act === 'kho-bh-tien' || b.act === 'kho-tc') {
+    if (db.fake) return E('Bản xem thử chưa nối kho dữ liệu. Ghi ở trang quản trị thật.');
+    const id = Number.isInteger(b.id) && b.id > 0 ? b.id : 0, von = bhTien(b.von);
+    if (b.act === 'kho-bh-tien') {
+      const tien = bhTien(b.tien);
+      if (Number.isNaN(tien) || Number.isNaN(von)) return E('Có ô tiền chưa đúng.');
+      await bhInit(db, ns);
+      const r = await db.prepare(`UPDATE bh${ns} SET tien=?, von=?, ts=? WHERE id=? AND xoa IS NULL RETURNING id,loai,imei,sn,may,sua,ngay,het,ten,tien,von`).bind(tien, von, now, id).first();
+      return r ? J({ ok: true, p: r }) : E('Không tìm thấy phiếu này nữa, tải lại trang.', 404);
+    }
+    if (b.xoa) { await db.prepare(`UPDATE tc${ns} SET xoa=?, ts=? WHERE id=?`).bind(now, now, id).run(); return J({ ok: true }); }
+    const S1 = (x, n) => String(x ?? '').trim().slice(0, n), k = b.k === 'thu' ? 'thu' : 'chi', p = bhTien(b.p), ngay = bhNg(b.ngay), v = [ngay, k, S1(b.t, 60) || 'Khác', p, k === 'thu' ? von : null, S1(b.ghi, 300)];
+    if (!(p > 0) || Number.isNaN(von)) return E('Nhập số tiền, ghi kiểu 350k hoặc 1tr2.');
+    if (!ngay) return E('Chọn ngày.');
+    const C = 'id,ngay,k,t,p,von,ghi';
+    const r = id ? await db.prepare(`UPDATE tc${ns} SET ngay=?,k=?,t=?,p=?,von=?,ghi=?,ts=? WHERE id=? AND xoa IS NULL RETURNING ${C}`).bind(...v, now, id).first()
+      : await db.prepare(`INSERT INTO tc${ns}(ngay,k,t,p,von,ghi,ts,tao) VALUES(?,?,?,?,?,?,?,?) RETURNING ${C}`).bind(...v, now, now).first();
+    return r ? J({ ok: true, p: r }) : E('Không tìm thấy khoản này nữa, tải lại trang.', 404);
   }
   if (b.act === 'kho-gg-xem') {
     // moi = lần đổi gần nhất của kho, bán máy, bảo hành (kể cả nhân viên làm): mới hơn lần ghi Sheet trước thì trình duyệt ghi lại
@@ -974,7 +1004,7 @@ async function khoLam(b, db, ns) {
     const c = await slDoc(db);
     if (!c.grt) return J({ ok: true, noi: false, moi: 0 });
     await bhInit(db, ns);
-    const r = await db.batch([db.prepare(`SELECT MAX(ts) AS m FROM ${T}`), db.prepare(`SELECT MAX(ts) AS m, MAX(xoa) AS x FROM bh${ns}`), db.prepare(`SELECT MAX(ts) AS m FROM gia_ls${ns} WHERE k='muamay'`)]);
+    const r = await db.batch([db.prepare(`SELECT MAX(ts) AS m FROM ${T}`), db.prepare(`SELECT MAX(ts) AS m, MAX(xoa) AS x FROM bh${ns}`), db.prepare(`SELECT MAX(ts) AS m FROM tc${ns}`), db.prepare(`SELECT MAX(ts) AS m FROM gia_ls${ns} WHERE k='muamay'`)]);
     return J({ ok: true, noi: true, tat: !!gg.tat, ts: gg.ts || 0, moi: Math.max(0, ...r.flatMap((x) => Object.values(x.results?.[0] || {}).map(Number))) });
   }
   if (b.act === 'kho-luu') {
@@ -1252,6 +1282,7 @@ const slRa = (c) => ({ mk: !!c.pub, gg: !!c.grt, mat: c.mat || 0, gid: c.gid ? S
 async function slGom(db) {
   await bhInit(db, ''); await khoInit(db, '');
   const kho = (await db.prepare('SELECT * FROM kho ORDER BY id').all()).results || []; // kho máy: chỉ dữ liệu, không kèm ảnh
+  const tc = (await db.prepare('SELECT * FROM tc ORDER BY id').all()).results || [];
   const phieu = (await db.prepare('SELECT * FROM bh ORDER BY id').all()).results || [];
   const ds = (await db.prepare('SELECT k, bh, mime, ts, xoa, ai_xoa FROM bh_anh ORDER BY ts').all()).results || [];
   const bufs = [], anh = [];
@@ -1261,7 +1292,7 @@ async function slGom(db) {
     const m = new Map(r.map((x) => [x.k, x.data instanceof ArrayBuffer ? new Uint8Array(x.data) : new Uint8Array(x.data || [])]));
     for (const x of ds.slice(i, i + 15)) { const d = m.get(x.k); if (!d) continue; anh.push({ ...x, n: d.length }); bufs.push(d); }
   }
-  const dau = new TextEncoder().encode(JSON.stringify({ v: 1, tao: Date.now(), phieu, anh, kho }));
+  const dau = new TextEncoder().encode(JSON.stringify({ v: 1, tao: Date.now(), phieu, anh, kho, tc }));
   const tong = 4 + dau.length + bufs.reduce((a, b) => a + b.length, 0), out = new Uint8Array(tong);
   new DataView(out.buffer).setUint32(0, dau.length); out.set(dau, 4);
   let o = 4 + dau.length; for (const b of bufs) { out.set(b, o); o += b.length; }
