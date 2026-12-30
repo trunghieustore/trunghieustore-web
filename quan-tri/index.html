@@ -337,9 +337,9 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.18),r
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
-<script src="/quan-tri/bh.js?v=22"></script>
+<script src="/quan-tri/bh.js?v=23"></script>
 <script src="/quan-tri/sl.js?v=3"></script>
-<script src="/quan-tri/kho.js?v=10"></script>
+<script src="/quan-tri/kho.js?v=11"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -1146,12 +1146,13 @@ function mmMay(){if(ui.mmF)return mmForm();ui.ml=ui.ml||"ban";
     else if(d.ban){const b=u.bn||{},g=u.giu||{};const v=await mmSheet(u.ban?"Sửa thông tin bán":"Đã bán máy này",`<p class="note" style="margin:0">${esc(u.n)}${u.t?" · "+esc(u.t):""}${g.coc?" · đã cọc "+esc(vndA(g.coc))+", giá bán ghi đủ cả cọc":""}</p>
       <div class="mm-2"><label><span>Giá bán thật</span><input data-k="p" value="${esc(vndO(b.p||u.p))}" placeholder="Ví dụ 18.500.000" inputmode="numeric" autocomplete="off"></label><label><span>Ngày bán</span><input data-k="ngay" type="date" value="${esc(b.ngay||hnay())}"></label></div>
       <div class="mm-2"><label><span>Số điện thoại khách</span><input data-k="sdt" inputmode="tel" value="${esc(b.sdt||g.sdt||"")}" placeholder="Không bắt buộc" autocomplete="off"></label><label><span>Tên khách</span><input data-k="ten" value="${esc(b.ten||g.ten||"")}" placeholder="Không bắt buộc" autocomplete="off"></label></div>
-      <label><span>IMEI</span><input data-k="imei" inputmode="numeric" value="${esc(b.imei||u.im||"")}" placeholder="15 số, để tra bảo hành" autocomplete="off"></label>
+      ${maHaiO(b.imei||u.im,u.sn,!u.ban||coMa(b.imei||u.im,u.sn))}
       ${u.ban?"":`<div class="mm-2"><label><span>Khách còn nợ</span><input data-k="no" data-tien placeholder="Trả đủ thì trống" autocomplete="off"></label>`}<label><span>Ghi chú</span><input data-k="ghi" value="${esc(b.ghi||"")}" placeholder="Ví dụ tặng ốp" autocomplete="off"></label>${u.ban?"":"</div>"}
       ${coBh&&!u.ban?`<button type="button" class="mm-bat" data-bat="bh" aria-pressed="true"><i></i>Làm phiếu bảo hành ${esc(u.tt?.bh&&!/không/i.test(u.tt.bh)?u.tt.bh:"1 tháng")} luôn</button>`:""}`,u.ban?"Lưu":"Xác nhận đã bán");
       if(!v)return;const p=parse(v.p);if(!(p>0))return toast("Giá bán chưa đúng, ví dụ 18tr5",1);const no=u.ban?b.no:khoP(v.no)??0;if(Number.isNaN(no)||no>p)return toast("Tiền nợ chưa đúng",1);
+      const sn=String(v.sn||"").trim().toUpperCase(),imM=String(v.imei||"").replace(/\D/g,"");if(imM&&imM.length!==15||!coMa(imM,sn)&&!(u.ban&&!coMa(b.imei||u.im,u.sn)))return toast(THIEU_MA,1);
       const bn={...b,p,ngay:v.ngay||hnay(),ts:b.ts||Date.now(),sdt:soK(v.sdt),ten:v.ten.trim(),imei:String(v.imei||"").replace(/\D/g,"").slice(0,15),ghi:v.ghi.trim()};if(no>0)bn.no=no;
-      if(g.coc)bn.coc=g.coc;moi={...u,ban:true,an:false,bn};delete moi.giu;ghi=(u.ban?"sửa thông tin bán ":"đã bán ")+u.n;
+      if(g.coc)bn.coc=g.coc;moi={...u,ban:true,an:false,bn};if(sn)moi.sn=sn;else delete moi.sn;delete moi.giu;ghi=(u.ban?"sửa thông tin bán ":"đã bán ")+u.n;
       if(v.bh){MM.may=MM.may.map(x=>x.id!==id?x:moi);try{await mmLuu(ghi);}catch(er){return toast("Chưa lưu được: "+er.message,1);}return mmBh(moi,bn);}}
     if(moi)MM.may=MM.may.map(x=>x.id!==id?x:moi);
     try{await mmLuu(ghi,gui);if(gui.tra&&!gui.tra.nham){ui.ml="an";toast("Máy đã về tiệm, tin đang ẩn. Xem lại rồi bấm Hiện lên web.");}mmMay();}catch(er){toast("Chưa lưu được: "+er.message,1);mmMay();}};}
@@ -1174,7 +1175,10 @@ function mmSheet(tieuDe,than,ok){if(!document.getElementById("mmCss"))document.h
   h.onclick=e=>{if(e.target===h)return het(null);const b=e.target.closest("button");if(!b)return;
     if(b.dataset.bat){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");return;}
     if(b.dataset.x)return het(null);
-    if(b.dataset.ok){const v={};h.querySelectorAll("[data-k]").forEach(i=>v[i.dataset.k]=i.value);h.querySelectorAll("[data-bat]").forEach(i=>v[i.dataset.bat]=i.getAttribute("aria-pressed")==="true");het(v);}};
+    if(b.dataset.ok){const v={};h.querySelectorAll("[data-k]").forEach(i=>v[i.dataset.k]=i.value);h.querySelectorAll("[data-bat]").forEach(i=>v[i.dataset.bat]=i.getAttribute("aria-pressed")==="true");
+      /* thiếu IMEI, SN thì giữ nguyên ô đang mở, khỏi gõ lại */
+      const o=h.querySelector("[data-bb]"),so=String(v.imei||"").replace(/\D/g,"");if(o&&(so&&so.length!==15||!coMa(so,v.sn))){o.focus();return toast(THIEU_MA,1);}
+      het(v);}};
   setTimeout(()=>{const i=h.querySelector("input[data-k]");if(i&&!i.value)i.focus();},60);});}
 /* bán xong: mở phiếu bảo hành điền sẵn máy, SĐT, IMEI */
 function mmBh(u,bn){if(!duoc("bh"))return toast("Tài khoản này chưa được giao việc bảo hành",1);
