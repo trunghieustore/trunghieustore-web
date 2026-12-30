@@ -283,20 +283,27 @@ body.co-luu .bar{display:flex}
 html,html *{-webkit-tap-highlight-color:transparent}
 /* 28/12 anh Hiếu: vuốt bảng lên thì phần lọc phía trên thu gọn, bảng chiếm gần hết màn hình; về đầu bảng hoặc kéo xuống thì hiện lại. Không gì tràn ngang */
 html,body{max-width:100%;overflow-x:hidden}
-.top{min-width:0;max-width:100%;overflow:hidden;transition:max-height .26s cubic-bezier(.3,.7,.2,1),opacity .2s ease,padding .26s cubic-bezier(.3,.7,.2,1),border-color .26s;will-change:max-height}
+.top{min-width:0;max-width:100%}
 .chips button{max-width:100%;white-space:normal;text-align:center;line-height:1.25}
 .chips{padding-bottom:2px}
-body.gon .top{max-height:0!important;opacity:0;padding-top:0;padding-bottom:0;border-bottom-color:transparent;pointer-events:none}
-.gbar{display:none;flex:none;align-items:center;gap:8px;padding:6px 10px 6px 12px;border-bottom:1px solid rgba(25,40,70,.1);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);min-width:0}
-body.gon .gbar{display:flex;animation:gbVao .26s cubic-bezier(.3,.7,.2,1) both}
+/* 30/12 anh Hiếu "lướt lên xuống thu gọn phải mượt": phần lọc (.top) và thanh nhỏ (.gbar) NỔI trên #main, đầu #main có khoảng trống ::before cao bằng phần lọc (--th; không dùng padding vì padding làm lệch chỗ dính của tiêu đề bảng). Thu gọn chỉ chạy transform + opacity (card đồ hoạ lo), không đổi kích thước gì nên bảng không phải tính lại bố cục */
+body{position:relative}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;transition:transform .32s cubic-bezier(.25,.8,.25,1),opacity .2s ease,visibility 0s;backface-visibility:hidden}
+body.gon .top{transform:translate3d(0,calc(-100% - 14px),0);opacity:0;visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.25,.8,.25,1),opacity .2s ease,visibility 0s linear .32s}
+.main::before{content:"";display:block;height:var(--th,0px);pointer-events:none}
+.main{scroll-padding-top:calc(var(--gb,0px) + 80px);scroll-padding-left:152px}
+.gbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px 12px;border-bottom:1px solid rgba(25,40,70,.1);background:linear-gradient(180deg,rgba(248,250,255,.97),rgba(243,246,252,.96));box-shadow:0 8px 18px -14px rgba(40,60,110,.35);min-width:0;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,-10px,0);transition:opacity .18s ease,transform .3s cubic-bezier(.25,.8,.25,1),visibility 0s linear .3s;backface-visibility:hidden}
+body.gon .gbar{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .22s ease .05s,transform .3s cubic-bezier(.25,.8,.25,1),visibility 0s}
 .gbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--mu)}.gbar span b{color:var(--tx)}
-.gbar button{flex:none;border:1px solid rgba(25,40,70,.1);background:rgba(255,255,255,.68);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--tx)}
-@keyframes gbVao{from{opacity:0;transform:translateY(-8px)}}
+.gbar button{flex:none;border:1px solid rgba(25,40,70,.1);background:rgba(255,255,255,.8);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--tx)}
+/* tiêu đề bảng dính sát ngay dưới thanh nhỏ; hàng thứ 2 đặt theo chiều cao THẬT của hàng nhóm (--gh, đo bằng JS) nên không hở, không lộ hàng phía sau */
+#main thead tr.g th,#main thead th.m,#main thead tr.mot th{top:var(--gb,0px)}
+#main thead tr.c:not(.mot) th{top:calc(var(--gb,0px) + var(--gh,28px))}
 .bar{min-width:0;max-width:100%}
 .bar .info{flex:1 1 0}
 @media(max-width:430px){.bar{gap:6px;padding-left:10px;padding-right:10px}.bar button{padding:10px 11px!important;font-size:13px}.bar .save{padding:10px 14px!important}}
 @media(max-width:380px){#cmpb{font-size:0!important;padding:10px!important}#cmpb::before{content:"👁";font-size:15px}}
-@media (prefers-reduced-motion:reduce){.top{transition:none}body.gon .gbar{animation:none}}
+@media (prefers-reduced-motion:reduce){.top,body.gon .top,.gbar,body.gon .gbar{transition:none}}
 /* 29/12 Sửa trên web: cả màn hình, giống web thật */
 body.web-full .top,body.web-full .tabs{display:none}
 body.web-full .main{overflow:hidden}
@@ -808,7 +815,7 @@ function label(k){const a=k.split("|");
   return {m:a[1],t:a.slice(2).join(" · "),base:null,na:null,g:null};}
 function tDa(w){const ks=[...new Set(Object.keys(G).concat(Object.keys(P)))];
   const rows=ks.map(k=>{const o=label(k);return `<tr><td class="m">${esc(o.m)}</td><td style="padding:0 8px;white-space:normal;min-width:150px">${esc(o.t)}</td><td style="padding:0 8px;color:var(--mu)">${esc(show(o.base,o.na))}</td>${cell(k,o.base,o.na,o.g,o.m+" · "+o.t)}<td style="padding:0 8px"><button data-rs="${esc(k)}" class="lnk">về gốc</button></td></tr>`;}).join("");
-  w.innerHTML=`<table><thead><tr class="c"><th class="m" style="top:0">Máy</th><th style="top:0">Mục</th><th style="top:0">Giá gốc</th><th style="top:0">Giá đang dùng</th><th style="top:0"></th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Chưa sửa giá nào.</td></tr>'}</tbody></table>`;}
+  w.innerHTML=`<table><thead><tr class="c mot"><th class="m">Máy</th><th>Mục</th><th>Giá gốc</th><th>Giá đang dùng</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Chưa sửa giá nào.</td></tr>'}</tbody></table>`;}
 
 /* ================= XEM TRƯỚC & SO SÁNH (mọi mục) ================= */
 async function soSanh(){
@@ -1516,24 +1523,32 @@ function secLs(){$("#sub").innerHTML="";
     $("#npok").onclick=async()=>{const n=$("#np").value.trim();if(n.length<8)return toast("Mật khẩu phải từ 8 ký tự",1);try{await api({act:"pw",moi:n});toast("Đã đổi mật khẩu. Máy khác phải đăng nhập lại.");$("#cpf").innerHTML="";}catch(e){toast(e.message,1);}};};
   $("#lo").onclick=async()=>{try{await api({act:"logout"})}catch(e){}localStorage.removeItem("qtpw");PW="";loginView();};}
 
-/* 28/12: thu gọn phần lọc khi vuốt bảng lên (anh Hiếu "vuốt lên mất hết phía trên để có nhiều thông tin xem") */
-(()=>{const B=document.body;let cu=0,khoa=0,y0=null;
+/* 28/12: thu gọn phần lọc khi vuốt bảng lên (anh Hiếu "vuốt lên mất hết phía trên để có nhiều thông tin xem").
+   30/12: viết lại cho mượt: không đổi chiều cao gì lúc thu gọn, chỉ bật/tắt class gon (CSS chạy transform + opacity) */
+(()=>{const B=document.body;let cu=0,khoa=0,y0=null,roT=null,roG=null,moG=null;
  const nhan=()=>{const a=document.querySelector("#tb [aria-pressed=true]"),s=document.querySelector("#sv [aria-pressed=true]"),d=document.querySelector(".dmuc b");
   return [d&&d.textContent,a&&a.textContent,s&&s.dataset.s!=="all"&&s.textContent].filter(Boolean).map(t=>esc(t.replace(/\s*\(.*$/,""))).join(" · ")};
- const thanh=()=>{let g=document.querySelector(".gbar");const m=$("#main");if(!m)return;if(!g||g.nextElementSibling!==m){g&&g.remove();g=document.createElement("div");g.className="gbar";m.before(g);
-   g.onclick=()=>mo(1)}
-  g.innerHTML=`<span>${nhan()||"Bộ lọc"}</span><button type="button">Bộ lọc ▾</button>`};
- const gon=()=>{const t=document.querySelector(".top");if(!t||B.classList.contains("gon"))return;t.style.maxHeight=t.scrollHeight+"px";t.offsetHeight;thanh();B.classList.add("gon");khoa=Date.now()+380};
- const mo=lenDau=>{const t=document.querySelector(".top");if(!t||!B.classList.contains("gon"))return;B.classList.remove("gon");t.style.maxHeight=t.scrollHeight+"px";khoa=Date.now()+380;
-  const xong=()=>{t.style.maxHeight="";t.removeEventListener("transitionend",xong)};t.addEventListener("transitionend",xong);setTimeout(xong,420);
-  if(lenDau){const m=$("#main");if(m)m.scrollTop=0}};
- const coChoTrong=m=>{const t=document.querySelector(".top");return m.scrollHeight-m.clientHeight>(t?t.offsetHeight:0)+120};
+ const gon=()=>{if(B.classList.contains("gon"))return;const g=document.querySelector(".gbar");if(g)g.firstElementChild.innerHTML=nhan()||"Bộ lọc";B.classList.add("gon");khoa=Date.now()+340};
+ const mo=lenDau=>{if(!B.classList.contains("gon"))return;B.classList.remove("gon");khoa=Date.now()+340;
+  if(lenDau){const m=$("#main");if(m)m.scrollTo({top:0,behavior:"smooth"})}};
+ /* sau mỗi lần vẽ: tạo thanh nhỏ (ẩn), đo chiều cao phần lọc -> --th, thanh nhỏ -> --gb, hàng nhóm của bảng -> --gh */
+ const dung=()=>{const m=$("#main"),t=document.querySelector(".top");if(!m||!t)return;
+  let g=document.querySelector(".gbar");if(!g){g=document.createElement("div");g.className="gbar";m.before(g);g.onclick=()=>mo(1);}
+  g.innerHTML=`<span>Bộ lọc</span><button type="button">Bộ lọc ▾</button>`;
+  let thCu=-1;const datTh=()=>{const h=t.offsetHeight;if(h!==thCu){thCu=h;m.style.setProperty("--th",h+"px")}};
+  roT&&roT.disconnect();roT=window.ResizeObserver?new ResizeObserver(datTh):null;roT&&roT.observe(t);datTh();
+  m.style.setProperty("--gb",Math.floor(g.getBoundingClientRect().height)+"px");
+  const hd=()=>{roG&&roG.disconnect();roG=null;const th=m.querySelector("thead tr.g th:not(.m)");if(!th)return;const tb=th.closest("table");
+   let cuH=-1;const dat=()=>{const h=th.getBoundingClientRect().height;if(h&&Math.abs(h-cuH)>.1){cuH=h;tb.style.setProperty("--gh",h+"px")}};
+   dat();if(window.ResizeObserver){roG=new ResizeObserver(dat);roG.observe(th)}};
+  moG&&moG.disconnect();moG=new MutationObserver(hd);moG.observe(m,{childList:true});hd();};
  document.addEventListener("scroll",e=>{const m=e.target;if(!m||m.id!=="main")return;const st=m.scrollTop;
-  if(Date.now()>khoa){if(ui.sec!=="nha"&&ui.sec!=="bh"&&!B.classList.contains("gon")&&st>cu+3&&st>36&&coChoTrong(m))gon();else if(B.classList.contains("gon")&&st<=0&&st<cu)mo()}
+  if(Date.now()>khoa){const g=B.classList.contains("gon");
+   if(!g&&ui.sec!=="nha"&&ui.sec!=="bh"&&st>cu+3&&st>36&&m.scrollHeight-m.clientHeight>160)gon();else if(g&&st<=0&&st<cu)mo()}
   cu=st},{capture:true,passive:true});
  document.addEventListener("touchstart",e=>{const m=e.target.closest&&e.target.closest("#main");y0=m&&m.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
  document.addEventListener("touchmove",e=>{if(y0==null||!B.classList.contains("gon"))return;if(e.touches[0].clientY-y0>36){y0=null;mo()}},{passive:true});
- const r0=render;render=function(){B.classList.remove("gon","web-full");cu=0;return r0.apply(this,arguments)};})();
+ const r0=render;render=function(){B.classList.remove("gon","web-full");cu=0;const r=r0.apply(this,arguments);dung();return r};})();
 (async()=>{localStorage.removeItem("qtpw");try{const j=await api({act:"login"});AI=j.ai||{chu:true};PW="";if(location.hash.startsWith("#sl=")&&AI.chu)ui.sec="sl";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
 </body>
