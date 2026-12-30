@@ -339,7 +339,7 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.18),r
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
 <script src="/quan-tri/bh.js?v=20"></script>
 <script src="/quan-tri/sl.js?v=3"></script>
-<script src="/quan-tri/kho.js?v=5"></script>
+<script src="/quan-tri/kho.js?v=6"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -382,7 +382,7 @@ async function api(body){
   const r=await fetch("/api/gia",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify(PW?Object.assign({pw:PW},body):body)});
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok||!j.ok){const e=new Error(j.err||("Lỗi "+r.status));e.code=r.status;throw e;}
-  if(["mm","bh-luu","bh-xoa","kho-luu","kho-xoa","kho-bh-tien","kho-tc"].includes(body.act))khoGgHen();return j;}
+  if(["mm","bh-luu","bh-xoa","kho-luu","kho-xoa","kho-bh-tien","kho-tc","kho-so"].includes(body.act))khoGgHen();return j;}
 function took(j){if(j.gia)G=j.gia;if(j.web){WS=j.web;}if(j.anh)ANH=j.anh;}
 
 /* ---------- Đăng nhập, nạp ---------- */
@@ -410,7 +410,8 @@ async function start(){
       fetch("/?goc=1&qt=1",{cache:"no-store"}).then(r=>r.text()),fetch("/quan-tri/anh.json").then(r=>r.json()).catch(()=>[])]);
     khoGgHen(15000);D=d;G=g.gia||{};WS=g.web||{};WD=clone(WS);ANH=g.anh||{};THU=!!g.thu;SRC=src;D.anhs=im;
   }catch(e){app.innerHTML=`<div class="loading">${esc(e.message)}<br><br><button class="btn sec" onclick="location.reload()">Tải lại</button></div>`;return;}
-  render();}
+  khoSoMo();render();}
+addEventListener("hashchange",()=>{if(D&&khoSoMo())render();});
 
 /* ---------- Khung chung ---------- */
 /* ba khu chính tách riêng: Sửa máy (kèm linh kiện), Bán máy, Thu máy; các mục chỉnh trang web ở hàng dưới */
