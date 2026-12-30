@@ -19,7 +19,7 @@ async function slMoTep(buf,pw){const u=new Uint8Array(buf);if(new TextDecoder().
   const pl=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:slU8(vo.iv)},ak,ct));
   const dl=new DataView(pl.buffer).getUint32(0),dau=JSON.parse(new TextDecoder().decode(pl.subarray(4,4+dl)));
   let o=4+dl;const anh=dau.anh.map(a=>{const d=pl.subarray(o,o+a.n);o+=a.n;return Object.assign({},a,{d});});
-  return {tao:dau.tao,phieu:dau.phieu,anh};}
+  return {tao:dau.tao,phieu:dau.phieu,anh,kho:dau.kho||[]};}
 const slGio=t=>new Date(t).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"});
 async function secSl(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange=w.oninput=null;
   let tb="";if(location.hash.startsWith("#sl=")){const m=decodeURIComponent(location.hash.slice(4));history.replaceState(null,"",location.pathname);tb=m==="ok"?"Đã nối Google Drive. Bấm Sao lưu ngay để thử.":m;}
@@ -27,7 +27,7 @@ async function secSl(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onc
   let S;try{S=(await api({act:"sl-xem"})).sl;}catch(e){w.innerHTML=`<div class="pg"><p class="note">${esc(e.message)}</p></div>`;return;}
   const kq=S.kq;
   w.innerHTML=`<div class="pg sl" style="max-width:640px;margin:0 auto">
-  <p class="note" style="margin:0 0 12px">Mỗi đêm sau 2 giờ sáng, web tự gói toàn bộ phiếu và ảnh bảo hành (cả ảnh đã xoá), khoá bằng mật mã sao lưu của anh, rồi ghi đè lên một tệp trong Google Drive của anh. Người khác lấy được tệp cũng không mở được.</p>
+  <p class="note" style="margin:0 0 12px">Mỗi đêm sau 2 giờ sáng, web tự gói toàn bộ phiếu và ảnh bảo hành (cả ảnh đã xoá), cùng số liệu kho máy (chưa gồm ảnh máy), khoá bằng mật mã sao lưu của anh, rồi ghi đè lên một tệp trong Google Drive của anh. Người khác lấy được tệp cũng không mở được.</p>
   ${tb?`<div class="thu" style="margin-bottom:10px">${esc(tb)}</div>`:""}
   ${S.mat?`<div class="thu" style="margin-bottom:10px;background:#ffeaea;border-color:#f3b9b9;color:var(--rdn)"><b>Sao lưu đã dừng từ ${slGio(S.mat)}:</b> Google không cho ghi Drive nữa (quyền hết hạn hoặc đã bị thu hồi). Làm lại Bước 2 bên dưới để nối Google Drive lại.</div>`:""}
   <div class="card" style="padding:12px;display:grid;gap:6px;margin-bottom:12px">
@@ -66,8 +66,9 @@ async function secSl(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onc
   bam("slChay",async b=>{b.textContent="Đang sao lưu…";const j=await api({act:"sl-chay"});toast(j.kq.ok?"Đã sao lưu lên Drive.":"Chưa sao lưu được: "+j.kq.err,!j.kq.ok);secSl();});
   bam("slMo",async b=>{const f=$("#slTep").files[0],pw=$("#slMk3").value,o=$("#slKq");if(!f)throw new Error("Chọn tệp sao lưu trước");if(!pw)throw new Error("Nhập mật mã sao lưu");
     b.textContent="Đang mở…";const d=await slMoTep(await f.arrayBuffer(),pw);b.textContent="Mở tệp";
-    o.innerHTML=`Tệp sao lưu lúc <b>${slGio(d.tao)}</b>: ${d.phieu.length} phiếu, ${d.anh.length} ảnh. <button class="btn sm" id="slKhoi" style="margin-left:6px">Khôi phục phần đang thiếu</button>`;
-    bam("slKhoi",async k=>{if(!await hoi(`Thêm lại phiếu và ảnh đang thiếu từ tệp ${slGio(d.tao)}?`))return;let np=0,na=0;
+    o.innerHTML=`Tệp sao lưu lúc <b>${slGio(d.tao)}</b>: ${d.phieu.length} phiếu, ${d.anh.length} ảnh${d.kho.length?`, ${d.kho.length} máy trong kho`:""}. <button class="btn sm" id="slKhoi" style="margin-left:6px">Khôi phục phần đang thiếu</button>`;
+    bam("slKhoi",async k=>{if(!await hoi(`Thêm lại phiếu và ảnh đang thiếu từ tệp ${slGio(d.tao)}?`))return;let np=0,na=0,nk=0;
       for(let i=0;i<d.phieu.length;i+=200){k.textContent=`Phiếu ${i}/${d.phieu.length}…`;np+=(await api({act:"sl-khoi-phieu",ds:d.phieu.slice(i,i+200)})).them;}
       for(let i=0;i<d.anh.length;i++){k.textContent=`Ảnh ${i+1}/${d.anh.length}…`;const a=d.anh[i];na+=(await api({act:"sl-khoi-anh",a:{k:a.k,bh:a.bh,mime:a.mime,ts:a.ts,xoa:a.xoa,ai_xoa:a.ai_xoa},b64:slB(a.d)})).them;}
-      k.remove();o.insertAdjacentHTML("beforeend",`<div style="margin-top:6px;color:var(--gr)">Đã thêm lại ${np} phiếu và ${na} ảnh.</div>`);toast("Khôi phục xong.");});});}
+      for(let i=0;i<d.kho.length;i+=200){k.textContent=`Kho máy ${i}/${d.kho.length}…`;nk+=(await api({act:"sl-khoi-kho",ds:d.kho.slice(i,i+200)})).them;}
+      k.remove();o.insertAdjacentHTML("beforeend",`<div style="margin-top:6px;color:var(--gr)">Đã thêm lại ${np} phiếu, ${na} ảnh${nk?` và ${nk} máy trong kho`:""}.</div>`);toast("Khôi phục xong.");});});}

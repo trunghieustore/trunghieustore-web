@@ -63,12 +63,14 @@
     let r=loc(ds);
     const mm=t.match(/i\s?Phone\s*(1[0-9]e?|[6-9]|X[RS]?|SE)\b(\s*(Pro\s*Max|Pro|Plus|Max|mini)\b)?/i);   // tên kiểu máy trên màn Giới thiệu
     if(mm)r.may=("iPhone "+mm[1].toUpperCase().replace(/(\d)E$/,"$1e")+(mm[3]?" "+mm[3].replace(/\s+/g," ").replace(/^max$/i,"Max").replace(/^pro/i,"Pro").replace(/plus/i,"Plus"):"")).trim();
+    const dl=t.match(/\b(64|128|256|512)\s?GB\b|\b([12])\s?TB\b/i);if(dl)r.dl=dl[1]?dl[1]+"GB":dl[2]+"TB";   // dung lượng in trên hộp hoặc màn Giới thiệu
     if(!r.sn.length){const m=t.toUpperCase().match(/\b(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{10}(?:[A-Z0-9]{2})?\b/g)||[];r.sn=[...new Set(m)].filter(x=>!r.imei.includes(x)).slice(0,1);}
     return r;}
   window.bhDocChu=docChu;
-  window.bhQuet=async function(file,bao){const img=await anh(file);
+  /* o.du: có mã vạch rồi vẫn đọc thêm chữ để lấy tên máy, dung lượng (Kho máy) */
+  window.bhQuet=async function(file,bao,o){const img=await anh(file);
     try{bao&&bao("Đang tìm mã vạch…");let r=loc(await maVach(img));
-      if(r.imei.length||r.sn.length)return Object.assign(r,{cach:"mã vạch"});
+      if(r.imei.length||r.sn.length){if(o&&o.du&&r.imei.length){try{const c=await chu(img,bao);if(c.may)r.may=c.may;if(c.dl)r.dl=c.dl;}catch(e){}}return Object.assign(r,{cach:"mã vạch"});}
       r=await chu(img,bao);return Object.assign(r,{cach:"chữ"});}
     finally{URL.revokeObjectURL(img.src);}};
   window.bhLuhn=luhn;

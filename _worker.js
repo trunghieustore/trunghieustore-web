@@ -430,6 +430,15 @@ async function api(request, env, ns) {
     if (!r || (r.xoa && !ai0.chu)) return new Response('Không có ảnh', { status: 404 });
     return new Response(r.data instanceof ArrayBuffer ? r.data : new Uint8Array(r.data), { headers: { 'content-type': r.mime, 'cache-control': 'private, max-age=31536000, immutable' } });
   }
+  if (request.method === 'GET' && new URL(request.url).searchParams.has('kha')) {
+    const ai0 = await phienAi(request, db, ns), k = new URL(request.url).searchParams.get('kha');
+    if (!ai0?.chu) return new Response('Cần đăng nhập', { status: 403 });
+    await khoInit(db, ns);
+    let r = null;
+    if (db.fake) { const x = await ckGet('kho:' + k); if (x) r = { mime: x.headers.get('content-type'), data: await x.arrayBuffer() }; } else r = await db.prepare(`SELECT mime, data FROM kho_anh${ns} WHERE k=? AND xoa IS NULL`).bind(k).first();
+    if (!r) return new Response('Không có ảnh', { status: 404 });
+    return new Response(r.data instanceof ArrayBuffer ? r.data : new Uint8Array(r.data), { headers: { 'content-type': r.mime, 'cache-control': 'private, max-age=31536000, immutable' } });
+  }
   if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, mm: mmCong(s.mm), thu: !!ns }); }
   if (request.method !== 'POST') return J({ ok: false }, 405);
   // chỉ nhận lệnh gửi từ chính trang của web (chặn trang lạ gửi lệnh thay)
@@ -607,6 +616,7 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
     return done();
   }
   if (typeof b.act === 'string' && b.act.startsWith('bh-')) return bhLam(b, db, ns, ai);
+  if (typeof b.act === 'string' && b.act.startsWith('kho-')) return ai.chu ? khoLam(b, db, ns) : J({ ok: false, err: 'Chỉ chủ tiệm xem được kho máy.' }, 403);
   if (typeof b.act === 'string' && b.act.startsWith('sl-')) {
     if (ns || db.fake) return J({ ok: false, err: 'Sao lưu chỉ làm trên trang quản trị thật apple49.id.vn/quan-tri' }, 400);
     const r = await slLam(b, db); if (r) return r;
@@ -897,6 +907,147 @@ async function bhLam(b, db, ns, ai = { chu: true }) {
   return J({ ok: false, err: 'Thiếu dữ liệu' }, 400);
 }
 
+// ----- Kho máy: chủ tiệm ghi từng máy (IMEI, giá nhập, linh kiện, giá bán, ảnh) ở /quan-tri, mục Kho máy -----
+// Bảng kho riêng, KHÔNG nằm trong dữ liệu trang khách; chỉ chủ tiệm đọc được (nhân viên bị chặn ở nvCam). Tiền tính bằng nghìn đồng.
+// Mỗi máy một dòng, chi tiết là JSON ở cột d. Xoá là xoá mềm. Bản xem thử chưa nối D1 thì dùng bộ nhớ đệm giả (khoFake), có thể mất.
+const khoReady = {};
+async function khoInit(db, ns) {
+  if (khoReady[ns] || db.fake) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS kho${ns}(id INTEGER PRIMARY KEY, imei TEXT, tt TEXT, d TEXT, anh TEXT, tao INTEGER, ts INTEGER, xoa INTEGER)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS kho${ns}_imei ON kho${ns}(imei)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS kho_anh${ns}(k TEXT PRIMARY KEY, kho INTEGER, mime TEXT, data BLOB, ts INTEGER, xoa INTEGER)`),
+  ]);
+  khoReady[ns] = true;
+}
+const khoFake = async () => { const r = await ckGet('kho'); return r ? await r.json() : []; };
+const khoFakeGhi = (l) => ckPut('kho', JSON.stringify(l));
+const khoRa = (r) => { const J1 = (x, m) => { try { return JSON.parse(x) || m; } catch { return m; } }; return r && { ...J1(r.d, {}), id: r.id, im: r.imei || '', tt: r.tt, anh: J1(r.anh, []), tao: r.tao, ts: r.ts, xoa: r.xoa || 0 }; };
+async function khoDoc(db, ns, id) {
+  if (db.fake) return (await khoFake()).find((x) => x.id === id) || null;
+  return db.prepare(`SELECT * FROM kho${ns} WHERE id=?`).bind(id).first();
+}
+function khoSach(p) {
+  const T = (x, n) => String(x ?? '').trim().slice(0, n), G = (x) => (x === null || x === undefined || x === '' ? null : Number.isInteger(x) && x >= 0 && x <= 5e6 ? x : NaN);
+  const im = String(p.im ?? '').replace(/\D/g, '');
+  const d = {
+    l: ['99', 'cu', 'moi', 'xac'].includes(p.l) ? p.l : '99', b: T(p.b, 20), n: T(p.n, 80), t: T(p.t, 20), mau: T(p.mau, 40), a: T(p.a, 60), ma: T(p.ma, 40),
+    sn: T(p.sn, 30).toUpperCase(), pin: T(p.pin, 4).replace(/\D/g, ''), ngoai: T(p.ngoai, 80), ghi: T(p.ghi, 600),
+    ngn: bhNg(p.ngn), nguon: T(p.nguon, 80), nsdt: bhSo(p.nsdt), gn: G(p.gn), gb: G(p.gb),
+    lk: (Array.isArray(p.lk) ? p.lk : []).slice(0, 30).map((x) => ({ t: T(x?.t, 80), p: G(x?.p) ?? 0, ng: bhNg(x?.ng) })).filter((x) => x.t || x.p),
+  };
+  const tt = ['con', 'sua', 'ban'].includes(p.tt) ? p.tt : 'con';
+  let err = '';
+  if (im && im.length !== 15) err = 'IMEI phải đủ 15 số.';
+  if (!d.n && !im) err = err || 'Nhập tên máy hoặc IMEI.';
+  if (Number.isNaN(d.gn) || Number.isNaN(d.gb) || d.lk.some((x) => Number.isNaN(x.p))) err = err || 'Có ô tiền chưa đúng.';
+  if (tt === 'ban') {
+    const b = p.bn || {};
+    d.bn = { p: G(b.p), ngay: bhNg(b.ngay), ten: T(b.ten, 60), sdt: bhSo(b.sdt), ghi: T(b.ghi, 300), no: G(b.no) || 0 };
+    if (!(d.bn.p > 0)) err = err || 'Nhập giá bán thật.';
+    if (!d.bn.ngay) err = err || 'Chọn ngày bán.';
+    if (d.bn.no > d.bn.p) err = err || 'Khách nợ không thể nhiều hơn giá bán.';
+  }
+  return { im, tt, d, err };
+}
+async function khoLam(b, db, ns) {
+  await khoInit(db, ns);
+  const T = `kho${ns}`, now = Date.now(), E = (err, st = 400, x) => J({ ok: false, err, ...x }, st);
+  if (b.act === 'kho-ds') {
+    const ds = db.fake ? await khoFake() : (await db.prepare(`SELECT * FROM ${T} ORDER BY id DESC LIMIT 5000`).all()).results || [];
+    let gg = {}; try { gg = JSON.parse((await cfgGet(db, ns, 'kho_gg')) || '{}') || {}; } catch {}
+    const c = ns || db.fake ? {} : await slDoc(db);
+    return J({ ok: true, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
+  }
+  if (b.act === 'kho-luu') {
+    const p = b.p && typeof b.p === 'object' ? b.p : {}, id = Number.isInteger(p.id) && p.id > 0 ? p.id : 0, m = khoSach(p);
+    if (m.err) return E(m.err);
+    const L = db.fake ? await khoFake() : null, cu = id ? (db.fake ? L.find((x) => x.id === id) : await khoDoc(db, ns, id)) : null;
+    if (id && (!cu || cu.xoa)) return E('Không tìm thấy máy này nữa, tải lại danh sách.', 404);
+    // máy khác vừa lưu sau khi trang này tải: không ghi đè, tránh bán một máy hai lần
+    if (id && +p.ts !== cu.ts) return E('Máy này vừa được sửa ở nơi khác. Tải lại danh sách rồi làm lại.', 409);
+    if (m.im && m.tt !== 'ban') {
+      const tr = db.fake ? L.find((x) => x.imei === m.im && x.id !== id && !x.xoa && x.tt !== 'ban') : await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt<>'ban' LIMIT 1`).bind(m.im, id).first();
+      if (tr) return E('IMEI này đang có trong kho rồi.', 409, { trung: tr.id });
+    }
+    const d = JSON.stringify(m.d), ts = id ? Math.max(now, cu.ts + 1) : now;
+    let row;
+    if (db.fake) {
+      row = id ? Object.assign(cu, { imei: m.im, tt: m.tt, d, ts }) : { id: L.reduce((a, x) => Math.max(a, x.id), 0) + 1, imei: m.im, tt: m.tt, d, anh: '[]', tao: now, ts, xoa: null };
+      if (!id) L.unshift(row);
+      await khoFakeGhi(L);
+    } else row = id
+      ? await db.prepare(`UPDATE ${T} SET imei=?, tt=?, d=?, ts=? WHERE id=? AND ts=? RETURNING *`).bind(m.im, m.tt, d, ts, id, cu.ts).first()
+      : await db.prepare(`INSERT INTO ${T}(imei,tt,d,anh,tao,ts) VALUES(?,?,?,'[]',?,?) RETURNING *`).bind(m.im, m.tt, d, now, ts).first();
+    if (!row) return E('Máy này vừa được sửa ở nơi khác. Tải lại danh sách rồi làm lại.', 409);
+    return J({ ok: true, p: khoRa(row) });
+  }
+  const id = Number.isInteger(b.id) ? b.id : 0;
+  if (b.act === 'kho-xoa') {
+    const cu = id && (await khoDoc(db, ns, id));
+    if (!cu) return E('Không tìm thấy máy', 404);
+    if (b.lai && cu.imei && cu.tt !== 'ban') {
+      const tr = db.fake ? (await khoFake()).find((x) => x.imei === cu.imei && x.id !== id && !x.xoa && x.tt !== 'ban') : await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt<>'ban' LIMIT 1`).bind(cu.imei, id).first();
+      if (tr) return E('Trong kho đang có máy khác cùng IMEI này.', 409);
+    }
+    const xoa = b.lai ? null : now, ts = Math.max(now, cu.ts + 1);
+    if (db.fake) { const L = await khoFake(); Object.assign(L.find((x) => x.id === id), { xoa, ts }); await khoFakeGhi(L); } else await db.prepare(`UPDATE ${T} SET xoa=?, ts=? WHERE id=?`).bind(xoa, ts, id).run();
+    return J({ ok: true, p: khoRa(await khoDoc(db, ns, id)) });
+  }
+  if (b.act === 'kho-anh') {
+    // ảnh máy và ảnh chụp IMEI: tối đa 12 ảnh mỗi máy, chỉ xem được khi đăng nhập chủ tiệm (GET ?kha=)
+    const cu = id && (await khoDoc(db, ns, id));
+    if (!cu) return E('Không tìm thấy máy', 404);
+    let ds = []; try { ds = JSON.parse(cu.anh || '[]') || []; } catch {}
+    let them = null;
+    if (b.xoa) ds = ds.filter((x) => x.k !== b.k);
+    else {
+      if (ds.length >= 12) return E('Mỗi máy tối đa 12 ảnh');
+      let bin; try { bin = Uint8Array.from(atob(String(b.b64 || '')), (c) => c.charCodeAt(0)); } catch { return E('Ảnh lỗi'); }
+      if (!bin.length || bin.length > 1.5e6) return E('Ảnh quá lớn');
+      const a = crypto.getRandomValues(new Uint8Array(6));
+      them = { k: `${id}-${now.toString(36)}${[...a].map((x) => x.toString(36)).join('')}`, bin, mime: /^image\/(webp|png|jpeg)$/.test(b.mime) ? b.mime : 'image/jpeg' };
+      ds.push({ k: them.k, l: b.l === 'imei' ? 'imei' : 'may' });
+    }
+    const anh = JSON.stringify(ds);
+    if (db.fake) {
+      if (them) await ckPut('kho:' + them.k, them.bin, them.mime);
+      const L = await khoFake(); L.find((x) => x.id === id).anh = anh; await khoFakeGhi(L);
+    } else await db.batch([
+      them ? db.prepare(`INSERT INTO kho_anh${ns}(k,kho,mime,data,ts) VALUES(?,?,?,?,?)`).bind(them.k, id, them.mime, them.bin, now) : db.prepare(`UPDATE kho_anh${ns} SET xoa=? WHERE k=? AND kho=?`).bind(now, String(b.k || ''), id),
+      db.prepare(`UPDATE ${T} SET anh=? WHERE id=?`).bind(anh, id),
+    ]);
+    return J({ ok: true, anh: ds });
+  }
+  if (b.act === 'kho-gg') {
+    // ghi cả kho sang một Google Sheet (tệp Excel do trình duyệt gói, Drive tự đổi thành Sheet). Dùng chung quyền Google của mục Sao lưu Drive. Một chiều: web ghi đè Sheet.
+    if (ns || db.fake) return E('Google Sheet chỉ nối được ở trang quản trị thật apple49.id.vn/quan-tri');
+    let gg = {}; try { gg = JSON.parse((await cfgGet(db, ns, 'kho_gg')) || '{}') || {}; } catch {}
+    if ('tat' in b) { gg.tat = !!b.tat; await cfgSet(db, ns, 'kho_gg', JSON.stringify(gg)).run(); return J({ ok: true }); }
+    const c = await slDoc(db);
+    if (!c.grt) return E('Chưa nối Google Drive');
+    let bin; try { bin = Uint8Array.from(atob(String(b.b64 || '')), (x) => x.charCodeAt(0)); } catch { return E('Dữ liệu lỗi'); }
+    if (!bin.length) return E('Dữ liệu lỗi');
+    let err = '';
+    try { gg.fid = await khoDaySheet(gg.fid, await slToken(c), bin); gg.ts = +b.ts || 0; gg.luc = now; } catch (e) { err = String(e.message || e).slice(0, 200); }
+    gg.err = err; await cfgSet(db, ns, 'kho_gg', JSON.stringify(gg)).run();
+    return err ? E(err, 502) : J({ ok: true, gg: { noi: true, fid: gg.fid, ts: gg.ts, luc: gg.luc, tat: !!gg.tat, err: '' } });
+  }
+  return E('Thiếu dữ liệu');
+}
+async function khoDaySheet(fid, tk, bin) {
+  const XL = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', bien = 'kho' + b64u(crypto.getRandomValues(new Uint8Array(12))).replace(/[-_]/g, '');
+  const gui = (id) => {
+    const meta = id ? {} : { name: 'Kho máy TrungHieuStore', mimeType: 'application/vnd.google-apps.spreadsheet', description: 'Trang quản trị apple49.id.vn tự ghi. Sửa trong Sheet sẽ bị ghi đè ở lần lưu sau.' };
+    const body = new Blob([`--${bien}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bien}\r\ncontent-type: ${XL}\r\n\r\n`, bin, `\r\n--${bien}--`]);
+    return fetch(`https://www.googleapis.com/upload/drive/v3/files${id ? '/' + encodeURIComponent(id) : ''}?uploadType=multipart&fields=id,trashed`, { method: id ? 'PATCH' : 'POST', headers: { authorization: 'Bearer ' + tk, 'content-type': 'multipart/related; boundary=' + bien }, body });
+  };
+  let r = await gui(fid), j = await r.json().catch(() => ({}));
+  if (fid && (r.status === 404 || (r.ok && j.trashed))) { r = await gui(null); j = await r.json().catch(() => ({})); } // Sheet cũ đã bị xoá thì tạo tệp mới
+  if (!r.ok || !j.id) throw new Error('Google không nhận bảng (' + r.status + ')');
+  return j.id;
+}
+
 // Khách tra bảo hành bằng số điện thoại (/bao-hanh/ gọi POST /api/bh). Luôn đọc bảng bh của web thật, kể cả ở bản xem thử.
 // Chỉ trả máy, sửa gì, ngày, hạn, chế độ; số điện thoại, IMEI, SN bị che; tên khách và ghi chú riêng không trả.
 // Giới hạn: 1 máy tra 10 lần trong 10 phút; cả web 2000 lần trong 1 giờ.
@@ -1015,7 +1166,8 @@ async function slDoc(db) { try { return JSON.parse((await cfgGet(db, '', 'sl')) 
 const slGhi = (db, o) => cfgSet(db, '', 'sl', JSON.stringify(o)).run();
 const slRa = (c) => ({ mk: !!c.pub, gg: !!c.grt, mat: c.mat || 0, gid: c.gid ? String(c.gid).slice(0, 18) + '…' : '', fid: !!c.fid, kq: c.kq || null });
 async function slGom(db) {
-  await bhInit(db, '');
+  await bhInit(db, ''); await khoInit(db, '');
+  const kho = (await db.prepare('SELECT * FROM kho ORDER BY id').all()).results || []; // kho máy: chỉ dữ liệu, không kèm ảnh
   const phieu = (await db.prepare('SELECT * FROM bh ORDER BY id').all()).results || [];
   const ds = (await db.prepare('SELECT k, bh, mime, ts, xoa, ai_xoa FROM bh_anh ORDER BY ts').all()).results || [];
   const bufs = [], anh = [];
@@ -1025,7 +1177,7 @@ async function slGom(db) {
     const m = new Map(r.map((x) => [x.k, x.data instanceof ArrayBuffer ? new Uint8Array(x.data) : new Uint8Array(x.data || [])]));
     for (const x of ds.slice(i, i + 15)) { const d = m.get(x.k); if (!d) continue; anh.push({ ...x, n: d.length }); bufs.push(d); }
   }
-  const dau = new TextEncoder().encode(JSON.stringify({ v: 1, tao: Date.now(), phieu, anh }));
+  const dau = new TextEncoder().encode(JSON.stringify({ v: 1, tao: Date.now(), phieu, anh, kho }));
   const tong = 4 + dau.length + bufs.reduce((a, b) => a + b.length, 0), out = new Uint8Array(tong);
   new DataView(out.buffer).setUint32(0, dau.length); out.set(dau, 4);
   let o = 4 + dau.length; for (const b of bufs) { out.set(b, o); o += b.length; }
@@ -1116,6 +1268,17 @@ async function slLam(b, db) {
       const ks = Object.keys(p || {}).filter((k) => cols.includes(k));
       if (!ks.includes('id')) continue;
       const r = await db.prepare(`INSERT OR IGNORE INTO bh(${ks.join(',')}) VALUES(${ks.map(() => '?').join(',')})`).bind(...ks.map((k) => (p[k] == null ? null : typeof p[k] === 'object' ? JSON.stringify(p[k]) : p[k]))).run();
+      n += r.meta?.changes || 0;
+    }
+    return J({ ok: true, them: n });
+  }
+  if (b.act === 'sl-khoi-kho') {
+    await khoInit(db, '');
+    let n = 0;
+    for (const p of Array.isArray(b.ds) ? b.ds.slice(0, 500) : []) {
+      if (!Number.isInteger(p?.id) || typeof p.d !== 'string') continue;
+      const co = await db.prepare('SELECT 1 AS c FROM kho_anh WHERE kho=? LIMIT 1').bind(p.id).first(); // ảnh không nằm trong tệp sao lưu: mất cả ảnh thì bỏ danh sách ảnh cũ
+      const r = await db.prepare('INSERT OR IGNORE INTO kho(id,imei,tt,d,anh,tao,ts,xoa) VALUES(?,?,?,?,?,?,?,?)').bind(p.id, String(p.imei || ''), String(p.tt || 'con'), p.d, co ? String(p.anh || '[]') : '[]', +p.tao || Date.now(), +p.ts || Date.now(), p.xoa || null).run();
       n += r.meta?.changes || 0;
     }
     return J({ ok: true, them: n });

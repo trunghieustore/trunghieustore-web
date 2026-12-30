@@ -28,6 +28,7 @@ Web tĩnh báo giá sửa điện thoại, không có bước build. Cloudflare 
 | Hình bung linh kiện | `bung/bung.js`, `bung/bung.css`; dữ liệu ở `bung/du-lieu.js` (iPhone), `du-lieu-ipad.js`, `du-lieu-android.js` |
 | Mô hình 3D, chỉ tải khi bấm nút "Xem máy 3D" (nút này chủ tiệm đang ẩn ở `/quan-tri`) | `may3d/may3d.js` |
 | Trang quản trị `/quan-tri` | `quan-tri/index.html` |
+| Kho máy (IMEI, giá nhập, linh kiện, lời lãi, Google Sheet) trong `/quan-tri` | `quan-tri/kho.js`; máy chủ ở `function khoLam` trong `_worker.js` (bảng D1 `kho`, `kho_anh`, chỉ chủ tiệm đọc) |
 | Máy chủ: chuyển tên miền, `/api/gia`, `/thong-ke`, áp phần sửa của chủ tiệm vào trang | `_worker.js` |
 | Trang dịch vụ (SEO) | sửa `tools/dich-vu/gen.js` rồi chạy lại, CSS ở `dich-vu.css` |
 
