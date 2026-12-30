@@ -1290,10 +1290,14 @@ async function mmDocFile(f,loai){const kq=$("#mmKq");kq.innerHTML=`<p class="not
   }catch(er){kq.innerHTML=`<p class="note">Không đọc được file: ${esc(er.message)}</p>`;}}
 
 
-async function mmAnh(file){const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file);});
-  const s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
-  c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.85,u;do{u=c.toDataURL("image/webp",q);q-=.1;}while(u.length>1.8e6&&q>.4);
-  const k="u/mm-"+Date.now().toString(36)+uid()+".webp";took(await api({act:"anh",k,mime:"image/webp",b64:u.split(",")[1]}));return k;}
+async function mmAnh(file){const src=URL.createObjectURL(file);const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("Không đọc được ảnh này, chọn ảnh khác"));i.src=src;});
+  /* iPhone (Safari) không xuất được WebP, toDataURL trả PNG rất nặng làm hỏng gói gửi lên: dùng JPEG khi máy không có WebP, thu nhỏ dần tới khi vừa */
+  const c=document.createElement("canvas"),g=c.getContext("2d"),coWebp=c.toDataURL("image/webp",.8).startsWith("data:image/webp"),mime=coWebp?"image/webp":"image/jpeg";
+  let canh=1400,u="";for(let lan=0;lan<5;lan++){const s=Math.min(1,canh/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+    g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    for(let q=.85;q>.45;q-=.1){u=c.toDataURL(mime,q);if(u.length<=1.6e6)break;}if(u.length<=1.6e6)break;canh=Math.round(canh*.8);}
+  URL.revokeObjectURL(src);if(!u.startsWith("data:"+mime)||u.length>1.6e6)throw new Error("Ảnh quá lớn, chụp lại hoặc chọn ảnh khác");
+  const k="u/mm-"+Date.now().toString(36)+uid()+(coWebp?".webp":".jpg");took(await api({act:"anh",k,mime,b64:u.split(",")[1]}));return k;}
 
 /* ================= 3. MÀU & CHỮ ================= */
 const MAUS=[["accent","Màu chính (nút, chữ nổi bật)","#e05a00","#ff7a1a"],["hero","Nền đầu trang (chỗ logo)","#000000","#000000"],["bg","Nền trang","#f5f4f2","#0a0908"],["surface","Nền các ô, thẻ","#ffffff","#161311"],
