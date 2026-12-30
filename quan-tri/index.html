@@ -957,6 +957,34 @@ const PKL=[["tai","Tai nghe"],["sac","Củ sạc, bộ sạc"],["but","Bút cả
 const mmTh=x=>x.l==="pk"&&!x.anh?.find(Boolean)?"/pk/"+((PKL.find(z=>z[0]===x.b)||["tai"])[0])+".svg":x.anh?.find(Boolean)?"/"+x.anh.find(Boolean):x.a&&x.ma?mmLung(x.a,x.ma):x.a&&x.am?.length?mmLung(x.a,x.am[0][0]):"";
 const mmImg=s=>s?`<img src="${esc(s)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ph></span>'">`:`<span class="ph"></span>`;
 const mmDLG=b=>/^(iphone|ipad)$/.test(b)?["64GB","128GB","256GB","512GB","1TB","2TB"]:["3/64GB","4/64GB","4/128GB","6/128GB","8/128GB","8/256GB","12/256GB","12/512GB","16/512GB","12/1TB"];
+/* dung lượng Apple phát hành cho từng đời (theo trang thông số của Apple) */
+const DLAP=(()=>{const T={"iphone 5c":"8,16,32","iphone 5":"16,32,64","iphone 5s":"16,32,64","iphone se":"16,32,64,128","iphone se 2016":"16,32,64,128",
+ "iphone 6":"16,32,64,128","iphone 6 +":"16,32,64,128","iphone 6s":"16,32,64,128","iphone 6s +":"16,32,64,128",
+ "iphone 7":"32,128,256","iphone 7 +":"32,128,256","iphone 8":"64,128,256","iphone 8 +":"64,128,256",
+ "iphone x":"64,256","iphone xr":"64,128,256","iphone xs":"64,256,512","iphone xs max":"64,256,512",
+ "iphone 11":"64,128,256","iphone 11 pro":"64,256,512","iphone 11 pro max":"64,256,512",
+ "iphone se 2020":"64,128,256","iphone se 2":"64,128,256","iphone se 2022":"64,128,256","iphone se 3":"64,128,256",
+ "iphone 12 mini":"64,128,256","iphone 12":"64,128,256","iphone 12 pro":"128,256,512","iphone 12 pro max":"128,256,512",
+ "iphone 13 mini":"128,256,512","iphone 13":"128,256,512","iphone 13 pro":"128,256,512,1T","iphone 13 pro max":"128,256,512,1T",
+ "iphone 14":"128,256,512","iphone 14 +":"128,256,512","iphone 14 pro":"128,256,512,1T","iphone 14 pro max":"128,256,512,1T",
+ "iphone 15":"128,256,512","iphone 15 +":"128,256,512","iphone 15 pro":"128,256,512,1T","iphone 15 pro max":"256,512,1T",
+ "iphone 16e":"128,256,512","iphone 16":"128,256,512","iphone 16 +":"128,256,512","iphone 16 pro":"128,256,512,1T","iphone 16 pro max":"256,512,1T",
+ "iphone 17e":"256,512","iphone 17":"256,512","iphone air":"256,512,1T","iphone 17 air":"256,512,1T","iphone 17 pro":"256,512,1T","iphone 17 pro max":"256,512,1T,2T",
+ "iphone 18 pro":"256,512,1T,2T","iphone 18 pro max":"256,512,1T,2T","iphone duo":"256,512,1T,2T",
+ "ipad pro 13 m5":"256,512,1T,2T","ipad pro 11 m5":"256,512,1T,2T","ipad pro 13 m4":"256,512,1T,2T","ipad pro 11 m4":"256,512,1T,2T",
+ "ipad pro 12 9 2022":"128,256,512,1T,2T","ipad pro 11 2022":"128,256,512,1T,2T","ipad pro 12 9 2021":"128,256,512,1T,2T","ipad pro 11 2021":"128,256,512,1T,2T",
+ "ipad pro 12 9 2020":"128,256,512,1T","ipad pro 11 2020":"128,256,512,1T","ipad pro 12 9 2018":"64,256,512,1T","ipad pro 11 2018":"64,256,512,1T",
+ "ipad pro 12 9 2017":"64,256,512","ipad pro 10 5":"64,256,512","ipad pro 12 9 2015":"32,128,256","ipad pro 9 7":"32,128,256",
+ "ipad air 13 m4":"128,256,512,1T","ipad air 11 m4":"128,256,512,1T","ipad air 13 m3":"128,256,512,1T","ipad air 11 m3":"128,256,512,1T","ipad air 13 m2":"128,256,512,1T","ipad air 11 m2":"128,256,512,1T",
+ "ipad air 5":"64,256","ipad air 4":"64,256","ipad air 3":"64,256","ipad air 2":"16,32,64,128","ipad air 1":"16,32,64,128","ipad air":"16,32,64,128",
+ "ipad gen 11":"128,256,512","ipad gen 10":"64,256","ipad gen 9":"64,256","ipad gen 8":"32,128","ipad gen 7":"32,128","ipad gen 6":"32,128","ipad gen 5":"32,128",
+ "ipad mini 7":"128,256,512","ipad mini 6":"64,256","ipad mini 5":"64,256","ipad mini 4":"16,32,64,128"};
+ const o={};for(const k in T)o[k]=T[k].split(",").map(x=>/T$/.test(x)?x+"B":x+"GB");return o;})();
+const dlNorm=s=>mmNorm(s).replace(/\s*\+/g," +").replace(/\b(\d+)\s*(gb|tb)\b.*$/,"").replace(/\b(wifi|5g|4g|lte|cellular|vn|ll a|quoc te|chinh hang)\b/g," ").replace(/\s+/g," ").trim();
+/* tìm đời gần nhất: khớp hẳn, không thì lấy tên dài nhất mà tên máy bắt đầu bằng nó */
+const mmDLAp=n=>{const k=dlNorm(n);if(!k)return null;if(DLAP[k])return DLAP[k];let best="";for(const t in DLAP)if(t.length>best.length&&(k===t||k.startsWith(t+" ")))best=t;return best?DLAP[best]:null;};
+/* danh sách dung lượng cho một đời: Apple trước, rồi bảng nhà cung cấp, rồi danh sách chung */
+const mmDLs=(b,n,c)=>(/^(iphone|ipad)$/.test(b)&&mmDLAp(n))||(c?.length?c:mmDLG(b));
 function mmMods(b){const o=DLA.filter(x=>x.b===b).map(x=>({n:x.n,a:x.ma,mau:x.mau})),co=new Set(o.map(x=>mmNorm(x.n)));
   for(const x of MK)if(x.b===b){const nm=x.m||x.n;if(!co.has(mmNorm(nm))){co.add(mmNorm(nm));o.push({n:nm,a:x.a||"",mau:(x.am||[]).map(a=>[a[0],a[1],a[2]])});}}
   for(const x of MM.moi)if(x.b===b&&!co.has(mmNorm(x.n))){co.add(mmNorm(x.n));o.push({n:x.n,a:"",mau:(x.mau?String(x.mau).split(/\s*,\s*/):[]).map(t=>["",t,""])});}
@@ -1059,7 +1087,7 @@ function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
   const mods=mmMods(f.b);if(!f.n&&!f.tay&&mods.length)f.n=mods[0].n;
   const mo=f.tay?null:mods.find(m=>m.n===f.n);f.a=mo?.a||"";
   if(mo&&!f.mau&&mo.mau.length){f.ma=mo.mau[0][0];f.mau=mo.mau[0][1];}
-  const dls=mo?.c?.length?mo.c:mmDLG(f.b);if(!f.t)f.t=dls.find(x=>x==="128GB"||x==="8/256GB")||dls[0];
+  const dls=mmDLs(f.b,f.n,mo?.c);if(!f.t)f.t=dls.find(x=>x==="128GB"||x==="8/256GB")||dls[0];
   const mauL=mo?.mau||[],coMau=mauL.some(m=>m[1]===f.mau);
   const op=(v,n,s)=>`<option value="${esc(v)}"${s?" selected":""}>${esc(n)}</option>`;
   const sel=(k,ds,cur)=>`<select data-v="${k}">${ds.map(([v,n])=>op(v,n,v===cur)).join("")}</select>`;
@@ -1087,7 +1115,8 @@ function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
     if(t.dataset.mo!=null){const i=+t.dataset.mo,fl=t.files[0];if(!fl)return;try{toast("Đang tải ảnh…");f.anh[i]=await mmAnh(fl);toast("Đã thêm ảnh");}catch(er){toast("Ảnh lỗi: "+er.message,1);}return mmForm();}
     if(!k)return;
     if(k==="b"){Object.assign(f,{b:v,n:"",t:"",mau:"",ma:"",tay:false});return mmForm();}
-    if(k==="n"){if(v==="__tay")Object.assign(f,{tay:true,n:"",mau:"",ma:"",t:""});else Object.assign(f,{tay:false,n:v,mau:"",ma:"",t:""});return mmForm();}
+    if(k==="n"){if(v==="__tay")Object.assign(f,{tay:true,n:"",mau:"",ma:"",t:""});else{const mo=mmMods(f.b).find(m=>m.n===v);Object.assign(f,{tay:false,n:v,mau:"",ma:""});if(!mmDLs(f.b,v,mo?.c).includes(f.t))f.t="";}return mmForm();}
+    if(k==="n2"){f.n=v.trim();const d=mmDLAp(f.n);if(d&&!d.includes(f.t)){f.t="";return mmForm();}if(d)return mmForm();return;}
     if(k==="t"){if(v==="__khac"){const x=await hoi("Dung lượng, ví dụ 256GB hoặc 8/256GB",{nhap:f.t});if(x)f.t=x.trim();}else f.t=v;return mmForm();}
     if(k==="mau"){if(v==="__khac"){const x=await hoi("Tên màu",{nhap:f.mau});if(x){f.mau=x.trim();f.ma="";}}else if(v!=="__cur"&&v){const[c,n]=v.split("|");f.ma=c;f.mau=n;}return mmForm();}
     if(tt.has(k))f.tt[k]=v;};
@@ -1118,7 +1147,7 @@ function mmDoi(){if(ui.mdF)return mmDoiForm();
 function mmDoiForm(){const sua=ui.mdF!=="moi"?MM.moi.find(m=>m.id===ui.mdF):null;
   const f=ui.mdN||(ui.mdN=sua?{b:sua.b,n:sua.n,c:sua.c.map(c=>[c[0],c[1],fmt(c[2])]),mau:sua.mau?String(sua.mau).split(/\s*,\s*/).filter(Boolean):[],anh:[...(sua.anh||[])],t:{...(sua.t||{})}}
     :{b:"iphone",n:"",c:[["","",""]],mau:[],anh:[],t:{}});
-  const dls=mmDLG(f.b),op=(v,n,s)=>`<option value="${esc(v)}"${s?" selected":""}>${esc(n)}</option>`;
+  const dls=mmDLs(f.b,f.n),op=(v,n,s)=>`<option value="${esc(v)}"${s?" selected":""}>${esc(n)}</option>`;
   mmVe(`<button class="mm-lui" data-lui="1">‹ Danh sách</button><div class="mm-top"><h2>${sua?"Sửa đời máy":"Thêm đời máy mới"}</h2></div>
   <div class="mm-f">
    <label><span>Hãng</span><select data-v="b">${mmBRS().map(([b,n])=>op(b,n,b===f.b)).join("")}</select></label>
