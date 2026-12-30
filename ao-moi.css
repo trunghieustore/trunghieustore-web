@@ -1388,16 +1388,16 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 
 /* 30/12: chữ ô Giá tận kho đổi lần lượt (Giá tận kho, Máy 99%, Máy cũ, Thanh lý): xếp chồng một ô, trượt lên nhẹ, chỉ transform và opacity */
 .thanh .tb-mua .fl.tk-xoay{display:grid;overflow:visible;clip-path:inset(0 -40px);background:none!important;-webkit-text-fill-color:currentColor!important;animation:none!important;line-height:1.15}
-.thanh .tb-mua .tk-o{grid-area:1/1;justify-self:center;opacity:0;transition:opacity .7s ease;will-change:opacity}
-.thanh .tb-mua .tk-o.on{opacity:1}
-.thanh .tb-mua .tk-o.ra{opacity:0}
+.thanh .tb-mua .tk-o{grid-area:1/1;justify-self:center;opacity:0;transform:translate3d(0,95%,0) scale(.9);transition:transform .44s cubic-bezier(.32,.72,0,1),opacity .3s ease;will-change:transform,opacity}
+.thanh .tb-mua .tk-o.on{opacity:1;transform:none;transition:transform .44s cubic-bezier(.32,.72,0,1),opacity .34s ease .06s}
+.thanh .tb-mua .tk-o.ra{opacity:0;transform:translate3d(0,-95%,0) scale(.9);transition:transform .44s cubic-bezier(.32,.72,0,1),opacity .22s ease}
 @media(prefers-reduced-motion:reduce){.thanh .tb-mua .tk-o{transition:none}}
 /* 30/12 anh Hiếu: ô Giá tận kho / Máy 99% / Máy cũ / Thanh lý nằm ô thứ 3, thanh chia đều 6 ô. Ô bình thường như các ô khác (anh thấy nút nhô lên quá nổi),
    chỉ có chữ mờ dần sang chữ mới và màu chữ, biểu tượng đổi nhẹ theo (xanh xám thường, cam ở Máy 99% và Thanh lý) */
 @media(max-width:760px){
  .fabs.thanh,body:has(.updating:not(.mini)) .fabs.thanh{grid-template-columns:repeat(6,minmax(0,1fr))}
  .thanh [data-tb="nha"]{order:1}.thanh [data-tb="dv"]{order:2}.thanh .tb-mua{order:3}.thanh [data-tb="ban"]{order:4}.thanh [data-tb="pk"]{order:5}.thanh .lh{order:6}
- .thanh .tb-mua{transition:color .7s ease}
+ .thanh .tb-mua{transition:color .44s ease}
  .thanh .tb-mua:not(.on)[data-tk="1"],.thanh .tb-mua:not(.on)[data-tk="3"]{color:#d2560a}
  .thanh .tb-mua .fl.tk-xoay{font-size:.62rem;letter-spacing:-.01em}
 }
@@ -1416,3 +1416,6 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 .tm2-lh-goi{background:linear-gradient(180deg,#22b463,#12924c);color:#fff}
 .tm2-lh-zl{background:linear-gradient(180deg,#2f86ff,#0a62e6);color:#fff}
 .tm2-lh-g{margin:4px 2px 0;font-size:.78rem;color:#5b6b80;text-align:center}.tm2-lh-g.ok{color:#12924c;font-weight:700}
+
+/* 30/12 anh Hiếu: thanh dưới luôn hiện, không ẩn khi lướt */
+.fabs.thanh.an-thanh,html:not(.co-o) .fabs.thanh.an-thanh:not(.co-lh){translate:none!important;opacity:1!important;pointer-events:auto!important}

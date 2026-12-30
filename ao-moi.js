@@ -667,7 +667,7 @@ tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if("IntersectionObserver" in window)new IntersectionObserver(es=>{hien=es[0].isIntersecting},{threshold:0}).observe(b);
     setInterval(()=>{if(!motionOK||document.hidden||!hien||document.body.classList.contains("dang-luot"))return;
       const cu=O[i];i=(i+1)%O.length;const moi=O[i];cu.classList.remove("on");cu.classList.add("ra");moi.classList.remove("ra");moi.classList.add("on");b.dataset.loai=CH[i][1];b.dataset.tk=i;
-      setTimeout(()=>cu.classList.remove("ra"),750)},2600)}}
+      setTimeout(()=>cu.classList.remove("ra"),480)},3200)}}
   let tkT=0;addEventListener("scroll",()=>{if(tkT)return;tkT=requestAnimationFrame(()=>{tkT=0;datTab()})},{passive:true});
   }}
 luot();
@@ -866,7 +866,8 @@ luot();
 })();
 
 /* ===== Thanh dưới: chỉ ẩn khi khách tự vuốt xuống, hiện lại khi vuốt lên; bấm ô ở thanh dưới thì thanh vẫn ở đó ===== */
-(()=>{const H=document.documentElement,nav=document.querySelector("nav.thanh");if(!nav)return;
+/* 30/12 anh Hiếu: bỏ ẩn khi lướt, thanh dưới luôn hiện */
+(()=>{const H=document.documentElement,nav=document.querySelector("nav.thanh");if(!nav||1)return;
  let tay=0,khoa=0,don=0,yCu=new WeakMap();
  const cham=()=>{tay=Date.now()};["touchstart","touchmove","wheel","keydown"].forEach(k=>addEventListener(k,cham,{passive:true,capture:true}));
  const hien=()=>{don=0;if(nav.classList.contains("an-thanh"))nav.classList.remove("an-thanh")};
