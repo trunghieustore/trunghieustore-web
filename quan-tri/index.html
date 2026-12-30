@@ -337,9 +337,9 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.18),r
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
-<script src="/quan-tri/bh.js?v=21"></script>
+<script src="/quan-tri/bh.js?v=22"></script>
 <script src="/quan-tri/sl.js?v=3"></script>
-<script src="/quan-tri/kho.js?v=9"></script>
+<script src="/quan-tri/kho.js?v=10"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -373,7 +373,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 function hoi(chu,o={}){return new Promise(ok=>{const nhap="nhap" in o,c=String(chu);
   const tu=o.nut?o:/^Xoá|^Ngắt/.test(c)?{nut:c.startsWith("Ngắt")?"Ngắt":"Xoá",do:1}:/^Có thay đổi chưa lưu/.test(c)?{nut:"Bỏ qua",do:1}:/^Thu hồi/.test(c)?{nut:"Thu hồi",do:1}:/^Khôi phục/.test(c)?{nut:"Khôi phục"}:/^Thêm lại/.test(c)?{nut:"Thêm lại"}:/^Đặt mật mã/.test(c)?{nut:"Đặt mới"}:{nut:nhap?"Xong":"Đồng ý"};
   const m=document.createElement("div");m.className="hoi-nen";
-  m.innerHTML=`<div class="hoi" role="dialog" aria-modal="true"><p>${esc(c)}</p>${nhap?`<input class="hoi-o" value="${esc(o.nhap||"")}" enterkeyhint="done" autocomplete="off">`:""}<div class="hoi-nut"><button type="button" class="btn sec" data-k="0">Thôi</button><button type="button" class="btn${tu.do?" red":""}" data-k="1">${esc(tu.nut)}</button></div></div>`;
+  m.innerHTML=`<div class="hoi" role="dialog" aria-modal="true"><p>${esc(c)}</p>${nhap?`<input class="hoi-o" value="${esc(o.nhap||"")}" enterkeyhint="done" autocomplete="off">`:""}<div class="hoi-nut"><button type="button" class="btn sec" data-k="0">${esc(o.thoi||"Thôi")}</button><button type="button" class="btn${tu.do?" red":""}" data-k="1">${esc(tu.nut)}</button></div></div>`;
   const xong=v=>{m.remove();ok(v);};
   m.onclick=e=>{if(e.target===m)return xong(nhap?null:false);const b=e.target.closest("[data-k]");if(!b)return;xong(b.dataset.k==="1"?(nhap?m.querySelector("input").value:true):(nhap?null:false));};
   document.body.append(m);const i=m.querySelector("input");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")xong(i.value);};}});}
@@ -381,7 +381,7 @@ function toast(t,bad){const e=$("#toast");e.textContent=t;e.className="toast on"
 async function api(body){
   const r=await fetch("/api/gia",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify(PW?Object.assign({pw:PW},body):body)});
   let j={};try{j=await r.json()}catch(e){}
-  if(!r.ok||!j.ok){const e=new Error(j.err||("Lỗi "+r.status));e.code=r.status;e.mm=j.mm;throw e;}
+  if(!r.ok||!j.ok){const e=new Error(j.err||("Lỗi "+r.status));e.code=r.status;e.mm=j.mm;e.trung=j.trung;throw e;}
   if(["mm","bh-luu","bh-xoa","bh-huy","kho-tra","kho-luu","kho-xoa","kho-bh-tien","kho-tc","kho-so"].includes(body.act))khoGgHen();return j;}
 function took(j){if(j.gia)G=j.gia;if(j.web){WS=j.web;}if(j.anh)ANH=j.anh;}
 
@@ -1247,7 +1247,7 @@ function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
       if(r.mau&&!(co&&x.mau&&f.mau===x.mau)){f.mau=r.mau.ten;f.ma=r.mau.ma;da.push("màu "+f.mau);}
       const t=r.t||x.t;if(t){f.t=t;da.push(t);}const im=r.imei[0]||x.im;if(im){f.im=im;da.push("IMEI "+im);}const sn=r.sn[0]||x.sn;if(sn){f.sn=sn;da.push("SN "+sn);}
       if(!da.length){o.className="bh-quet-tt loi";o.textContent="Chưa đọc được tên máy hay IMEI. Chụp gần cho rõ, hoặc chọn tay.";return;}
-      ui.mmTin="Đã điền "+da.join(", ")+". "+(khoMauTin(r)||(co&&!f.mau?" Chụp thêm mặt lưng để nhận màu.":""))+" Ghi giá bán rồi đăng.";mmForm();
+      ui.mmTin="Đã điền "+da.join(", ")+". "+(khoMauTin(r)||(co&&!f.mau?" Chụp thêm mặt lưng để nhận màu.":""))+" Ghi giá bán rồi đăng."+(r.ngo?" "+KHO_NGO:"");mmForm();if((r.co2?.tin||[]).length||f.im||f.sn)await mmTrung(f,sua?.id);
     }catch(er){o.className="bh-quet-tt loi";o.textContent="Lỗi: "+er.message;}finally{if($("#mmQ"))$("#mmQ").disabled=false;}};
   $("#main").oninput=e=>{const k=e.target.dataset.v;if(!k||e.target.tagName==="SELECT")return;if(k==="n2")f.n=e.target.value.trim();else if(tt.has(k))f.tt[k]=e.target.value;else f[k]=e.target.value;};
   $("#main").onchange=async e=>{const t=e.target,k=t.dataset.v,v=t.value;
@@ -1258,6 +1258,7 @@ function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
     if(k==="n2"){f.n=v.trim();const d=mmDLAp(f.n);if(d&&!d.includes(f.t)){f.t="";return mmForm();}if(d)return mmForm();return;}
     if(k==="t"){if(v==="__khac"){const x=await hoi("Dung lượng, ví dụ 256GB hoặc 8/256GB",{nhap:f.t});if(x)f.t=x.trim();}else f.t=v;return mmForm();}
     if(k==="mau"){if(v==="__khac"){const x=await hoi("Tên màu",{nhap:f.mau});if(x){f.mau=x.trim();f.ma="";}}else if(v!=="__cur"&&v){const[c,n]=v.split("|");f.ma=c;f.mau=n;}return mmForm();}
+    if(k==="im"){if(v.replace(/\D/g,"").length===15)await mmTrung(f,sua?.id);return;}
     if(tt.has(k))f.tt[k]=v;};
   $("#main").onclick=async e=>{const t=e.target.closest("button");if(!t)return;
     if(t.dataset.lui){ui.mmF=null;ui.mmN=null;return mmMay();}
@@ -1266,11 +1267,16 @@ function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
     if(t.dataset.sv){f.l=t.dataset.sv;t.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));return;}
     if(t.dataset.mx!=null){e.preventDefault();mmBoAnh(f,+t.dataset.mx);return mmForm();}
     if(t.dataset.mc!=null){e.preventDefault();mmDauAnh(f,+t.dataset.mc);return mmForm();}
-    if(t.id==="mmOk"){const p=parse(f.ptxt);if(!f.n)return toast("Chưa chọn đời máy",1);if(!(p>0))return toast("Giá bán chưa đúng, ví dụ 18tr5",1);
+    if(t.id==="mmOk"){const p=parse(f.ptxt);if(!f.n)return toast("Chưa chọn đời máy",1);if(!(p>0))return toast("Giá bán chưa đúng, ví dụ 18tr5",1);if(!sua?.ban&&(!sua||String(f.im||"")!==String(sua.im||""))&&await mmTrung(f,sua?.id))return;
       const bm=D.brands.find(b=>b.b===f.b)?.models.find(x=>mmNorm(x.n)===mmNorm(f.n));
       const u={id:sua?.id||Date.now().toString(36)+uid(),l:f.l==="cu"?"cu":"99",b:f.b,n:f.n,m:bm?bm.n:(f.tay?"":f.n),s:bm?.ser||"Khác",a:f.a||"",ma:f.ma||"",t:f.t,mau:f.mau,p,anh:f.anh.filter(Boolean),ban:sua?.ban||false,an:sua?.an||false,ts:sua?.ts||Date.now(),tt:{...f.tt}};if(sua){u.sts=Date.now();if(sua.bn)u.bn=sua.bn;if(sua.giu)u.giu=sua.giu;}{const im=String(f.im||"").replace(/\D/g,"").slice(0,15);if(im)u.im=im;if(f.sn)u.sn=String(f.sn).toUpperCase().slice(0,30);}
       MM.may=sua?MM.may.map(x=>x.id===u.id?u:x):[u,...MM.may];
       t.disabled=true;try{await mmLuu(sua?"sửa máy đăng bán":"đăng máy "+u.n);if(!sua&&f.kho&&!u.im&&khoUi.ds){const q=khoUi.ds.find(x=>x.id===f.kho);if(q)try{await khoLuu({...q,mm:u.id});}catch(er){}}ui.mmF=null;ui.mmN=null;ui.ml="ban";mmMay();}catch(er){t.disabled=false;toast("Chưa lưu được: "+er.message,1);}}};}
+
+/* IMEI hoặc số sê-ri đã có ở một tin đang bán khác: báo ngay, bấm là mở tin cũ. Trả true khi đã sang tin cũ hoặc bị chặn */
+async function mmTrung(f,suaId){const im=String(f.im||"").replace(/\D/g,""),sn=String(f.sn||"").toUpperCase(),c=MM.may.find(u=>u.id!==suaId&&!u.ban&&(im.length===15&&u.im?u.im===im:sn.length>7&&u.sn===sn));
+  if(!c)return false;const mo=await hoi(`Máy này đang có tin bán rồi: ${[c.n,c.t,c.mau].filter(Boolean).join(" ")}, giá ${vndA(c.p)}. Mở tin cũ để sửa?`,{nut:"Mở tin cũ",thoi:"Ở lại"});
+  if(mo){ui.mmF=c.id;ui.mmN=null;mmMay();scrollTo(0,0);return "mo";}return true;}
 
 /* ---------- Thêm đời máy mới ---------- */
 const MM_TS=[["man","Màn hình","6.9 inch OLED, 120Hz"],["chip","Chip","Apple A20 Pro"],["cam","Camera sau","48MP chính + 48MP góc rộng"],["truoc","Camera trước","18MP"],["pin","Pin","5000 mAh"],["sac","Sạc","Sạc nhanh 45W"],["os","Hệ điều hành","iOS 27"],["ip","Kháng nước","IP68"],["nang","Trọng lượng","200 g"]];
