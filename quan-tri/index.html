@@ -339,7 +339,8 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.18),r
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
 <script src="/quan-tri/bh.js?v=23"></script>
 <script src="/quan-tri/sl.js?v=3"></script>
-<script src="/quan-tri/kho.js?v=11"></script>
+<script src="/quan-tri/kho.js?v=12"></script>
+<script src="/quan-tri/lk.js?v=1"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -535,8 +536,8 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
   <div class="kinh nha-bd"><div class="tt"><b>Khách vào web 7 ngày</b><button data-go="tk">Xem chi tiết ›</button></div><div class="cot" id="sCot"><p class="mu">Đang tải…</p></div></div>
   <h3 class="nha-h">Làm nhanh</h3>
   <div class="nha-nut">
-   <button data-q="kho" class="kinh"><span class="ic" style="--c:#ff7a1a">📦</span><b>Kho máy</b><small>Quét IMEI nhập máy, tồn kho</small></button>
-   <button data-q="dt" class="kinh"><span class="ic" style="--c:var(--gr)">💰</span><b>Doanh thu</b><small>Lời từng ngày, từng mảng</small></button>
+   <button data-q="kho" class="kinh"><span class="ic" style="--c:#ff7a1a">📦</span><b>Kho</b><small>Máy, linh kiện, vốn tồn</small></button>
+   <button data-q="dt" class="kinh"><span class="ic" style="--c:var(--gr)">💰</span><b>Doanh thu</b><small>Tiền vào, tiền ra, lời</small></button>
    <button data-q="dang" class="kinh"><span class="ic" style="--c:var(--gr)">＋</span><b>Đăng máy 99%</b><small>Chụp ảnh, nhập giá</small></button>
    <button data-q="gia" class="kinh"><span class="ic" style="--c:#ff7a1a">✎</span><b>Sửa giá sửa máy</b><small>Màn, pin, Face ID…</small></button>
    <button data-q="bh" class="kinh"><span class="ic" style="--c:var(--vg)">🛡</span><b>Nhập bảo hành</b><small>Phiếu theo số điện thoại</small></button>
@@ -567,17 +568,18 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     if(c)c.innerHTML=L.length?L.map(x=>`<div class="cc${x.d===hn?" nay":""}"><em>${x.k||0}</em><i style="height:${Math.max(4,Math.round((+x.k||0)/mx*100))}%"></i><small>${x.d.slice(8,10)}/${x.d.slice(5,7)}</small></div>`).join(""):`<p class="mu">Chưa có số liệu.</p>`;
     const t=document.getElementById("sTop"),G5=(S.gia||[]).slice(0,5);if(t)t.innerHTML=G5.length?G5.map((x,i)=>`<div class="hang"><span class="stt">${i+1}</span><span class="tn">${esc(x.l)}</span><b>${x.c}</b></div>`).join(""):`<p class="mu">Chưa có ai xem giá.</p>`;
   }).catch(()=>{so("sKh","–","Chưa tải được");so("sLh","–","");const c=document.getElementById("sCot");if(c)c.innerHTML=`<p class="mu">Chưa tải được thống kê.</p>`;});
-  const slP=laChu()?api({act:"sl-xem"}).then(j=>j.sl).catch(()=>null):Promise.resolve(null);
+  const slP=laChu()?api({act:"sl-xem"}).then(j=>j.sl).catch(()=>null):Promise.resolve(null),dgP=laChu()?api({act:"kho-lk-dong"}).catch(()=>null):Promise.resolve(null);
   mmNap().then(async()=>{const SL=await slP;if(ui.sec!=="nha")return;const dang=MM.may.filter(u=>!u.ban&&!u.an&&!u.giu),th=hnay().slice(0,7),bT=MM.may.filter(u=>u.ban&&(u.bn?.ngay||"").startsWith(th)),nGiu=MM.may.filter(u=>!u.ban&&u.giu).length,dt=bT.reduce((s,u)=>s+(+(u.bn.p||u.p)||0),0);
     so("s99",dang.length,[`tháng này bán ${bT.length}`+(laChu()&&dt?" · "+fmt(dt):""),nGiu?nGiu+" khách giữ":""].filter(Boolean).join(" · "));
     const ng=window.MKN||"",m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(ng),ngay=m?Math.floor((Date.now()-new Date(+m[3],+m[2]-1,+m[1]).getTime())/864e5):null;
     so("sBg",ng?ng.slice(0,5):"–",ngay==null?"":ngay<=0?"cập nhật hôm nay":`${ngay} ngày trước`);
     const dy=[];const nP=cntP();
-    const dyOk=k=>k==="gia"?(duoc("sua")||duoc("thu")):k==="bang"||k==="sl"?laChu():duoc("ban");
+    const dyOk=k=>k==="gia"?(duoc("sua")||duoc("thu")):k==="bang"||k==="sl"||k==="kmay"||k==="klk"?laChu():duoc("ban");
     if(nP)dy.push(["vang",`${nP} ô giá sửa chưa lưu`,"Bấm Lưu lên web ở dưới để khách thấy","gia"]);
     if(ngay!=null&&ngay>14)dy.push(["vang",`Bảng giá máy mới đã ${ngay} ngày chưa cập nhật`,"Tải bảng giá mới để giá bán đúng","bang"]);
     if(!dang.length)dy.push(["xanh","Chưa có máy 99% nào đang bán","Đăng máy để khách thấy trên web","dang"]);
     const cu=dang.filter(u=>u.ts&&Date.now()-u.ts>30*864e5).length;if(cu)dy.push(["vang",`${cu} máy 99% đăng hơn 30 ngày`,"Xem lại giá hoặc bấm Đã bán nếu đã bán","may"]);
+    const DG=await dgP;if(ui.sec!=="nha")return;if(DG&&(DG.n||DG.nm))dy.push(["vang",`${[DG.nm&&DG.nm+" máy",DG.n&&DG.n+" món linh kiện"].filter(Boolean).join(", ")} nằm kho hơn 30 ngày`,`Vốn kẹt ${fmt(DG.v+DG.vm)}, nên xả giá sớm`,DG.n&&!DG.nm?"klk":"kmay"]);
     if(SL){const k=SL.kq,ng=k?Math.floor((Date.now()-k.ts)/864e5):0;
       if(SL.mat)dy.unshift(["do","Sao lưu Drive đã dừng: Google hết quyền ghi","Bấm vào để nối Google Drive lại","sl"]);
       else if(!SL.mk||!SL.gg)dy.push(["vang","Sao lưu Drive chưa bật","Đặt mật mã và nối Google Drive để mỗi đêm tự sao lưu","sl"]);
@@ -585,11 +587,11 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
       else if(k&&ng>=2)dy.unshift(["do",`Sao lưu Drive đã ${ng} ngày chưa chạy`,"Bấm vào rồi bấm Sao lưu ngay","sl"]);}
     const dy2=dy.filter(x=>dyOk(x[3]));dy.length=0;dy.push(...dy2);const e=document.getElementById("sDy");if(e)e.innerHTML=dy.length?dy.map(([c,a,b,k])=>`<button class="hang" data-dy="${k}"><span class="dot ${c}"></span><span class="tn"><b>${esc(a)}</b><small>${esc(b)}</small></span><i>›</i></button>`).join(""):`<p class="ok">Mọi thứ ổn, không có gì cần sửa.</p>`;
     if(e)e.onclick=ev=>{const b=ev.target.closest("[data-dy]");if(!b)return;const k=b.dataset.dy;ev.stopPropagation();
-      if(k==="gia")ui.sec="gia";else if(k==="sl")ui.sec="sl";else if(k==="bang"){ui.sec="mua";ui.mt="bang";}else if(k==="dang"){ui.sec="mua";ui.mt="may";ui.mmF="moi";ui.mmN=null;}else{ui.sec="mua";ui.mt="may";ui.ml="ban";ui.mmF=null;}render();};
+      if(k==="gia")ui.sec="gia";else if(k==="sl")ui.sec="sl";else if(k==="kmay"||k==="klk"){ui.sec="kho";khoUi.kt=k==="klk"?"lk":"may";khoUi.lkXem=0;khoUi.loc="con";khoUi.sua=null;}else if(k==="bang"){ui.sec="mua";ui.mt="bang";}else if(k==="dang"){ui.sec="mua";ui.mt="may";ui.mmF="moi";ui.mmN=null;}else{ui.sec="mua";ui.mt="may";ui.ml="ban";ui.mmF=null;}render();};
   }).catch(()=>{so("s99","–","Chưa tải được");so("sBg","–","");const e=document.getElementById("sDy");if(e)e.innerHTML=`<p class="mu">Chưa tải được danh sách máy.</p>`;});}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__qtCai=e;});
 
-const SECS=[["kho","Kho máy"],["dt","Doanh thu"],["trang","Sửa trên web"],["tk","Thống kê khách"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["ls","Đã sửa & lịch sử"],["nv","Nhân viên"],["sl","Sao lưu Drive"]];
+const SECS=[["kho","Kho"],["dt","Doanh thu"],["trang","Sửa trên web"],["tk","Thống kê khách"],["tiem","Thông tin tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["ls","Đã sửa & lịch sử"],["nv","Nhân viên"],["sl","Sao lưu Drive"]];
 const cntP=()=>Object.keys(P).length;
 const dirtyW=()=>JSON.stringify(WD)!==JSON.stringify(WS);
 /* các mục tự có tiêu đề và ô tìm riêng: không hiện ô tìm giá và tên mục lặp lại */
