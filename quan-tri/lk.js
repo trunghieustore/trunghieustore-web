@@ -25,10 +25,9 @@ const khoKt=k=>{if(k===khoUi.kt)return;khoUi.ktCu=khoUi.kt;khoUi.kt=k;localStora
 
 function khoVeLk(){const m=$("#main"),T=lkTong();khoUi.lkLoc=khoUi.lkLoc||"con";
   m.innerHTML=`<div class="pg kho${khoUi.an?" kho-an":""}"><div class="kho-dau"><h2>Kho</h2>${khoMatNut()}</div>${khoSw()}
+  ${khoKhoHero("Vốn linh kiện đang nằm kho",T.v,T.L.map(z=>lkNgay(z.x)),[["Đang có",T.cai+" cái"],["Số món",T.n+" món"],["Lâu nhất",T.n?Math.max(...T.L.map(z=>lkNgay(z.x)))+" ngày":"–"]],"")}
   <div class="kho-quet"><button class="q" id="lkLo">＋ Nhập lô linh kiện</button><button class="t" id="lkRa">Rã máy xác</button></div>
   <small class="kho-tt">Mua cả lô thì ghi tổng tiền, web tự chia vốn cho từng cái.</small>
-  <div class="nha-so"><div class="o kinh c1"><small>Đang có</small><b>${T.cai} cái</b><span>${T.n} món · vốn <span class="tien">${khoT(T.v)}</span></span></div>
-   <div class="o kinh c4"><small>Nằm quá ${LK_DONG} ngày</small><b class="${T.D.length?"lo":""}">${T.D.length} món</b><span>${T.D.length?`vốn kẹt <span class="tien">${khoT(T.vD)}</span>`:"không có món tồn lâu"}</span></div></div>
   <input class="kho-tim" id="lkTim" type="search" placeholder="Tìm tên món, đời máy" value="${esc(khoUi.lkQ||"")}" autocomplete="off">
   <div id="lkDs"></div></div>`;
   khoTruot();khoVeLkDs();
@@ -45,11 +44,11 @@ function khoVeLkDs(){const el=$("#lkDs");if(!el)return;const q=(khoUi.lkQ||"").t
   const L=(khoUi.lk||[]).filter(x=>!q||gKhop([x.t,x.nguon,x.ghi,lkMay(x)?.n].join(" "),q)).map(x=>({x,c:lkCon(x)}));
   const NH=[["con","Còn hàng",z=>z.c.sl>0],["het","Đã hết",z=>z.c.sl<=0]],i=NH.findIndex(n=>n[0]===khoUi.lkLoc),A=L.filter(NH[i][2]).sort((a,b)=>i?(b.x.ts-a.x.ts):(b.x.ngay||"").localeCompare(a.x.ngay||"")||b.x.id-a.x.id);
   el.innerHTML=`<div class="mm-loc nam" style="--n:2;--i:${i}">${NH.map(([k,n,f])=>`<button data-ll="${k}" aria-pressed="${k===khoUi.lkLoc}">${n}<small>${L.filter(f).length}</small></button>`).join("")}</div>
-  ${A.length?A.slice(0,300).map(({x,c})=>khoLkThe(x,c)).join(""):`<p class="mm-rong">${q?"Không có món nào khớp.":i?"Chưa có món nào bán hết.":"Chưa có linh kiện nào. Bấm Nhập lô linh kiện, hoặc Rã máy xác."}</p>`}`;}
+  ${!i&&!q&&A.length?khoLkNhom(A):A.length?A.slice(0,300).map(({x,c})=>khoLkThe(x,c)).join(""):`<p class="mm-rong">${q?"Không có món nào khớp.":i?"Chưa có món nào bán hết.":"Chưa có linh kiện nào. Bấm Nhập lô linh kiện, hoặc Rã máy xác."}</p>`}`;}
 function khoLkThe(x,c){const ng=lkNgay(x),p=lkMay(x),g=x.tv==null?null:x.tv/x.sl;
-  const phu=[x.ng==="ra"?"Rã "+khoDM(x.ngay):"Nhập "+khoDM(x.ngay),g==null?"chưa ghi vốn":khoT(Math.round(g))+"/cái",c.sl>0?(ng?ng+" ngày":"hôm nay"):""].filter(Boolean).join(" · ");
+  const phu=[x.ng==="ra"?"Rã "+khoDM(x.ngay):"Nhập "+khoDM(x.ngay),g==null?"chưa ghi vốn":khoT(Math.round(g))+"/cái"].filter(Boolean).join(" · ");
   const s=p&&khoTh(p),anh=s?mmImg(s):`<span class="lk-chu">${esc(lkChu(x.t))}</span>`;
-  return `<div class="kho-h" data-lk="${x.id}">${anh}<div><b>${esc(x.t)}</b><small>${esc(phu)}</small>${c.sl>0&&ng>LK_DONG?`<span class="mm-tag rd">Tồn lâu</span>`:""}</div><div class="g"><b>${c.sl>0?"còn "+c.sl:"hết"}<small class="lk-tr">/${x.sl}</small></b>${c.sl>0&&c.v!=null?`<small class="tien">vốn ${khoT(c.v)}</small>`:""}</div></div>`;}
+  return `<div class="kho-h" data-lk="${x.id}">${anh}<div><b>${esc(x.t)}</b><small>${esc(phu)}</small>${c.sl>0?khoNgChip(ng):""}</div><div class="g"><b>${c.sl>0?"còn "+c.sl:"hết"}<small class="lk-tr">/${x.sl}</small></b>${c.sl>0&&c.v!=null?`<small class="tien">vốn ${khoT(c.v)}</small>`:""}</div></div>`;}
 
 /* ---------- Một món ---------- */
 function khoLkXemMo(id){khoUi.lkXem=id;khoLkXem();khoCuon();}
@@ -144,7 +143,24 @@ async function khoRaMay(p){if(p.gn==null)return toast("Ghi giá nhập máy này
 async function khoRaHuy(p){if(!await hoi("Ráp lại máy này? Các món rã ra chưa bán thì bỏ khỏi kho linh kiện, máy về lại kho máy.",{nut:"Ráp lại"}))return;
   const j=await api({act:"kho-lk-ra-huy",id:p.id});khoThay(j.p);khoUi.lk=khoUi.lk.filter(x=>!j.bo.includes(x.id));lkXc=null;toast("Máy đã về kho");khoXem();}
 
+/* ---------- Kho nhìn nhanh: vốn đang nằm kho, chia theo số ngày đã nằm ---------- */
+const KHO_TUOI=[["Dưới 15 ngày","#0f9d63"],["15 đến 30 ngày","#f59a23"],["Quá 30 ngày","#d92d3a"]];
+const khoTuoiK=n=>n>30?2:n>=15?1:0;
+const khoNgChip=n=>`<span class="mm-tag kho-ng t${khoTuoiK(n)}">${n?n+" ngày":"hôm nay"}</span>`;
+function khoKhoHero(ten,von,ngs,ba,ghi){const C=KHO_TUOI.map((t,i)=>ngs.filter(n=>khoTuoiK(n)===i).length);
+  return `<div class="kinh kho-hero kho-kh"><small>${ten}</small><b class="tien">${khoT(von)}</b>
+   ${ngs.length?`<div class="kho-th kho-th2" style="margin:10px 0 6px">${C.map((n,i)=>n?`<i style="flex-grow:${n};background:${KHO_TUOI[i][1]}"></i>`:"").join("")}</div><div class="kho-cg kho-cg2">${C.map((n,i)=>n?`<span><i style="background:${KHO_TUOI[i][1]}"></i>${KHO_TUOI[i][0]}: ${n}</span>`:"").join("")}</div>`:""}
+   <div class="ba">${ba.map(([a,b,c])=>`<div><small>${a}</small><b class="${c||""}">${b}</b></div>`).join("")}</div>${ghi?`<p>${esc(ghi)}</p>`:""}</div>`;}
+/* danh sách còn hàng chia nhóm theo số ngày nằm kho, nhóm lâu nhất lên đầu */
+function khoNhomTuoi(L,ng,von,the,dv){return [2,1,0].map(k=>{const A=L.filter(x=>khoTuoiK(ng(x))===k);if(!A.length)return "";
+  return `<div class="kho-nh"><span><i style="background:${KHO_TUOI[k][1]}"></i>${KHO_TUOI[k][0]}</span><small>${A.length} ${dv} · vốn <span class="tien">${khoT(A.reduce((s,x)=>s+von(x),0))}</span></small></div>${A.map(the).join("")}`;}).join("");}
+/* linh kiện còn hàng: chia theo loại món, nhóm nhiều vốn lên đầu */
+function khoLkNhom(A){const G=new Map();for(const z of A){const k=lkChu(z.x.t);if(!G.has(k))G.set(k,[]);G.get(k).push(z);}
+  return [...G].map(([k,a])=>({k,a,v:a.reduce((s,z)=>s+(z.c.v||0),0),cai:a.reduce((s,z)=>s+z.c.sl,0)})).sort((a,b)=>b.v-a.v).map(g=>`<div class="kho-nh"><span>${esc(g.k==="Cam"?"Camera":g.k==="Màn"?"Màn hình":g.k)}</span><small>${g.cai} cái · vốn <span class="tien">${khoT(g.v)}</span></small></div>${g.a.sort((a,b)=>lkNgay(b.x)-lkNgay(a.x)).map(({x,c})=>khoLkThe(x,c)).join("")}`).join("");}
 const LK_CSS=`<style id="lkCss">
+.kho-kh{margin-bottom:10px}.kho-kh>b{font-size:32px}
+.kho-ng.t0{color:#0b7d4f}.kho-ng.t1{color:#b25f00;background:rgba(245,154,35,.12)}.kho-ng.t2{color:var(--rdn);background:rgba(217,45,58,.1)}
+.kho-nh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 4px 7px;font-size:14px;font-weight:700}.kho-nh small{color:var(--mu);font-weight:500;font-size:12.5px;text-align:right}.kho-nh span>i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
 .lk-chu{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#7a3300;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,122,26,.16));border:1px solid rgba(255,122,26,.25);box-shadow:inset 0 1px 0 #fff;text-align:center;line-height:1.1;overflow:hidden}
 .lk-chu.to{width:64px;height:64px;font-size:15px;border-radius:18px}
 .kho-h small.lk-tr{display:inline;font-weight:500;color:var(--mu);font-size:12.5px}
