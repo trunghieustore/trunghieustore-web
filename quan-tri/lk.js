@@ -25,9 +25,8 @@ const khoKt=k=>{if(k===khoUi.kt)return;khoUi.ktCu=khoUi.kt;khoUi.kt=k;localStora
 
 function khoVeLk(){const m=$("#main"),T=lkTong();khoUi.lkLoc=khoUi.lkLoc||"con";
   m.innerHTML=`<div class="pg kho${khoUi.an?" kho-an":""}"><div class="kho-dau"><h2>Kho</h2>${khoMatNut()}</div>${khoSw()}
-  ${khoKhoHero("Vốn linh kiện đang nằm kho",T.v,T.L.map(z=>lkNgay(z.x)),[["Đang có",T.cai+" cái"],["Số món",T.n+" món"],["Lâu nhất",T.n?Math.max(...T.L.map(z=>lkNgay(z.x)))+" ngày":"–"]],"")}
+  ${khoTom([["Đang có",T.cai+" cái",""],["Vốn",khoT(T.v),"tien"],["Quá 30 ngày",T.D.length+" món",T.D.length?"lo":""]])}
   <div class="kho-quet"><button class="q" id="lkLo">＋ Nhập lô linh kiện</button><button class="t" id="lkRa">Rã máy xác</button></div>
-  <small class="kho-tt">Mua cả lô thì ghi tổng tiền, web tự chia vốn cho từng cái.</small>
   <input class="kho-tim" id="lkTim" type="search" placeholder="Tìm tên món, đời máy" value="${esc(khoUi.lkQ||"")}" autocomplete="off">
   <div id="lkDs"></div></div>`;
   khoTruot();khoVeLkDs();
@@ -144,6 +143,11 @@ async function khoRaHuy(p){if(!await hoi("Ráp lại máy này? Các món rã ra
   const j=await api({act:"kho-lk-ra-huy",id:p.id});khoThay(j.p);khoUi.lk=khoUi.lk.filter(x=>!j.bo.includes(x.id));lkXc=null;toast("Máy đã về kho");khoXem();}
 
 /* ---------- Kho nhìn nhanh: vốn đang nằm kho, chia theo số ngày đã nằm ---------- */
+/* dòng tình trạng cho menu Thêm và khung tiền ở Hôm nay */
+function ttKho(){const n=hnay(),M=khoHang(),vM=M.reduce((s,p)=>s+(khoVon(p)||0),0),L=lkTong(),t=khoTong(n,n),th=khoTong(n.slice(0,8)+"01",n);
+  TT.kho=`${M.length} máy, ${L.cai} linh kiện · vốn ${khoT(vM+L.v)}`;TT.dt=`Hôm nay lời ${t.co?khoDau(t.loi):"0đ"} · tháng này ${th.co?khoDau(th.loi):"0đ"}`;
+  return {t,von:vM+L.v,nM:M.length,nL:L.cai};}
+const khoTom=C=>`<div class="kinh kho-tom">${C.map(([a,b,c])=>`<div><small>${a}</small><b class="${c||""}">${b}</b></div>`).join("")}</div>`;
 const KHO_TUOI=[["Dưới 15 ngày","#0f9d63"],["15 đến 30 ngày","#f59a23"],["Quá 30 ngày","#d92d3a"]];
 const khoTuoiK=n=>n>30?2:n>=15?1:0;
 const khoNgChip=n=>`<span class="mm-tag kho-ng t${khoTuoiK(n)}">${n?n+" ngày":"hôm nay"}</span>`;

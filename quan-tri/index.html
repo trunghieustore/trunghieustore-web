@@ -231,6 +231,8 @@ body.co-luu .bar{display:flex}
 .nha-chao{display:flex;align-items:flex-end;gap:10px}.nha-chao>div{flex:1;min-width:0}.nha-chao small{color:var(--mu)}.nha-chao h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .nha-web{flex:none;color:var(--tx);text-decoration:none;font-size:13px;border:1px solid rgba(25,40,70,.1);border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.62)}
 .nha-so{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nha-tien{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px;margin:0 0 10px}.nha-tien button{border:0;background:none;padding:10px 4px;text-align:center;color:var(--tx);min-width:0;-webkit-tap-highlight-color:transparent}.nha-tien button+button{border-left:1px solid rgba(25,40,70,.08)}
+.nha-tien small{display:block;font-size:12px;color:var(--mu)}.nha-tien b{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.nha-tien b.up{color:var(--grn)}.nha-tien b.dn{color:var(--rdn)}
 .nha-so .o{padding:13px 14px;display:flex;flex-direction:column;gap:3px;min-width:0;position:relative;overflow:hidden}
 .nha-so .o::after{content:"";position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:999px;background:var(--cc);opacity:.18;filter:blur(14px)}
 .nha-so .c1{--cc:var(--bl)}.nha-so .c2{--cc:var(--gr)}.nha-so .c3{--cc:#ff7a1a}.nha-so .c4{--cc:var(--vg)}
@@ -341,8 +343,8 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.18),r
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
 <script src="/quan-tri/bh.js?v=23"></script>
 <script src="/quan-tri/sl.js?v=3"></script>
-<script src="/quan-tri/kho.js?v=14"></script>
-<script src="/quan-tri/lk.js?v=2"></script>
+<script src="/quan-tri/kho.js?v=15"></script>
+<script src="/quan-tri/lk.js?v=3"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -428,6 +430,7 @@ const secsCo=()=>laChu()?SECS:SECS.filter(([k])=>k==="tk"&&duoc("tk"));
 const NHOM={web:{ten:"Trang web",secs:[["tiem","Tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["trang","Sửa chữ"]]},nvls:{ten:"Nhân viên & lịch sử",secs:[["nv","Nhân viên"],["ls","Đã sửa & lịch sử"]]}};
 const nhomOf=k=>Object.keys(NHOM).find(g=>NHOM[g].secs.some(x=>x[0]===k));
 const MENU_IC={kho:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/>',dt:'<path d="M3 20h18"/><path d="M6 20v-6"/><path d="M11 20V8"/><path d="M16 20v-9"/><path d="m5 9 5-4 4 3 5-4"/>',tk:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 20a6.5 6.5 0 0 0-2.6-5.2"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',nvls:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 9.5-5.8"/><circle cx="17" cy="16.5" r="4.5"/><path d="M17 14.5v2l1.4 1"/>',sl:'<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.6 1 4 4 0 0 1-.5 8z"/><path d="M12 15.5v-5"/><path d="m9.7 12.7 2.3-2.3 2.3 2.3"/>',lo:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m9 16-4-4 4-4"/><path d="M5 12h11"/>'};
+const TT={};
 const MENU=[["kho","Kho","Máy, linh kiện, vốn đang nằm kho"],["dt","Doanh thu","Lời, tiền vào, tiền ra từng ngày"],["tk","Khách vào web","Lượt xem, bấm gọi, Zalo"],["web","Trang web","Thông tin tiệm, màu, ảnh linh kiện, sửa chữ"],["nvls","Nhân viên & lịch sử","Tài khoản, quyền, những gì đã sửa"],["sl","Sao lưu Drive","Mỗi đêm tự sao lưu bảo hành, số liệu kho"]];
 const menuCo=()=>laChu()?MENU:MENU.filter(([k])=>k==="tk"&&duoc("tk"));
 const menuSec=k=>NHOM[k]?(()=>{const c=localStorage.getItem("nhom_"+k);return NHOM[k].secs.some(x=>x[0]===c)?c:NHOM[k].secs[0][0];})():k;
@@ -535,6 +538,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
   const app_=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   w.innerHTML=`<div class="pg nha">
   <div class="nha-chao"><div><small>${thu}, ${d.getDate()}/${d.getMonth()+1}</small><h2>${h<11?"Chào buổi sáng":h<14?"Chào buổi trưa":h<18?"Chào buổi chiều":"Chào buổi tối"}, anh Hiếu</h2></div><a href="/" target="_blank" class="nha-web">Xem web ↗</a></div>
+  ${laChu()?`<div class="kinh nha-tien" id="sTien"><button data-go="dt"><small>Lời hôm nay</small><b>…</b></button><button data-go="dt"><small>Tiền mặt hôm nay</small><b>…</b></button><button data-go="kho"><small>Vốn tồn kho</small><b>…</b></button></div>`:""}
   ${THU?`<div class="thu">Bản xem thử: sửa thoải mái, không đổi web thật. Số khách là số mẫu.</div>`:""}
   <div class="nha-so">
    <div class="o kinh c1"><small>Khách hôm nay</small><b id="sKh">…</b><span id="sKh2">&nbsp;</span></div>
@@ -564,7 +568,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
   if(!duoc("tk")){w.querySelectorAll(".nha-so .c1,.nha-so .c2,.nha-bd").forEach(x=>x.remove());const t=w.querySelector("#sTop");if(t)t.closest(".nha-ds").remove();}
   if(!laChu()){const h=w.querySelector(".nha-chao h2");if(h)h.textContent=h.textContent.replace(/, anh Hiếu$/,", "+(AI.ten||""));}
   w.onclick=e=>{const b=e.target.closest("[data-q],[data-go]");if(!b)return;const q=b.dataset.q||"";
-    if(b.dataset.go){ui.sec=b.dataset.go;return render();}
+    if(b.dataset.go){if(b.dataset.go==="kho"){khoUi.kt="may";khoUi.lkXem=0;khoUi.loc="con";}if(b.dataset.go==="dt"){khoUi.mg="";khoUi.ky="thang";khoUi.moc="";}ui.sec=b.dataset.go;return render();}
     if(q==="cai"&&window.__qtCai){window.__qtCai.prompt();return;}
     if(q==="dang"){ui.sec="mua";ui.mt="may";ui.ml="ban";ui.mmF="moi";ui.mmN=null;}
     else if(q==="pk"){ui.sec="mua";ui.mt="pk";ui.pkF="moi";ui.pkN=null;}
@@ -572,12 +576,16 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     else ui.sec=q;render();};
   const so=(id,a,b)=>{const e=document.getElementById(id);if(e)e.innerHTML=a;const f=document.getElementById(id+"2");if(f&&b!=null)f.innerHTML=b;};
   if(duoc("tk"))api({act:"thong-ke",n:7}).then(j=>{if(ui.sec!=="nha")return;const S=j.so||{},L=(S.byDay||[]).slice().reverse(),hn=new Date(Date.now()+7*36e5).toISOString().slice(0,10),h0=L.find(x=>x.d===hn)||{v:0,k:0,goi:0,zalo:0},hq=L.find(x=>x.d===new Date(Date.now()-17*36e5).toISOString().slice(0,10));
+    TT.tk=`Hôm nay ${h0.k||0} khách, ${(+h0.goi||0)+(+h0.zalo||0)} lượt gọi, Zalo`;
     so("sKh",h0.k||0,`${h0.v||0} lượt xem${hq?` · hôm qua ${hq.k||0}`:""}`);so("sLh",(+h0.goi||0)+(+h0.zalo||0),`${h0.goi||0} gọi · ${h0.zalo||0} Zalo`);
     const mx=Math.max(1,...L.map(x=>+x.k||0)),c=document.getElementById("sCot");
     if(c)c.innerHTML=L.length?L.map(x=>`<div class="cc${x.d===hn?" nay":""}"><em>${x.k||0}</em><i style="height:${Math.max(4,Math.round((+x.k||0)/mx*100))}%"></i><small>${x.d.slice(8,10)}/${x.d.slice(5,7)}</small></div>`).join(""):`<p class="mu">Chưa có số liệu.</p>`;
     const t=document.getElementById("sTop"),G5=(S.gia||[]).slice(0,5);if(t)t.innerHTML=G5.length?G5.map((x,i)=>`<div class="hang"><span class="stt">${i+1}</span><span class="tn">${esc(x.l)}</span><b>${x.c}</b></div>`).join(""):`<p class="mu">Chưa có ai xem giá.</p>`;
   }).catch(()=>{so("sKh","–","Chưa tải được");so("sLh","–","");const c=document.getElementById("sCot");if(c)c.innerHTML=`<p class="mu">Chưa tải được thống kê.</p>`;});
   const slP=laChu()?api({act:"sl-xem"}).then(j=>j.sl).catch(()=>null):Promise.resolve(null),dgP=laChu()?api({act:"kho-lk-dong"}).catch(()=>null):Promise.resolve(null);
+  if(laChu())khoNap().then(()=>{const r=ttKho(),e=document.getElementById("sTien");if(!e||ui.sec!=="nha")return;const an=khoUi.an,v=x=>an?"•••":x,b=e.querySelectorAll("b");
+    b[0].textContent=v(r.t.co?khoDau(r.t.loi):"0đ");b[0].className=r.t.loi<0?"dn":r.t.loi>0?"up":"";b[1].textContent=v(r.t.mat?khoDau(r.t.mat):"0đ");b[1].className=r.t.mat<0?"dn":r.t.mat>0?"up":"";b[2].textContent=v(khoT(r.von));}).catch(()=>{const e=document.getElementById("sTien");if(e)e.remove();});
+  slP.then(SL=>{if(!SL)return;const k=SL.kq,h=k?(Date.now()-k.ts)/36e5:0;TT.sl=SL.mat?"Đã dừng, chạm để nối lại Google Drive":!SL.mk||!SL.gg?"Chưa bật":!k?"Đã bật, chưa chạy lần nào":!k.ok?"Lần trước bị lỗi, chạm để xem":"Lần cuối "+(h<1?"vừa xong":h<24?Math.round(h)+" giờ trước":Math.round(h/24)+" ngày trước");});
   mmNap().then(async()=>{const SL=await slP;if(ui.sec!=="nha")return;const dang=MM.may.filter(u=>!u.ban&&!u.an&&!u.giu),th=hnay().slice(0,7),bT=MM.may.filter(u=>u.ban&&(u.bn?.ngay||"").startsWith(th)),nGiu=MM.may.filter(u=>!u.ban&&u.giu).length,dt=bT.reduce((s,u)=>s+(+(u.bn.p||u.p)||0),0);
     so("s99",dang.length,[`tháng này bán ${bT.length}`+(laChu()&&dt?" · "+fmt(dt):""),nGiu?nGiu+" khách giữ":""].filter(Boolean).join(" · "));
     const ng=window.MKN||"",m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(ng),ngay=m?Math.floor((Date.now()-new Date(+m[3],+m[2]-1,+m[1]).getTime())/864e5):null;
@@ -618,8 +626,8 @@ function render(){
   <div class="main" id="main"></div>
   <div class="bar"><div class="info" id="info"></div><button class="undo" id="undo">Hủy</button><button class="undo" id="cmpb">👁 So sánh</button><button class="save" id="save">Lưu lên web</button></div>
   <nav class="tabs" id="tabs">${tabsCo().map(([k,n,ic])=>`<button data-tab="${k}" aria-pressed="${k===tabOf(ui.sec)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${n}</span></button>`).join("")}<i class="tgiot" aria-hidden="true"></i></nav>
-  <div class="them" id="them" hidden><div class="them-o"><div class="them-dau"><b>Thêm</b><button id="themx" aria-label="Đóng">✕</button></div>${menuCo().map(([k,n,mo])=>`<button data-sec="${menuSec(k)}" aria-pressed="${k===ui.sec||k===nhomOf(ui.sec)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC[k]}</svg></span><span><b>${n}</b><small>${mo}</small></span><i>›</i></button>`).join("")}<button data-lo="1" class="lo"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC.lo}</svg></span><span><b>Đăng xuất</b><small>${laChu()?"Chủ tiệm":"Nhân viên "+esc(AI.ten||"")}</small></span><i>›</i></button></div></div>`;
-  $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.tab;if(k==="them"){$("#them").hidden=false;return;}if(k===ui.sec&&k!=="nha")return;ui.sec=k;render();};
+  <div class="them" id="them" hidden><div class="them-o"><div class="them-dau"><b>Thêm</b><button id="themx" aria-label="Đóng">✕</button></div>${menuCo().map(([k,n,mo])=>`<button data-sec="${menuSec(k)}" aria-pressed="${k===ui.sec||k===nhomOf(ui.sec)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC[k]}</svg></span><span><b>${n}</b><small data-tt="${k}">${esc(TT[k]||mo)}</small></span><i>›</i></button>`).join("")}<button data-lo="1" class="lo"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC.lo}</svg></span><span><b>Đăng xuất</b><small>${laChu()?"Chủ tiệm":"Nhân viên "+esc(AI.ten||"")}</small></span><i>›</i></button></div></div>`;
+  $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.tab;if(k==="them"){$("#them").querySelectorAll("[data-tt]").forEach(x=>{if(TT[x.dataset.tt])x.textContent=TT[x.dataset.tt];});$("#them").hidden=false;return;}if(k===ui.sec&&k!=="nha")return;ui.sec=k;render();};
   $("#them").onclick=async e=>{if(e.target.id==="them"||e.target.id==="themx"){$("#them").hidden=true;return;}if(e.target.closest("[data-lo]")){try{await api({act:"logout"})}catch(x){}PW="";AI={chu:true};loginView();return;}const b=e.target.closest("[data-sec]");if(!b)return;ui.sec=b.dataset.sec;render();};
   gTimGan();requestAnimationFrame(tabGiot);
   {const t=$("#dmTab");if(t){if(t.style.getPropertyValue("--i")!==t.dataset.i)requestAnimationFrame(()=>requestAnimationFrame(()=>t.style.setProperty("--i",t.dataset.i)));t.onclick=e=>{const b=e.target.closest("[data-dsec]");if(!b||b.dataset.dsec===ui.sec)return;ui.secCu=ui.sec;ui.sec=b.dataset.dsec;render();};}}
@@ -954,7 +962,7 @@ const MM_CSS=`<style id="mmCss">
 .mm-tag.or{color:var(--ort)}.mm-tag.gr{color:var(--gr)}.mm-tag.rd{color:var(--rdn)}
 .mm-f{display:grid;gap:13px}.mm-f label>span,.mm-f .lb{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}
 .mm-f select,.mm-f input:not([type=file]),.mm-f textarea{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--tx);font-size:16px;outline:none}
-.mm-f textarea{min-height:70px;resize:vertical}.mm-f input:focus,.mm-f textarea:focus,.mm-f select:focus{border-color:var(--or)}
+.mm-f textarea{min-height:70px;resize:vertical}.mm-f input[type=date]{display:block;min-width:0;-webkit-appearance:none;appearance:none;text-align:left;min-height:46px}.mm-f input[type=date]::-webkit-date-and-time-value{text-align:left}.mm-f input:focus,.mm-f textarea:focus,.mm-f select:focus{border-color:var(--or)}
 .mm-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.mm-2>*,.mm-f label{min-width:0}.mm-f select,.mm-f input{max-width:100%}
 .mm-seg{display:flex;background:var(--c2);border-radius:14px;padding:3px;border:1px solid var(--line)}
 .mm-seg button{flex:1;padding:10px;border:0;border-radius:10px;background:none;color:var(--mu);font-weight:600;font-size:15px}.mm-seg button[aria-pressed=true]{background:var(--or);color:#1a0b00}
