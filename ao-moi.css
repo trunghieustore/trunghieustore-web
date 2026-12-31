@@ -1421,3 +1421,8 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 
 /* 30/12 anh Hiếu: thanh dưới luôn hiện, không ẩn khi lướt */
 .fabs.thanh.an-thanh,html:not(.co-o) .fabs.thanh.an-thanh:not(.co-lh){translate:none!important;opacity:1!important;pointer-events:auto!important}
+
+/* 31/12: nhóm Máy thanh lý ở trang chủ, màu đỏ như nhãn Thanh lý trong quản trị */
+.nm-cu .nm-tag{background:#e2362f}
+.nm-luoi .nm-ncu{--c:#d83a2e;--c2:rgba(226,54,47,.1)}
+.nm-cu .tm2-tk{color:#c0322a}

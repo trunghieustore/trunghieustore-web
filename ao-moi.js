@@ -557,7 +557,7 @@ const hangK=()=>{const K=KHO(),co=new Set(K.filter(x=>x.l===tm2.loai&&x.c.length
 const dsK=b=>{const K=KHO(),l=[];K.forEach((x,i)=>{if(x.l===tm2.loai&&x.b===b&&x.c.length)l.push(i)});
   return l.length?[["Tất cả",l.sort((i,j)=>Math.max(...K[j].c.map(c=>c[2]))-Math.max(...K[i].c.map(c=>c[2])))]]:[]};
 const oMayK=i=>{const x=KHO()[i],a=mauK(x)[0],lo=Math.min(...x.c.map(c=>c[2])),logo=document.querySelector(`#brands .brand[data-k="${x.b}"] img`)?.getAttribute("src");
-  return `<button type="button" class="tm2-may" data-mk="${i}">${a?`<img src="${a.src}" alt="" loading="lazy" decoding="async">`:`<span class="tm2-khong hg">${x.b==="khac"?`<b>${x.s}</b>`:logoH(x.b)}</span>`}<b>${x.n}</b>${x.c.length>1||x.c[0][0]?`<span class="tm2-ten-n">${[...new Set(x.c.map(c=>c[0]).filter(Boolean))].join(" · ")}</span>`:""}<span class="tm2-tk">${x.l==="99"?"Giá máy 99%":"Giá tận kho"}</span><span class="tm2-gia">${x.c.length>1?"<small>từ</small>":""}${tienK(lo)}</span>${x.dh?'<span class="tm2-dh">Đặt hàng</span>':""}</button>`};
+  return `<button type="button" class="tm2-may" data-mk="${i}">${a?`<img src="${a.src}" alt="" loading="lazy" decoding="async">`:`<span class="tm2-khong hg">${x.b==="khac"?`<b>${x.s}</b>`:logoH(x.b)}</span>`}<b>${x.n}</b>${x.c.length>1||x.c[0][0]?`<span class="tm2-ten-n">${[...new Set(x.c.map(c=>c[0]).filter(Boolean))].join(" · ")}</span>`:""}<span class="tm2-tk">${x.l==="99"?"Giá máy 99%":x.l==="cu"?"Giá thanh lý":"Giá tận kho"}</span><span class="tm2-gia">${x.c.length>1?"<small>từ</small>":""}${tienK(lo)}</span>${x.dh?'<span class="tm2-dh">Đặt hàng</span>':""}</button>`};
 const veDsK=()=>{const K=KHO(),hs=hangK(),pkM=tm2.loai==="pk";if(!hs.length)return `<div class="tm2-trong"><b>${tenLoai(tm2.loai)}</b> đang cập nhật.<br>Anh chị nhắn Zalo để hỏi máy đang có nhé.</div>`;
   if(!hs.includes(tm2.b))tm2.b=hs[0];const ds=dsK(tm2.b);if(!ds.some(x=>x[0]===tm2.ser))tm2.ser=ds[0]?.[0];
   let ket="";if(tm2.q){const t=tm2.q.toLowerCase().replace(/\s+/g," "),kq=[];K.forEach((x,i)=>{if(x.l===tm2.loai&&x.c.length&&x.n.toLowerCase().replace(/\s+/g," ").includes(t)&&kq.length<40)kq.push(oMayK(i))});
@@ -684,20 +684,22 @@ luot();
  const gia=x=>Math.max(...x.c.map(c=>c[2])),coAnh=x=>x.c?.length&&mauK(x)[0];
  const NH={moi:()=>{const o=[];for(const b of thu)o.push(...K.map((x,i)=>[x,i]).filter(([x])=>x.l==="moi"&&x.b===b&&coAnh(x)).sort((a,c)=>gia(c[0])-gia(a[0])).slice(0,b==="iphone"?4:b==="samsung"?2:1).map(z=>z[1]));return o},
   "99":()=>K.map((x,i)=>[x,i]).filter(([x])=>x.l==="99"&&x.c?.length&&coAnh(x)).sort((a,c)=>gia(c[0])-gia(a[0])).slice(0,10).map(z=>z[1]),
+  /* 31/12 anh Hiếu: bảng máy thanh lý ngay dưới máy 99% (máy đăng loại Thanh lý ở quản trị Bán máy); máy có ảnh lên trước, rồi giá cao trước */
+  cu:()=>K.map((x,i)=>[x,i]).filter(([x])=>x.l==="cu"&&x.c?.length).sort((a,c)=>(coAnh(c[0])?1:0)-(coAnh(a[0])?1:0)||gia(c[0])-gia(a[0])).slice(0,8).map(z=>z[1]),
   pk:()=>{/* mỗi loại phụ kiện một ít cho đa dạng */const L=K.map((x,i)=>[x,i]).filter(([x])=>x.l==="pk"&&x.c?.length&&coAnh(x)).sort((a,c)=>gia(c[0])-gia(a[0])),dem={},o=[];
    const G={};for(const [x,i] of L)(G[x.b||"khac"]||=[]).push(i);
    /* mỗi loại lấy món đắt nhất và món rẻ nhất (sạc lấy 3), sạc và tai nghe lên trước */
    const TT=["sac","tai","pin","bao","cap","but","loa"];Object.keys(G).sort((a,c)=>((TT.indexOf(a)+99)%99)-((TT.indexOf(c)+99)%99)).forEach(k=>{const g=G[k],n=k==="sac"?3:2,c=[g[0],g[g.length-1],g[1]].filter((v,j,A)=>v!=null&&A.indexOf(v)===j).slice(0,n);o.push(...c)});return o.slice(0,14)}};
- const TD={moi:["Máy mới","giá tận kho","Bấm máy để xem màu, dung lượng, thông số."],"99":["Máy 99%","đẹp như mới","Máy đẹp, pin tốt, bảo hành 1 tháng."],pk:["Phụ kiện","chính hãng","Tai nghe, sạc, cáp, pin dự phòng, cường lực."]};
- const TC={moi:"Máy mới","99":"Máy 99%",pk:"Phụ kiện"},co=["moi","99","pk"].filter(k=>NH[k]().length);if(!co.length)return;
+ const TD={moi:["Máy mới","giá tận kho","Bấm máy để xem màu, dung lượng, thông số."],"99":["Máy 99%","đẹp như mới","Máy đẹp, pin tốt, bảo hành 1 tháng."],cu:["Máy thanh lý","giá mềm","Đã kiểm tra, giá mềm."],pk:["Phụ kiện","chính hãng","Tai nghe, sạc, cáp, pin dự phòng, cường lực."]};
+ const TC={moi:"Máy mới","99":"Máy 99%",cu:"Thanh lý",pk:"Phụ kiện"},co=["moi","99","cu","pk"].filter(k=>NH[k]().length);if(!co.length)return;
  /* 28/12 (sau): anh Hiếu muốn khách lướt, không phải chọn: một dải liền máy mới, rồi máy 99%, rồi phụ kiện, mỗi thẻ có nhãn nhỏ */
  const the=(i,k)=>oMayK(i).replace('class="tm2-may"',`class="tm2-may nm-${k==="99"?"c99":k}"`).replace(/^(<button[^>]*>)/,`$1<i class="nm-tag">${TC[k]}</i>`);
  const sec=document.createElement("section");sec.className="nha-mua";sec.id="nhaMua";
  /* 28/12 anh Hiếu: tiêu đề nhóm nhìn quê, không chia rõ. Mỗi nhóm một thanh tiêu đề riêng: biểu tượng, tên, dòng phụ, số mẫu, nút Xem tất cả ngay trên thanh */
- const PHU={moi:"Nguyên seal, bảo hành hãng",99:"Đã kiểm tra kỹ, bảo hành 1 tháng",pk:"Sạc, tai nghe, cường lực, pin dự phòng"};
- const ICN={moi:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 5h3"/>',99:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M9.6 12.2l1.7 1.7 3.2-3.4"/>',pk:'<path d="M9 3v5M15 3v5M6.8 8h10.4v3.2a5.2 5.2 0 0 1-10.4 0z"/><path d="M12 16.4V21"/>'};
+ const PHU={moi:"Nguyên seal, bảo hành hãng",99:"Đã kiểm tra kỹ, bảo hành 1 tháng",cu:"Đã kiểm tra, giá mềm hơn máy 99%",pk:"Sạc, tai nghe, cường lực, pin dự phòng"};
+ const ICN={moi:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 5h3"/>',99:'<rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M9.6 12.2l1.7 1.7 3.2-3.4"/>',cu:'<path d="M3.5 12.4V4.5a1 1 0 0 1 1-1h7.9l8.1 8.1a1.4 1.4 0 0 1 0 2l-6.9 6.9a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.4"/>',pk:'<path d="M9 3v5M15 3v5M6.8 8h10.4v3.2a5.2 5.2 0 0 1-10.4 0z"/><path d="M12 16.4V21"/>'};
  const soMau=k=>K.filter(x=>x.l===k&&x.c?.length).length;
- const thanh=k=>`<div class="nm-nhom nm-n${k==="99"?"c99":k}" role="heading" aria-level="3"><span class="nm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICN[k]}</svg></span><span class="nm-tt"><b>${TC[k]}<em class="nm-so">${soMau(k)} mẫu</em></b><small>${PHU[k]}</small></span><button type="button" class="nm-xem" data-nm="${k}">Xem tất cả<i aria-hidden="true">›</i></button></div>`;
+ const thanh=k=>`<div class="nm-nhom nm-n${k==="99"?"c99":k}" role="heading" aria-level="3"><span class="nm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICN[k]}</svg></span><span class="nm-tt"><b>${k==="cu"?"Máy thanh lý":TC[k]}<em class="nm-so">${soMau(k)} mẫu</em></b><small>${PHU[k]}</small></span><button type="button" class="nm-xem" data-nm="${k}">Xem tất cả<i aria-hidden="true">›</i></button></div>`;
  sec.innerHTML=`<div class="nm-dau"><div><span class="nm-e">Mua máy</span><h2>Máy mới <span>giá tận kho</span></h2><p>Cập nhật ${window.MUA_KHO_NGAY||""} · Bấm máy để xem màu, dung lượng</p></div></div>
   <div class="nm-luoi">${co.map(k=>thanh(k)+NH[k]().map(i=>the(i,k)).join("")).join("")}</div>
   <button type="button" class="nm-ban" data-nm="ban"><b>Bán máy cũ, thu xác máy hư</b><span>Máy còn dùng hay đã hư vỡ đều thu. Xem giá thu ›</span></button>`;
@@ -799,7 +801,7 @@ luot();
    /* số phải khớp đúng: gõ 17 thì không ra 7 hay 18 */
    if(q.some(w=>/^\d+$/.test(w)&&!N.includes(w)))return;kq.push([d-N.length*.01,i])});
   return kq.sort((a,b)=>b[0]-a[0]).slice(0,4).map(z=>z[1])};
- const nhan=x=>x.l==="pk"?"Phụ kiện · "+hN(x.b):x.l==="99"?"Máy 99% · bảo hành 1 tháng":"Máy mới · giá tận kho";
+ const nhan=x=>x.l==="pk"?"Phụ kiện · "+hN(x.b):x.l==="99"?"Máy 99% · bảo hành 1 tháng":x.l==="cu"?"Máy thanh lý · giá mềm":"Máy mới · giá tận kho";
  const them=()=>{const v=gq.value;if(!v.trim()||gr.hidden&&!gr.innerHTML)return;gr.querySelectorAll(".gs-ex").forEach(e=>e.remove());
   const t=chuan(v),T=tu(t),T2=tu(tron(v));if(!T.length)return;const muc=MUC.filter(m=>coCum(T2,m[0])||coCum(T,m[0])),hang=timHang(T),K=KHO()||[];
   if(!muc.length&&!hang.length)return;
