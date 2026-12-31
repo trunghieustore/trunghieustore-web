@@ -991,6 +991,8 @@ async function khoInit(db, ns) {
     db.prepare(`CREATE TABLE IF NOT EXISTS kho_anh${ns}(k TEXT PRIMARY KEY, kho INTEGER, mime TEXT, data BLOB, ts INTEGER, xoa INTEGER)`),
     // thu chi khác ngoài mua bán máy và phiếu sửa: k = thu | chi | loi, von = tiền gốc của khoản thu (vd phụ kiện)
     db.prepare(`CREATE TABLE IF NOT EXISTS tc${ns}(id INTEGER PRIMARY KEY, ngay TEXT, k TEXT, t TEXT, p INTEGER, von INTEGER, ghi TEXT, tao INTEGER, ts INTEGER, xoa INTEGER, ma TEXT)`),
+    // kho linh kiện: mỗi dòng một món (nhập theo lô hoặc rã từ máy xác), chi tiết và các lần xuất (bán, dùng sửa) là JSON ở cột d
+    db.prepare(`CREATE TABLE IF NOT EXISTS lk${ns}(id INTEGER PRIMARY KEY, d TEXT, tao INTEGER, ts INTEGER, xoa INTEGER)`),
   ]);
   // k = loi: dòng sổ cũ chỉ ghi tiền lời; ma = mã dòng trong sổ, để bấm nhập hai lần không bị trùng
   const ct = ((await db.prepare(`PRAGMA table_info(tc${ns})`).all()).results || []).map((c) => c.name);
@@ -1033,10 +1035,11 @@ function khoSach(p) {
     ngn: bhNg(p.ngn), nguon: T(p.nguon, 80), nsdt: bhSo(p.nsdt), gn: G(p.gn), gb: G(p.gb),
     lk: (Array.isArray(p.lk) ? p.lk : []).slice(0, 30).map((x) => ({ t: T(x?.t, 80), p: G(x?.p) ?? 0, ng: bhNg(x?.ng) })).filter((x) => x.t || x.p),
   };
-  if (p.mm) d.mm = T(p.mm, 40); // mã tin đăng ở mục Bán máy: nối được cả máy không có IMEI
+  if (p.mm) d.mm = T(p.mm, 40);
+  if (p.ra && bhNg(p.ra.ngay)) d.ra = { ngay: bhNg(p.ra.ngay) }; // máy xác đã rã ra linh kiện // mã tin đăng ở mục Bán máy: nối được cả máy không có IMEI
   const ls = (Array.isArray(p.ls) ? p.ls : []).slice(-20).filter((x) => x && bhNg(x.ngay) && bhNg(x.tra) && x.p > 0).map((x) => ({ ...khoLan(x), v: G(x.v) || (x.v === 0 ? 0 : null), tra: bhNg(x.tra), hoan: Math.max(0, Math.round(+x.hoan) || 0) }));
   if (ls.length) d.ls = ls;
-  const tt = ['con', 'sua', 'ban', 'tk'].includes(p.tt) ? p.tt : 'con';
+  const tt = ['con', 'sua', 'ban', 'tk', 'ra'].includes(p.tt) ? p.tt : 'con';
   let err = '';
   if (im && im.length !== 15) err = 'IMEI phải đủ 15 số.';
   if (!d.n && !im && !d.sn) err = err || 'Nhập tên máy, IMEI hoặc số sê-ri.';
@@ -1051,6 +1054,24 @@ function khoSach(p) {
   }
   return { im, tt, d, err };
 }
+// ----- Kho linh kiện: tiền nghìn đồng. tv = tổng vốn của cả món (lô chia ra, hoặc phần vốn máy xác đã rã) -----
+const lkRa = (r) => { let d = {}; try { d = JSON.parse(r.d) || {}; } catch {} return { ...d, x: Array.isArray(d.x) ? d.x : [], id: r.id, tao: r.tao, ts: r.ts }; };
+const lkCon = (x) => { const da = x.x.reduce((s, y) => s + y.sl, 0), sl = x.sl - da; return { sl, v: x.tv == null ? null : x.tv - x.x.reduce((s, y) => s + Math.round((x.tv * y.sl) / x.sl), 0) }; };
+function lkSach(p) {
+  const T = (x, n) => String(x ?? '').trim().slice(0, n), G = (x) => (x === null || x === undefined || x === '' ? null : Number.isInteger(x) && x >= 0 && x <= 5e6 ? x : NaN);
+  const d = { t: T(p?.t, 80), sl: Number.isInteger(p?.sl) && p.sl > 0 && p.sl <= 9999 ? p.sl : 0, tv: G(p?.tv), ngay: bhNg(p?.ngay), ng: ['lo', 'ra', 'tay'].includes(p?.ng) ? p.ng : 'lo', lo: T(p?.lo, 24), nguon: T(p?.nguon, 80), ghi: T(p?.ghi, 300) };
+  if (Number.isInteger(p?.ra) && p.ra > 0) d.ra = p.ra;
+  let i = 0;
+  d.x = (Array.isArray(p?.x) ? p.x : []).slice(0, 500).map((y) => ({ i: Number.isInteger(y?.i) && y.i > 0 ? y.i : ++i + 1e6, k: y?.k === 'sua' ? 'sua' : 'ban', sl: Number.isInteger(y?.sl) && y.sl > 0 ? y.sl : 0, p: y?.k === 'sua' ? 0 : G(y?.p), ngay: bhNg(y?.ngay), bh: Number.isInteger(y?.bh) && y.bh > 0 ? y.bh : null, ghi: T(y?.ghi, 200) }));
+  let err = '';
+  if (!d.t) err = 'Ghi tên món.';
+  else if (!d.sl) err = 'Số lượng phải từ 1 tới 9999.';
+  else if (Number.isNaN(d.tv)) err = 'Tiền vốn chưa đúng.';
+  else if (!d.ngay) err = 'Chọn ngày nhập.';
+  else if (d.x.some((y) => !y.sl || !y.ngay || Number.isNaN(y.p) || (y.k === 'ban' && !(y.p >= 0)))) err = 'Có lần bán hoặc dùng sửa chưa đủ số lượng, ngày, giá.';
+  else if (d.x.reduce((s, y) => s + y.sl, 0) > d.sl) err = 'Xuất nhiều hơn số đang có.';
+  return { d, err };
+}
 async function khoLam(b, db, ns) {
   await khoInit(db, ns);
   const T = `kho${ns}`, now = Date.now(), E = (err, st = 400, x) => J({ ok: false, err, ...x }, st);
@@ -1059,13 +1080,13 @@ async function khoLam(b, db, ns) {
     let gg = {}; try { gg = JSON.parse((await cfgGet(db, ns, 'kho_gg')) || '{}') || {}; } catch {}
     const c = ns || db.fake ? {} : await slDoc(db);
     // phiếu bảo hành có IMEI hoặc sê-ri: trang Kho máy nối vào đúng máy
-    let bh = [], tc = [];
+    let bh = [], tc = [], lk = [];
     if (!db.fake) {
       await bhInit(db, ns);
-      const r = await db.batch([db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het,ten,sdt,tien,von,huy,goc FROM bh${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 20000`), db.prepare(`SELECT id,ngay,k,t,p,von,ghi,ma FROM tc${ns} WHERE xoa IS NULL ORDER BY ngay DESC, id DESC LIMIT 20000`)]);
-      bh = r[0].results || []; tc = r[1].results || [];
+      const r = await db.batch([db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het,ten,sdt,tien,von,huy,goc FROM bh${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 20000`), db.prepare(`SELECT id,ngay,k,t,p,von,ghi,ma FROM tc${ns} WHERE xoa IS NULL ORDER BY ngay DESC, id DESC LIMIT 20000`), db.prepare(`SELECT * FROM lk${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 5000`)]);
+      bh = r[0].results || []; tc = r[1].results || []; lk = (r[2].results || []).map(lkRa);
     }
-    return J({ ok: true, bh, tc, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
+    return J({ ok: true, bh, tc, lk, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
   }
   if (b.act === 'kho-bh-tien' || b.act === 'kho-tc') {
     if (db.fake) return E('Bản xem thử chưa nối kho dữ liệu. Ghi ở trang quản trị thật.');
@@ -1085,6 +1106,64 @@ async function khoLam(b, db, ns) {
     const r = id ? await db.prepare(`UPDATE tc${ns} SET ngay=?,k=?,t=?,p=?,von=?,ghi=?,ts=? WHERE id=? AND xoa IS NULL RETURNING ${C}`).bind(...v, now, id).first()
       : await db.prepare(`INSERT INTO tc${ns}(ngay,k,t,p,von,ghi,ts,tao) VALUES(?,?,?,?,?,?,?,?) RETURNING ${C}`).bind(...v, now, now).first();
     return r ? J({ ok: true, p: r }) : E('Không tìm thấy khoản này nữa, tải lại trang.', 404);
+  }
+  if (b.act === 'kho-lk-luu' || b.act === 'kho-lk-xoa' || b.act === 'kho-lk-ra-huy' || b.act === 'kho-lk-dong') {
+    if (db.fake) return E('Bản xem thử chưa nối kho dữ liệu. Ghi ở trang quản trị thật.');
+    const L = `lk${ns}`, I = (x) => (Number.isInteger(x) && x > 0 ? x : 0);
+    if (b.act === 'kho-lk-dong') {
+      // cho màn Hôm nay: linh kiện và máy nằm kho quá 30 ngày, vốn đang kẹt
+      const moc = new Date(Date.parse(vnNay()) - 30 * 864e5).toISOString().slice(0, 10);
+      const r = await db.batch([db.prepare(`SELECT d FROM ${L} WHERE xoa IS NULL`), db.prepare(`SELECT d FROM ${T} WHERE xoa IS NULL AND tt='con'`)]);
+      let n = 0, v = 0, nm = 0, vm = 0;
+      for (const x of (r[0].results || []).map(lkRa)) { const c = lkCon(x); if (c.sl > 0 && x.ngay && x.ngay < moc) { n++; v += c.v || 0; } }
+      for (const x of r[1].results || []) { let d = {}; try { d = JSON.parse(x.d) || {}; } catch {} if (d.ngn && d.ngn < moc) { nm++; vm += (d.gn || 0) + (Array.isArray(d.lk) ? d.lk.reduce((s, y) => s + (+y.p || 0), 0) : 0); } }
+      return J({ ok: true, n, v, nm, vm });
+    }
+    if (b.act === 'kho-lk-xoa') {
+      const id = I(b.id), cu = id && (await db.prepare(`SELECT * FROM ${L} WHERE id=? AND xoa IS NULL`).bind(id).first());
+      if (!cu) return E('Không tìm thấy món này nữa, tải lại trang.', 404);
+      await db.prepare(`UPDATE ${L} SET xoa=?, ts=? WHERE id=?`).bind(now, Math.max(now, cu.ts + 1), id).run();
+      return J({ ok: true });
+    }
+    if (b.act === 'kho-lk-ra-huy') {
+      // ráp lại máy đã rã: các món chưa bán, chưa dùng thì bỏ, máy về kho
+      const id = I(b.id), cu = id && (await khoDoc(db, ns, id));
+      if (!cu || cu.xoa || cu.tt !== 'ra') return E('Máy này không còn ở trạng thái đã rã, tải lại trang.', 409);
+      const M = ((await db.prepare(`SELECT * FROM ${L} WHERE xoa IS NULL AND d LIKE ?`).bind(`%"ra":${id}%`).all()).results || []).map(lkRa).filter((x) => x.ra === id);
+      if (M.some((x) => x.x.length)) return E('Có món của máy này đã bán hoặc đã dùng sửa, không ráp lại được. Xoá từng món còn lại nếu cần.');
+      const p = khoRa(cu); delete p.ra;
+      const m = khoSach({ ...p, tt: 'con' }), ts = Math.max(now, cu.ts + 1);
+      await db.batch([db.prepare(`UPDATE ${T} SET tt='con', d=?, ts=? WHERE id=?`).bind(JSON.stringify(m.d), ts, id), ...M.map((x) => db.prepare(`UPDATE ${L} SET xoa=?, ts=? WHERE id=?`).bind(now, now, x.id))]);
+      return J({ ok: true, p: khoRa(await khoDoc(db, ns, id)), bo: M.map((x) => x.id) });
+    }
+    // lưu một hoặc nhiều món; ra = {id, ts}: máy xác vừa rã ra các món này
+    const R = (Array.isArray(b.r) ? b.r : []).slice(0, 40);
+    if (!R.length) return E('Chưa có món nào.');
+    const S = R.map(lkSach), bad = S.find((x) => x.err);
+    if (bad) return E(bad.err);
+    let ra = null, raQ = null;
+    if (b.ra) {
+      const id = I(b.ra.id), cu = id && (await khoDoc(db, ns, id));
+      if (!cu || cu.xoa) return E('Không tìm thấy máy này nữa, tải lại danh sách.', 404);
+      if (+b.ra.ts !== cu.ts || cu.tt === 'ban' || cu.tt === 'ra') return E('Máy này vừa được sửa ở nơi khác. Tải lại danh sách rồi làm lại.', 409);
+      const p = khoRa(cu), m = khoSach({ ...p, tt: 'ra', ra: { ngay: vnNay() } });
+      ra = { id, ts: Math.max(now, cu.ts + 1) };
+      raQ = db.prepare(`UPDATE ${T} SET tt='ra', d=?, ts=? WHERE id=? AND ts=?`).bind(JSON.stringify(m.d), ra.ts, id, cu.ts);
+      for (const x of S) { x.d.ra = id; x.d.ng = 'ra'; }
+    }
+    const Q = [], cuT = [];
+    for (let i = 0; i < S.length; i++) {
+      const id = I(R[i].id), d = JSON.stringify(S[i].d);
+      if (id) {
+        const cu = await db.prepare(`SELECT ts,xoa FROM ${L} WHERE id=?`).bind(id).first();
+        if (!cu || cu.xoa) return E('Không tìm thấy món này nữa, tải lại trang.', 404);
+        if (+R[i].ts !== cu.ts) return E('Món này vừa được sửa ở nơi khác. Tải lại trang rồi làm lại.', 409);
+        Q.push(db.prepare(`UPDATE ${L} SET d=?, ts=? WHERE id=? AND ts=? RETURNING *`).bind(d, Math.max(now, cu.ts + 1), id, cu.ts));
+      } else Q.push(db.prepare(`INSERT INTO ${L}(d,tao,ts) VALUES(?,?,?) RETURNING *`).bind(d, now, now));
+    }
+    const out = await db.batch(raQ ? [raQ, ...Q] : Q), rows = out.slice(raQ ? 1 : 0).map((x) => x.results?.[0]);
+    if (rows.some((x) => !x)) return E('Món này vừa được sửa ở nơi khác. Tải lại trang rồi làm lại.', 409);
+    return J({ ok: true, ds: rows.map(lkRa), p: ra ? khoRa(await khoDoc(db, ns, ra.id)) : null });
   }
   if (b.act === 'kho-so') {
     // nhập sổ lợi nhuận cũ một lần: r = [[ngày, việc, lời, ghi chú]]; xoa = gỡ cả sổ. Dòng còn đang có thì bỏ qua, dòng đã gỡ thì hiện lại
@@ -1125,13 +1204,13 @@ async function khoLam(b, db, ns) {
     // cu = máy web đã bán từ trước, tính bù vào sổ
     if (m.tt === 'ban' && !b.cu && !coMa(m.im, m.d.sn) && !(cu && cu.tt === m.tt && !coMa(cu.imei, khoRa(cu).sn))) return E(THIEU_MA);
     if (m.im && m.tt !== 'ban') {
-      const tr = db.fake ? L.find((x) => x.imei === m.im && x.id !== id && !x.xoa && x.tt !== 'ban') : await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt<>'ban' LIMIT 1`).bind(m.im, id).first();
+      const tr = db.fake ? L.find((x) => x.imei === m.im && x.id !== id && !x.xoa && x.tt !== 'ban' && x.tt !== 'ra') : await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt NOT IN ('ban','ra') LIMIT 1`).bind(m.im, id).first();
       if (tr) return E('IMEI này đang có trong kho rồi.', 409, { trung: tr.id });
     }
     // máy không có IMEI thì so số sê-ri; máy cũ đã lưu sẵn số này thì cho sửa tiếp
     const snM = /^[A-Z0-9]{8,14}$/.test(String(m.d.sn || '')) ? m.d.sn : '';
     if (snM && m.tt !== 'ban' && !(cu && khoRa(cu).sn === snM)) {
-      const tr = db.fake ? L.find((x) => x.id !== id && !x.xoa && x.tt !== 'ban' && khoRa(x).sn === snM) : await db.prepare(`SELECT id FROM ${T} WHERE d LIKE ? AND id<>? AND xoa IS NULL AND tt<>'ban' LIMIT 1`).bind(`%"sn":"${snM}"%`, id).first();
+      const tr = db.fake ? L.find((x) => x.id !== id && !x.xoa && x.tt !== 'ban' && x.tt !== 'ra' && khoRa(x).sn === snM) : await db.prepare(`SELECT id FROM ${T} WHERE d LIKE ? AND id<>? AND xoa IS NULL AND tt NOT IN ('ban','ra') LIMIT 1`).bind(`%"sn":"${snM}"%`, id).first();
       if (tr) return E('Số sê-ri này đang có trong kho rồi.', 409, { trung: tr.id });
     }
     const d = JSON.stringify(m.d), ts = id ? Math.max(now, cu.ts + 1) : now;
@@ -1155,7 +1234,7 @@ async function khoLam(b, db, ns) {
     if (+b.ts !== cu.ts || p.tt !== 'ban') return E('Máy này vừa được sửa ở nơi khác. Tải lại danh sách rồi làm lại.', 409);
     if (!b.nham && (!Number.isInteger(b.hoan) || b.hoan < 0 || b.hoan > p.bn.p - p.bn.no)) return E('Tiền trả lại không thể nhiều hơn số khách đã đưa.');
     if (!b.nham && (!bhNg(b.ngay) || b.ngay < p.bn.ngay || b.ngay > vnNay())) return E('Ngày trả phải từ ngày bán tới hôm nay.');
-    if (cu.imei && (await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt<>'ban' LIMIT 1`).bind(cu.imei, id).first())) return E('Trong kho đang có máy khác cùng IMEI này.', 409);
+    if (cu.imei && (await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt NOT IN ('ban','ra') LIMIT 1`).bind(cu.imei, id).first())) return E('Trong kho đang có máy khác cùng IMEI này.', 409);
     const c = khoGhiDong(db, ns, cu, khoTraDong(p, b));
     if (!c || !(await c.run()).meta?.changes) return E('Máy này vừa được sửa ở nơi khác. Tải lại danh sách rồi làm lại.', 409);
     const huy = b.huy ? await bhHuyMay(db, ns, { im: p.im, sdt: p.bn.sdt, n: p.n, ngay: p.bn.ngay }, b.nham ? vnNay() : b.ngay) : 0;
@@ -1164,8 +1243,8 @@ async function khoLam(b, db, ns) {
   if (b.act === 'kho-xoa') {
     const cu = id && (await khoDoc(db, ns, id));
     if (!cu) return E('Không tìm thấy máy', 404);
-    if (b.lai && cu.imei && cu.tt !== 'ban') {
-      const tr = db.fake ? (await khoFake()).find((x) => x.imei === cu.imei && x.id !== id && !x.xoa && x.tt !== 'ban') : await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt<>'ban' LIMIT 1`).bind(cu.imei, id).first();
+    if (b.lai && cu.imei && cu.tt !== 'ban' && cu.tt !== 'ra') {
+      const tr = db.fake ? (await khoFake()).find((x) => x.imei === cu.imei && x.id !== id && !x.xoa && x.tt !== 'ban' && x.tt !== 'ra') : await db.prepare(`SELECT id FROM ${T} WHERE imei=? AND id<>? AND xoa IS NULL AND tt NOT IN ('ban','ra') LIMIT 1`).bind(cu.imei, id).first();
       if (tr) return E('Trong kho đang có máy khác cùng IMEI này.', 409);
     }
     const xoa = b.lai ? null : now, ts = Math.max(now, cu.ts + 1);
