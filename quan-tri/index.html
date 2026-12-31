@@ -346,7 +346,7 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.18),r
 <script src="/quan-tri/bh.js?v=25"></script>
 <script src="/quan-tri/sl.js?v=3"></script>
 <script src="/quan-tri/bm.js?v=1"></script>
-<script src="/quan-tri/kho.js?v=17"></script>
+<script src="/quan-tri/kho.js?v=19"></script>
 <script src="/quan-tri/lk.js?v=3"></script>
 <script>
 "use strict";
@@ -1153,7 +1153,7 @@ function mmMay(){if(ui.mmF)return mmForm();ui.ml=ui.ml||"ban";
   const nut=u=>ui.ml==="giu"?`<button data-ban="${u.id}" class="chinh">Đã bán</button><button data-bogiu="${u.id}">Khách bỏ</button><button data-sm="${u.id}">Sửa tin</button>`
     :ui.ml==="da"?`${coBh?`<button data-bh="${u.id}" class="chinh">Phiếu bảo hành</button>`:""}<button data-ban="${u.id}">Sửa</button><button data-lai="${u.id}">Khách trả máy</button>`
     :ui.ml==="an"?`<button data-an="${u.id}" class="chinh">Hiện lên web</button><button data-sm="${u.id}">Sửa tin</button>${chu?`<button data-xm="${u.id}" class="do">Xoá hẳn</button>`:""}`
-    :`<button data-ban="${u.id}" class="chinh">Đã bán</button><button data-giu="${u.id}">Khách giữ</button><button data-sm="${u.id}">Sửa tin</button><button data-an="${u.id}">Ẩn</button>`;
+    :`<button data-ban="${u.id}" class="chinh">Đã bán</button><button data-giu="${u.id}">Khách giữ</button><button data-sm="${u.id}">Sửa tin</button>`;
   const them=u=>u.ban&&u.bn?`<div class="mm-ban"><b>Bán ${esc(ngD(u.bn.ngay))} · ${esc(vndA(u.bn.p||u.p))}</b><small>${esc([u.bn.ai&&u.bn.ai!=="Chủ tiệm"?u.bn.ai+" bán":"",u.bn.ten,soD(u.bn.sdt),u.bn.imei||u.im?"IMEI …"+String(u.bn.imei||u.im).slice(-4):"",u.bn.no>0?"nợ lúc bán "+vndA(u.bn.no):""].filter(Boolean).join(" · "))}</small>${u.bn.ghi?`<small>${esc(u.bn.ghi)}</small>`:""}</div>`
     :u.ban?`<div class="mm-ban"><small>Đã bán (chưa ghi giá và ngày, bấm Sửa để ghi)</small></div>`
     :u.giu?`<div class="mm-ban giu"><b>Khách giữ từ ${esc(ngD(u.giu.ngay))}${u.giu.coc?" · cọc "+esc(vndA(u.giu.coc)):""}</b><small>${esc([u.giu.ten,soD(u.giu.sdt),u.giu.ai&&u.giu.ai!=="Chủ tiệm"?u.giu.ai+" ghi":""].filter(Boolean).join(" · "))}</small>${u.giu.ghi?`<small>${esc(u.giu.ghi)}</small>`:""}</div>`:"";
@@ -1174,9 +1174,9 @@ function mmMay(){if(ui.mmF)return mmForm();ui.ml=ui.ml||"ban";
     if(d.bh)return mmBh(u,u.bn||{});
     let moi=null,ghi="",gui={};
     if(d.xm){if(!await hoi("Xoá hẳn máy này? Không lấy lại được."))return;MM.may=MM.may.filter(x=>x.id!==id);ghi="xoá máy "+u.n;}
-    else if(d.an){moi={...u,an:!u.an};ghi=(u.an?"hiện lại ":"ẩn ")+u.n;}
+    else if(d.an){moi={...u,an:!u.an};delete moi.cho;ghi=(u.an?"hiện lại ":"ẩn ")+u.n;}
     else if(d.bogiu){const c=+u.giu?.coc||0;if(c>0){const v=await mmSheet("Khách không lấy",`<p class="note" style="margin:0">${esc(u.n)} lên web bán lại.</p><button type="button" class="mm-bat" data-bat="coc" aria-pressed="false"><i></i>Tiệm giữ cọc ${esc(vndA(c))}, ghi vào Doanh thu</button>`,"Đưa lên web");if(!v)return;if(v.coc)gui.coc=u.id;}else if(!await hoi("Khách không lấy máy này? Máy lên web bán lại."))return;moi={...u};delete moi.giu;ghi="bỏ giữ "+u.n;}
-    else if(d.lai){const v=await mmTraMay(u.n,u.bn);if(!v)return;gui.tra={id:u.id,...v};moi={...u,ban:false,an:!v.nham};delete moi.bn;delete moi.giu;ghi=(v.nham?"bỏ ghi bán ":"khách trả ")+u.n;}
+    else if(d.lai){const v=await mmTraMay(u.n,u.bn);if(!v)return;gui.tra={id:u.id,...v};moi={...u,ban:false,an:!v.nham};if(!v.nham)moi.cho=1;delete moi.bn;delete moi.giu;ghi=(v.nham?"bỏ ghi bán ":"khách trả ")+u.n;}
     else if(d.giu){const v=await mmSheet("Khách giữ máy",`<p class="note" style="margin:0">${esc(u.n)} · ${esc(vndA(u.p))}. Máy tạm ẩn khỏi web cho tới khi bán hoặc khách không lấy.</p>
       <label><span>Tên khách</span><input data-k="ten" placeholder="Không bắt buộc" autocomplete="off"></label>
       <div class="mm-2"><label><span>Số điện thoại</span><input data-k="sdt" inputmode="tel" placeholder="Không bắt buộc" autocomplete="off"></label><label><span>Tiền cọc</span><input data-k="coc" placeholder="Ví dụ 500.000" inputmode="numeric" autocomplete="off"></label></div>
