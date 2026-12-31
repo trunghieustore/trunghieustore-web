@@ -70,15 +70,19 @@ function khoLkXem(){const x=(khoUi.lk||[]).find(y=>y.id===khoUi.lkXem);if(!x){kh
     b.disabled=true;try{await khoLkViec(x,d.v||"",+d.bo||0);}catch(er){toast(er.message,1);}b.disabled=false;};}
 async function khoLkViec(x,v,bo){const c=lkCon(x),ve=()=>{if(khoUi.lkXem===x.id)khoLkXem();};
   if(bo){const y=x.x.find(z=>z.i===bo);if(!y||!await hoi(`Bỏ lần ${y.k==="ban"?"bán":"dùng sửa"} ${y.sl} cái ngày ${khoDM(y.ngay)}? Số lượng cộng lại vào kho.`,{nut:"Bỏ"}))return;
-    await lkLuu([{...x,x:x.x.filter(z=>z!==y)}]);toast("Đã bỏ");return ve();}
+    await lkLuu([{...x,x:x.x.filter(z=>z!==y)}]);try{await noGhi("lk",x.id+":"+y.i,{p:0});}catch(e){}toast("Đã bỏ");return ve();}
   if(v==="xoa"){if(!await hoi(x.x.length?"Xoá món này? Các lần bán, dùng sửa của món cũng mất khỏi Doanh thu.":"Xoá món này khỏi kho?"))return;
     await api({act:"kho-lk-xoa",id:x.id});khoUi.lk=khoUi.lk.filter(y=>y.id!==x.id);lkXc=null;khoUi.lkXem=0;toast("Đã xoá");return khoUi.tab==="dt"?khoDt():khoVe();}
   const sl=(a,mx)=>`<label><span>Số lượng (còn ${mx})</span><input data-k="sl" inputmode="numeric" value="${a}" autocomplete="off"></label>`,soL=s=>{const n=parseInt(String(s).replace(/\D/g,""),10);return n>0?n:0;};
   if(v==="ban"){const g=x.tv==null?null:Math.round(x.tv/x.sl);
     const f=await mmSheet("Bán "+x.t,`<div class="mm-2">${sl(1,c.sl)}<label><span>Giá bán mỗi cái</span><input data-k="p" data-tien placeholder="${g==null?"Ví dụ 350k":"Vốn "+esc(khoT(g))}" autocomplete="off"></label></div>
-      <div class="mm-2"><label><span>Ngày bán</span><input data-k="ngay" type="date" value="${hnay()}" max="${hnay()}"></label><label><span>Bán cho ai</span><input data-k="ghi" placeholder="Không bắt buộc" autocomplete="off"></label></div>`,"Lưu bán");if(!f)return;
+      <div class="mm-2"><label><span>Ngày bán</span><input data-k="ngay" type="date" value="${hnay()}" max="${hnay()}"></label><label><span>Bán cho ai</span><input data-k="ghi" placeholder="Ví dụ anh Tâm thợ" autocomplete="off"></label></div>
+      <label><span>Còn nợ (chưa chuyển)</span><input data-k="no" data-tien placeholder="Trả đủ thì để trống" autocomplete="off"></label>`,"Lưu bán");if(!f)return;
     const n=soL(f.sl),p=khoP(f.p);if(!n||n>c.sl)return toast(`Số lượng từ 1 tới ${c.sl}`,1);if(!(p>=0)||p===null)return toast("Ghi giá bán, kiểu 350k",1);if(!f.ngay)return toast("Chọn ngày bán",1);
-    const y={i:Date.now(),k:"ban",sl:n,p:p*n,ngay:f.ngay,ghi:f.ghi.trim()},q=(await lkLuu([{...x,x:[...x.x,y]}]))[0],l=y.p-lkVx(q,y);toast(x.tv==null?"Đã bán":l<0?"Đã bán, lỗ "+khoT(-l):"Đã bán, lời "+khoT(l));return ve();}
+    const no=khoP(f.no)||0;if(Number.isNaN(no)||no>p*n)return toast("Tiền nợ chưa đúng",1);if(no&&!f.ghi.trim())return toast("Ghi tên người nợ ở ô Bán cho ai",1);
+    const y={i:Date.now(),k:"ban",sl:n,p:p*n,ngay:f.ngay,ghi:f.ghi.trim()},q=(await lkLuu([{...x,x:[...x.x,y]}]))[0],l=y.p-lkVx(q,y);
+    if(no)try{await noGhi("lk",x.id+":"+y.i,{p:no,ten:f.ghi.trim(),ghi:"Mua "+n+" "+x.t,ngay:f.ngay});}catch(e){toast("Đã bán, nhưng chưa ghi được nợ: "+e.message,1);}
+    toast(x.tv==null?"Đã bán":l<0?"Đã bán, lỗ "+khoT(-l):"Đã bán, lời "+khoT(l));return ve();}
   if(v==="dung"){const tu=khoCong(hnay(),-45),P=(khoUi.bh||[]).filter(r=>r.loai!=="ban"&&r.loai!=="pk"&&r.ngay&&r.ngay>=tu).sort((a,b)=>b.ngay.localeCompare(a.ngay)||b.id-a.id).slice(0,40);
     const f=await mmSheet("Dùng sửa: "+x.t,`<div class="mm-2">${sl(1,c.sl)}<label><span>Ngày</span><input data-k="ngay" type="date" value="${hnay()}" max="${hnay()}"></label></div>
       <label><span>Sửa cho phiếu nào</span><select data-k="bh"><option value="">Không gắn phiếu</option>${P.map(r=>`<option value="${r.id}">${esc([khoDM(r.ngay),r.may,r.sua].filter(Boolean).join(" · ").slice(0,70))}</option>`).join("")}</select></label>
