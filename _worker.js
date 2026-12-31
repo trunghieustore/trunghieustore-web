@@ -1829,15 +1829,16 @@ async function slLam(b, db) {
   return null;
 }
 async function slGgVe(request, env) {
-  const url = new URL(request.url), db = env.DB, ai = await phienAi(request, db, '');
+  // 31/12: cookie phiên chỉ gửi cho /api/gia (và SameSite=Strict không đi theo lượt Google chuyển về), nên ở đây không dựa vào cookie.
+  // Chặn giả mạo bằng mã state ngẫu nhiên: chỉ chủ tiệm đã đăng nhập mới tạo được (act sl-gg), dùng một lần, hết hạn sau 30 phút.
+  const url = new URL(request.url), db = env.DB;
   const ve = (m) => Response.redirect(`https://${MAIN}/quan-tri/#sl=` + encodeURIComponent(m), 302);
-  if (!ai || !ai.chu) return ve('Cần đăng nhập trang quản trị bằng tài khoản chủ tiệm rồi nối lại');
-  const c = await slDoc(db);
-  if (!c.st || url.searchParams.get('state') !== c.st || Date.now() - (c.stt || 0) > 30 * 60e3) return ve('Phiên nối Google đã cũ, bấm Nối Google Drive lại');
-  if (url.searchParams.get('error')) { delete c.st; await slGhi(db, c); return ve('Anh chưa cho phép ghi Drive'); }
+  const c = await slDoc(db), st = url.searchParams.get('state') || '';
+  if (!c.st || !sameStr(st, c.st) || Date.now() - (c.stt || 0) > 30 * 60e3) return ve('Phiên nối Google đã cũ, bấm Nối Google Drive lại');
+  delete c.st; await slGhi(db, c); // mã state chỉ dùng một lần
+  if (url.searchParams.get('error')) return ve('Anh chưa cho phép ghi Drive');
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code') || '', client_id: c.gid, client_secret: c.gsec, redirect_uri: SL_GG_CB, grant_type: 'authorization_code' }) });
   const j = await r.json().catch(() => ({}));
-  delete c.st;
   if (!j.refresh_token) { await slGhi(db, c); return ve('Google chưa cấp quyền (' + (j.error || r.status) + ')'); }
   c.grt = j.refresh_token; delete c.mat; await slGhi(db, c);
   return ve('ok');
