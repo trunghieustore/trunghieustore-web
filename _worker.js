@@ -499,6 +499,12 @@ async function api(request, env, ns) {
   }
   const cam = nvCam(b, ai);
   if (cam) return J({ ok: false, err: cam }, 403, ck);
+  // 31/12: đổi mật khẩu phải gõ đúng mật khẩu đang dùng (cookie bị lấy cắp cũng không đổi được mật khẩu); sai thì tính như đăng nhập sai
+  if (b.act === 'pw') {
+    const ip = request.headers.get('cf-connecting-ip') || 'x', phut = await saiDoc(db, ns, ip);
+    if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429, ck);
+    if (!(await pwOk(env, ns, b.cu))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Mật khẩu đang dùng chưa đúng' }, 403, ck); }
+  }
   const ghiNv = ai.nv && ['luu', 'mm', 'bh-luu', 'bh-anh'].includes(b.act);
   let truoc = null;
   if (ghiNv) { try { truoc = await nvTruoc(b, env, ns, db); } catch {} }
