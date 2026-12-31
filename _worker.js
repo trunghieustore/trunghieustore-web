@@ -452,6 +452,45 @@ function ipNhom(ip) {
   return g.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '') || '0').join(':') + '::/64';
 }
 const ipCua = (request) => ipNhom(request.headers.get('cf-connecting-ip'));
+// ===== 31/12: đăng nhập 2 bước cho chủ tiệm (mã 6 số đổi mỗi 30 giây trong ứng dụng Mật khẩu của iPhone, Google Authenticator...) =====
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const b32 = (u8) => { let bits = '', o = ''; for (const x of u8) bits += x.toString(2).padStart(8, '0'); for (let i = 0; i + 5 <= bits.length; i += 5) o += B32[parseInt(bits.slice(i, i + 5), 2)]; return o; };
+const unb32 = (t) => { let bits = ''; for (const c of String(t).toUpperCase().replace(/[=\s]/g, '')) { const i = B32.indexOf(c); if (i < 0) throw new Error('b32'); bits += i.toString(2).padStart(5, '0'); } const o = []; for (let i = 0; i + 8 <= bits.length; i += 8) o.push(parseInt(bits.slice(i, i + 8), 2)); return new Uint8Array(o); };
+async function totpMa(sec, buoc) {
+  const k = await crypto.subtle.importKey('raw', unb32(sec), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const m = new Uint8Array(8); let x = buoc; for (let i = 7; i >= 0; i--) { m[i] = x % 256; x = Math.floor(x / 256); }
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', k, m)), o = h[19] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, '0');
+}
+// mã khớp thì trả bước thời gian (lệch tối đa 30 giây), mỗi mã chỉ dùng một lần
+async function totpKhop(sec, ma, sau = 0) {
+  ma = String(ma ?? '').replace(/\D/g, ''); if (ma.length !== 6) return 0;
+  const t = Math.floor(Date.now() / 30e3);
+  for (const d of [0, -1, 1]) { const st = t + d; if (st > sau && sameStr(await totpMa(sec, st), ma)) return st; }
+  return 0;
+}
+async function t2Doc(db, ns) { try { return JSON.parse((await cfgGet(db, ns, 't2')) || '{}') || {}; } catch { return {}; } }
+const t2Ghi = (db, ns, o) => cfgSet(db, ns, 't2', JSON.stringify(o)).run();
+const duSach = (x) => String(x ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// mã 6 số trong ứng dụng, hoặc một mã dự phòng (mỗi mã dự phòng dùng được một lần)
+async function t2Dung(db, ns, t2, ma) {
+  const st = await totpKhop(t2.s, ma, t2.lt || 0);
+  if (st) { t2.lt = st; await t2Ghi(db, ns, t2); return 'ma'; }
+  const d = duSach(ma);
+  if (d.length === 10) { const h = await sha('du:' + d), i = (t2.du || []).findIndex((x) => sameStr(x, h)); if (i >= 0) { t2.du.splice(i, 1); await t2Ghi(db, ns, t2); return 'du'; } }
+  return '';
+}
+// nhật ký đăng nhập: đúng, sai, từ máy nào (chủ tiệm xem ở Thêm > Bảo mật, Hôm nay báo khi có lần sai)
+async function dnGhi(db, ns, request, ai, ok, ly) {
+  try {
+    await db.prepare(`CREATE TABLE IF NOT EXISTS dn_ls${ns}(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, ai TEXT, ok INTEGER, ly TEXT, ip TEXT, noi TEXT, may TEXT)`).run();
+    const cf = request.cf || {}, u = parseUA(request.headers.get('user-agent'));
+    await db.batch([
+      db.prepare(`INSERT INTO dn_ls${ns}(ts,ai,ok,ly,ip,noi,may) VALUES(?,?,?,?,?,?,?)`).bind(Date.now(), S(ai, 60), ok ? 1 : 0, S(ly, 40), ipCua(request), S([cf.city, cf.country].filter(Boolean).join(', '), 60), S([u.dev, u.br].filter(Boolean).join(' · '), 80)),
+      db.prepare(`DELETE FROM dn_ls${ns} WHERE ts<?`).bind(Date.now() - 60 * 864e5),
+    ]);
+  } catch {}
+}
 async function saiDoc(db, ns, ip) {
   try {
     const r = (await db.prepare(`SELECT ip, n, ts FROM qt_sai${ns} WHERE ip IN (?, '*')`).bind(ip).all()).results || [];
@@ -509,11 +548,19 @@ async function api(request, env, ns) {
     if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429);
     if (b.u) {
       const ds = await nvDs(db, ns), x = ds.find((z) => z.u === nvTen(b.u));
-      if (!x || x.khoa || !(await nvPwOk(x, b.pw))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: x?.khoa ? 'Tài khoản này đang bị khoá' : 'Sai tên đăng nhập hoặc mật khẩu' }, 403); }
+      if (!x || x.khoa || !(await nvPwOk(x, b.pw))) { await saiGhi(db, ns, ip); await dnGhi(db, ns, request, 'Nhân viên ' + S(b.u, 30), 0, x?.khoa ? 'tài khoản đang khoá' : 'sai mật khẩu'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: x?.khoa ? 'Tài khoản này đang bị khoá' : 'Sai tên đăng nhập hoặc mật khẩu' }, 403); }
+      await dnGhi(db, ns, request, 'Nhân viên ' + x.ten, 1, 'đăng nhập');
       x.dn = Date.now(); try { await nvGhi(db, ns, ds); } catch {}
       ai = { nv: x }; ck = await taoPhienNv(db, ns, x);
     } else {
-      if (!(await pwOk(env, ns, b.pw))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+      if (!(await pwOk(env, ns, b.pw))) { await saiGhi(db, ns, ip); await dnGhi(db, ns, request, 'Chủ tiệm', 0, 'sai mật khẩu'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+      const t2 = await t2Doc(db, ns);
+      if (t2.on) {
+        if (!b.ma) return J({ ok: false, can2: true, err: 'Nhập mã 6 số trong ứng dụng xác thực trên điện thoại' }, 401);
+        const cach = await t2Dung(db, ns, t2, b.ma);
+        if (!cach) { await saiGhi(db, ns, ip); await dnGhi(db, ns, request, 'Chủ tiệm', 0, 'đúng mật khẩu, sai mã 2 bước'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, can2: true, err: 'Mã chưa đúng hoặc đã hết hạn, chờ mã mới rồi gõ lại' }, 403); }
+        await dnGhi(db, ns, request, 'Chủ tiệm', 1, cach === 'du' ? 'dùng mã dự phòng' : 'mật khẩu + mã 2 bước');
+      } else await dnGhi(db, ns, request, 'Chủ tiệm', 1, 'mật khẩu');
       ai = { chu: true }; ck = await taoPhien(db, ns);
     }
     try { await db.prepare(`DELETE FROM qt_sai${ns} WHERE ip=?`).bind(ip).run(); } catch {}
@@ -521,10 +568,10 @@ async function api(request, env, ns) {
   const cam = nvCam(b, ai);
   if (cam) return J({ ok: false, err: cam }, 403, ck);
   // 31/12: đổi mật khẩu phải gõ đúng mật khẩu đang dùng (cookie bị lấy cắp cũng không đổi được mật khẩu); sai thì tính như đăng nhập sai
-  if (b.act === 'pw') {
+  if (b.act === 'pw' || b.act === 't2-tao' || b.act === 't2-tat') {
     const ip = ipCua(request), phut = await saiDoc(db, ns, ip);
     if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429, ck);
-    if (!(await pwOk(env, ns, b.cu))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Mật khẩu đang dùng chưa đúng' }, 403, ck); }
+    if (!(await pwOk(env, ns, b.cu))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); await dnGhi(db, ns, request, 'Chủ tiệm', 0, 'sai mật khẩu khi đổi cài đặt'); return J({ ok: false, err: 'Mật khẩu đang dùng chưa đúng' }, 403, ck); }
   }
   const ghiNv = ai.nv && ['luu', 'mm', 'bh-luu', 'bh-anh'].includes(b.act);
   let truoc = null;
@@ -596,6 +643,39 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
     await nvGhi(db, ns, ds);
     await log('nv|' + ten, id ? 'sửa tài khoản' : 'tạo tài khoản', `${u} · ${q.join(',') || 'chưa có quyền'}${khoa ? ' · khoá' : ''}`).run();
     return J({ ok: true, ds: ds.map(nvRa) });
+  }
+  if (b.act === 'bm-xem') {
+    const t2 = await t2Doc(db, ns); let ls = [];
+    try { ls = (await db.prepare(`SELECT ts,ai,ok,ly,noi,may FROM dn_ls${ns} ORDER BY id DESC LIMIT 40`).all()).results || []; } catch {}
+    const ngay = Date.now() - 864e5;
+    return J({ ok: true, t2: !!t2.on, du: (t2.du || []).length, ls, sai: ls.filter((x) => !x.ok && x.ts > ngay).length });
+  }
+  if (b.act === 't2-tao') {
+    const t2 = await t2Doc(db, ns), sec = b32(crypto.getRandomValues(new Uint8Array(20)));
+    t2.cho = { s: sec, ts: Date.now() }; await t2Ghi(db, ns, t2);
+    return J({ ok: true, s: sec, uri: `otpauth://totp/${encodeURIComponent('TrungHieuStore:Quản trị apple49')}?secret=${sec}&issuer=TrungHieuStore&algorithm=SHA1&digits=6&period=30` });
+  }
+  if (b.act === 't2-bat') {
+    const t2 = await t2Doc(db, ns), c = t2.cho;
+    if (!c || Date.now() - c.ts > 15 * 60e3) return J({ ok: false, err: 'Đã quá 15 phút, bấm Bật đăng nhập 2 bước lại từ đầu' }, 400);
+    const st = await totpKhop(c.s, b.ma);
+    if (!st) return J({ ok: false, err: 'Mã chưa đúng. Gõ mã 6 số đang hiện trong ứng dụng.' }, 400);
+    const du = [];
+    for (let i = 0; i < 8; i++) du.push(b32(crypto.getRandomValues(new Uint8Array(7))).slice(0, 10));
+    await t2Ghi(db, ns, { on: true, s: c.s, lt: st, du: await Promise.all(du.map((x) => sha('du:' + x))), bat: Date.now() });
+    await log('bm', 'tắt 2 bước', 'bật đăng nhập 2 bước').run();
+    return J({ ok: true, du: du.map((x) => x.slice(0, 5) + '-' + x.slice(5)) }, 200, await taoPhien(db, ns, true)); // máy khác phải đăng nhập lại kèm mã
+  }
+  if (b.act === 't2-tat') {
+    const t2 = await t2Doc(db, ns);
+    if (t2.on && !(await t2Dung(db, ns, t2, b.ma))) return J({ ok: false, err: 'Mã 2 bước chưa đúng' }, 403);
+    await t2Ghi(db, ns, {}); await log('bm', 'bật 2 bước', 'tắt đăng nhập 2 bước').run();
+    return J({ ok: true });
+  }
+  if (b.act === 'dx-het') {
+    // đăng xuất mọi máy khác (kể cả nhân viên), máy đang bấm vẫn vào được
+    await log('bm', 'đăng xuất', 'đăng xuất mọi máy khác').run();
+    return J({ ok: true }, 200, await taoPhien(db, ns, true));
   }
   if (b.act === 'pw') {
     const n = String(b.moi || '');
@@ -1684,6 +1764,8 @@ export default {
     hd.set('x-content-type-options', 'nosniff');
     hd.set('x-frame-options', 'SAMEORIGIN');
     hd.set('referrer-policy', 'strict-origin-when-cross-origin');
+    hd.set('cross-origin-opener-policy', 'same-origin');
+    if (url.pathname === '/api/gia' || url.pathname === '/api/bh') hd.set('cross-origin-resource-policy', 'same-origin');
     hd.set('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
     if ((hd.get('content-type') || '').includes('text/html')) hd.set('content-security-policy', cspOf(url));
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: hd });
@@ -1728,7 +1810,7 @@ async function handle(request, env, ctx) {
       try { return await slGgVe(request, env); } catch (e) { return Response.redirect(`https://${MAIN}/quan-tri/#sl=` + encodeURIComponent('Lỗi: ' + e.message), 302); }
     }
     if (url.pathname === '/api/gia') {
-      try { return await api(request, env, ns); } catch (e) { return J({ ok: false, err: 'Lỗi: ' + e.message }, 500); }
+      try { return await api(request, env, ns); } catch (e) { console.log('api loi', String(e && e.stack || e)); return J({ ok: false, err: 'Lỗi máy chủ, thử lại sau. Nếu lặp lại, báo Claude kiểm tra.' }, 500); }
     }
     if (url.pathname.startsWith('/quan-tri')) {
       const r = await env.ASSETS.fetch(request);
