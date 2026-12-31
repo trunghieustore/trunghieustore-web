@@ -343,11 +343,12 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.18),r
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
-<script src="/quan-tri/bh.js?v=25"></script>
+<script src="/quan-tri/bh.js?v=26"></script>
 <script src="/quan-tri/sl.js?v=3"></script>
 <script src="/quan-tri/bm.js?v=1"></script>
-<script src="/quan-tri/kho.js?v=19"></script>
-<script src="/quan-tri/lk.js?v=3"></script>
+<script src="/quan-tri/kho.js?v=20"></script>
+<script src="/quan-tri/lk.js?v=4"></script>
+<script src="/quan-tri/tien.js?v=2"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -443,11 +444,11 @@ const TABS=[["nha","Hôm nay",'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4
 const tabsCo=()=>TABS.filter(([k])=>k==="nha"||(k==="gia"?duoc("sua"):k==="mua"?duoc("ban"):k==="thu"?duoc("thu"):k==="bh"?duoc("bh"):true));
 const secsCo=()=>laChu()?SECS:SECS.filter(([k])=>k==="tk"&&duoc("tk"));
 /* menu Thêm gọn: 6 dòng; Trang web và Nhân viên & lịch sử mở trang có thẻ con */
-const NHOM={web:{ten:"Trang web",secs:[["tiem","Tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["trang","Sửa chữ"]]},nvls:{ten:"Nhân viên & lịch sử",secs:[["nv","Nhân viên"],["ls","Đã sửa & lịch sử"]]}};
+const NHOM={web:{ten:"Trang web",secs:[["tiem","Tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["trang","Sửa chữ"]]}};
 const nhomOf=k=>Object.keys(NHOM).find(g=>NHOM[g].secs.some(x=>x[0]===k));
-const MENU_IC={cp:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/>',kho:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/>',dt:'<path d="M3 20h18"/><path d="M6 20v-6"/><path d="M11 20V8"/><path d="M16 20v-9"/><path d="m5 9 5-4 4 3 5-4"/>',tk:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 20a6.5 6.5 0 0 0-2.6-5.2"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',nvls:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 9.5-5.8"/><circle cx="17" cy="16.5" r="4.5"/><path d="M17 14.5v2l1.4 1"/>',sl:'<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.6 1 4 4 0 0 1-.5 8z"/><path d="M12 15.5v-5"/><path d="m9.7 12.7 2.3-2.3 2.3 2.3"/>',lo:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m9 16-4-4 4-4"/><path d="M5 12h11"/>'};
+const MENU_IC={ls:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',cp:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/>',kho:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/>',dt:'<path d="M3 20h18"/><path d="M6 20v-6"/><path d="M11 20V8"/><path d="M16 20v-9"/><path d="m5 9 5-4 4 3 5-4"/>',tk:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 20a6.5 6.5 0 0 0-2.6-5.2"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',nvls:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 9.5-5.8"/><circle cx="17" cy="16.5" r="4.5"/><path d="M17 14.5v2l1.4 1"/>',sl:'<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.6 1 4 4 0 0 1-.5 8z"/><path d="M12 15.5v-5"/><path d="m9.7 12.7 2.3-2.3 2.3 2.3"/>',lo:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m9 16-4-4 4-4"/><path d="M5 12h11"/>'};
 const TT={};
-const MENU=[["kho","Kho","Máy, linh kiện, vốn đang nằm kho"],["dt","Doanh thu","Lời, tiền vào, tiền ra từng ngày"],["tk","Khách vào web","Lượt xem, bấm gọi, Zalo"],["web","Trang web","Thông tin tiệm, màu, ảnh linh kiện, sửa chữ"],["nvls","Nhân viên & lịch sử","Tài khoản, quyền, những gì đã sửa"],["sl","Sao lưu Drive","Mỗi đêm tự sao lưu bảo hành, số liệu kho"]];
+const MENU=[["kho","Kho","Máy, linh kiện, vốn đang nằm kho"],["dt","Doanh thu","Lời, tiền vào, tiền ra từng ngày"],["tk","Khách vào web","Lượt xem, bấm gọi, Zalo"],["web","Trang web","Thông tin tiệm, màu, ảnh linh kiện, sửa chữ"],["ls","Lịch sử thay đổi","Những gì đã sửa, sửa lúc nào"],["sl","Sao lưu Drive","Mỗi đêm tự sao lưu bảo hành, số liệu kho"]];
 const menuCo=()=>laChu()?MENU:MENU.filter(([k])=>k==="tk"&&duoc("tk"));
 const menuSec=k=>NHOM[k]?(()=>{const c=localStorage.getItem("nhom_"+k);return NHOM[k].secs.some(x=>x[0]===c)?c:NHOM[k].secs[0][0];})():k;
 const tabOf=k=>k==="anh"?"gia":TABS.some(t=>t[0]===k)?k:"them";
@@ -554,7 +555,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
   const app_=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   w.innerHTML=`<div class="pg nha">
   <div class="nha-chao"><div><small>${thu}, ${d.getDate()}/${d.getMonth()+1}</small><h2>${h<11?"Chào buổi sáng":h<14?"Chào buổi trưa":h<18?"Chào buổi chiều":"Chào buổi tối"}, anh Hiếu</h2></div><a href="/" target="_blank" class="nha-web">Xem web ↗</a></div>
-  ${laChu()?`<div class="kinh nha-tien" id="sTien"><button data-go="dt"><small>Lời hôm nay</small><b>…</b></button><button data-go="dt"><small>Tiền mặt hôm nay</small><b>…</b></button><button data-go="kho"><small>Vốn tồn kho</small><b>…</b></button></div>`:""}
+  ${laChu()?`<div class="kinh nha-tien" id="sTien"><button data-go="dt"><small>Lời hôm nay</small><b>…</b></button><button data-go="dt"><small>Tiền về tài khoản</small><b>…</b></button><button data-go="kho"><small>Vốn tồn kho</small><b>…</b></button></div>`:""}
   ${THU?`<div class="thu">Bản xem thử: sửa thoải mái, không đổi web thật. Số khách là số mẫu.</div>`:""}
   <div class="nha-so">
    <div class="o kinh c1"><small>Khách hôm nay</small><b id="sKh">…</b><span id="sKh2">&nbsp;</span></div>
@@ -599,7 +600,8 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     const t=document.getElementById("sTop"),G5=(S.gia||[]).slice(0,5);if(t)t.innerHTML=G5.length?G5.map((x,i)=>`<div class="hang"><span class="stt">${i+1}</span><span class="tn">${esc(x.l)}</span><b>${x.c}</b></div>`).join(""):`<p class="mu">Chưa có ai xem giá.</p>`;
   }).catch(()=>{so("sKh","–","Chưa tải được");so("sLh","–","");const c=document.getElementById("sCot");if(c)c.innerHTML=`<p class="mu">Chưa tải được thống kê.</p>`;});
   const slP=laChu()?api({act:"sl-xem"}).then(j=>j.sl).catch(()=>null):Promise.resolve(null),bmP=laChu()?api({act:"bm-xem"}).catch(()=>null):Promise.resolve(null),dgP=laChu()?api({act:"kho-lk-dong"}).catch(()=>null):Promise.resolve(null);
-  if(laChu())khoNap().then(()=>{const r=ttKho(),e=document.getElementById("sTien");if(!e||ui.sec!=="nha")return;const an=khoUi.an,v=x=>an?"•••":x,b=e.querySelectorAll("b");
+  const kP=laChu()?khoNap().then(()=>1).catch(()=>0):Promise.resolve(0);
+  if(laChu())kP.then(ok=>{if(!ok)throw 0;const r=ttKho(),e=document.getElementById("sTien");if(!e||ui.sec!=="nha")return;const an=khoUi.an,v=x=>an?"•••":x,b=e.querySelectorAll("b");
     b[0].textContent=v(r.t.co?khoDau(r.t.loi):"0đ");b[0].className=r.t.loi<0?"dn":r.t.loi>0?"up":"";b[1].textContent=v(r.t.mat?khoDau(r.t.mat):"0đ");b[1].className=r.t.mat<0?"dn":r.t.mat>0?"up":"";b[2].textContent=v(khoT(r.von));}).catch(()=>{const e=document.getElementById("sTien");if(e)e.remove();});
   slP.then(SL=>{if(!SL)return;const k=SL.kq,h=k?(Date.now()-k.ts)/36e5:0;TT.sl=SL.mat?"Đã dừng, chạm để nối lại Google Drive":!SL.mk||!SL.gg?"Chưa bật":!k?"Đã bật, chưa chạy lần nào":!k.ok?"Lần trước bị lỗi, chạm để xem":"Lần cuối "+(h<1?"vừa xong":h<24?Math.round(h)+" giờ trước":Math.round(h/24)+" ngày trước");});
   mmNap().then(async()=>{const SL=await slP;if(ui.sec!=="nha")return;const dang=MM.may.filter(u=>!u.ban&&!u.an&&!u.giu),th=hnay().slice(0,7),bT=MM.may.filter(u=>u.ban&&(u.bn?.ngay||"").startsWith(th)),nGiu=MM.may.filter(u=>!u.ban&&u.giu).length,dt=bT.reduce((s,u)=>s+(+(u.bn.p||u.p)||0),0);
@@ -607,11 +609,19 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     const ng=window.MKN||"",m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(ng),ngay=m?Math.floor((Date.now()-new Date(+m[3],+m[2]-1,+m[1]).getTime())/864e5):null;
     so("sBg",ng?ng.slice(0,5):"–",ngay==null?"":ngay<=0?"cập nhật hôm nay":`${ngay} ngày trước`);
     const dy=[];const nP=cntP();
-    const dyOk=k=>k==="gia"?(duoc("sua")||duoc("thu")):k==="bang"||k==="sl"||k==="bm"||k==="kmay"||k==="klk"?laChu():duoc("ban");
+    const dyOk=k=>k==="gia"?(duoc("sua")||duoc("thu")):k==="bang"||k==="sl"||k==="bm"||k==="kmay"||k==="klk"||k[0]==="k"?laChu():duoc("ban");
     if(nP)dy.push(["vang",`${nP} ô giá sửa chưa lưu`,"Bấm Lưu lên web ở dưới để khách thấy","gia"]);
     if(ngay!=null&&ngay>14)dy.push(["vang",`Bảng giá máy mới đã ${ngay} ngày chưa cập nhật`,"Tải bảng giá mới để giá bán đúng","bang"]);
     if(!dang.length)dy.push(["xanh","Chưa có máy 99% nào đang bán","Đăng máy để khách thấy trên web","dang"]);
     const cu=dang.filter(u=>u.ts&&Date.now()-u.ts>30*864e5).length;if(cu)dy.push(["vang",`${cu} máy 99% đăng hơn 30 ngày`,"Xem lại giá hoặc bấm Đã bán nếu đã bán","may"]);
+    const KO=await kP;if(ui.sec!=="nha")return;
+    if(KO){const nay=hnay(),tv=khoUi.ds.filter(p=>!p.xoa&&p.tt!=="ra"&&p.gn==null).length,nT=noTong(),ch=(khoUi.bh||[]).filter(r=>r.loai==="sua"&&r.tien==null&&r.ngay&&r.ngay<nay&&!r.huy).length,dl=dcCuoi(),[dc,dk]=dcChu(dl);
+      if(!khoUi.dc?.goc)dy.push(["vang","Chưa có mốc số dư tài khoản","Ghi số dư một lần, từ đó mỗi tối so được tài khoản với sổ","kdc"]);
+      else if(dl&&dk==="lech"&&dl.ngay===nay)dy.unshift(["do","Tài khoản lệch sổ: "+dc,"Có khoản thu hoặc chi chưa ghi, bấm để xem","kdc"]);
+      else if(!dl||dl.ngay<nay)dy.push(["vang","Hôm nay chưa đối chiếu tài khoản","Mở app ngân hàng, ghi số dư để so với sổ","kdc"]);
+      if(tv)dy.push(["vang",`${tv} máy chưa ghi giá nhập`,"Thiếu giá nhập thì lời bị tính sai","kvon"]);
+      if(ch)dy.push(["vang",`${ch} phiếu sửa chưa ghi tiền khách trả`,"Sửa xong thì ghi tiền để Doanh thu đúng","kbh"]);
+      if(nT)dy.push(["vang",`Khách, thợ còn nợ ${fmt(nT)}`,noDs().length+" người, bấm để ghi khi họ trả","kno"]);}
     const DG=await dgP;if(ui.sec!=="nha")return;if(DG&&(DG.n||DG.nm))dy.push(["vang",`${[DG.nm&&DG.nm+" máy",DG.n&&DG.n+" món linh kiện"].filter(Boolean).join(", ")} nằm kho hơn 30 ngày`,`Vốn kẹt ${fmt(DG.v+DG.vm)}, nên xả giá sớm`,DG.n&&!DG.nm?"klk":"kmay"]);
     if(SL){const k=SL.kq,ng=k?Math.floor((Date.now()-k.ts)/864e5):0;
       if(SL.mat)dy.unshift(["do","Sao lưu Drive đã dừng: Google hết quyền ghi","Bấm vào để nối Google Drive lại","sl"]);
@@ -621,6 +631,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     const BM=await bmP;if(ui.sec!=="nha")return;if(BM){if(BM.sai)dy.unshift(["do",`${BM.sai} lần đăng nhập sai trong 24 giờ qua`,"Bấm vào để xem máy nào đã thử","bm"]);if(!BM.t2)dy.push(["vang","Đăng nhập 2 bước chưa bật","Bật để ai biết mật khẩu cũng không vào được","bm"]);else if(BM.du<3)dy.push(["vang",`Chỉ còn ${BM.du} mã dự phòng đăng nhập 2 bước`,"Tắt rồi bật lại để có 8 mã mới","bm"]);}
     const dy2=dy.filter(x=>dyOk(x[3]));dy.length=0;dy.push(...dy2);const e=document.getElementById("sDy");if(e)e.innerHTML=dy.length?dy.map(([c,a,b,k])=>`<button class="hang" data-dy="${k}"><span class="dot ${c}"></span><span class="tn"><b>${esc(a)}</b><small>${esc(b)}</small></span><i>›</i></button>`).join(""):`<p class="ok">Mọi thứ ổn, không có gì cần sửa.</p>`;
     if(e)e.onclick=ev=>{const b=ev.target.closest("[data-dy]");if(!b)return;const k=b.dataset.dy;ev.stopPropagation();
+      if(k==="kdc")return dcMo();if(k==="kno")return noMo();if(k==="kvon"){ui.sec="kho";khoUi.kt="may";khoUi.lkXem=0;khoUi.loc="con";khoUi.sua=null;khoUi.thieu=true;return render();}if(k==="kbh"){ui.sec="dt";khoUi.mg="";return render();}
       if(k==="gia")ui.sec="gia";else if(k==="sl")ui.sec="sl";else if(k==="bm")ui.sec="bm";else if(k==="kmay"||k==="klk"){ui.sec="kho";khoUi.kt=k==="klk"?"lk":"may";khoUi.lkXem=0;khoUi.loc="con";khoUi.sua=null;}else if(k==="bang"){ui.sec="mua";ui.mt="bang";}else if(k==="dang"){ui.sec="mua";ui.mt="may";ui.mmF="moi";ui.mmN=null;}else{ui.sec="mua";ui.mt="may";ui.ml="ban";ui.mmF=null;}render();};
   }).catch(()=>{so("s99","–","Chưa tải được");so("sBg","–","");const e=document.getElementById("sDy");if(e)e.innerHTML=`<p class="mu">Chưa tải được danh sách máy.</p>`;});}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__qtCai=e;});
@@ -1182,19 +1193,27 @@ function mmMay(){if(ui.mmF)return mmForm();ui.ml=ui.ml||"ban";
       <div class="mm-2"><label><span>Số điện thoại</span><input data-k="sdt" inputmode="tel" placeholder="Không bắt buộc" autocomplete="off"></label><label><span>Tiền cọc</span><input data-k="coc" placeholder="Ví dụ 500.000" inputmode="numeric" autocomplete="off"></label></div>
       <label><span>Ghi chú</span><input data-k="ghi" placeholder="Ví dụ hẹn chiều mai lấy" autocomplete="off"></label>`,"Giữ máy cho khách");
       if(!v)return;moi={...u,giu:{ngay:hnay(),ts:Date.now(),ten:v.ten.trim(),sdt:soK(v.sdt),coc:parse(v.coc)>0?parse(v.coc):0,ghi:v.ghi.trim()}};ghi="khách giữ "+u.n;}
-    else if(d.ban){const b=u.bn||{},g=u.giu||{};const v=await mmSheet(u.ban?"Sửa thông tin bán":"Đã bán máy này",`<p class="note" style="margin:0">${esc(u.n)}${u.t?" · "+esc(u.t):""}${g.coc?" · đã cọc "+esc(vndA(g.coc))+", giá bán ghi đủ cả cọc":""}</p>
+    else if(d.ban){const b=u.bn||{},g=u.giu||{};
+      /* bán máy chưa có giá nhập trong kho thì bắt ghi, để lời tính đúng */
+      if(laChu()&&!u.ban&&!khoUi.ds)try{await khoNap();}catch(e){}
+      const kr=laChu()&&!u.ban&&khoUi.ds?khoUi.ds.find(x=>!x.xoa&&x.tt!=="ban"&&x.tt!=="ra"&&(x.mm===u.id||x.im&&x.im===u.im)):null,canGn=laChu()&&!u.ban&&khoUi.ds&&(!kr||kr.gn==null);
+      const v=await mmSheet(u.ban?"Sửa thông tin bán":"Đã bán máy này",`${canGn?`<label><span>Giá nhập (vốn) máy này</span><input data-k="gn" data-tien placeholder="Bắt buộc, ví dụ 7tr5" autocomplete="off"></label>`:""}<p class="note" style="margin:0">${esc(u.n)}${u.t?" · "+esc(u.t):""}${g.coc?" · đã cọc "+esc(vndA(g.coc))+", giá bán ghi đủ cả cọc":""}</p>
       <div class="mm-2"><label><span>Giá bán thật</span><input data-k="p" value="${esc(vndO(b.p||u.p))}" placeholder="Ví dụ 18.500.000" inputmode="numeric" autocomplete="off"></label><label><span>Ngày bán</span><input data-k="ngay" type="date" value="${esc(b.ngay||hnay())}"></label></div>
       <div class="mm-2"><label><span>Số điện thoại khách</span><input data-k="sdt" inputmode="tel" value="${esc(b.sdt||g.sdt||"")}" placeholder="Không bắt buộc" autocomplete="off"></label><label><span>Tên khách</span><input data-k="ten" value="${esc(b.ten||g.ten||"")}" placeholder="Không bắt buộc" autocomplete="off"></label></div>
       ${maHaiO(b.imei||u.im,u.sn,!u.ban||coMa(b.imei||u.im,u.sn))}
       ${u.ban?"":`<div class="mm-2"><label><span>Khách còn nợ</span><input data-k="no" data-tien placeholder="Trả đủ thì trống" autocomplete="off"></label>`}<label><span>Ghi chú</span><input data-k="ghi" value="${esc(b.ghi||"")}" placeholder="Ví dụ tặng ốp" autocomplete="off"></label>${u.ban?"":"</div>"}
       ${coBh&&!u.ban?`<button type="button" class="mm-bat" data-bat="bh" aria-pressed="true"><i></i>Làm phiếu bảo hành ${esc(u.tt?.bh&&!/không/i.test(u.tt.bh)?u.tt.bh:"1 tháng")} luôn</button>`:""}`,u.ban?"Lưu":"Xác nhận đã bán");
-      if(!v)return;const p=parse(v.p);if(!(p>0))return toast("Giá bán chưa đúng, ví dụ 18tr5",1);const no=u.ban?b.no:khoP(v.no)??0;if(Number.isNaN(no)||no>p)return toast("Tiền nợ chưa đúng",1);
+      if(!v)return;const p=parse(v.p);if(!(p>0))return toast("Giá bán chưa đúng, ví dụ 18tr5",1);
+      if(canGn){const gn=khoP(v.gn);if(gn==null||Number.isNaN(gn))return toast("Ghi giá nhập máy này để biết lời, ví dụ 7tr5",1);gui.gn=gn;}const no=u.ban?b.no:khoP(v.no)??0;if(Number.isNaN(no)||no>p)return toast("Tiền nợ chưa đúng",1);
       const sn=String(v.sn||"").trim().toUpperCase(),imM=String(v.imei||"").replace(/\D/g,"");if(imM&&imM.length!==15||!coMa(imM,sn)&&!(u.ban&&!coMa(b.imei||u.im,u.sn)))return toast(THIEU_MA,1);
       const bn={...b,p,ngay:v.ngay||hnay(),ts:b.ts||Date.now(),sdt:soK(v.sdt),ten:v.ten.trim(),imei:String(v.imei||"").replace(/\D/g,"").slice(0,15),ghi:v.ghi.trim()};if(no>0)bn.no=no;
       if(g.coc)bn.coc=g.coc;moi={...u,ban:true,an:false,bn};if(sn)moi.sn=sn;else delete moi.sn;delete moi.giu;ghi=(u.ban?"sửa thông tin bán ":"đã bán ")+u.n;
-      if(v.bh){MM.may=MM.may.map(x=>x.id!==id?x:moi);try{await mmLuu(ghi);}catch(er){return toast("Chưa lưu được: "+er.message,1);}return mmBh(moi,bn);}}
+      if(v.bh){MM.may=MM.may.map(x=>x.id!==id?x:moi);try{await mmLuu(ghi);}catch(er){return toast("Chưa lưu được: "+er.message,1);}await mmGhiGn(id,gui.gn);return mmBh(moi,bn);}}
     if(moi)MM.may=MM.may.map(x=>x.id!==id?x:moi);
-    try{await mmLuu(ghi,gui);if(gui.tra&&!gui.tra.nham){ui.ml="an";toast("Máy đã về tiệm, tin đang ẩn. Xem lại rồi bấm Hiện lên web.");}mmMay();}catch(er){toast("Chưa lưu được: "+er.message,1);mmMay();}};}
+    const gnB=gui.gn;delete gui.gn;
+    try{await mmLuu(ghi,gui);await mmGhiGn(id,gnB);if(gui.tra&&!gui.tra.nham){ui.ml="an";toast("Máy đã về tiệm, tin đang ẩn. Xem lại rồi bấm Hiện lên web.");}mmMay();}catch(er){toast("Chưa lưu được: "+er.message,1);mmMay();}};}
+/* sau khi ghi bán trên web: máy chủ đã chuyển máy trong kho sang Đã bán, giờ ghi giá nhập vào đúng máy đó */
+async function mmGhiGn(id,gn){if(gn==null)return;try{await khoNap();const u=MM.may.find(x=>x.id===id),r=khoUi.ds.find(x=>!x.xoa&&x.tt==="ban"&&(x.mm===id||u?.im&&x.im===u.im));if(r&&r.gn==null)await khoLuu({...r,gn});}catch(e){toast("Đã bán, nhưng chưa ghi được giá nhập: "+e.message,1);}}
 /* khách trả máy: trả lại bao nhiêu, ngày nào, có huỷ phiếu bảo hành không. nham = ghi bán nhầm */
 async function mmTraMay(ten,bn){const da=Math.max(0,(+bn?.p||0)-(+bn?.no||0));
   const v=await mmSheet("Khách trả máy",`<p class="note" style="margin:0">${esc(ten)}${bn?.ngay?" · bán "+esc(bn.ngay.split("-").reverse().join("/")):""}. Máy về lại tiệm, tháng đã bán vẫn giữ nguyên số.</p>

@@ -1105,6 +1105,8 @@ async function khoInit(db, ns) {
     db.prepare(`CREATE TABLE IF NOT EXISTS tc${ns}(id INTEGER PRIMARY KEY, ngay TEXT, k TEXT, t TEXT, p INTEGER, von INTEGER, ghi TEXT, tao INTEGER, ts INTEGER, xoa INTEGER, ma TEXT)`),
     // kho linh kiện: mỗi dòng một món (nhập theo lô hoặc rã từ máy xác), chi tiết và các lần xuất (bán, dùng sửa) là JSON ở cột d
     db.prepare(`CREATE TABLE IF NOT EXISTS lk${ns}(id INTEGER PRIMARY KEY, d TEXT, tao INTEGER, ts INTEGER, xoa INTEGER)`),
+    // khách, thợ còn nợ (phiếu sửa, bán linh kiện, khoản khác). Máy bán chịu vẫn ghi nợ ở chính máy đó. tra = các lần trả [{ngay,p}]
+    db.prepare(`CREATE TABLE IF NOT EXISTS no${ns}(id INTEGER PRIMARY KEY, k TEXT, ref TEXT, ten TEXT, sdt TEXT, p INTEGER, tra TEXT, ngay TEXT, ghi TEXT, tao INTEGER, ts INTEGER, xoa INTEGER)`),
   ]);
   // k = loi: dòng sổ cũ chỉ ghi tiền lời; ma = mã dòng trong sổ, để bấm nhập hai lần không bị trùng
   const ct = ((await db.prepare(`PRAGMA table_info(tc${ns})`).all()).results || []).map((c) => c.name);
@@ -1166,6 +1168,7 @@ function khoSach(p) {
   }
   return { im, tt, d, err };
 }
+const noRa = (r) => { let tra = []; try { tra = JSON.parse(r.tra || '[]') || []; } catch {} return { id: r.id, k: r.k, ref: r.ref || '', ten: r.ten || '', sdt: r.sdt || '', p: r.p || 0, tra, ngay: r.ngay, ghi: r.ghi || '', ts: r.ts }; };
 // ----- Kho linh kiện: tiền nghìn đồng. tv = tổng vốn của cả món (lô chia ra, hoặc phần vốn máy xác đã rã) -----
 const lkRa = (r) => { let d = {}; try { d = JSON.parse(r.d) || {}; } catch {} return { ...d, x: Array.isArray(d.x) ? d.x : [], id: r.id, tao: r.tao, ts: r.ts }; };
 const lkCon = (x) => { const da = x.x.reduce((s, y) => s + y.sl, 0), sl = x.sl - da; return { sl, v: x.tv == null ? null : x.tv - x.x.reduce((s, y) => s + Math.round((x.tv * y.sl) / x.sl), 0) }; };
@@ -1198,13 +1201,14 @@ async function khoLam(b, db, ns) {
     let gg = {}; try { gg = JSON.parse((await cfgGet(db, ns, 'kho_gg')) || '{}') || {}; } catch {}
     const c = ns || db.fake ? {} : await slDoc(db);
     // phiếu bảo hành có IMEI hoặc sê-ri: trang Kho máy nối vào đúng máy
-    let bh = [], tc = [], lk = [];
+    let bh = [], tc = [], lk = [], no = [], dc = {};
     if (!db.fake) {
       await bhInit(db, ns);
-      const r = await db.batch([db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het,ten,sdt,tien,von,huy,goc FROM bh${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 20000`), db.prepare(`SELECT id,ngay,k,t,p,von,ghi,ma FROM tc${ns} WHERE xoa IS NULL ORDER BY ngay DESC, id DESC LIMIT 20000`), db.prepare(`SELECT * FROM lk${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 5000`)]);
-      bh = r[0].results || []; tc = r[1].results || []; lk = (r[2].results || []).map(lkRa);
+      const r = await db.batch([db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het,ten,sdt,tien,von,huy,goc FROM bh${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 20000`), db.prepare(`SELECT id,ngay,k,t,p,von,ghi,ma FROM tc${ns} WHERE xoa IS NULL ORDER BY ngay DESC, id DESC LIMIT 20000`), db.prepare(`SELECT * FROM lk${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 5000`), db.prepare(`SELECT * FROM no${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 5000`)]);
+      bh = r[0].results || []; tc = r[1].results || []; lk = (r[2].results || []).map(lkRa); no = (r[3].results || []).map(noRa);
+      try { dc = JSON.parse((await cfgGet(db, ns, 'kho_dc')) || '{}') || {}; } catch {}
     }
-    return J({ ok: true, bh, tc, lk, web, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
+    return J({ ok: true, bh, tc, lk, no, dc, web, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
   }
   if (b.act === 'kho-bh-tien' || b.act === 'kho-tc') {
     if (db.fake) return E('Bản xem thử chưa nối kho dữ liệu. Ghi ở trang quản trị thật.');
@@ -1302,6 +1306,30 @@ async function khoLam(b, db, ns) {
     if (L.length) await db.batch(L);
     return J({ ok: true, n: L.length });
   }
+  if (b.act === 'kho-no-luu') {
+    // ghi hoặc sửa một khoản nợ. k + ref (vd bh:12, lk:5:1700000000) là duy nhất: ghi lại thì sửa dòng cũ. p = 0 và chưa trả lần nào thì xoá
+    if (db.fake) return E('Bản xem thử chưa nối dữ liệu.');
+    const x = b.x || {}, T2 = (v, n) => String(v ?? '').trim().slice(0, n), k = ['bh', 'lk', 'khac'].includes(x.k) ? x.k : 'khac', ref = T2(x.ref, 60), p = Number.isInteger(x.p) && x.p >= 0 && x.p <= 5e6 ? x.p : NaN, ngay = bhNg(x.ngay);
+    const tra = (Array.isArray(x.tra) ? x.tra : []).slice(0, 100).filter((t) => t && bhNg(t.ngay) && Number.isInteger(t.p) && t.p > 0).map((t) => ({ ngay: bhNg(t.ngay), p: t.p }));
+    if (Number.isNaN(p) || !ngay) return E('Số tiền nợ hoặc ngày chưa đúng.');
+    if (tra.reduce((s2, t) => s2 + t.p, 0) > p) return E('Trả nhiều hơn số nợ.');
+    const cu = x.id ? await db.prepare(`SELECT * FROM no${ns} WHERE id=? AND xoa IS NULL`).bind(x.id).first() : ref ? await db.prepare(`SELECT * FROM no${ns} WHERE k=? AND ref=? AND xoa IS NULL`).bind(k, ref).first() : null;
+    if (cu && x.ts && +x.ts !== cu.ts) return E('Khoản nợ này vừa được sửa ở nơi khác. Tải lại rồi làm lại.', 409);
+    if (!p && !tra.length) { if (cu) await db.prepare(`UPDATE no${ns} SET xoa=?, ts=? WHERE id=?`).bind(now, now, cu.id).run(); return J({ ok: true, x: null, bo: cu?.id || 0 }); }
+    const v = [k, ref, T2(x.ten, 60), bhSo(x.sdt), p, JSON.stringify(tra), ngay, T2(x.ghi, 200)];
+    const row = cu ? await db.prepare(`UPDATE no${ns} SET k=?, ref=?, ten=?, sdt=?, p=?, tra=?, ngay=?, ghi=?, ts=? WHERE id=? RETURNING *`).bind(...v, Math.max(now, cu.ts + 1), cu.id).first()
+      : await db.prepare(`INSERT INTO no${ns}(k,ref,ten,sdt,p,tra,ngay,ghi,tao,ts) VALUES(?,?,?,?,?,?,?,?,?,?) RETURNING *`).bind(...v, now, now).first();
+    return J({ ok: true, x: noRa(row) });
+  }
+  if (b.act === 'kho-dc') {
+    // đối chiếu tài khoản: goc = mốc số dư (ngày, số), ls = các lần đối chiếu {ngay, so, phai, luc}. Số tiền nghìn đồng
+    let dc = {}; try { dc = JSON.parse((await cfgGet(db, ns, 'kho_dc')) || '{}') || {}; } catch {}
+    const so = (v) => (Number.isInteger(v) && Math.abs(v) <= 1e9 ? v : NaN);
+    if (b.goc) { const g = { ngay: bhNg(b.goc.ngay), so: so(b.goc.so) }; if (!g.ngay || Number.isNaN(g.so)) return E('Số dư chưa đúng.'); dc.goc = g; }
+    if (b.lan) { const l = { ngay: bhNg(b.lan.ngay), so: so(b.lan.so), phai: so(b.lan.phai), luc: now }; if (!l.ngay || Number.isNaN(l.so) || Number.isNaN(l.phai)) return E('Số dư chưa đúng.'); dc.ls = [...(Array.isArray(dc.ls) ? dc.ls : []), l].slice(-200); }
+    if (b.goc || b.lan) await cfgSet(db, ns, 'kho_dc', JSON.stringify(dc)).run();
+    return J({ ok: true, dc });
+  }
   if (b.act === 'kho-gg-xem') {
     // moi = lần đổi gần nhất của kho, bán máy, bảo hành (kể cả nhân viên làm): mới hơn lần ghi Sheet trước thì trình duyệt ghi lại
     if (ns || db.fake) return J({ ok: true, noi: false, moi: 0 });
@@ -1309,7 +1337,7 @@ async function khoLam(b, db, ns) {
     const c = await slDoc(db);
     if (!c.grt) return J({ ok: true, noi: false, moi: 0 });
     await bhInit(db, ns);
-    const r = await db.batch([db.prepare(`SELECT MAX(ts) AS m FROM ${T}`), db.prepare(`SELECT MAX(ts) AS m, MAX(xoa) AS x FROM bh${ns}`), db.prepare(`SELECT MAX(ts) AS m FROM tc${ns}`), db.prepare(`SELECT MAX(ts) AS m FROM gia_ls${ns} WHERE k='muamay'`), db.prepare(`SELECT MAX(ts) AS m FROM lk${ns}`)]);
+    const r = await db.batch([db.prepare(`SELECT MAX(ts) AS m FROM ${T}`), db.prepare(`SELECT MAX(ts) AS m, MAX(xoa) AS x FROM bh${ns}`), db.prepare(`SELECT MAX(ts) AS m FROM tc${ns}`), db.prepare(`SELECT MAX(ts) AS m FROM gia_ls${ns} WHERE k='muamay'`), db.prepare(`SELECT MAX(ts) AS m FROM lk${ns}`), db.prepare(`SELECT MAX(ts) AS m FROM no${ns}`)]);
     return J({ ok: true, noi: true, tat: !!gg.tat, ts: gg.ts || 0, moi: Math.max(0, ...r.flatMap((x) => Object.values(x.results?.[0] || {}).map(Number))) });
   }
   if (b.act === 'kho-luu') {
