@@ -343,7 +343,7 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(255,122,26,.18),r
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
-<script src="/quan-tri/bh.js?v=26"></script>
+<script src="/quan-tri/bh.js?v=27"></script>
 <script src="/quan-tri/sl.js?v=3"></script>
 <script src="/quan-tri/bm.js?v=1"></script>
 <script src="/quan-tri/kho.js?v=20"></script>
@@ -620,7 +620,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
       else if(dl&&dk==="lech"&&dl.ngay===nay)dy.unshift(["do","Tài khoản lệch sổ: "+dc,"Có khoản thu hoặc chi chưa ghi, bấm để xem","kdc"]);
       else if(!dl||dl.ngay<nay)dy.push(["vang","Hôm nay chưa đối chiếu tài khoản","Mở app ngân hàng, ghi số dư để so với sổ","kdc"]);
       if(tv)dy.push(["vang",`${tv} máy chưa ghi giá nhập`,"Thiếu giá nhập thì lời bị tính sai","kvon"]);
-      if(ch)dy.push(["vang",`${ch} phiếu sửa chưa ghi tiền khách trả`,"Sửa xong thì ghi tiền để Doanh thu đúng","kbh"]);
+      if(ch)dy.push(["vang",`${ch} phiếu sửa chưa ghi tiền khách trả`,"Chưa ghi tiền thì phiếu chưa vào Doanh thu, bấm để ghi","kbh"]);
       if(nT)dy.push(["vang",`Khách, thợ còn nợ ${fmt(nT)}`,noDs().length+" người, bấm để ghi khi họ trả","kno"]);}
     const DG=await dgP;if(ui.sec!=="nha")return;if(DG&&(DG.n||DG.nm))dy.push(["vang",`${[DG.nm&&DG.nm+" máy",DG.n&&DG.n+" món linh kiện"].filter(Boolean).join(", ")} nằm kho hơn 30 ngày`,`Vốn kẹt ${fmt(DG.v+DG.vm)}, nên xả giá sớm`,DG.n&&!DG.nm?"klk":"kmay"]);
     if(SL){const k=SL.kq,ng=k?Math.floor((Date.now()-k.ts)/864e5):0;
@@ -631,7 +631,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     const BM=await bmP;if(ui.sec!=="nha")return;if(BM){if(BM.sai)dy.unshift(["do",`${BM.sai} lần đăng nhập sai trong 24 giờ qua`,"Bấm vào để xem máy nào đã thử","bm"]);if(!BM.t2)dy.push(["vang","Đăng nhập 2 bước chưa bật","Bật để ai biết mật khẩu cũng không vào được","bm"]);else if(BM.du<3)dy.push(["vang",`Chỉ còn ${BM.du} mã dự phòng đăng nhập 2 bước`,"Tắt rồi bật lại để có 8 mã mới","bm"]);}
     const dy2=dy.filter(x=>dyOk(x[3]));dy.length=0;dy.push(...dy2);const e=document.getElementById("sDy");if(e)e.innerHTML=dy.length?dy.map(([c,a,b,k])=>`<button class="hang" data-dy="${k}"><span class="dot ${c}"></span><span class="tn"><b>${esc(a)}</b><small>${esc(b)}</small></span><i>›</i></button>`).join(""):`<p class="ok">Mọi thứ ổn, không có gì cần sửa.</p>`;
     if(e)e.onclick=ev=>{const b=ev.target.closest("[data-dy]");if(!b)return;const k=b.dataset.dy;ev.stopPropagation();
-      if(k==="kdc")return dcMo();if(k==="kno")return noMo();if(k==="kvon"){ui.sec="kho";khoUi.kt="may";khoUi.lkXem=0;khoUi.loc="con";khoUi.sua=null;khoUi.thieu=true;return render();}if(k==="kbh"){ui.sec="dt";khoUi.mg="";return render();}
+      if(k==="kdc")return dcMo();if(k==="kno")return noMo();if(k==="kvon"){ui.sec="kho";khoUi.kt="may";khoUi.lkXem=0;khoUi.loc="con";khoUi.sua=null;khoUi.thieu=true;return render();}if(k==="kbh"){ui.sec="bh";bhUi.xem=null;bhUi.sua=null;bhUi.loc="tat";bhUi.chua=true;return render();}
       if(k==="gia")ui.sec="gia";else if(k==="sl")ui.sec="sl";else if(k==="bm")ui.sec="bm";else if(k==="kmay"||k==="klk"){ui.sec="kho";khoUi.kt=k==="klk"?"lk":"may";khoUi.lkXem=0;khoUi.loc="con";khoUi.sua=null;}else if(k==="bang"){ui.sec="mua";ui.mt="bang";}else if(k==="dang"){ui.sec="mua";ui.mt="may";ui.mmF="moi";ui.mmN=null;}else{ui.sec="mua";ui.mt="may";ui.ml="ban";ui.mmF=null;}render();};
   }).catch(()=>{so("s99","–","Chưa tải được");so("sBg","–","");const e=document.getElementById("sDy");if(e)e.innerHTML=`<p class="mu">Chưa tải được danh sách máy.</p>`;});}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__qtCai=e;});
