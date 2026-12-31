@@ -1720,6 +1720,8 @@ async function handle(request, env, ctx) {
       return new Response(null, { status: 204 });
     }
     if (url.pathname === '/thong-ke' || url.pathname === '/thong-ke/') {
+      // 31/12: số liệu khách (IP, nơi ở, nhà mạng) chỉ xem trong /quan-tri sau khi đăng nhập (mục Khách vào web); link có mã cũ thôi dùng
+      if (!ns) return Response.redirect(`https://${MAIN}/quan-tri/`, 302);
       try { return await stats(url, env, request); } catch (e) { return html(page('Thống kê', `<p class="note">Lỗi đọc dữ liệu: ${esc(e.message)}</p>`), 500); }
     }
     if (url.pathname === '/api/sl-gg' && !ns && env.DB) {
