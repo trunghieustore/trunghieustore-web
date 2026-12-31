@@ -89,6 +89,7 @@ td.bad input{background:#ffe2e2;color:var(--rdn)}
 .pg h2{font-size:17px;margin:6px 0 4px}.pg>p.note,.note{color:var(--mu);font-size:13px;margin:0 0 10px;line-height:1.5}
 .hoi-nen{position:fixed;inset:0;z-index:2000;background:rgba(20,32,60,.32);display:flex;align-items:center;justify-content:center;padding:20px}
 .hoi{width:min(360px,100%);padding:18px;border-radius:22px;background:rgba(255,255,255,.96);border:1px solid rgba(25,40,70,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 50px -20px rgba(40,60,110,.22);text-align:center}
+.mk-f .hoi-o{margin-bottom:10px}.mk-l{display:block;min-height:18px;margin:0 0 8px;color:#d0342c;font-size:13px}
 .hoi p{margin:2px 0 14px;font-size:15px;line-height:1.45;font-weight:600}
 .hoi-o{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:14px;padding:11px 12px;color:var(--tx);font-size:16px;outline:none;margin:0 0 14px}.hoi-o:focus{border-color:var(--or)}
 .hoi-nut{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hoi-nut .btn{justify-content:center;min-height:44px}
@@ -282,7 +283,7 @@ body.co-luu .bar{display:flex}
 .nv-viec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.nv-viec li b{color:var(--orn)}
 .nv-thu{align-self:flex-start;border:1px solid rgba(255,93,93,.45);background:rgba(255,93,93,.1);color:var(--rdn);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px}
 .nv-dathu{margin:0;color:var(--gr);font-size:13px}
-.them-o .lo{margin-top:6px;border-top:1px solid rgba(25,40,70,.1)!important;border-radius:0 0 16px 16px}
+.them-o .lo{margin-top:6px;border-top:1px solid rgba(25,40,70,.1)!important;border-radius:0 0 16px 16px}.them-o .cp{margin-top:6px;border-top:1px solid rgba(25,40,70,.1)!important}.them-o .cp+.lo{margin-top:0;border-top:0!important}
 
 html,html *{-webkit-tap-highlight-color:transparent}
 /* 28/12 anh Hiếu: vuốt bảng lên thì phần lọc phía trên thu gọn, bảng chiếm gần hết màn hình; về đầu bảng hoặc kéo xuống thì hiện lại. Không gì tràn ngang */
@@ -382,6 +383,16 @@ function hoi(chu,o={}){return new Promise(ok=>{const nhap="nhap" in o,c=String(c
   const xong=v=>{m.remove();ok(v);};
   m.onclick=e=>{if(e.target===m)return xong(nhap?null:false);const b=e.target.closest("[data-k]");if(!b)return;xong(b.dataset.k==="1"?(nhap?m.querySelector("input").value:true):(nhap?null:false));};
   document.body.append(m);const i=m.querySelector("input");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")xong(i.value);};}});}
+/* 31/12: đổi mật khẩu chủ tiệm: phải gõ mật khẩu đang dùng (lỡ ai cầm máy đang đăng nhập cũng không đổi được) */
+function doiMk(){const m=document.createElement("div");m.className="hoi-nen";
+  m.innerHTML=`<form class="hoi mk-f" role="dialog" aria-modal="true" autocomplete="on"><p>Đổi mật khẩu quản trị</p><input type="text" name="username" value="chu-tiem" autocomplete="username" hidden><input class="hoi-o" id="mk0" type="password" placeholder="Mật khẩu đang dùng" autocomplete="current-password"><input class="hoi-o" id="mk1" type="password" placeholder="Mật khẩu mới, ít nhất 8 ký tự" autocomplete="new-password"><input class="hoi-o" id="mk2" type="password" placeholder="Gõ lại mật khẩu mới" autocomplete="new-password"><small class="mk-l" id="mkl"></small><div class="hoi-nut"><button type="button" class="btn sec" data-k="0">Thôi</button><button type="submit" class="btn" data-k="1">Đổi</button></div></form>`;
+  const f=m.querySelector("form"),l=m.querySelector("#mkl"),bao=t=>{l.textContent=t;};
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-k="0"]'))m.remove();};
+  f.onsubmit=async e=>{e.preventDefault();const cu=m.querySelector("#mk0").value,n=m.querySelector("#mk1").value.trim(),n2=m.querySelector("#mk2").value.trim();
+    if(!cu)return bao("Gõ mật khẩu đang dùng");if(n.length<8)return bao("Mật khẩu mới phải từ 8 ký tự");if(n!==n2)return bao("Hai lần gõ mật khẩu mới chưa giống nhau");if(n===cu)return bao("Mật khẩu mới phải khác mật khẩu cũ");
+    const nut=f.querySelector('[data-k="1"]');nut.disabled=true;
+    try{await api({act:"pw",cu,moi:n});m.remove();toast("Đã đổi mật khẩu. Các máy khác phải đăng nhập lại.");}catch(x){bao(x.message);nut.disabled=false;}};
+  document.body.append(m);m.querySelector("#mk0").focus();}
 function toast(t,bad){const e=$("#toast");e.textContent=t;e.className="toast on"+(bad?" err":"");clearTimeout(e._t);e._t=setTimeout(()=>e.className="toast",3400);}
 async function api(body){
   const r=await fetch("/api/gia",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify(PW?Object.assign({pw:PW},body):body)});
@@ -429,7 +440,7 @@ const secsCo=()=>laChu()?SECS:SECS.filter(([k])=>k==="tk"&&duoc("tk"));
 /* menu Thêm gọn: 6 dòng; Trang web và Nhân viên & lịch sử mở trang có thẻ con */
 const NHOM={web:{ten:"Trang web",secs:[["tiem","Tiệm"],["mau","Màu & chữ"],["anh","Ảnh linh kiện"],["trang","Sửa chữ"]]},nvls:{ten:"Nhân viên & lịch sử",secs:[["nv","Nhân viên"],["ls","Đã sửa & lịch sử"]]}};
 const nhomOf=k=>Object.keys(NHOM).find(g=>NHOM[g].secs.some(x=>x[0]===k));
-const MENU_IC={kho:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/>',dt:'<path d="M3 20h18"/><path d="M6 20v-6"/><path d="M11 20V8"/><path d="M16 20v-9"/><path d="m5 9 5-4 4 3 5-4"/>',tk:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 20a6.5 6.5 0 0 0-2.6-5.2"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',nvls:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 9.5-5.8"/><circle cx="17" cy="16.5" r="4.5"/><path d="M17 14.5v2l1.4 1"/>',sl:'<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.6 1 4 4 0 0 1-.5 8z"/><path d="M12 15.5v-5"/><path d="m9.7 12.7 2.3-2.3 2.3 2.3"/>',lo:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m9 16-4-4 4-4"/><path d="M5 12h11"/>'};
+const MENU_IC={cp:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/>',kho:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/>',dt:'<path d="M3 20h18"/><path d="M6 20v-6"/><path d="M11 20V8"/><path d="M16 20v-9"/><path d="m5 9 5-4 4 3 5-4"/>',tk:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 20a6.5 6.5 0 0 0-2.6-5.2"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',nvls:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 9.5-5.8"/><circle cx="17" cy="16.5" r="4.5"/><path d="M17 14.5v2l1.4 1"/>',sl:'<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.6 1 4 4 0 0 1-.5 8z"/><path d="M12 15.5v-5"/><path d="m9.7 12.7 2.3-2.3 2.3 2.3"/>',lo:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m9 16-4-4 4-4"/><path d="M5 12h11"/>'};
 const TT={};
 const MENU=[["kho","Kho","Máy, linh kiện, vốn đang nằm kho"],["dt","Doanh thu","Lời, tiền vào, tiền ra từng ngày"],["tk","Khách vào web","Lượt xem, bấm gọi, Zalo"],["web","Trang web","Thông tin tiệm, màu, ảnh linh kiện, sửa chữ"],["nvls","Nhân viên & lịch sử","Tài khoản, quyền, những gì đã sửa"],["sl","Sao lưu Drive","Mỗi đêm tự sao lưu bảo hành, số liệu kho"]];
 const menuCo=()=>laChu()?MENU:MENU.filter(([k])=>k==="tk"&&duoc("tk"));
@@ -626,9 +637,9 @@ function render(){
   <div class="main" id="main"></div>
   <div class="bar"><div class="info" id="info"></div><button class="undo" id="undo">Hủy</button><button class="undo" id="cmpb">👁 So sánh</button><button class="save" id="save">Lưu lên web</button></div>
   <nav class="tabs" id="tabs">${tabsCo().map(([k,n,ic])=>`<button data-tab="${k}" aria-pressed="${k===tabOf(ui.sec)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${n}</span></button>`).join("")}<i class="tgiot" aria-hidden="true"></i></nav>
-  <div class="them" id="them" hidden><div class="them-o"><div class="them-dau"><b>Thêm</b><button id="themx" aria-label="Đóng">✕</button></div>${menuCo().map(([k,n,mo])=>`<button data-sec="${menuSec(k)}" aria-pressed="${k===ui.sec||k===nhomOf(ui.sec)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC[k]}</svg></span><span><b>${n}</b><small data-tt="${k}">${esc(TT[k]||mo)}</small></span><i>›</i></button>`).join("")}<button data-lo="1" class="lo"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC.lo}</svg></span><span><b>Đăng xuất</b><small>${laChu()?"Chủ tiệm":"Nhân viên "+esc(AI.ten||"")}</small></span><i>›</i></button></div></div>`;
+  <div class="them" id="them" hidden><div class="them-o"><div class="them-dau"><b>Thêm</b><button id="themx" aria-label="Đóng">✕</button></div>${menuCo().map(([k,n,mo])=>`<button data-sec="${menuSec(k)}" aria-pressed="${k===ui.sec||k===nhomOf(ui.sec)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC[k]}</svg></span><span><b>${n}</b><small data-tt="${k}">${esc(TT[k]||mo)}</small></span><i>›</i></button>`).join("")}${laChu()?`<button data-cp="1" class="cp"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC.cp}</svg></span><span><b>Đổi mật khẩu</b><small>Mật khẩu đăng nhập quản trị</small></span><i>›</i></button>`:""}<button data-lo="1" class="lo"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC.lo}</svg></span><span><b>Đăng xuất</b><small>${laChu()?"Chủ tiệm":"Nhân viên "+esc(AI.ten||"")}</small></span><i>›</i></button></div></div>`;
   $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.tab;if(k==="them"){$("#them").querySelectorAll("[data-tt]").forEach(x=>{if(TT[x.dataset.tt])x.textContent=TT[x.dataset.tt];});$("#them").hidden=false;return;}if(k===ui.sec&&k!=="nha")return;ui.sec=k;render();};
-  $("#them").onclick=async e=>{if(e.target.id==="them"||e.target.id==="themx"){$("#them").hidden=true;return;}if(e.target.closest("[data-lo]")){try{await api({act:"logout"})}catch(x){}PW="";AI={chu:true};loginView();return;}const b=e.target.closest("[data-sec]");if(!b)return;ui.sec=b.dataset.sec;render();};
+  $("#them").onclick=async e=>{if(e.target.id==="them"||e.target.id==="themx"){$("#them").hidden=true;return;}if(e.target.closest("[data-cp]")){$("#them").hidden=true;doiMk();return;}if(e.target.closest("[data-lo]")){try{await api({act:"logout"})}catch(x){}PW="";AI={chu:true};loginView();return;}const b=e.target.closest("[data-sec]");if(!b)return;ui.sec=b.dataset.sec;render();};
   gTimGan();requestAnimationFrame(tabGiot);
   {const t=$("#dmTab");if(t){if(t.style.getPropertyValue("--i")!==t.dataset.i)requestAnimationFrame(()=>requestAnimationFrame(()=>t.style.setProperty("--i",t.dataset.i)));t.onclick=e=>{const b=e.target.closest("[data-dsec]");if(!b||b.dataset.dsec===ui.sec)return;ui.secCu=ui.sec;ui.sec=b.dataset.dsec;render();};}}
   {const g=nhomOf(ui.sec);if(g&&laChu()&&ui.sec!=="trang")localStorage.setItem("nhom_"+g,ui.sec);}
@@ -1691,8 +1702,7 @@ function secLs(){$("#sub").innerHTML="";
   $("#ls").onclick=async()=>{try{const j=await api({act:"lich-su"});const tm=ts=>new Date(ts).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
     const sv=x=>x==="gốc"?"giá gốc":x==="null"?"Liên hệ":x==="-1"?"hết hàng":/^\d+$/.test(x)?fmt(+x):x;
     $("#log").innerHTML=j.ls.length?j.ls.map(r=>{const o=label(r.k);return `<div><small>${tm(r.ts)}</small> · ${esc(o.m)} ${esc(o.t)}: ${esc(sv(r.cu))} → <b>${esc(sv(r.moi))}</b></div>`;}).join(""):"<div>Chưa có.</div>";}catch(e){toast(e.message,1);}};
-  $("#cp").onclick=()=>{$("#cpf").innerHTML=`<label class="fld" style="margin-top:10px"><span>Mật khẩu mới (ít nhất 8 ký tự)</span><input id="np" type="password" autocomplete="new-password"></label><button class="btn sm" id="npok">Đổi</button>`;
-    $("#npok").onclick=async()=>{const n=$("#np").value.trim();if(n.length<8)return toast("Mật khẩu phải từ 8 ký tự",1);try{await api({act:"pw",moi:n});toast("Đã đổi mật khẩu. Máy khác phải đăng nhập lại.");$("#cpf").innerHTML="";}catch(e){toast(e.message,1);}};};
+  $("#cp").onclick=doiMk;
   $("#lo").onclick=async()=>{try{await api({act:"logout"})}catch(e){}localStorage.removeItem("qtpw");PW="";loginView();};}
 
 /* 28/12: thu gọn phần lọc khi vuốt bảng lên (anh Hiếu "vuốt lên mất hết phía trên để có nhiều thông tin xem").
