@@ -1749,6 +1749,30 @@ async function slDay(c, tk, f) {
   if (!u.ok || !j.id) throw new Error('Đẩy lên Drive lỗi (' + u.status + ')');
   return j.id;
 }
+// 31/12: dọn Drive sau mỗi lần sao lưu. Drive giữ bản cũ của tệp sao lưu (tính vào dung lượng), nên chỉ giữ 2 bản mới nhất.
+// Tệp trùng tên do chính web tạo (tệp sao lưu, Sổ máy) thì bỏ vào thùng rác, giữ tệp đang dùng. Quyền drive.file chỉ thấy tệp web tạo, không đụng tệp khác của anh.
+async function slDon(tk, fid, sheetId) {
+  const H = { authorization: 'Bearer ' + tk }, G = 'https://www.googleapis.com/drive/v3/files';
+  const kq = { xoa_ban: 0, rac: 0 };
+  try {
+    const r = await fetch(`${G}/${encodeURIComponent(fid)}/revisions?fields=revisions(id,modifiedTime,keepForever)&pageSize=200`, { headers: H });
+    const L = ((await r.json().catch(() => ({}))).revisions || []).sort((a, b) => String(a.modifiedTime).localeCompare(String(b.modifiedTime)));
+    for (const v of L.slice(0, Math.max(0, L.length - 2))) { const d = await fetch(`${G}/${encodeURIComponent(fid)}/revisions/${encodeURIComponent(v.id)}`, { method: 'DELETE', headers: H }); if (d.ok) kq.xoa_ban++; }
+  } catch {}
+  for (const [ten, giu] of [[SL_TEN, fid], ['Sổ máy TrungHieuStore', sheetId]]) {
+    if (!giu) continue;
+    try {
+      const q = `name='${ten.replace(/'/g, "\\'")}' and trashed=false`;
+      const r = await fetch(`${G}?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=50`, { headers: H });
+      for (const f of (await r.json().catch(() => ({}))).files || []) {
+        if (f.id === giu) continue;
+        const u = await fetch(`${G}/${encodeURIComponent(f.id)}`, { method: 'PATCH', headers: { ...H, 'content-type': 'application/json' }, body: '{"trashed":true}' });
+        if (u.ok) kq.rac++;
+      }
+    } catch {}
+  }
+  return kq;
+}
 async function slChay(db) {
   const c = await slDoc(db), t0 = Date.now();
   let kq;
@@ -1757,7 +1781,9 @@ async function slChay(db) {
     if (!c.grt) throw new Error('Chưa nối Google Drive');
     const d = await slGom(db), f = await slKhoa(c, d), tk = await slToken(c);
     c.fid = await slDay(c, tk, f);
-    kq = { ok: true, ts: t0, kb: Math.round(f.length / 1024), so_phieu: d.so_phieu, so_anh: d.so_anh };
+    let gg = {}; try { gg = JSON.parse((await cfgGet(db, '', 'kho_gg')) || '{}') || {}; } catch {}
+    const don = await slDon(tk, c.fid, gg.fid);
+    kq = { ok: true, ts: t0, kb: Math.round(f.length / 1024), so_phieu: d.so_phieu, so_anh: d.so_anh, don };
   } catch (e) { kq = { ok: false, ts: t0, err: String(e.message || e).slice(0, 200) }; }
   const c2 = await slDoc(db); c2.kq = kq; if (c.fid) c2.fid = c.fid; if (!kq.ok && /thu hồi/.test(kq.err)) { delete c2.grt; c2.mat = kq.ts; } await slGhi(db, c2);
   return kq;
