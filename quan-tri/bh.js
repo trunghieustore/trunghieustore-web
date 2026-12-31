@@ -112,11 +112,11 @@ function secBh(){if(!document.getElementById("bhCss"))document.head.insertAdjace
   if(bhUi.sua)return bhForm();
   if(bhUi.xem)return bhXemTrang();
   const m=$("#main");
-  m.innerHTML=`<div class="pg bh-pg"><div class="bh-top"><h2>Bảo hành</h2><span style="display:flex;gap:6px"><button class="btn sec" id="bhXuatN">⇩ Excel</button><button class="btn" id="bhMoi" style="background:var(--or);color:#fff">＋ Nhập phiếu</button></span></div><div id="bhX"></div>
+  m.innerHTML=`<div class="pg bh-pg"><div class="bh-top"><h2>Bảo hành</h2><span style="display:flex;gap:6px">${laChu()?'<button class="btn sec" id="bhXuatN">⇩ Excel</button>':""}<button class="btn" id="bhMoi" style="background:var(--or);color:#fff">＋ Nhập phiếu</button></span></div><div id="bhX"></div>
   <div class="bh-tim"><i>⌕</i><input id="bhQ" type="search" inputmode="search" placeholder="Tìm số điện thoại, IMEI, SN, tên máy" value="${esc(bhUi.q)}" autocomplete="off"></div>
   <div class="bh-loai bon" id="bhLoc" style="--i:${["con","het","tat","xoa"].indexOf(bhUi.loc)}">${[["con","Còn hạn"],["het","Hết hạn"],["tat","Tất cả"],["xoa","Đã xoá"]].map(([k,t])=>`<button data-l="${k}" aria-pressed="${bhUi.loc===k}">${t}</button>`).join("")}</div>
   <div id="bhDs"><div class="bh-rong">Đang tải…</div></div></div>`;
-  $("#bhXuatN").onclick=bhXuatMo;
+  if($("#bhXuatN"))$("#bhXuatN").onclick=bhXuatMo;
   $("#bhMoi").onclick=()=>{bhUi.xem=null;bhUi.sua={ngay:bhHom(),gio:bhGioNay(),han:"",che:localStorage.getItem("bhChe")||BH_CHE.slice(0,2).join(" ")};secBh();};
   let t;$("#bhQ").oninput=e=>{const v=e.target.value.trim();clearTimeout(t);t=setTimeout(async()=>{bhUi.q=v;await bhVe(true);},350);};
   $("#bhLoc").onclick=async e=>{const b=e.target.closest("[data-l]");if(!b)return;const cu=bhUi.loc;bhUi.loc=b.dataset.l;$("#bhLoc").style.setProperty("--i",["con","het","tat","xoa"].indexOf(bhUi.loc));

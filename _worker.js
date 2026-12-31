@@ -218,7 +218,7 @@ async function stats(url, env, request) {
   const k = url.searchParams.get('k') || '';
   if (!env.DB) return html(page('Thống kê', '<p class="note">Chưa nối kho dữ liệu (biến DB) trong Cloudflare Pages.</p>'));
   await qtInit(env.DB, '');
-  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  const ip = ipCua(request);
   if (await saiDoc(env.DB, '', ip)) return html(page('Thống kê', '<p class="note">Thử sai nhiều lần, tạm khóa. Thử lại sau.</p>'), 429);
   if (!sameStr(await sha(k), KEY_HASH)) { await saiGhi(env.DB, '', ip); return html(page('Thống kê', '<p class="note">Link không đúng. Dùng đúng link thống kê tiệm đã được gửi.</p>'), 403); }
   const n = [1, 7, 30, 90].includes(+url.searchParams.get('n')) ? +url.searchParams.get('n') : 7;
@@ -258,10 +258,21 @@ async function qtInit(db, ns) {
   qtReady[ns] = true;
 }
 // máy 99%: trang khách chỉ thấy máy đang bán, không thấy thông tin bán, giữ máy, IMEI (chỉ trong quản trị)
+// 31/12: trang khách ghép chữ tin đăng thẳng vào HTML, nên mọi chữ ra trang khách bỏ < > " ` ' (không ai chèn được mã vào trang, kể cả tài khoản nhân viên bị lộ)
+const CHU_DOI = { '<': '‹', '>': '›', '"': '”', '`': "’", "'": '’' };
+function sachChu(v, d = 0) {
+  if (typeof v === 'string') return v.replace(/[<>"`']/g, (c) => CHU_DOI[c]);
+  if (d > 8 || !v || typeof v !== 'object') return typeof v === 'number' || typeof v === 'boolean' ? v : v == null ? v : null;
+  if (Array.isArray(v)) return v.map((x) => sachChu(x, d + 1));
+  const o = {};
+  for (const [k, x] of Object.entries(v)) if (k !== '__proto__') o[sachChu(k)] = sachChu(x, d + 1);
+  return o;
+}
+const ANH_MM = /^(ph|img|u|pk|dv)\/[A-Za-z0-9._-]{1,120}\.(webp|png|jpe?g)$/;
 function mmCong(m) {
   if (!m || typeof m !== 'object') return {};
-  const may = (Array.isArray(m.may) ? m.may : []).filter((u) => u && !u.ban && !u.an && !u.giu).map(({ bn, giu, im, sn, ...r }) => r);
-  return { ...m, may };
+  const may = (Array.isArray(m.may) ? m.may : []).filter((u) => u && !u.ban && !u.an && !u.giu).map(({ bn, giu, im, sn, ...r }) => ({ ...r, anh: Array.isArray(r.anh) ? r.anh.filter((a) => ANH_MM.test(String(a))) : [] }));
+  return sachChu({ ...m, may });
 }
 async function state(env, ns, fresh) {
   const c = C[ns];
@@ -417,7 +428,8 @@ function nvCam(b, ai) {
   const can = (k) => (q.has(k) ? '' : 'Tài khoản này chưa được giao việc này. Nhờ chủ tiệm cấp quyền.');
   if (a === 'login' || a === 'mm-bac' || a === 'mm-doc') return '';
   if (a === 'thong-ke') return can('tk');
-  if (a === 'bh-ds' || a === 'bh-luu' || a === 'bh-anh' || a === 'bh-xuat' || a === 'bh-huy') return can('bh');
+  if (a === 'bh-xuat') return 'Chỉ chủ tiệm tải được danh sách khách.'; // 31/12: tải cả danh sách khách là việc của chủ tiệm
+  if (a === 'bh-ds' || a === 'bh-luu' || a === 'bh-anh' || a === 'bh-huy') return can('bh');
   if (a === 'may-tra') return q.has('ban') ? '' : can('bh');
   if (a === 'mm') return can('ban');
   // ảnh máy đăng bán (u/mm-...): nhân viên có quyền bán máy được tải ảnh mới, không thay hay xoá ảnh của web
@@ -431,6 +443,15 @@ function nvCam(b, ai) {
 }
 // đếm lần sai
 const SAI = { may: [5, 15 * 60e3], tong: [100, 60 * 60e3] };
+// 31/12: một nhà mạng cấp cho một máy cả dải IPv6 /64, nên đếm lần sai, lần tra theo dải (đổi địa chỉ trong dải không né được khoá)
+function ipNhom(ip) {
+  ip = String(ip || 'x').trim().toLowerCase();
+  if (!ip.includes(':')) return ip.slice(0, 45);
+  const [a, c] = ip.split('::'), L = a ? a.split(':') : [], R = c !== undefined && c ? c.split(':') : [];
+  const g = c !== undefined ? [...L, ...Array(Math.max(0, 8 - L.length - R.length)).fill('0'), ...R] : L;
+  return g.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '') || '0').join(':') + '::/64';
+}
+const ipCua = (request) => ipNhom(request.headers.get('cf-connecting-ip'));
 async function saiDoc(db, ns, ip) {
   try {
     const r = (await db.prepare(`SELECT ip, n, ts FROM qt_sai${ns} WHERE ip IN (?, '*')`).bind(ip).all()).results || [];
@@ -483,7 +504,7 @@ async function api(request, env, ns) {
   let ck = null, ai = await phienAi(request, db, ns);
   if (!ai || (b.act === 'login' && b.pw)) {
     if (!b.pw) return J({ ok: false, err: 'Cần đăng nhập' }, 403);
-    const ip = request.headers.get('cf-connecting-ip') || 'x';
+    const ip = ipCua(request);
     const phut = await saiDoc(db, ns, ip);
     if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429);
     if (b.u) {
@@ -501,7 +522,7 @@ async function api(request, env, ns) {
   if (cam) return J({ ok: false, err: cam }, 403, ck);
   // 31/12: đổi mật khẩu phải gõ đúng mật khẩu đang dùng (cookie bị lấy cắp cũng không đổi được mật khẩu); sai thì tính như đăng nhập sai
   if (b.act === 'pw') {
-    const ip = request.headers.get('cf-connecting-ip') || 'x', phut = await saiDoc(db, ns, ip);
+    const ip = ipCua(request), phut = await saiDoc(db, ns, ip);
     if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429, ck);
     if (!(await pwOk(env, ns, b.cu))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Mật khẩu đang dùng chưa đúng' }, 403, ck); }
   }
@@ -519,7 +540,7 @@ async function api(request, env, ns) {
 }
 async function apiLam(b, env, ns, db, ai = { chu: true }) {
   const now = Date.now(), log = (k, cu, moi) => db.prepare(`INSERT INTO gia_ls${ns}(ts,k,cu,moi) VALUES(?,?,?,?)`).bind(now, k, String(cu).slice(0, 300), String(moi).slice(0, 300));
-  const done = async () => { delete C[ns]; const s = await state(env, ns, true); return J({ ok: true, gia: s.gia, web: s.web, anh: s.anh, mm: s.mm }); };
+  const done = async () => { delete C[ns]; const s = await state(env, ns, true); return J({ ok: true, gia: s.gia, web: s.web, anh: s.anh, mm: ai.chu || (ai.nv?.q || []).includes('ban') ? s.mm : mmCong(s.mm) }); }; // 31/12: nhân viên không có quyền bán máy không nhận tên, số khách mua, IMEI
   if (b.act === 'login') return J({ ok: true, ai: ai.nv ? { ten: ai.nv.ten, u: ai.nv.u, q: ai.nv.q } : { chu: true } });
   if (b.act === 'nv-ds') return J({ ok: true, ds: (await nvDs(db, ns)).map(nvRa), quyen: NV_QUYEN });
   if (b.act === 'nv-ls') {
@@ -657,7 +678,11 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
   }
   if (b.act === 'nhap') {
     // bản nháp để xem trước & so sánh (chưa lên web thật): {gia, web}
-    const s = JSON.stringify({ gia: b.gia || {}, web: b.web || {} });
+    // 31/12: bản nháp mở được bằng ?nhap=1 trên tên miền thật, nên giá chỉ nhận số; phần sửa trang (chữ, khối, màu) chỉ chủ tiệm gửi được
+    const gia = {};
+    for (const [k, v] of Object.entries(b.gia && typeof b.gia === 'object' ? b.gia : {}).slice(0, 20000)) if (KEY_OK.test(k) && (v === null || (Number.isInteger(v) && v >= -1 && v <= 200000))) gia[k] = v;
+    const web = ai.chu ? (b.web && typeof b.web === 'object' ? b.web : {}) : (await state(env, ns, true)).web || {};
+    const s = JSON.stringify({ gia, web });
     if (s.length > 900000) return J({ ok: false, err: 'Dữ liệu quá lớn' }, 400);
     await db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('nhap',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(s).run();
     return J({ ok: true });
@@ -1425,7 +1450,7 @@ async function bhTra(request, db, ns) {
   const h = bhHoi(b);
   if (!h) return J({ ok: false, err: BH_SAI }, 400);
   await bhInit(db, '');
-  const ip = request.headers.get('cf-connecting-ip') || 'x', now = Date.now();
+  const ip = ipCua(request), now = Date.now();
   const r = (await db.prepare(`SELECT ip, n, ts FROM bh_tra WHERE ip IN (?, '*')`).bind(ip).all()).results || [];
   for (const x of r) {
     const [lim, w] = x.ip === '*' ? BH_TRA.tong : BH_TRA.may;
@@ -1695,6 +1720,8 @@ async function handle(request, env, ctx) {
       return new Response(null, { status: 204 });
     }
     if (url.pathname === '/thong-ke' || url.pathname === '/thong-ke/') {
+      // 31/12: số liệu khách (IP, nơi ở, nhà mạng) chỉ xem trong /quan-tri sau khi đăng nhập (mục Khách vào web); link có mã cũ thôi dùng
+      if (!ns) return Response.redirect(`https://${MAIN}/quan-tri/`, 302);
       try { return await stats(url, env, request); } catch (e) { return html(page('Thống kê', `<p class="note">Lỗi đọc dữ liệu: ${esc(e.message)}</p>`), 500); }
     }
     if (url.pathname === '/api/sl-gg' && !ns && env.DB) {
