@@ -346,6 +346,7 @@ function bhXemTrang(){const p=bhUi.xem,m=$("#main"),[c,tt]=bhTT(p),A=bhAnhDs(p),
    ${d("IMEI",p.imei,{mono:1})}
    ${d("Số SN",p.sn,{mono:1})}
   </div>
+  ${coMa(p.imei,p.sn)||p.sn?`<div class="mm-nut" style="margin:0 0 12px"><button type="button" class="btn sec" id="bhMls">Lịch sử máy này</button></div>`:""}
   ${p.che?`<div class="bh-v"><div class="bh-v-t">Chế độ bảo hành</div><p>${esc(p.che)}</p></div>`:""}
   ${p.ghi?`<div class="bh-v"><div class="bh-v-t">Ghi chú (khách không thấy)</div><p>${esc(p.ghi)}</p></div>`:""}
   ${A.length?`<div class="bh-v"><div class="bh-v-t">Ảnh (${A.length})</div><div class="bh-anh">${A.map(k=>`<a href="${bhAnhSrc(k)}" target="_blank" rel="noopener"><img src="${bhAnhSrc(k)}" alt="" loading="lazy" decoding="async"></a>`).join("")}</div></div>`:""}
@@ -353,6 +354,7 @@ function bhXemTrang(){const p=bhUi.xem,m=$("#main"),[c,tt]=bhTT(p),A=bhAnhDs(p),
   <div id="bhVLs"></div></div>`;
   $("#bhVLui").onclick=()=>{bhUi.xem=null;secBh();};
   /* bảo hành lại: phiếu mới nối với phiếu này, hạn vẫn theo phiếu gốc, khách không trả tiền; tiền linh kiện ghi vào thì trừ lời */
+  if($("#bhMls"))$("#bhMls").onclick=()=>mayLsMo((String(p.imei||"").replace(/\s/g,"").match(/\d{15}/)||[""])[0],p.sn);
   if($("#bhVLai"))$("#bhVLai").onclick=()=>{bhUi.sua={loai:"sua",goc:p.goc||p.id,sdt:p.sdt,ten:p.ten,may:p.may,imei:p.imei,sn:p.sn,sua:"Bảo hành lại: "+String(p.sua||"").replace(/^Bảo hành lại: /,""),ngay:bhHom(),gio:bhGioNay(),han:"",het:p.het,che:p.che,tien:0};bhUi.cho=[];secBh();scrollTo(0,0);};
   if($("#bhVHuy"))$("#bhVHuy").onclick=async()=>{try{bhUi.xem=(await api({act:"bh-huy",id:p.id,lai:1})).p;bhUi.ds=null;toast("Phiếu có hiệu lực lại.");secBh();}catch(e){toast(e.message,1);}};
   $("#bhVSua").onclick=()=>{bhUi.sua=Object.assign({},p);secBh();scrollTo(0,0);};
