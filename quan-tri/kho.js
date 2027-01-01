@@ -382,6 +382,7 @@ function khoDt(){const m=$("#main"),nay=hnay();if(!khoUi.moc||khoUi.moc>nay)khoU
     if(d.lki)return khoLkXemMo(+d.lki);
     if(d.mgd)return khoMgDoi(d.mgd);
     if(d.bora)return dbBoraMo(K,khoUi.mg||"");
+    if(d.bloi)return dbLoiMo(K,khoUi.mg||"");if(d.bthu)return dbThuMo(K,khoUi.mg||"");if(d.bton)return dbTonMo(K);if(d.bmat)return dbMatMo(K,khoUi.mg||"");
     if(d.ngay){khoUi.ngay=khoUi.ngay===d.ngay?"":d.ngay;khoVeLai();const r=document.querySelector(`tr[data-ngay="${d.ngay}"]`);if(r&&khoUi.ngay)r.scrollIntoView({block:"center"});return;}
     if(d.den){khoUi.ky="thang";khoUi.moc=d.den;khoDt();return khoCuon();}
     if(d.cot){if(d.vao){khoUi.ky="thang";khoUi.moc=d.cot;khoUi.ngay="";khoDt();return khoCuon();}khoUi.ngay=khoUi.ngay===d.cot?"":d.cot;khoVeLai();if(khoUi.ngay)m.querySelector(`tr[data-ngay="${d.cot}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});return;}
