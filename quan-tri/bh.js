@@ -232,7 +232,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main"),la=p.loai=bhLa(p),bn=l
     let n=0;for(const fl of fs){try{const x=await bhNen(fl);if(moi)cho.push(x);else await len(x);n++;}catch(er){toast("Ảnh lỗi: "+er.message,1);}}
     veAnh();if(!im){if(!moi&&n)toast("Đã lưu "+n+" ảnh.");else if(moi)toast("Ảnh sẽ lưu khi bấm Lưu phiếu.");}return n;};
   $("#bhAnh").onchange=e=>themAnh([...(e.target.files||[])]);
-  $("#bhQuetN").onclick=()=>$("#bhQuetF").click();
+  $("#bhQuetN").onclick=()=>{if(typeof khoNapTruoc==="function")khoNapTruoc();$("#bhQuetF").click();};
   $("#bhQuetF").onchange=async e=>{const fs=[...(e.target.files||[])].slice(0,6);e.target.value="";if(!fs.length)return;
     const nut=$("#bhQuetN"),tt=$("#bhQuetTT"),bao=t=>{tt.className="bh-quet-tt";tt.textContent=t;};nut.disabled=true;bao("Đang mở ảnh…");
     try{const r=await khoDocAnh(fs,bao),x=r.tra||{},dien=[];if(bhUi.sua!==p||!$("#bhQuetTT"))return;

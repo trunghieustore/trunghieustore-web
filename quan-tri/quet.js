@@ -40,13 +40,16 @@
     const quet=c=>{thu(c,0);const n=12,hh=Math.max(40,Math.round(c.height/n*2));for(let i=0;i<n;i++){const y=Math.max(0,Math.min(c.height-hh,Math.round(i*c.height/n-hh/4)));thu(cat(c,y,hh),y);}};
     const c=ve(img,2000);quet(c);if(!out.size){const a=goc(c);if(Math.abs(a)>=3)quet(xoayGoc(c,-a));}if(!out.size)quet(xoay(c));
     return xep();}
-  let W=null;
-  async function chu(img,bao){await napJS(D+"tesseract.min.js");
-    if(!W){bao&&bao("Đang tải bộ đọc chữ (lần đầu hơi lâu)…");
-      W=await window.Tesseract.createWorker("eng",1,{workerPath:D+"worker.min.js",corePath:D,langPath:D,gzip:true,workerBlobURL:false});}
+  let W=null,Wp=null;
+  /* 1/1/2027: nạp sẵn bộ đọc chữ ngay lúc anh bấm nút chụp, trong lúc chọn ảnh thì bộ đọc đã sẵn sàng */
+  const lamW=()=>Wp||(Wp=(async()=>{await napJS(D+"tesseract.min.js");W=await window.Tesseract.createWorker("eng",1,{workerPath:D+"worker.min.js",corePath:D,langPath:D,gzip:true,workerBlobURL:false});return W;})().catch(e=>{Wp=null;throw e;}));
+  window.bhNapTruoc=()=>{lamW().catch(()=>{});};
+  async function chu(img,bao,man){
+    if(!W){bao&&bao(Wp?"Đang mở bộ đọc chữ…":"Đang tải bộ đọc chữ (lần đầu hơi lâu)…");await lamW();}
     bao&&bao("Đang đọc chữ trong ảnh…");
     // 30/12: IMEI trên màn Giới thiệu là chữ xám nhạt, đọc ảnh thường là mất cả dòng số. San đều nền trước rồi mới đọc.
-    const xam=ve(img,2400,1400),nen=san(xam),n=goc(xam),MA=/\b(CPH\d{4}|RMX\d{4}|SM-?[A-Z]\d{3}|V2\d{3})/,co=r=>(r.imei.length||r.sn.length)&&!r.thieu||(MA.test(r.chu)&&!/IME[I1l]|s[eéè]\s*-?\s*ri\b|serial/i.test(r.chu));   // màn Giới thiệu Android chỉ có tên máy, không có IMEI: khỏi đọc lại
+    const xam=ve(img,2400,1400);let nen0=null,n0=null;const NEN=()=>nen0||(nen0=san(xam)),N=()=>n0==null?(n0=goc(xam)):n0;   // 1/1/2027: san nền, đo độ nghiêng chỉ làm khi cần đọc cách khác
+    const MA=/\b(CPH\d{4}|RMX\d{4}|SM-?[A-Z]\d{3}|V2\d{3})/,co=r=>(r.imei.length||r.sn.length)&&!r.thieu||(MA.test(r.chu)&&!/IME[I1l]|s[eéè]\s*-?\s*ri\b|serial/i.test(r.chu));   // màn Giới thiệu Android chỉ có tên máy, không có IMEI: khỏi đọc lại
     let hay=null;
     /* cách chính: tự tìm hàng chữ, đọc trang đã xếp gọn. IMEI phải được hai lần đọc khác cỡ ra giống nhau (hoặc khớp dòng MEID) mới nhận là chắc */
     const phieu=new Map(),bau=(r,d)=>{for(const x of r.imei.slice(0,1))phieu.set(x,(phieu.get(x)||0)+d);};
@@ -61,8 +64,8 @@
         bao&&bao("Đang đọc lại cho chắc…");}
       return !!(hay.imei.length||hay.sn.length);};
     /* ảnh nằm ngang: hàng chữ hiện ra rõ hơn hẳn khi xoay 90 độ */
-    const dem=c=>timHang(c).hang.reduce((s,h)=>s+(h.n>=8&&Math.abs(h.k)<.3?h.n:0),0),nga=ve(img,1500,900),nga9=xoay(nga),tu=Date.now(),lau=()=>Date.now()-tu>14000;
-    if(dem(nga9)>dem(nga)*1.6+20){for(const c of [xoay(xam),xoay(xoay(xoay(xam)))])if(await theoHang(c,40)||co(hay||{imei:[],sn:[],chu:""}))return hay;}
+    const dem=c=>timHang(c).hang.reduce((s,h)=>s+(h.n>=8&&Math.abs(h.k)<.3?h.n:0),0),nga=man?null:ve(img,1500,900),nga9=man?null:xoay(nga),tu=Date.now(),lau=()=>Date.now()-tu>14000;
+    if(!man&&dem(nga9)>dem(nga)*1.6+20){for(const c of [xoay(xam),xoay(xoay(xoay(xam)))])if(await theoHang(c,40)||co(hay||{imei:[],sn:[],chu:""}))return hay;}
     if(await theoHang(xam,40))return hay;
     if(Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)>2800&&hay&&(hay.coIm||hay.coSn)&&await theoHang(ve(img,3600,1400),40))return hay;
     bao&&bao("Đang đọc cách khác…");
@@ -73,12 +76,12 @@
       hay.thieu=(hay.coIm&&!hay.imei.length)||(hay.coSn&&!hay.sn.length);   // thấy chữ IMEI hoặc Số sê-ri mà chưa đọc ra số thì đọc thêm lần nữa
       return co(hay);};
     // ảnh chụp xiên (vd màn *#06# cầm tay) thì xoay thẳng trước, Tesseract chỉ đọc tốt chữ nằm ngang
-    if(Math.abs(n)>=3&&await doc(xoayGoc(nen,-n),"3"))return hay;
-    if(!lau()&&await doc(nen,"3"))return hay;
+    if(Math.abs(N())>=3&&await doc(xoayGoc(NEN(),-N()),"3"))return hay;
+    if(!lau()&&await doc(NEN(),"3"))return hay;
     bao&&bao("Đang đọc lại lần nữa…");
     if(!hay)hay=docChu("");
     const it=r=>(r.chu.match(/[A-Za-z0-9]{3,}/g)||[]).length<8;let vang=it(hay);
-    for(const [c,p] of [[nen,"6"],[xam,"3"],[nen,"11"]]){if(lau())break;if(await doc(c,p))return hay;vang=vang&&it(hay);if(vang&&p==="3")break;}   // gần như không có chữ: ảnh mặt lưng máy, khỏi đọc thêm
+    for(const [c,p] of [[NEN(),"6"],[xam,"3"],[NEN(),"11"]]){if(lau())break;if(await doc(c,p))return hay;vang=vang&&it(hay);if(vang&&p==="3")break;}   // gần như không có chữ: ảnh mặt lưng máy, khỏi đọc thêm
     return hay;}
   /* đổi ra xám rồi so từng điểm với độ sáng trung bình quanh nó: nền loá, ám màu thành trắng, chữ nhạt thành đậm. Chỗ nền tối (máy để giao diện tối) thì đảo, chữ sáng cũng thành đậm */
   function san(c0){const w=c0.width,h=c0.height,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(c0,0,0);const px=g.getImageData(0,0,w,h),a=px.data,L=new Float32Array(w*h),W1=w+1,S=new Float64Array(W1*(h+1)),r=Math.max(8,Math.round(w/40));
@@ -146,8 +149,11 @@
     /* 31/12: bỏ hẳn việc đoán số sê-ri theo dạng chữ, vì ảnh nhiều đồ vật là đoán bừa ra số không có thật */
     return r;}
   window.bhDocChu=docChu;
+  /* ảnh chụp màn hình điện thoại (PNG, khung dọc dài): màn Giới thiệu, *#06#. Không có mã vạch nên đọc chữ luôn, khỏi dò mã vạch */
+  const laMan=(file,img)=>{const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;return /png/i.test(file.type||"")&&h>w*1.9;};
   window.bhQuet=async function(file,bao){const img=await anh(file);
-    try{bao&&bao("Đang tìm mã vạch…");let r=loc(await maVach(img));
+    try{if(laMan(file,img)){const c=await chu(img,bao,true);if(c.imei.length||c.sn.length||c.may)return Object.assign(c,{cach:"chữ"});}
+      bao&&bao("Đang tìm mã vạch…");let r=loc(await maVach(img));
       if(r.imei.length&&r.sn.length)return Object.assign(r,{cach:"mã vạch"});
       if(r.imei.length||r.sn.length){   // mã vạch mới có 1 trong 2: đọc thêm chữ để lấy số còn lại, tên máy, dung lượng; số từ mã vạch luôn được ưu tiên
         try{const c=await chu(img,bao);if(!r.imei.length){r.imei=c.imei;r.ngo=c.ngo;}if(!r.sn.length)r.sn=c.sn;for(const k of ["may","dl","ram","dlNhieu","chu"])r[k]=c[k];}catch(e){}
