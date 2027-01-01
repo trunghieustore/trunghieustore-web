@@ -35,6 +35,7 @@ Web tĩnh báo giá sửa điện thoại, không có bước build. Cloudflare 
 | Doanh thu kiểu dashboard (thẻ số so kỳ trước, lịch nhiệt, mảng nào nhiều, sửa gì nhiều, lời đến từ đâu, so kỳ trước) và giao diện quản trị nền trắng tông xanh | `quan-tri/dash.js` (dbKpi, dbNhiet, dbMang, dbSua, dbThac, dbDoi), gọi trong `khoDt`; màu nền và tông xanh ở khối CSS cuối `<style>` của `quan-tri/index.html` |
 | Máy chủ: chuyển tên miền, `/api/gia`, `/thong-ke`, áp phần sửa của chủ tiệm vào trang | `_worker.js` |
 | Thống kê khách: thanh xếp hạng tông xanh (thay bánh tròn), nơi ở rút gọn (`cityNgan`), máy quét tự động (Linux máy tính, mạng Google/Amazon/… `BOT_W`) mặc định bỏ khỏi số khách, nút "Tính cả vào" | `_worker.js` statsData/statsBody, `quan-tri/index.html` loadTk |
+| Thanh dưới quản trị (1/1/2027): Hôm nay, Bảo hành, Kho (giữa, nổi), Doanh thu, Menu 3 gạch; Bán máy, Sửa giá, Thu máy và mục ít dùng nằm trong Menu | `quan-tri/index.html` TABS, MENU |
 | Trang dịch vụ (SEO) | sửa `tools/dich-vu/gen.js` rồi chạy lại, CSS ở `dich-vu.css` |
 
 Tìm theo tên trong `index.html` (số dòng hay đổi, tên thì ít đổi):
