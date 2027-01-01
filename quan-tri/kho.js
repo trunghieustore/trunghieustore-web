@@ -194,7 +194,7 @@ function khoVe(){khoUi.xem=0;if(khoUi.tab==="dt")return khoDt();if(khoUi.lkXem)r
     const d=b.dataset;
     if(b.id==="khoMat")return khoMatBam();
     if(d.kt)return khoKt(d.kt);
-    if(b.id==="khoQ")return $("#khoQF").click();
+    if(b.id==="khoQ"){khoNapTruoc();return $("#khoQF").click();}
     if(b.id==="khoTay")return khoMoi({});
     if(d.l){khoUi.loc=d.l;khoUi.hien=60;return khoVeDs();}
     if(d.thieu){khoUi.thieu=!khoUi.thieu;const y=m.scrollTop;khoVe();m.scrollTop=y;return;}
@@ -461,7 +461,11 @@ async function khoGiaWeb(q){const w=khoWeb(q);if(q.tt==="ban"||!w||w.ban)return;
 /* ---------- Quét IMEI ---------- */
 /* dùng chung cho Kho máy, Đăng máy, Bảo hành: đọc một hoặc nhiều ảnh của cùng một máy, trả {imei,sn,co:{b,n,a},t,tra}
    tra = thông tin máy này tiệm từng ghi (kho, bán máy, bảo hành). Chỉ nhận số sê-ri có nhãn hoặc mã vạch. ngo = IMEI đọc chưa chắc; co2 = những chỗ đã ghi máy này */
-async function khoDocAnh(fs,bao,o={}){if(!window.bhMau)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="/quan-tri/quet.js?v=8";s.onload=ok;s.onerror=()=>no(new Error("Không tải được bộ đọc"));document.head.appendChild(s);});
+/* nạp bộ đọc IMEI một lần; gọi ngay lúc bấm nút chụp để bộ đọc chữ sẵn sàng trong lúc chọn ảnh */
+let khoQuetP=null;
+const khoNapQuet=()=>khoQuetP||(khoQuetP=new Promise((ok,no)=>{if(window.bhMau)return ok();const s=document.createElement("script");s.src="/quan-tri/quet.js?v=9";s.onload=ok;s.onerror=()=>{khoQuetP=null;no(new Error("Không tải được bộ đọc"));};document.head.appendChild(s);}));
+const khoNapTruoc=()=>{khoNapQuet().then(()=>window.bhNapTruoc&&window.bhNapTruoc()).catch(()=>{});};
+async function khoDocAnh(fs,bao,o={}){await khoNapQuet();
   const r=await window.bhQuetNhieu(Array.isArray(fs)?fs:[fs],bao);
   if(r.lech)throw new Error("các ảnh có IMEI khác nhau ("+r.imei.slice(0,2).join(", ")+"). Mỗi lần chọn ảnh của một máy thôi");
   await mmNap();let L=khoTimTen(r);
