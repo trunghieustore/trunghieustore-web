@@ -169,7 +169,7 @@ const LK_CSS=`<style id="lkCss">
 .kho-kh{margin-bottom:10px}.kho-kh>b{font-size:32px}
 .kho-ng.t0{color:#0b7d4f}.kho-ng.t1{color:#b25f00;background:rgba(245,154,35,.12)}.kho-ng.t2{color:var(--rdn);background:rgba(217,45,58,.1)}
 .kho-nh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 4px 7px;font-size:14px;font-weight:700}.kho-nh small{color:var(--mu);font-weight:500;font-size:12.5px;text-align:right}.kho-nh span>i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
-.lk-chu{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#7a3300;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,122,26,.16));border:1px solid rgba(255,122,26,.25);box-shadow:inset 0 1px 0 #fff;text-align:center;line-height:1.1;overflow:hidden}
+.lk-chu{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#1e3a8a;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(37,99,235,.16));border:1px solid rgba(37,99,235,.25);box-shadow:inset 0 1px 0 #fff;text-align:center;line-height:1.1;overflow:hidden}
 .lk-chu.to{width:64px;height:64px;font-size:15px;border-radius:18px}
 .kho-h small.lk-tr{display:inline;font-weight:500;color:var(--mu);font-size:12.5px}
 .kho-sw{margin-bottom:10px}
