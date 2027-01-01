@@ -36,6 +36,7 @@ Web tĩnh báo giá sửa điện thoại, không có bước build. Cloudflare 
 | Máy chủ: chuyển tên miền, `/api/gia`, `/thong-ke`, áp phần sửa của chủ tiệm vào trang | `_worker.js` |
 | Thống kê khách: thanh xếp hạng tông xanh (thay bánh tròn), nơi ở rút gọn (`cityNgan`), máy quét tự động (Linux máy tính, mạng Google/Amazon/… `BOT_W`) mặc định bỏ khỏi số khách, nút "Tính cả vào" | `_worker.js` statsData/statsBody, `quan-tri/index.html` loadTk |
 | Thanh dưới quản trị (1/1/2027): Hôm nay, Bảo hành, Kho (giữa, nổi), Doanh thu, Menu 3 gạch; Bán máy, Sửa giá, Thu máy và mục ít dùng nằm trong Menu | `quan-tri/index.html` TABS, MENU |
+| Doanh thu (1/1/2027, anh Hiếu: "Đang ở kho là đã bán đâu mà đã trừ rồi"): thẻ Lợi nhuận, Doanh thu, Giá vốn chi phí (= vốn đúng món đã bán + linh kiện đã dùng + chi khác, `gv(t)`; máy nhập chưa bán KHÔNG trừ), Tồn kho, Tiền về tài khoản; bấm Giá vốn mở danh sách `dbBoraMo` | `quan-tri/dash.js` |
 | Trang dịch vụ (SEO) | sửa `tools/dich-vu/gen.js` rồi chạy lại, CSS ở `dich-vu.css` |
 
 Tìm theo tên trong `index.html` (số dòng hay đổi, tên thì ít đổi):

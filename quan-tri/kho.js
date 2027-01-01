@@ -309,7 +309,7 @@ const khoLeBan=(tu,den)=>MM.may.filter(u=>u.ban&&u.bn?.p>0&&u.bn.ngay>=tu&&u.bn.
 /* Cả tiệm: tiền ra đi đâu trong kỳ */
 function khoRaDau(t,K){if(!t.chi)return "";const G=new Map();for(const x of t.X)G.set(x.t,(G.get(x.t)||0)+x.p);
   const R=[["Nhập máy",t.nhap,t.nN?t.nN+" máy":""],["Linh kiện lắp vào máy trong kho",t.lkM,""],["Linh kiện mua cho phiếu sửa",t.lkS,""],["Nhập lô linh kiện",t.nhapLk,t.LP.length?t.LP.length+" món":""],...[...G].sort((a,b)=>b[1]-a[1]).map(([n,v])=>[n,v,"chi khác"])].filter(x=>x[1]>0);
-  return `<div class="kinh kho-vk"><div class="tt"><b>Tiền ra đi đâu</b><small>${K.ten}</small></div>${R.map(([n,v,p],i)=>`<div class="h"><span>${esc(n)}</span><b class="tien">${khoT(v)}</b><div class="vach"><i style="width:100%;transform:scaleX(${(v/t.chi).toFixed(3)});background:#f87171"></i></div>${p?`<small>${esc(p)}</small>`:""}</div>`).join("")}</div>`;}
+  return `<div class="kinh kho-vk"><div class="tt"><b>Tiền chi ra khỏi tài khoản</b><small>${K.ten}</small></div>${R.map(([n,v,p],i)=>`<div class="h"><span>${esc(n)}</span><b class="tien">${khoT(v)}</b><div class="vach"><i style="width:100%;transform:scaleX(${(v/t.chi).toFixed(3)});background:#f87171"></i></div>${p?`<small>${esc(p)}</small>`:""}</div>`).join("")}</div>`;}
 /* vốn đang nằm trong kho lúc này (không theo kỳ) và tiền khách còn nợ */
 function khoVonKho(){const M=khoHang(),vM=M.reduce((s,p)=>s+(khoVon(p)||0),0),dM=M.filter(p=>khoNgay(p)>LK_DONG),L=lkTong(),no=khoUi.ds.filter(p=>!p.xoa&&p.tt==="ban"&&p.bn.no>0).reduce((s,p)=>s+p.bn.no,0);
   if(!M.length&&!L.n&&!no)return "";const vD=dM.reduce((s,p)=>s+(khoVon(p)||0),0)+L.vD;
@@ -381,6 +381,7 @@ function khoDt(){const m=$("#main"),nay=hnay();if(!khoUi.moc||khoUi.moc>nay)khoU
     if(d.xem)return khoXemMo(+d.xem);
     if(d.lki)return khoLkXemMo(+d.lki);
     if(d.mgd)return khoMgDoi(d.mgd);
+    if(d.bora)return dbBoraMo(K,khoUi.mg||"");
     if(d.ngay){khoUi.ngay=khoUi.ngay===d.ngay?"":d.ngay;khoVeLai();const r=document.querySelector(`tr[data-ngay="${d.ngay}"]`);if(r&&khoUi.ngay)r.scrollIntoView({block:"center"});return;}
     if(d.den){khoUi.ky="thang";khoUi.moc=d.den;khoDt();return khoCuon();}
     if(d.cot){if(d.vao){khoUi.ky="thang";khoUi.moc=d.cot;khoUi.ngay="";khoDt();return khoCuon();}khoUi.ngay=khoUi.ngay===d.cot?"":d.cot;khoVeLai();if(khoUi.ngay)m.querySelector(`tr[data-ngay="${d.cot}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});return;}
