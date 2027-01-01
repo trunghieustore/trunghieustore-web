@@ -32,6 +32,7 @@ Web tĩnh báo giá sửa điện thoại, không có bước build. Cloudflare 
 | Kho linh kiện (nhập lô, rã máy xác, bán, dùng sửa) trong `/quan-tri`, tab Linh kiện ở mục Kho | `quan-tri/lk.js`; máy chủ ở `kho-lk-*` trong `function khoLam` (bảng D1 `lk`). Doanh thu tính phần linh kiện trong `khoTong` ở `kho.js` |
 | Nối máy theo IMEI/SN: mở Kho thì máy đăng web chưa có trong kho tự vào kho, tin bán rồi thì kho ghi bán; trang Lịch sử máy gom kho, web, sửa, bảo hành | `khoBuWeb` (gọi trong `kho-ds`, bản cũ giữ ở cfg `kho_bu_web`), `khoTuMm` khi lưu Bán máy, `mayLs` (act `may-ls`) trong `_worker.js`; giao diện `mayLsMo` trong `kho.js` |
 | Giữ chặt tiền: khách, thợ còn nợ (bảng D1 `no`), đối chiếu số dư tài khoản (cfg `kho_dc`), bắt ghi giá nhập khi bán, phiếu sửa hỏi tiền | `quan-tri/tien.js` (noDs, noMo, dcMo, lkChoBh); máy chủ `kho-no-luu`, `kho-dc` trong `khoLam`; `mat` trong `khoTong` trừ nợ, cộng tiền trả |
+| Doanh thu kiểu dashboard (thẻ số so kỳ trước, lịch nhiệt, mảng nào nhiều, sửa gì nhiều, lời đến từ đâu, so kỳ trước) và giao diện quản trị nền trắng tông xanh | `quan-tri/dash.js` (dbKpi, dbNhiet, dbMang, dbSua, dbThac, dbDoi), gọi trong `khoDt`; màu nền và tông xanh ở khối CSS cuối `<style>` của `quan-tri/index.html` |
 | Máy chủ: chuyển tên miền, `/api/gia`, `/thong-ke`, áp phần sửa của chủ tiệm vào trang | `_worker.js` |
 | Trang dịch vụ (SEO) | sửa `tools/dich-vu/gen.js` rồi chạy lại, CSS ở `dich-vu.css` |
 
