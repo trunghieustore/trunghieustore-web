@@ -336,7 +336,7 @@ body::after{background:radial-gradient(18% 14% at 28% 68%,rgba(37,99,235,.18),rg
 @keyframes qtLoangXa{0%{transform:translate3d(-5%,3%,0) rotate(0deg) scale(1)}50%{transform:translate3d(4%,-4%,0) rotate(14deg) scale(1.12)}100%{transform:translate3d(-2%,5%,0) rotate(-10deg) scale(1.05)}}
 @keyframes qtLoangGan{0%{transform:translate3d(6%,-3%,0) rotate(0deg) scale(1)}50%{transform:translate3d(-7%,6%,0) rotate(-18deg) scale(1.18)}100%{transform:translate3d(4%,4%,0) rotate(12deg) scale(.95)}}
 @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
-#main .tk{--card:rgba(255,255,255,.66);--line:rgba(25,40,70,.13);--tx:#15171c;--mu:#5c6271;--or:#1d4ed8}
+#main .tk{--card:#fff;--line:#e3e8f1;--tx:#0f1b36;--mu:#5b6883;--or:#2563eb}
 /* 1/1/2027 anh Hiếu: quản trị nền trắng, tông xanh navy như mẫu dashboard (thay nền loang sơn của quản trị; web khách giữ nguyên) */
 :root{--bg:#f5f7fb;--card:#fff;--c2:#fff;--line:#e3e8f1;--tx:#0f1b36;--mu:#5b6883;--or:#2563eb;--ort:#1d4ed8;--orn:#1e3a8a;--bl:#2563eb;--bln:#1d4ed8;--hd:#eef3fb}
 html{background:#f5f7fb}html body{background:transparent}
@@ -1715,11 +1715,12 @@ const tx=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textCo
 /* ================= THỐNG KÊ KHÁCH ================= */
 function secTk(){$("#sub").innerHTML="";try{localStorage.setItem("thno","1")}catch(e){}
   $("#main").innerHTML=`<div class="pg"><div class="loading"><i></i>Đang tải thống kê…</div></div>`;loadTk(ui.tn||7);}
-async function loadTk(n){ui.tn=n;const tb=document.querySelector(".tk .tabs");if(tb)tb.style.opacity=".5";
-  try{const j=await api({act:"thong-ke",n});if(ui.sec!=="tk")return;const sc=$("#main").scrollTop;
+async function loadTk(n){ui.tn=n;if(ui.tbot==null)ui.tbot=0;const tb=document.querySelector(".tk .tabs");if(tb)tb.style.opacity=".5";
+  try{const j=await api({act:"thong-ke",n,bot:ui.tbot});if(ui.sec!=="tk")return;const sc=$("#main").scrollTop;
     $("#main").innerHTML=`<style>${j.css}</style><div class="pg">${j.mau?`<div class="thu" style="margin-bottom:10px">Bản xem thử: đây là số liệu mẫu để xem cách trình bày. Lên web thật sẽ hiện khách thật.</div>`:""}<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><h2 style="flex:1;margin:0">Thống kê khách vào web</h2><button class="btn sec sm" id="tkr">↻ Làm mới</button></div>${j.html}</div>`;
     $("#main").scrollTop=sc;
     $("#main").querySelector(".tk .tabs").onclick=e=>{const b=e.target.closest("[data-n]");if(b)loadTk(+b.dataset.n);};
+    const bb=$("#main").querySelector(".tk [data-bot]");if(bb)bb.onclick=()=>{ui.tbot=+bb.dataset.bot;loadTk(n);};
     $("#tkr").onclick=()=>{loadTk(n);toast("Đã cập nhật số mới nhất");};}
   catch(e){if(ui.sec!=="tk")return;if(e.code===403){localStorage.removeItem("qtpw");return loginView("Mật khẩu đã đổi, đăng nhập lại.");}
     $("#main").innerHTML=`<div class="pg"><div class="loading">Chưa tải được thống kê: ${esc(e.message)}<br><br><button class="btn sec" id="tkr">Thử lại</button></div></div>`;$("#tkr").onclick=()=>loadTk(n);}}

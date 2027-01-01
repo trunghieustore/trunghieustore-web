@@ -79,27 +79,31 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const html = (body, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
 // Đọc số liệu thống kê n ngày gần nhất
-async function statsData(db, n) {
+// Máy quét tự động (Google, máy chủ thuê): Linux máy tính hoặc mạng của hãng đám mây. Mặc định không tính vào khách thật.
+const BOT_W = `(COALESCE(dev,'')='Máy tính Linux' OR ${['google','amazon','microsoft','digitalocean','ovh','hetzner','linode','akamai','oracle','alibaba','tencent','cloudflare','facebook','meta platforms','contabo','vultr','choopa','m247','leaseweb','datacamp'].map((k) => `LOWER(COALESCE(isp,'')) LIKE '%${k}%'`).join(' OR ')})`;
+async function statsData(db, n, bot) {
   await init(db);
+  const F = bot ? '' : ` AND NOT ${BOT_W}`;
   const now = Date.now(), from = day(now - (n - 1) * 864e5);
   const q = (sql, ...a) => db.prepare(sql).bind(...a);
   const sums = `SUM(t='view') v, COUNT(DISTINCT CASE WHEN t='view' THEN s END) k, SUM(t='goi') goi, SUM(t='zalo') zalo, SUM(t='map') map, SUM(t IN('fb','tiktok')) mxh, SUM(t='gia') gia, SUM(t='thu') thu`;
-  const top = (t) => q(`SELECT l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=? AND t=? AND l<>'' GROUP BY 1 ORDER BY c DESC LIMIT 25`, from, t);
-  const grp = (col, lim) => q(`SELECT COALESCE(NULLIF(${col},''),'Không rõ') l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=? AND t='view' GROUP BY 1 ORDER BY c DESC LIMIT ${lim}`, from);
-  const [tot, byDay, gia, thu, tim, ref, dev, hours, recent, cities, isps, devs, brs, people] = (await db.batch([
-    q(`SELECT ${sums} FROM ev WHERE d>=?`, from),
-    q(`SELECT d, ${sums} FROM ev WHERE d>=? GROUP BY d ORDER BY d DESC`, from),
+  const top = (t) => q(`SELECT l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=?${F} AND t=? AND l<>'' GROUP BY 1 ORDER BY c DESC LIMIT 25`, from, t);
+  const grp = (col, lim) => q(`SELECT COALESCE(NULLIF(${col},''),'Không rõ') l, COUNT(*) c, COUNT(DISTINCT s) u FROM ev WHERE d>=?${F} AND t='view' GROUP BY 1 ORDER BY c DESC LIMIT ${lim}`, from);
+  const [tot, byDay, gia, thu, tim, ref, dev, hours, recent, cities, isps, devs, brs, people, botq] = (await db.batch([
+    q(`SELECT ${sums} FROM ev WHERE d>=?${F}`, from),
+    q(`SELECT d, ${sums} FROM ev WHERE d>=?${F} GROUP BY d ORDER BY d DESC`, from),
     top('gia'), top('thu'), top('tim'),
-    q(`SELECT CASE WHEN r='' THEN 'Gõ thẳng / lưu sẵn' ELSE r END l, COUNT(*) c FROM ev WHERE d>=? AND t='view' GROUP BY 1 ORDER BY c DESC LIMIT 12`, from),
-    q(`SELECT m, COUNT(*) c FROM ev WHERE d>=? AND t='view' GROUP BY m`, from),
-    q(`SELECT CAST(((ts+${H})/3600000)%24 AS INT) h, COUNT(*) c FROM ev WHERE d>=? AND t='view' GROUP BY h`, from),
-    q(`SELECT ts, s, t, l, r, m, ip, city, isp, dev, os, br FROM ev WHERE d>=? ORDER BY id DESC LIMIT 150`, from),
+    q(`SELECT CASE WHEN r='' THEN 'Gõ thẳng / lưu sẵn' ELSE r END l, COUNT(*) c FROM ev WHERE d>=?${F} AND t='view' GROUP BY 1 ORDER BY c DESC LIMIT 12`, from),
+    q(`SELECT m, COUNT(*) c FROM ev WHERE d>=?${F} AND t='view' GROUP BY m`, from),
+    q(`SELECT CAST(((ts+${H})/3600000)%24 AS INT) h, COUNT(*) c FROM ev WHERE d>=?${F} AND t='view' GROUP BY h`, from),
+    q(`SELECT ts, s, t, l, r, m, ip, city, isp, dev, os, br FROM ev WHERE d>=?${F} ORDER BY id DESC LIMIT 150`, from),
     grp('city', 15), grp('isp', 10), grp('dev', 15), grp('br', 10),
-    q(`SELECT s, MAX(ip) ip, MAX(city) city, MAX(isp) isp, MAX(dev) dev, MAX(os) os, MAX(br) br, MIN(ts) a, MAX(ts) z, SUM(t='view') v, SUM(t IN('goi','zalo','map')) lh, GROUP_CONCAT(CASE WHEN t IN('gia','thu') THEN l END, ' | ') xem FROM ev WHERE d>=? GROUP BY s ORDER BY z DESC LIMIT 60`, from),
+    q(`SELECT s, MAX(ip) ip, MAX(city) city, MAX(isp) isp, MAX(dev) dev, MAX(os) os, MAX(br) br, MIN(ts) a, MAX(ts) z, SUM(t='view') v, SUM(t IN('goi','zalo','map')) lh, GROUP_CONCAT(CASE WHEN t IN('gia','thu') THEN l END, ' | ') xem FROM ev WHERE d>=?${F} GROUP BY s ORDER BY z DESC LIMIT 60`, from),
+    q(`SELECT SUM(t='view') v, COUNT(DISTINCT s) k FROM ev WHERE d>=? AND ${BOT_W}`, from),
   ])).map((r) => r.results);
   // dọn dữ liệu quá 400 ngày
   try { await q('DELETE FROM ev WHERE d<?', day(now - 400 * 864e5)).run(); } catch {}
-  return { tot, byDay, gia, thu, tim, ref, dev, hours, recent, cities, isps, devs, brs, people };
+  return { tot, byDay, gia, thu, tim, ref, dev, hours, recent, cities, isps, devs, brs, people, bots: (botq || [])[0] || {}, bot: !!bot };
 }
 
 // Số liệu mẫu cho bản xem thử (nhánh thử không đọc dữ liệu khách thật)
@@ -120,13 +124,29 @@ function statsDemo(n) {
   return {
     tot, byDay, gia: L(XEM), thu: L(['iPhone 12 Pro', 'iPhone 11', 'iPhone 13']), tim: L(['ip 11 pin', 'thay man 12 pro max', 'face id']), ref: L(['Facebook', 'Gõ thẳng / lưu sẵn', 'Google', 'TikTok']).map(({ l, c }) => ({ l, c })),
     dev: [{ m: 1, c: Math.round(tot[0].v * 0.85) }, { m: 0, c: Math.round(tot[0].v * 0.15) }], hours: Array.from({ length: 24 }, (_, h) => ({ h, c: h < 7 ? rnd(0, 2) : rnd(3, h > 18 ? 20 : 12) })),
-    recent, cities: L(['TP.HCM', 'Bình Dương', 'Long An', 'Lâm Đồng']), isps: L(ISPS), devs: L(['iPhone', 'Samsung SM-A556E', 'OPPO CPH2591', 'Máy tính Windows']), brs: L(BRS), people,
+    recent, bots: { v: 31, k: 4 }, cities: L(['Ho Chi Minh City, Ho Chi Minh', 'Bình Dương', 'Council Bluffs, Iowa (US)', 'Đà Lạt, Lam Dong']), isps: L(ISPS), devs: L(['iPhone', 'Samsung SM-A556E', 'OPPO CPH2591', 'Máy tính Windows']), brs: L(BRS), people,
   };
+}
+
+// Rút gọn nơi ở cho dễ đọc: "Ho Chi Minh City, Ho Chi Minh" -> "TP.HCM", "Council Bluffs, Iowa (US)" -> "Council Bluffs (US)"
+const CITY_VN = [[/ho chi minh|hồ chí minh|sai ?gon|thu duc|thủ đức/i, 'TP.HCM'], [/ha ?noi|hà nội/i, 'Hà Nội'], [/da nang|đà nẵng/i, 'Đà Nẵng'], [/can tho|cần thơ/i, 'Cần Thơ'], [/hai phong|hải phòng/i, 'Hải Phòng'], [/bien hoa|biên hòa|dong nai|đồng nai/i, 'Đồng Nai'], [/binh duong|bình dương|thu dau mot|thủ dầu một|di an|dĩ an|thuan an|thuận an/i, 'Bình Dương']];
+function cityNgan(l) {
+  l = String(l || '');
+  if (!l || l === 'Không rõ') return l;
+  if (/\([A-Z]{2}\)$/.test(l)) return l.replace(/,[^(]*\(/, ' (');
+  for (const [r, v] of CITY_VN) if (r.test(l)) return v;
+  return l.split(',')[0].trim();
+}
+function gopCity(rows) {
+  const m = new Map();
+  for (const r of rows || []) { const l = cityNgan(r.l); const o = m.get(l) || { l, c: 0, u: 0 }; o.c += +r.c || 0; o.u += +r.u || 0; m.set(l, o); }
+  return [...m.values()].sort((a, b) => b.c - a.c);
 }
 
 // Dựng phần thân trang thống kê. tab(v) trả link cho nút chọn khoảng ngày; null = nút bấm (dùng trong trang quản trị)
 function statsBody(R, n, tab) {
-  const { tot, byDay, gia, thu, tim, ref, dev, hours, recent, cities, isps, devs, brs, people } = R;
+  const { tot, byDay, gia, thu, tim, ref, dev, hours, recent, isps, devs, brs, people, bots = {}, bot } = R;
+  const cities = gopCity(R.cities);
   const T = tot[0] || {};
   const nm = (x) => Number(x || 0).toLocaleString('vi-VN');
   const card = (lab, v, cls = '') => `<div class="card ${cls}"><b>${nm(v)}</b><span>${lab}</span></div>`;
@@ -141,34 +161,36 @@ function statsBody(R, n, tab) {
   const LBL = { view: 'Vào web', goi: '📞 Bấm gọi', zalo: '💬 Bấm Zalo', map: '📍 Chỉ đường', fb: 'Facebook', tiktok: 'TikTok', gia: 'Xem giá sửa', thu: 'Xem giá thu', tim: '🔎 Tìm', chep: 'Chép câu hỏi giá' };
   const tm = (ts) => { const x = new Date(ts + H); return `${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')} ${String(x.getUTCDate()).padStart(2, '0')}/${String(x.getUTCMonth() + 1).padStart(2, '0')}`; };
   const dot = (a) => a.filter(Boolean).map(esc).join(' · ');
-  const recentRows = recent.map((r) => `<div class="ev t-${r.t}"><time>${tm(r.ts)}</time><div><b>${LBL[r.t] || esc(r.t)}</b> ${esc(r.t === 'view' ? 'từ ' + (r.r || 'gõ thẳng') : r.l)}<small>${r.m ? '📱' : '💻'} ${dot([r.dev, r.city, r.isp])} <span class="sid">${esc(r.s.slice(0, 4))}</span></small></div></div>`).join('') || '<p class="note">Chưa có lượt nào</p>';
+  const recentRows = recent.map((r) => `<div class="ev t-${r.t}"><time>${tm(r.ts)}</time><div><b>${LBL[r.t] || esc(r.t)}</b> ${esc(r.t === 'view' ? 'từ ' + (r.r || 'gõ thẳng') : r.l)}<small>${r.m ? '📱' : '💻'} ${dot([r.dev, cityNgan(r.city), r.isp])} <span class="sid">${esc(r.s.slice(0, 4))}</span></small></div></div>`).join('') || '<p class="note">Chưa có lượt nào</p>';
   const uniq = (x) => [...new Set(String(x || '').split(' | ').filter(Boolean))].slice(0, 6).join(', ');
   const peopleRows = people.map((p) => `<div class="kh"><div class="kh1"><span class="sid">${esc(p.s.slice(0, 4))}</span><b>${esc(p.dev || 'Không rõ máy')}</b><time>${tm(p.z)}</time></div>
-<small>${dot([p.os, p.br])}${p.os || p.br ? '<br>' : ''}${dot([p.city, p.isp])} <span class="sid">${esc(p.ip || '')}</span></small>
+<small>${dot([p.os, p.br])}${p.os || p.br ? '<br>' : ''}${dot([cityNgan(p.city), p.isp])} <span class="sid">${esc(p.ip || '')}</span></small>
 <div class="kh2"><span>Vào ${nm(p.v)} lần</span>${p.lh ? `<span class="or">Gọi/Zalo/Đường ${nm(p.lh)}</span>` : ''}</div>${p.xem ? `<div class="kh3">Đã xem: ${esc(uniq(p.xem))}</div>` : ''}</div>`).join('') || '<p class="note">Chưa có khách</p>';
 
-  const PC = ['#ff7a1a', '#4c9dff', '#3ecf8e', '#b07cff', '#ffd23f', '#ff5d8f', '#6b6b75'];
+  const BC = ['#1e3a8a', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bfd3f8'];
   const pie = (title, rows, empty) => {
-    rows = rows.filter((r) => r.c > 0);
-    if (!rows.length) return `<div class="pie"><h2>${title}</h2><p class="note">${empty || 'Chưa có dữ liệu.'}</p></div>`;
+    rows = rows.filter((r) => r.c > 0).sort((x, y) => y.c - x.c);
+    if (!rows.length) return `<div class="pie"><div class="ph"><h2>${title}</h2></div><p class="note">${empty || 'Chưa có dữ liệu.'}</p></div>`;
     let a = rows.slice(0, 6);
-    if (rows.length > 6) { a = rows.slice(0, 5); a.push({ l: 'Khác', c: rows.slice(5).reduce((x, r) => x + r.c, 0) }); }
-    const sum = a.reduce((x, r) => x + r.c, 0) || 1;
-    let acc = 0;
-    const seg = a.map((r, i) => { const s0 = acc; acc += (r.c / sum) * 360; return `${PC[i]} ${s0.toFixed(1)}deg ${acc.toFixed(1)}deg`; }).join(',');
-    const leg = a.map((r, i) => `<li><i style="background:${PC[i]}"></i><span>${esc(r.l)}</span><b>${Math.round((r.c / sum) * 100)}%</b><small>${nm(r.c)}</small></li>`).join('');
-    return `<div class="pie"><h2>${title}</h2><div class="pw"><div class="pc" style="background:conic-gradient(${seg})"><em>${nm(sum)}</em></div><ul>${leg}</ul></div></div>`;
+    if (rows.length > 6) { a = rows.slice(0, 5); a.push({ l: 'Khác', c: rows.slice(5).reduce((x, r) => x + r.c, 0), khac: 1 }); }
+    const sum = a.reduce((x, r) => x + r.c, 0) || 1, mx = Math.max(...a.map((r) => r.c)) || 1;
+    const pc = (c) => { const p = (c / sum) * 100; return p > 0 && p < 1 ? '<1' : String(Math.round(p)); };
+    const li = a.map((r, i) => `<li><div class="b1"><span>${esc(r.l)}</span><b>${nm(r.c)}</b><em>${pc(r.c)}%</em></div><div class="b2"><i style="transform:scaleX(${(r.c / mx).toFixed(3)});background:${r.khac ? '#cbd5e1' : BC[i]}"></i></div></li>`).join('');
+    return `<div class="pie"><div class="ph"><h2>${title}</h2><small>${nm(sum)} lượt</small></div><ul class="bars">${li}</ul></div>`;
   };
+  const botv = +bots.v || 0;
+  const botLine = botv ? `<div class="botl"><span>${bot ? `Đang tính cả ${nm(botv)} lượt máy quét tự động (Google, máy chủ).` : `Đã bỏ ${nm(botv)} lượt máy quét tự động (Google, máy chủ), chỉ tính khách thật.`}</span>${tab ? '' : `<button type="button" data-bot="${bot ? 0 : 1}">${bot ? 'Chỉ khách thật' : 'Tính cả vào'}</button>`}</div>` : '';
   const act = [{ l: 'Bấm gọi', c: +T.goi || 0 }, { l: 'Bấm Zalo', c: +T.zalo || 0 }, { l: 'Bấm chỉ đường', c: +T.map || 0 }, { l: 'Facebook/TikTok', c: +T.mxh || 0 }];
   return `<div class="tk">
 <nav class="tabs">${tabs}</nav>
+${botLine}
 <section class="cards">
 ${card('Lượt vào web', T.v)}${card('Khách (máy khác nhau)', T.k)}
 ${card('Bấm gọi', T.goi, 'hot')}${card('Bấm Zalo', T.zalo, 'hot')}${card('Bấm chỉ đường', T.map, 'hot')}${card('Bấm Facebook/TikTok', T.mxh)}
 ${card('Lượt xem giá sửa', T.gia)}${card('Lượt xem giá thu', T.thu)}
 </section>
 <div class="pies">
-${pie('Điện thoại hay máy tính', [{ l: '📱 Điện thoại', c: mob }, { l: '💻 Máy tính', c: pc }])}
+${pie('Điện thoại hay máy tính', [{ l: 'Điện thoại', c: mob }, { l: 'Máy tính', c: pc }])}
 ${pie('Khách liên hệ bằng gì', act, 'Chưa có ai bấm gọi/Zalo/chỉ đường.')}
 ${pie('Khách vào từ đâu', ref)}
 ${pie('Khách dùng máy gì', devs)}
@@ -197,10 +219,10 @@ ${pie('Nhà mạng', isps)}
 const STATS_CSS = `
 .tk{--card:#17171a;--line:#2a2a2f;--tx:#f2f2f3;--mu:#9a9aa3;--or:#ff7a1a}
 .tk h2{font-size:15px;margin:20px 0 8px;color:var(--or)}
-.tk .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tk .tabs a,.tk .tabs button{font:inherit;cursor:pointer;background:none;color:var(--tx);text-decoration:none;padding:7px 14px;border:1px solid var(--line);border-radius:99px}.tk .tabs .on{background:var(--or);border-color:var(--or);color:#000;font-weight:600}
+.tk .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tk .tabs a,.tk .tabs button{font:inherit;cursor:pointer;background:none;color:var(--tx);text-decoration:none;padding:7px 14px;border:1px solid var(--line);border-radius:99px}.tk .tabs .on{background:var(--or);border-color:var(--or);color:#fff;font-weight:600}
 .tk .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.tk .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.tk .card b{display:block;font-size:24px}.tk .card span{color:var(--mu);font-size:12.5px}.tk .card.hot b{color:var(--or)}
-.tk .note{color:var(--mu);font-size:13px}.tk .scroll{overflow-x:auto}.tk table{border-collapse:collapse;width:100%;font-size:13.5px}.tk td,.tk th{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.tk th{color:var(--mu);font-weight:500}
-.tk .vb{position:relative;min-width:100px}.tk .vb i{position:absolute;left:0;top:6px;bottom:6px;background:#ff7a1a33;border-radius:4px}.tk .vb em{position:relative;font-style:normal}
+.tk .note{color:var(--mu);font-size:13px}.tk .days{font-size:12.5px;table-layout:fixed}.tk .days td,.tk .days th{padding:6px 3px;text-align:right}.tk .days th{white-space:normal;line-height:1.2;vertical-align:bottom}.tk .days td:first-child,.tk .days th:first-child{text-align:left;width:44px}.tk .days th:nth-child(2),.tk .days td:nth-child(2){width:30%;text-align:left}.tk .scroll{overflow-x:auto}.tk table{border-collapse:collapse;width:100%;font-size:13.5px}.tk td,.tk th{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.tk th{color:var(--mu);font-weight:500}
+.tk .vb{position:relative;min-width:0}.tk .vb i{position:absolute;left:0;top:6px;bottom:6px;background:rgba(37,99,235,.16);border-radius:4px}.tk .vb em{position:relative;font-style:normal}
 .tk .hours{display:flex;gap:2px;height:110px;align-items:flex-end;background:var(--card);border-radius:12px;padding:8px 8px 20px}.tk .hours div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.tk .hours i{background:var(--or);border-radius:3px 3px 0 0;min-height:1px}.tk .hours span{position:absolute;bottom:-17px;font-size:11px;color:var(--mu)}
 .tk .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 20px}.tk ol{margin:0;padding-left:22px}.tk li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}.tk li span{flex:1;min-width:0;overflow-wrap:anywhere}.tk li small{color:var(--mu);white-space:nowrap}
 .tk .or{color:var(--or)}.tk .sid{color:var(--mu);font-family:monospace;font-size:12px}
@@ -209,9 +231,12 @@ const STATS_CSS = `
 .tk .kh small{display:block;color:var(--mu);margin-top:2px}.tk .kh2{display:flex;gap:12px;margin-top:5px;font-weight:600}.tk .kh3{margin-top:4px;color:var(--tx);opacity:.85;font-size:13px}
 .tk .evs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 11px}.tk .ev{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.tk .ev:last-child{border:0}.tk .ev time{color:var(--mu);font-size:12px;white-space:nowrap;width:76px;flex:none;padding-top:1px}.tk .ev>div{flex:1;min-width:0;overflow-wrap:anywhere}.tk .ev small{display:block;color:var(--mu)}
 .tk .t-goi b,.tk .t-zalo b,.tk .t-map b{color:var(--or)}
-.tk .pies{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;margin-top:10px}.tk .pie{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 12px 12px}.tk .pie h2{margin:10px 0 8px}
-.tk .pw{display:flex;gap:14px;align-items:center}.tk .pc{flex:none;width:112px;height:112px;border-radius:50%;position:relative;display:grid;place-items:center}.tk .pc:after{content:"";position:absolute;inset:26px;border-radius:50%;background:var(--card)}.tk .pc em{position:relative;z-index:1;font-style:normal;font-weight:700;font-size:15px}
-.tk .pw ul{list-style:none;margin:0;padding:0;flex:1;min-width:0;font-size:13px}.tk .pw li{display:flex;gap:6px;align-items:center;padding:3px 0;border:0}.tk .pw li i{flex:none;width:10px;height:10px;border-radius:3px}.tk .pw li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk .pw li b{font-size:13px}.tk .pw li small{color:var(--mu);min-width:24px;text-align:right}
+.tk .pies{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-top:10px}.tk .pie{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px}
+.tk .ph{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.tk .ph h2{flex:1;margin:0;font-size:15px;color:var(--tx)}.tk .ph small{color:var(--mu);font-size:12.5px;white-space:nowrap}
+.tk .bars{list-style:none;margin:0;padding:0}.tk .bars li{display:block;padding:5px 0;border:0}
+.tk .b1{display:flex;align-items:baseline;gap:8px;font-size:13.5px}.tk .b1 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}.tk .b1 b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx)}.tk .b1 em{font-style:normal;width:38px;text-align:right;color:var(--mu);font-size:12.5px;font-variant-numeric:tabular-nums}
+.tk .b2{height:7px;border-radius:99px;background:#edf1f8;margin-top:5px;overflow:hidden}.tk .b2 i{display:block;height:100%;width:100%;border-radius:99px;transform-origin:left center}
+.tk .botl{display:flex;align-items:center;gap:10px;background:#eef4ff;border:1px solid #d6e3fb;border-radius:12px;padding:8px 10px 8px 12px;margin:0 0 10px;font-size:13px;color:#1e3a8a}.tk .botl span{flex:1;min-width:0}.tk .botl button{font:inherit;font-weight:600;cursor:pointer;background:#fff;border:1px solid #c9d8f5;color:#1d4ed8;border-radius:99px;padding:6px 12px;white-space:nowrap}
 `;
 
 async function stats(url, env, request) {
@@ -685,7 +710,7 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
   }
   if (b.act === 'thong-ke') {
     const n = [1, 7, 30, 90].includes(+b.n) ? +b.n : 7;
-    const R = ns ? statsDemo(n) : await statsData(db, n);
+    const R = ns ? { ...statsDemo(n), bot: !!b.bot } : await statsData(db, n, !!b.bot);
     return J({ ok: true, html: statsBody(R, n, null), css: STATS_CSS, mau: !!ns, so: { tot: (R.tot || [])[0] || {}, byDay: (R.byDay || []).slice(0, 7), gia: (R.gia || []).slice(0, 5) } });
   }
   if (b.act === 'lich-su') return J({ ok: true, ls: (await db.prepare(`SELECT ts,k,cu,moi FROM gia_ls${ns} ORDER BY id DESC LIMIT 300`).all()).results });
