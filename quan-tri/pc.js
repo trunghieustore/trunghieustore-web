@@ -73,7 +73,7 @@ function pcVach(s){if(!s)return "";const c=[];let i=0;
   c.push(c.reduce((t,v,j)=>t+v*(j||1),0)%103);let x=10,h="";
   for(const w of [...c.map(v=>PC_128[v]),"2331112"])[...w].forEach((n,j)=>{if(!(j%2))h+=`M${x} 0h${n}v40h-${n}z`;x+=+n;});
   return `<svg class="vach" viewBox="0 0 ${x+10} 40" preserveAspectRatio="none" role="img" aria-label="Mã vạch ${esc(s)}"><path d="${h}"/></svg>`;}
-const pcCon=()=>khoHang().slice().sort((a,b)=>(b.ngn||"").localeCompare(a.ngn||"")||b.id-a.id);
+const pcCon=()=>khoHang().slice().sort((a,b)=>(a.ngn||"9").localeCompare(b.ngn||"9")||a.id-b.id);
 const pcBan=()=>khoUi.ds.filter(p=>!p.xoa&&p.tt==="ban"&&p.bn).sort((a,b)=>(b.bn.ngay||"").localeCompare(a.bn.ngay||"")||b.id-a.id).slice(0,40);
 const pcL=()=>pcUi.ds==="ban"?pcBan():pcCon();
 const pcMay=()=>{const L=pcL();return L.find(p=>p.id===pcUi.id)||L[0]||null;};

@@ -1526,3 +1526,5 @@ html.tp-khoa{overflow:hidden}
 .panel,.dv2-pick,.dv2-bg,.dv2-gia,.dv2-dau{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.5),var(--do-2)!important}
 .gs-box,body.gsf .gs-box,.gs.pin .gs-box,body.gsf .gs.pin .gs-box{box-shadow:inset 0 1px 0 #fff,var(--do-3)!important}
 .dv2-r,.dv2-xo,.dv2-gr,.nm-het{box-shadow:var(--mep-kinh),var(--do-1)!important}
+
+#trangMua .tm2-hang [data-th=tat] .tm2-lg{display:none}
