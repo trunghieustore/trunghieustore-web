@@ -1233,7 +1233,13 @@ async function khoLam(b, db, ns) {
       bh = r[0].results || []; tc = r[1].results || []; lk = (r[2].results || []).map(lkRa); no = (r[3].results || []).map(noRa);
       try { dc = JSON.parse((await cfgGet(db, ns, 'kho_dc')) || '{}') || {}; } catch {}
     }
-    return J({ ok: true, bh, tc, lk, no, dc, web, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
+    // máy do nhân viên tự đăng bán (nhật ký nhân viên: tin chưa có trước đó): {mã tin: tên nhân viên}. Trang không tính máy này vào tồn kho khi chủ tiệm chưa ghi giá nhập
+    const nv = {};
+    if (!db.fake) try {
+      await nvLsInit(db, ns);
+      for (const r of (await db.prepare(`SELECT json_extract(e.value,'$[0]') AS id, n.ten AS ten FROM nv_ls${ns} n, json_each(n.sau,'$.may') e WHERE n.act='mm' AND n.thu IS NULL AND json_extract(e.value,'$[1]') IS NULL`).all()).results || []) if (r.id != null) nv[r.id] = r.ten || 'Nhân viên';
+    } catch (e) { console.log('kho nv loi', String(e)); }
+    return J({ ok: true, bh, tc, lk, no, dc, web, nv, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
   }
   if (b.act === 'kho-bh-tien' || b.act === 'kho-tc') {
     if (db.fake) return E('Bản xem thử chưa nối kho dữ liệu. Ghi ở trang quản trị thật.');
