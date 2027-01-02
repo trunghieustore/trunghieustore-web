@@ -1848,5 +1848,6 @@ function secLs(){$("#sub").innerHTML="";
 (async()=>{localStorage.removeItem("qtpw");try{const j=await api({act:"login"});AI=j.ai||{chu:true};PW="";if(location.hash.startsWith("#sl=")&&AI.chu)ui.sec="sl";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
 <script src="/quan-tri/pc.js?v=1"></script>
+<script src="/quan-tri/keo.js?v=1"></script>
 </body>
 </html>
