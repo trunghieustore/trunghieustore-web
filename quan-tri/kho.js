@@ -218,7 +218,7 @@ function khoVe(){khoUi.xem=0;if(khoUi.tab==="dt")return khoDt();if(khoUi.lkXem)r
       if(d.lay){khoThay((await api({act:"kho-xoa",id:p.id,lai:1})).p);toast("Đã lấy lại máy");khoVe();}
       else if(d.chep){const u=khoWeb(p);await khoLuu({...p,tt:"ban",bn:{p:u.bn.p,ngay:u.bn.ngay||hnay(),ten:u.bn.ten||"",sdt:u.bn.sdt||"",ghi:u.bn.ghi||"",no:0}});toast("Đã ghi bán vào kho");khoVe();}
     }catch(er){toast(er.message,1);}b.disabled=false;};}
-function khoVeDs(){const el=$("#khoDs");if(!el)return;
+function khoVeDs(){const el=$("#khoDs");if(!el)return;if(!el._bo){el._bo=1;el.addEventListener("click",e=>{if(!e.target.closest("[data-botl]"))return;e.stopPropagation();khoUi.thieu=khoUi.lau=false;khoVeDs();},true);}
   const q=khoUi.q.trim(),so=q.replace(/[\s.]/g,"");
   const khop=p=>!q||(/^\d{3,}$/.test(so)&&[p.im,p.sn,p.bn?.sdt,p.nsdt].some(x=>String(x||"").includes(so)))||gKhop([p.n,p.t,p.mau,p.sn,p.nguon,p.bn?.ten,p.ghi].join(" "),q);
   /* 2/1/2027: Còn hàng chỉ đếm máy của tiệm (khớp ô Đang có và thẻ Máy); máy người khác đăng bán trên web, chưa có giá nhập, nằm ở dòng nhỏ cuối danh sách */
@@ -226,12 +226,15 @@ function khoVeDs(){const el=$("#khoDs");if(!el)return;
   const CO=khoUi.ds.filter(khop),TAT=[["con","Còn hàng",p=>!p.xoa&&(p.tt==="con"||p.tt==="sua"||p.tt==="tk")&&!khoNv(p)],["ban","Đã bán",p=>!p.xoa&&p.tt==="ban"],["ra","Đã rã",p=>!p.xoa&&p.tt==="ra"],["xoa","Đã xoá",p=>!!p.xoa],["nv",esc(NVT||"Người khác")+" đăng bán",p=>!p.xoa&&(p.tt==="con"||p.tt==="sua")&&!!khoNv(p)]];
   /* mua đi bán lại: chỉ hai thẻ Còn hàng, Đã bán. Máy đã rã, đã xoá nằm ở dòng nhỏ cuối danh sách, bấm vào mới xem */
   if(khoUi.loc==="sua"||khoUi.loc==="tk")khoUi.loc="con";const NH=TAT.slice(0,2),phu=khoUi.loc==="ra"||khoUi.loc==="xoa"||khoUi.loc==="nv",i=Math.max(0,NH.findIndex(x=>x[0]===khoUi.loc)),cur=TAT.find(x=>x[0]===khoUi.loc)||TAT[0];
-  let L=CO.filter(cur[2]);if(khoUi.lau&&cur[0]==="con"){const S=new Set(khoLau().map(p=>p.id));L=L.filter(p=>S.has(p.id));}if(khoUi.thieu)L=L.filter(p=>p.gn==null&&(p.tt==="ban"||!khoNv(p)));
+  let L=CO.filter(cur[2]);const L0=L;if(khoUi.lau&&cur[0]==="con"){const S=new Set(khoLau().map(p=>p.id));L=L.filter(p=>S.has(p.id));}if(khoUi.thieu)L=L.filter(p=>p.gn==null&&(p.tt==="ban"||!khoNv(p)));
+  /* 2/1/2027 anh Hiếu: "Trong kho thì còn, sao lại không thấy?": ghi đủ giá nhập rồi mà bộ lọc còn bật, ô bỏ lọc lại biến mất. Lọc hết máy thì tự bỏ lọc; đang lọc thì luôn có nút hiện tất cả */
+  if(!L.length&&L0.length&&(khoUi.thieu||khoUi.lau)){khoUi.thieu=khoUi.lau=false;L=L0;}
   if(khoUi.loc==="ban")L.sort((a,b)=>(b.bn.ngay||"").localeCompare(a.bn.ngay||"")||b.id-a.id);
   /* 2/1/2027 anh Hiếu: "cái nào trước đi trước, cái nào sau đi sau, theo ngày", cùng ngày thì theo lúc nhập */
   if(khoUi.loc==="con")L.sort((a,b)=>(khoNgay(b)??0)-(khoNgay(a)??0)||a.id-b.id);
   const duoi=TAT.slice(2).map(([k,n,f])=>[k,n,khoUi.ds.filter(f).length]).filter(x=>x[2]);
   el.innerHTML=(phu?`<div class="kho-phu"><button data-l="con">‹ Còn hàng</button><b>${cur[1]} · ${L.length}</b></div>`:`<div class="mm-loc nam" id="khoLocSw" style="--n:2;--i:${khoUi.locI??i}">${NH.map(([k,n,f],j)=>`<button data-l="${k}" aria-pressed="${j===i}">${n}<small>${CO.filter(f).length}</small></button>`).join("")}</div>`)
+  +(khoUi.thieu||khoUi.lau?`<div class="kho-duoi" style="margin:0 0 10px"><button type="button" data-botl="1">Đang lọc ${khoUi.thieu?"máy chưa ghi giá nhập":"máy nằm lâu"}, bấm để hiện tất cả</button></div>`:"")
   +(L.length?L.slice(0,khoUi.hien).map(khoThe).join("")+(L.length>khoUi.hien?`<button class="btn sec" data-them="1" style="width:100%">Xem thêm ${L.length-khoUi.hien} máy</button>`:""):`<p class="mm-rong">${q?"Không có máy nào khớp.":({con:"Chưa có máy nào. Bấm Chụp để nhập máy.",ban:"Chưa bán máy nào.",ra:"Chưa rã máy nào.",xoa:"Chưa xoá máy nào.",nv:"Không có máy nào."})[khoUi.loc]}</p>`)
   +(!phu&&duoi.length?`<div class="kho-duoi">${duoi.map(([k,n,c])=>`<button data-l="${k}">${n} (${c})</button>`).join("")}</div>`:"");
   const sw=$("#khoLocSw");if(sw&&khoUi.locI!==i)requestAnimationFrame(()=>requestAnimationFrame(()=>sw.style.setProperty("--i",i)));if(!phu)khoUi.locI=i;}
