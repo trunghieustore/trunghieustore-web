@@ -1476,3 +1476,6 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 .tm2-may .tm2-gia{color:#b84a00!important}
 .tm2-may .tm2-tk{color:#5b6b80!important}
 #trangMua .tm2-nhan i{background:#33445f!important;box-shadow:none!important}
+
+/* ô các hãng nhỏ (Honor, Motorola, nubia…): chữ tên hãng */
+.lg-t.lg-k{background:none;padding:0;color:#0b2545;font-size:15px}.tm2-lg .lg-t.lg-k{font-size:15px;padding:0}
