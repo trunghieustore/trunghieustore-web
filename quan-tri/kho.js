@@ -228,7 +228,8 @@ function khoVeDs(){const el=$("#khoDs");if(!el)return;
   if(khoUi.loc==="sua"||khoUi.loc==="tk")khoUi.loc="con";const NH=TAT.slice(0,2),phu=khoUi.loc==="ra"||khoUi.loc==="xoa"||khoUi.loc==="nv",i=Math.max(0,NH.findIndex(x=>x[0]===khoUi.loc)),cur=TAT.find(x=>x[0]===khoUi.loc)||TAT[0];
   let L=CO.filter(cur[2]);if(khoUi.lau&&cur[0]==="con"){const S=new Set(khoLau().map(p=>p.id));L=L.filter(p=>S.has(p.id));}if(khoUi.thieu)L=L.filter(p=>p.gn==null&&(p.tt==="ban"||!khoNv(p)));
   if(khoUi.loc==="ban")L.sort((a,b)=>(b.bn.ngay||"").localeCompare(a.bn.ngay||"")||b.id-a.id);
-  if(khoUi.loc==="con")L.sort((a,b)=>(khoNgay(b)??0)-(khoNgay(a)??0)||b.id-a.id);
+  /* 2/1/2027 anh Hiếu: "cái nào trước đi trước, cái nào sau đi sau, theo ngày", cùng ngày thì theo lúc nhập */
+  if(khoUi.loc==="con")L.sort((a,b)=>(khoNgay(b)??0)-(khoNgay(a)??0)||a.id-b.id);
   const duoi=TAT.slice(2).map(([k,n,f])=>[k,n,khoUi.ds.filter(f).length]).filter(x=>x[2]);
   el.innerHTML=(phu?`<div class="kho-phu"><button data-l="con">‹ Còn hàng</button><b>${cur[1]} · ${L.length}</b></div>`:`<div class="mm-loc nam" id="khoLocSw" style="--n:2;--i:${khoUi.locI??i}">${NH.map(([k,n,f],j)=>`<button data-l="${k}" aria-pressed="${j===i}">${n}<small>${CO.filter(f).length}</small></button>`).join("")}</div>`)
   +(L.length?L.slice(0,khoUi.hien).map(khoThe).join("")+(L.length>khoUi.hien?`<button class="btn sec" data-them="1" style="width:100%">Xem thêm ${L.length-khoUi.hien} máy</button>`:""):`<p class="mm-rong">${q?"Không có máy nào khớp.":({con:"Chưa có máy nào. Bấm Chụp để nhập máy.",ban:"Chưa bán máy nào.",ra:"Chưa rã máy nào.",xoa:"Chưa xoá máy nào.",nv:"Không có máy nào."})[khoUi.loc]}</p>`)
