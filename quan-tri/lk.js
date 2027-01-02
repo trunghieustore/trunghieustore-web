@@ -167,9 +167,9 @@ function khoLkNhom(A){const G=new Map();for(const z of A){const k=lkChu(z.x.t);i
   return [...G].map(([k,a])=>({k,a,v:a.reduce((s,z)=>s+(z.c.v||0),0),cai:a.reduce((s,z)=>s+z.c.sl,0)})).sort((a,b)=>b.v-a.v).map(g=>`<div class="kho-nh"><span>${esc(g.k==="Cam"?"Camera":g.k==="Màn"?"Màn hình":g.k)}</span><small>${g.cai} cái · vốn <span class="tien">${khoT(g.v)}</span></small></div>${g.a.sort((a,b)=>lkNgay(b.x)-lkNgay(a.x)).map(({x,c})=>khoLkThe(x,c)).join("")}`).join("");}
 const LK_CSS=`<style id="lkCss">
 .kho-kh{margin-bottom:10px}.kho-kh>b{font-size:32px}
-.kho-ng.t0{color:#2f7d5c}.kho-ng.t1{color:#b25f00;background:rgba(245,154,35,.12)}.kho-ng.t2{color:var(--rdn);background:rgba(217,45,58,.1)}
+.kho-ng.t0{color:#3a6f58}.kho-ng.t1{color:#b25f00;background:rgba(245,154,35,.12)}.kho-ng.t2{color:var(--rdn);background:rgba(217,45,58,.1)}
 .kho-nh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 4px 7px;font-size:14px;font-weight:700}.kho-nh small{color:var(--mu);font-weight:500;font-size:12.5px;text-align:right}.kho-nh span>i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
-.lk-chu{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#2d6049;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(70,175,130,.16));border:1px solid rgba(70,175,130,.25);box-shadow:inset 0 1px 0 #fff;text-align:center;line-height:1.1;overflow:hidden}
+.lk-chu{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#2f5a47;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(85,130,108,.16));border:1px solid rgba(85,130,108,.25);box-shadow:inset 0 1px 0 #fff;text-align:center;line-height:1.1;overflow:hidden}
 .lk-chu.to{width:64px;height:64px;font-size:15px;border-radius:18px}
 .kho-h small.lk-tr{display:inline;font-weight:500;color:var(--mu);font-size:12.5px}
 .kho-sw{margin-bottom:10px}
