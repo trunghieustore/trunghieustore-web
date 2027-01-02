@@ -358,6 +358,20 @@ body::before,body::after{display:none;animation:none}
 .mg .nha-dy{display:grid;gap:8px;padding:0}.mg .nha-dy .hang{padding:12px 14px}.mg .nha-dy .h-do{background:#fdf0ee}
 .mg .kho-lau{margin:0;background:#fff7e6;border-color:#f1dfb4}
 .mg button{-webkit-tap-highlight-color:transparent}
+/* 2/1/2027 anh Hiếu: "gom lại nhỏ thôi các phần trong 1 khung, nhiều dữ liệu tí đừng lướt nhiều". Hôm nay gọn: khối, chữ, khoảng cách nhỏ lại; Tiền 3 số một hàng */
+/* thanh dưới: mỗi mục một màu ấm khi đang mở */
+.tabs button[data-tab=nha][aria-pressed=true]{color:#c05a22}.tabs button[data-tab=bh][aria-pressed=true]{color:#2f7a70}.tabs button[data-tab=dt][aria-pressed=true]{color:#3f7a33}.tabs button[data-tab=them][aria-pressed=true]{color:#944a6c}
+.tabs button.chinh svg{background:linear-gradient(180deg,#d36d33,#b4561f);stroke:#fff}.tabs button.chinh[aria-pressed=true]{color:#b4561f}
+.hd img{width:auto;height:17px;padding:3px 5px;border-radius:8px;background:#2b2420;object-fit:contain;box-sizing:content-box}
+.pg.nha{gap:10px}.nha-chao h2{font-size:17px;margin:0}.nha-chao small{font-size:12px}
+.mg{padding:10px;border-radius:18px;gap:8px}.mgd{gap:8px}.mgd i{width:28px;height:28px;border-radius:9px}.mgd .svi{width:16px;height:16px}.mgd h3{font-size:15px}.mgd button{font-size:13px;padding:3px 2px}.mgd em{font-size:12.5px;padding:2px 8px}
+.mg .nha-tien{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mg .nha-tien button,.mg .nha-tien button:first-child{grid-column:auto;background:#fff;border:1px solid var(--v);border-radius:13px;padding:8px 9px;min-width:0}
+.mg .nha-tien b,.mg .nha-tien button:first-child b{font-size:17px;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mg .nha-tien small,.mg .nha-tien button:first-child small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mg .nha-so{gap:6px}.mg .o{padding:8px 10px;border-radius:13px}.mg .o>small{font-size:11.5px}.mg .nha-so b{font-size:21px;line-height:1.2}.mg .nha-so span,.mg .nha-so em{font-size:11.5px}
+.mg .nha-bd,.mg .nha-ds.o{padding:9px 10px}.mg .cot{height:78px;gap:4px}.mg .cc{gap:2px;font-size:11px}.mg .cc i{border-radius:6px 6px 3px 3px}
+.mg .nha-nut{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mg .nha-nut button{padding:7px 2px;border-radius:13px;font-size:12px;gap:4px}.mg .nha-nut i{width:30px;height:30px;border-radius:9px}.mg .nha-nut i svg,.mg .nha-nut .svi{width:16px;height:16px}
+.mg .nha-dy{gap:6px}.mg .nha-dy .hang{padding:8px 10px;border-radius:13px;font-size:13px}.mg .nha-dy .hang small{font-size:11.5px}
+.mg .kho-lau{padding:8px 10px;border-radius:13px;gap:10px}.mg .kho-lau>i{width:30px;height:30px;border-radius:9px}.mg .kho-lau svg{width:17px;height:17px}.mg .kho-lau b{font-size:13.5px}.mg .kho-lau small{font-size:11.5px}.mg .kho-lau em{font-size:13px}
 html{background:#faf6f1}.kinh,.box{border-color:#efe5da;box-shadow:0 1px 2px rgba(80,45,20,.05)}
 .tabs button[aria-pressed=true]{color:#b4561f}
 </style>
@@ -369,10 +383,10 @@ html{background:#faf6f1}.kinh,.box{border-color:#efe5da;box-shadow:0 1px 2px rgb
 <script src="/quan-tri/bh.js?v=34"></script>
 <script src="/quan-tri/sl.js?v=5"></script>
 <script src="/quan-tri/bm.js?v=3"></script>
-<script src="/quan-tri/kho.js?v=33"></script>
+<script src="/quan-tri/kho.js?v=35"></script>
 <script src="/quan-tri/lk.js?v=10"></script>
 <script src="/quan-tri/tien.js?v=8"></script>
-<script src="/quan-tri/dash.js?v=12"></script>
+<script src="/quan-tri/dash.js?v=14"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -583,7 +597,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
   const d=new Date(),thu=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"][d.getDay()],h=d.getHours();
   const app_=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   w.innerHTML=`<div class="pg nha">
-  <div class="nha-chao"><div><small>${thu}, ${d.getDate()}/${d.getMonth()+1}</small><h2>${h<11?"Chào buổi sáng":h<14?"Chào buổi trưa":h<18?"Chào buổi chiều":"Chào buổi tối"}, anh Hiếu</h2></div><a href="/" target="_blank" class="nha-web">Xem web ↗</a></div>
+  <div class="nha-chao"><div><small>${thu}, ${d.getDate()}/${d.getMonth()+1}</small><h2>${h<11?"Chào buổi sáng":h<14?"Chào buổi trưa":h<18?"Chào buổi chiều":"Chào buổi tối"}, anh Hiếu</h2></div></div>
   ${THU?`<div class="thu">Bản xem thử: sửa thoải mái, không đổi web thật. Số khách là số mẫu.</div>`:""}
   ${laChu()?`<section class="mg mg-t" id="sTien"><div class="mgd"><i>${SV.tien}</i><h3>Tiền</h3><button data-go="dt">Doanh thu ›</button></div><div class="nha-tien"><button data-go="dt"><small>Lời hôm nay</small><b>…</b></button><button data-go="dt"><small>Tiền về tài khoản</small><b>…</b></button><button data-go="kho"><small>Vốn tồn kho</small><b>…</b></button></div></section>`:""}
   <section class="mg mg-m" id="sMay"><div class="mgd"><i>${SV.may}</i><h3>Máy</h3>${laChu()?`<button data-go="kho">Mở kho ›</button>`:""}</div><div class="nha-so">
@@ -672,7 +686,7 @@ const GON=["mua","bh","kho","dt"];
 function render(){
   const nO=Object.keys(G).length;
   app.innerHTML=`<div class="top">
-  <div class="hd"><img src="/logo-mark.png" alt=""><h1><span>TrungHieuStore</span> · Quản trị web</h1><a href="/" target="_blank">Xem web ↗</a></div>
+  <div class="hd"><img src="/logo-mark.png" alt=""><h1><span>TrungHieuStore</span> · Quản trị</h1><a href="/" target="_blank">Xem web ↗</a></div>
   ${THU?`<div class="thu">Bản xem thử: sửa thoải mái, không đổi web thật apple49.id.vn. Trang xem thử: <a href="/" target="_blank" style="color:var(--orn)">mở ở đây</a>.</div>`:""}
   <div class="gtim"${GON.includes(ui.sec)?" hidden":""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gq" type="search" placeholder="Tìm máy để sửa giá: 15 pro max, a56…" autocomplete="off" enterkeyhint="search"><button id="gqx" aria-label="Xoá">✕</button></div>
   <div class="gres" id="gres" hidden></div>
