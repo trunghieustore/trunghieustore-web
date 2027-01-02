@@ -115,7 +115,7 @@ const mayVe=(cv,anh,B,G)=>{
 
 /* ===== Chạy ===== */
 /* CHU_NHO: dòng chữ nhỏ hiện ra; THAY: chữ nước nhường chỗ cho ảnh logo thật; BAY: thời gian bay vào biển hiệu (mili giây) */
-const CHU_NHO=2.4,THAY=2.78,BAY=450;
+const CHU_NHO=2.4,THAY=2.78,BAY=950;
 /* đường cong nhịp giống cubic-bezier trong CSS */
 const cong=(a,b,c,d)=>t=>{if(t<=0)return 0;if(t>=1)return 1;let l=0,h=1,m=t;for(let i=0;i<18;i++){m=(l+h)/2;3*a*(1-m)**2*m+3*c*(1-m)*m*m+m**3<t?l=m:h=m}return 3*b*(1-m)**2*m+3*d*(1-m)*m*m+m**3},NHAP=[.6,0,.14,1],E=cong(...NHAP);
 /* bốn mảnh của logo thật: dấu TL, TRUNG HIEU, STORE, dòng chữ nhỏ. o: vùng cắt trên ảnh gốc x, y, rộng, cao; k: cỡ lúc dựng; x, y: chỗ đứng lúc dựng */
@@ -123,8 +123,6 @@ const manhLogo=B=>{
   const {s,m,W}=B,n=B.hai?Math.min(s,W*.78/680):s,T=y=>y-B.cao/2-24*s;
   return[["logo-mark.webp",420,[0,0,420,247],m,B.mx,B.md],["logo-text.webp",900,[0,0,571,52],s,B.x1,T(B.h1)],["logo-text.webp",900,[571,0,329,52],s,B.x2+571*s,T(B.san)],["logo-text.webp",900,[0,52,900,38],n,W/2-450*n,B.san+(B.hai?12:10)*s]].map(([src,w,o,k,x,y])=>{
     const d=document.createElement("div"),i=new Image;d.className="mm-l";i.src=src;i.alt="";i.style.cssText=`left:${-o[0]*k}px;top:${-o[1]*k}px;width:${w*k}px`;d.style.cssText=`width:${o[2]*k}px;height:${o[3]*k}px;transform:translate(${x}px,${y}px)`;d.append(i);mo.append(d);return{d,w,o,k,x,y}})};
-/* 2/1/2027 anh Hiếu "rút màn mở" (chê mở web lâu): giọt nước chạy nhanh gấp NHANH lần để giọt nước 0,6 giây, bay vào 0,45 giây: cả màn mở còn chừng 1,4 giây trên iPhone (trước khoảng 4,5 giây) */
-const NHANH=THAY/.6;
 return(async()=>{
   const xong=()=>{try{history.scrollRestoration="auto"}catch(e){}el.classList.remove("dang-intro","lg-may");el.classList.add("lg-on","vua-mo");hen(700).then(()=>el.classList.remove("vua-mo"))};
   if(!mo){el.classList.add("lg-on");return}
@@ -135,7 +133,7 @@ return(async()=>{
   if(document.readyState==="loading")await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));
   if(document.hidden)await new Promise(r=>document.addEventListener("visibilitychange",()=>document.hidden||r()));
   /* khuôn chữ quá 2,5 giây chưa tải xong thì thôi giọt nước, logo hiện nhẹ lên */
-  const co=await Promise.race([anh,hen(800),boQua]);
+  const co=await Promise.race([anh,hen(2500),boQua]);
   if(!dung){
     const W=mo.clientWidth,H=innerHeight,B=boTri(W,H),L=manhLogo(B),cv=document.createElement("canvas"),cao=Math.min(H,Math.ceil(B.san+90*B.s+30)),r=Math.min(3,devicePixelRatio||1,Math.sqrt(3.2e6/W/cao));
     cv.width=Math.round(W*r);cv.height=Math.round(cao*r);cv.style.cssText=`width:${W}px;height:${cao}px`;mo.append(cv);
@@ -145,9 +143,9 @@ return(async()=>{
     if(ve){
       /* máy yếu vẽ dưới chừng 12 hình mỗi giây, hoặc giữa chừng khựng trễ hơn đồng hồ thật 1,2 giây, thì thôi giọt nước, hiện logo rồi nhập luôn */
       let t=0,cu=0,nho=0,k=0,dau=0;
-      while(t<THAY&&!dung&&!mat){const n=await khung();if(cu)t+=Math.min(.05*NHANH,(n-cu)/1000*NHANH);else dau=n;cu=n;ve(t);if(++k===12&&n-dau>900||(n-dau)/1000-t>1.2)break;if(!nho&&t>CHU_NHO){nho=1;hien(L[3],420)}}
-      if(!dung){L.forEach(l=>l.d.style.opacity=1);await cv.animate([{opacity:1},{opacity:0}],{duration:150,fill:"forwards"}).finished}
-    }else{L.forEach((l,i)=>hien(l,350,i*50,-22));await Promise.race([hen(500),boQua])}
+      while(t<THAY&&!dung&&!mat){const n=await khung();if(cu)t+=Math.min(.05,(n-cu)/1000);else dau=n;cu=n;ve(t);if(++k===12&&n-dau>900||(n-dau)/1000-t>1.2)break;if(!nho&&t>CHU_NHO){nho=1;hien(L[3],420)}}
+      if(!dung){L.forEach(l=>l.d.style.opacity=1);await cv.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"}).finished}
+    }else{L.forEach((l,i)=>hien(l,700,i*110,-22));await Promise.race([hen(1500),boQua])}
     cv.remove();ve&&ve.don();
     if(!dung){
       /* nhập vào biển hiệu: nền đen rút lên, từng mảnh logo bay về đúng chỗ. Đo chỗ của logo ngay lúc này vì phông chữ tải xong có thể làm nó xê dịch */
@@ -159,9 +157,9 @@ return(async()=>{
         /* xếp hai hàng: TRUNG HIEU thu sang trái, STORE dạt sang phải sớm hơn chút, hàng dưới lên sau hàng trên một nhịp, để không mảnh nào đè mảnh nào */
         const bx=B.hai&&(i===1||i===2)?.6:1,ty=B.hai?[0,0,.04,.08][i]:0;
         l.d.animate(Array.from({length:N+1},(_,j)=>{const t=j/N,X=E(t/bx),Y=E((t-ty)/(1-ty)),K=1+(f/l.k-1)*X;return{transform:`translate(${l.x+x*X}px,${l.y+y*Y}px) scale(${K})`}}),{duration:BAY,fill:"forwards"})});
-      await hen(80);el.classList.add("lg-may");await hen(BAY-80);
+      await hen(160);el.classList.add("lg-may");await hen(BAY-160);
     }
   }
   /* logo thật trên trang nằm đúng ngay dưới, màn mở mờ đi là xong */
-  xong();mo.classList.add("tat");await hen(260);mo.remove()})().catch(()=>{mo?.remove();el.classList.remove("dang-intro");el.classList.add("lg-on")});
+  xong();mo.classList.add("tat");await hen(380);mo.remove()})().catch(()=>{mo?.remove();el.classList.remove("dang-intro");el.classList.add("lg-on")});
 })();
