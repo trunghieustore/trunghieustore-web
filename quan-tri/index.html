@@ -59,14 +59,14 @@ table{border-collapse:separate;border-spacing:0;font-size:14px}
 th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;white-space:nowrap}
 thead th{position:sticky;background:var(--hd);color:var(--mu);font-weight:600;z-index:2;text-align:center;padding:5px 6px}
 thead tr.g th{top:0;height:28px;color:var(--ort);font-size:12px;text-transform:uppercase;letter-spacing:.3px;border-bottom-color:var(--line);white-space:normal}
-thead tr.c th{top:28px;font-size:12px;line-height:1.2;white-space:normal;min-width:78px;max-width:110px;height:40px}
+thead tr.c th{top:28px;font-size:12px;line-height:1.2;white-space:normal;min-width:92px;max-width:110px;height:40px}
 th.m,td.m{position:sticky;left:0;z-index:1;background:var(--hd);text-align:left;min-width:128px;max-width:150px}
 thead th.m{z-index:3;top:0}
 td.m{padding:0 8px;font-weight:600;white-space:normal;line-height:1.2;font-size:13px}
 tr.ser td{background:var(--hd);color:var(--ort);font-weight:700;font-size:12px;padding:6px 8px;text-transform:uppercase;letter-spacing:.4px}
 tr.ser td span{position:sticky;left:8px}
 td.x{background:repeating-linear-gradient(135deg,var(--hd) 0 6px,var(--card) 6px 12px)}
-td input{display:block;width:100%;min-width:78px;height:36px;border:0;background:transparent;font:600 14px/1 var(--f);text-align:right;padding:0 8px;outline:none;border-radius:0}
+td input{display:block;width:100%;min-width:98px;height:36px;border:0;background:transparent;font:600 14px/1 var(--f);text-align:right;padding:0 8px;outline:none;border-radius:0}
 td input::placeholder{color:var(--mu);font-weight:500;font-size:12px}
 tr.hr>td:not(.m):not(.x),td.hc:not(.x){background:#f3f4f6}
 tr.hr>td.x,td.hc.x{background:repeating-linear-gradient(135deg,#f3f4f6 0 6px,#f3f4f6 6px 12px)}
@@ -418,8 +418,8 @@ html .sheet{box-shadow:inset 0 1px 0 #fff,0 -10px 30px -12px rgba(17,24,39,.22)}
 html .gres{box-shadow:inset 0 1px 0 #fff,var(--d3)}
 html .gtim input,html .gtim select{box-shadow:none}
 </style>
-<link rel="stylesheet" href="/quan-tri/pc.css?v=3" media="(min-width:1100px)">
-</head>
+<link rel="stylesheet" href="/quan-tri/pc.css?v=4" media="(min-width:1100px)">
+<style>/* tiền ghi đủ số nên ba ô Tiền trên điện thoại chữ nhỏ lại */html body:not(.pc) #sTien b{text-overflow:clip;font-size:clamp(11.5px,3.35vw,19px);letter-spacing:-.03em;line-height:1.6}html body:not(.pc) #sTien button{padding-left:9px;padding-right:5px}</style></head>
 <body>
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
@@ -427,10 +427,10 @@ html .gtim input,html .gtim select{box-shadow:none}
 <script src="/quan-tri/bh.js?v=36"></script>
 <script src="/quan-tri/sl.js?v=5"></script>
 <script src="/quan-tri/bm.js?v=4"></script>
-<script src="/quan-tri/kho.js?v=40"></script>
+<script src="/quan-tri/kho.js?v=41"></script>
 <script src="/quan-tri/lk.js?v=11"></script>
 <script src="/quan-tri/tien.js?v=10"></script>
-<script src="/quan-tri/dash.js?v=17"></script>
+<script src="/quan-tri/dash.js?v=18"></script>
 <script src="/quan-tri/tiem.js?v=2"></script>
 <script>
 "use strict";
@@ -443,7 +443,8 @@ let SRC="";let AI={chu:true};const laChu=()=>!!AI.chu,duoc=k=>AI.tiem?(AI.tiem.q
 const ui={sec:"nha",b:"iphone",s:"all",q:"",help:false,ia:"mh",aq:"",mb:true};
 
 /* ---------- Tiện ích ---------- */
-function fmt(v){if(v==null)return "";if(v<0)return "hết";if(v===0)return "0";if(v<1000)return v+"k";const t=Math.floor(v/1000),r=v%1000;return t+"tr"+(r?String(r).padStart(3,"0").replace(/0+$/,""):"");}
+/* 2/1/2027 anh Hiếu: "Đổi lại đơn vị": tiền ghi đủ số đồng (1.070.000), không viết tắt 1tr07. Số lưu vẫn là nghìn đồng; gõ 1tr07 vẫn hiểu. Dưới 10.000 giữ chữ k vì parse đọc 5.000 là 5 triệu */
+function fmt(v){if(v==null)return "";if(v<0)return "hết";if(v===0)return "0";return v<10?v+"k":(Math.round(v)*1000).toLocaleString("vi-VN");}
 function parse(s){
   s=String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/\s+/g,"").replace(/d$|dong$|vnd$/,"");
   if(s==="")return null;if(/^het/.test(s))return -1;if(/^(lien|lh)/.test(s))return null;if(/^mien/.test(s))return 0;
@@ -698,7 +699,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     const x=khoLauChu();if(x&&!w.querySelector(".kho-lau")){const mg=document.getElementById("sMay");mg.insertAdjacentHTML("beforeend",`<button type="button" class="kho-lau${an?" kho-an":""}">${KHO_DH}${x.h}<em>Xem</em></button>`);mg.lastElementChild.onclick=ev=>{ev.stopPropagation();ui.sec="kho";khoUi.tab="may";khoUi.kt="may";khoUi.lkXem=0;khoUi.xem=0;khoUi.loc="con";khoUi.q="";khoUi.thieu=false;khoUi.lau=true;render();};}}).catch(()=>{const e=document.getElementById("sTien");if(e)e.remove();});
   slP.then(SL=>{if(!SL)return;const k=SL.kq,h=k?(Date.now()-k.ts)/36e5:0;TT.sl=SL.mat?"Đã dừng, chạm để nối lại Google Drive":!SL.mk||!SL.gg?"Chưa bật":!k?"Đã bật, chưa chạy lần nào":!k.ok?"Lần trước bị lỗi, chạm để xem":"Lần cuối "+(h<1?"vừa xong":h<24?Math.round(h)+" giờ trước":Math.round(h/24)+" ngày trước");});
   mmNap().then(async()=>{const SL=await slP;if(ui.sec!=="nha")return;const dang=MM.may.filter(u=>!u.ban&&!u.an&&!u.giu),th=hnay().slice(0,7),bT=MM.may.filter(u=>u.ban&&(u.bn?.ngay||"").startsWith(th)),nGiu=MM.may.filter(u=>!u.ban&&u.giu).length,dt=bT.reduce((s,u)=>s+(+(u.bn.p||u.p)||0),0);
-    so("s99",dang.length,[`tháng này bán ${bT.length}`+(laChu()&&dt?" · "+fmt(dt):""),nGiu?nGiu+" khách giữ":""].filter(Boolean).join(" · "));
+    so("s99",dang.length,[`tháng này bán ${bT.length}`+(laChu()&&dt?" · "+fmt(dt)+"đ":""),nGiu?nGiu+" khách giữ":""].filter(Boolean).join(" · "));
     const ng=window.MKN||"",m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(ng),ngay=m?Math.floor((Date.now()-new Date(+m[3],+m[2]-1,+m[1]).getTime())/864e5):null;
     so("sBg",ng?ng.slice(0,5):"–",ngay==null?"":ngay<=0?"cập nhật hôm nay":`${ngay} ngày trước`);
     const dy=[];const nP=cntP();
@@ -885,7 +886,7 @@ function tangGia(){
   const pct=()=>nn()?(()=>{const a=num("#tgA"),z=num("#tgZ");return a==null||z==null?null:[Math.min(a,z),Math.max(a,z)]})():(()=>{const p=num("#tgP");return p==null?null:[p,p]})();
   const xem=()=>{const P2=pct(),A=pick().filter(o=>{const v=eff(o.k,o.base);return v!=null&&v>0;});
     if(!P2){q("#tgXem").innerHTML='<span style="color:var(--rd)">Ghi số % cho đúng, ví dụ 10</span>';return;}
-    const mid=(P2[0]+P2[1])/2,ex=A.slice(0,4).map(o=>{const v=eff(o.k,o.base);return `${esc(o.m)} · ${esc(o.c)}: ${fmt(v)} → ~${fmt(Math.round(v*(1+mid/100)/10)*10)}`;}).join("<br>");
+    const mid=(P2[0]+P2[1])/2,ex=A.slice(0,4).map(o=>{const v=eff(o.k,o.base);return `${esc(o.m)} · ${esc(o.c)}: ${fmt(v)}đ → ~${fmt(Math.round(v*(1+mid/100)/10)*10)}`;}).join("<br>");
     q("#tgXem").innerHTML=`Sẽ đổi <b>${A.length}</b> ô giá (${P2[0]===P2[1]?(P2[0]>0?"+":"")+P2[0]+"%":"ngẫu nhiên "+P2[0]+"% đến "+P2[1]+"%"}).${ex?"<br><span style='color:var(--mu)'>"+ex+(A.length>4?"<br>…":"")+"</span>":""}`;};
   q("#tgB").onchange=fillS;q("#tgS").onchange=fillC;q("#tgC").onchange=xem;
   m.querySelectorAll('input[name=tgK]').forEach(r=>r.onchange=()=>{q("#tgDeu").hidden=nn();q("#tgNn").hidden=!nn();xem();});
@@ -1690,7 +1691,7 @@ function giaSheet(el){if(ED.el){ED.el.classList.remove("qt-sel");}ED.el=null;
   s.innerHTML=`<div class="sh"><b>Sửa giá</b><button class="btn sec sm" data-g="dong">✕</button></div>
   <div class="pre"><b style="color:var(--tx)">${esc(T.t)}</b><br>${esc(T.m)}</div>
   <label class="fld"><span>Giá mới (gõ kiểu 1tr2, 750k; hoặc "liên hệ", "hết", "miễn phí")</span><input id="gNew" inputmode="text" autocomplete="off" value="${esc(cur==null?"liên hệ":fmt(cur))}" style="font-size:20px;font-weight:800"></label>
-  <div class="note" style="margin:4px 0 10px">Giá gốc: <b>${base==null?"Liên hệ":fmt(base)}</b>${isO(k)?" · đang dùng giá anh đã sửa":""}. Giá này áp cho đúng máy và đúng mục này trên cả web.</div>
+  <div class="note" style="margin:4px 0 10px">Giá gốc: <b>${base==null?"Liên hệ":fmt(base)+"đ"}</b>${isO(k)?" · đang dùng giá anh đã sửa":""}. Giá này áp cho đúng máy và đúng mục này trên cả web.</div>
   <div class="btns"><button class="btn" data-g="ok">Áp dụng</button>${isO(k)||k in P?`<button class="btn sec sm" data-g="goc">Về giá gốc</button>`:""}</div>`;
   const inp=s.querySelector("#gNew");setTimeout(()=>{try{inp.focus();inp.select()}catch(e){}},50);
   const ve=v=>{const st=el.querySelector("strong");const txt=v==null?"Liên hệ":v<0?"Tạm hết hàng":v===0?"Miễn phí":el.tagName==="TD"?fmt(v):vnd(v);if(st)st.textContent=txt;else el.textContent=txt;el.style.setProperty("color","#ff7a1a","important");};
@@ -1856,7 +1857,7 @@ function secLs(){$("#sub").innerHTML="";
   if(location.hash.startsWith("#sl=")&&AI.chu&&!AI.tiem)ui.sec="sl";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
 <script src="/quan-tri/hieu-ung.js?v=2"></script>
-<script src="/quan-tri/pc.js?v=5"></script>
+<script src="/quan-tri/pc.js?v=6"></script>
 <script src="/quan-tri/keo.js?v=1"></script>
 <script src="/quan-tri/bao.js?v=1"></script>
 <script src="/quan-tri/bang.js?v=2"></script>
