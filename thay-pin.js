@@ -75,7 +75,7 @@ const dat=y=>{if(Math.abs(scrollY-y)<1)return;window.TP_BU=1;scrollTo(0,y)};
 const thu=y=>{el.style.overflowAnchor="none";hop.classList.add("tp-gon");gon=true;dat(y);doVT();requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.overflowAnchor=""))};
 const moLai=()=>{hop.classList.remove("tp-gon");gon=false;datMuc(0);doVT()};
 /* trang đã nằm yên */
-const yen=()=>{clearTimeout(tYen);if(!bat||gon||an||tay||window.DANG_TROI)return;const y=scrollY;
+const yen=()=>{clearTimeout(tYen);if(!bat||gon||an||tay||window.DANG_TROI)return;doVT();const y=scrollY;
   if(trong(y)){if(muc===CUOI){dat(s0);thu(s0)}else dat(s0);return}
   /* đã qua hẳn phía dưới: thu lại, bù vị trí trang để không thấy gì dời */
   if(y>s0+thua)thu(y-thua)};
@@ -85,7 +85,7 @@ const luotT=()=>{if(!bat||an)return;const y=scrollY;
   if(!gon&&y>s0-3)hen()};
 addEventListener("scroll",luotT,{passive:true});
 addEventListener("touchstart",e=>{tay=true;cap=0;quyet=0;daDi=false;clearTimeout(tYen);const t=e.touches[0];sy=t.clientY;sx=t.clientX;if(e.touches.length>1||!bat||gon||an||window.DANG_TROI||el.classList.contains("co-o")||el.classList.contains("co-trang"))return;
-  const y=scrollY;if(trong(y)){dat(s0);if(muc===CUOI)thu(s0);else cap=1}
+  doVT();const y=scrollY;if(trong(y)){dat(s0);if(muc===CUOI)thu(s0);else cap=1}
   /* đứng thiếu một chút là tới khung: cú vuốt này vừa đưa trang tới, vừa tính là một bước */
   else if(y>s0-90&&y<s0&&muc<CUOI)cap=2},{passive:true});
 addEventListener("touchmove",e=>{if(!cap||e.touches.length>1)return;const t=e.touches[0],dy=t.clientY-sy,dx=t.clientX-sx;
@@ -103,6 +103,14 @@ addEventListener("wheel",e=>{if(!bat||an||window.DANG_TROI||e.ctrlKey)return;con
 /* bàn phím: phím xuống, cách, PageDown cũng là một bước */
 addEventListener("keydown",e=>{if(!bat||!trong(scrollY)||e.repeat||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||!["ArrowDown","PageDown"," "].includes(e.key)||e.target.closest?.("input,textarea,select,button,a,[contenteditable]"))return;
   e.preventDefault();datMuc(muc+1);if(muc===CUOI){dat(s0);thu(s0)}});
+
+/* 2/1/2027 23:56 anh Hiếu: "Sao nó không tự mở ra?". Thấy gần trọn khung rồi thì máy tự tháo từng bước, nghỉ một nhịp ở mỗi hình nét. Lướt thì qua bước nhanh hơn.
+   Chỉ dựa vào khung có đang hiện hay không, không dựa vào vị trí lướt, nên máy nào cũng chạy */
+let thay=false,tTu=0,lang=0;
+const tuMo=()=>{if(!thay||document.hidden||an||window.DANG_TROI||el.classList.contains("co-o")||el.classList.contains("co-trang")||dangChay||dang!==muc){lang=0;return}
+  if(muc===CUOI){clearInterval(tTu);tTu=0;hen();return}
+  lang+=100;if(lang>=(muc?800:450)){lang=0;datMuc(muc+1)}};
+if(!tinh)new IntersectionObserver(e=>{thay=e[e.length-1].intersectionRatio>=.7;lang=0;clearInterval(tTu);tTu=thay?setInterval(tuMo,100):0},{threshold:[0,.7]}).observe(khung);
 
 do_();new ResizeObserver(do_).observe(khung);
 /* đo lại vị trí khi trang đổi cỡ (chọn máy phía trên làm trang dài ra, xoay máy, thanh địa chỉ) */
