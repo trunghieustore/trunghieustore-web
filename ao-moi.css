@@ -1444,3 +1444,10 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 .tm2-may:has(>.mk-a) .tm2-gia{font-size:1.08rem}
 .nm-luoi .tm2-may:has(>.mk-a)>.nm-tag{top:0;left:auto;right:8px;margin-top:calc(116% - 29px)}
 .mk-hinh>.tm2-khong.hg{position:absolute;inset:0;height:100%;background:none;border-radius:0}.mk-hinh>.tm2-khong.hg .lg-h{opacity:.8}
+/* ô chọn Máy 99% và Máy thanh lý: to hơn, có ảnh máy, số máy và giá thấp nhất. Nền chỉ nhuốm nhẹ để ô đang chọn vẫn rõ */
+.tm2-loai button.tl-noi{--tl:#c24e00;position:relative;overflow:hidden;min-height:118px;padding:13px 0 12px 14px;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.tm2-loai button.tl-cu{--tl:#c0322a}
+.tm2-loai .tl-noi b{font-size:1.02rem;color:var(--tl)}
+.tm2-loai .tl-noi em{margin-top:auto;font:600 .7rem/1.3 var(--f-body);font-style:normal;color:#3c536f;position:relative;z-index:1}
+.tm2-loai .tl-noi strong{display:block;font:800 1rem/1.2 var(--f-body);color:#123fb8}
+.tm2-loai .tl-noi img{position:absolute;right:-16px;top:26px;height:118px;width:auto;transform:rotate(9deg);filter:drop-shadow(0 8px 8px rgba(11,37,69,.35));pointer-events:none}
