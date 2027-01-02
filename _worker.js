@@ -1690,7 +1690,7 @@ async function khoDaySheet(fid, tk, bin) {
   return j.id;
 }
 
-// Khách tra bảo hành bằng số điện thoại (/bao-hanh/ gọi POST /api/bh). Luôn đọc bảng bh của web thật, kể cả ở bản xem thử.
+// Khách tra bảo hành bằng số điện thoại, IMEI hoặc SN (/bao-hanh/ gọi POST /api/bh). Luôn đọc bảng bh của web thật, kể cả ở bản xem thử.
 // Chỉ trả máy, sửa gì, ngày, hạn, chế độ; số điện thoại, IMEI, SN bị che; tên khách và ghi chú riêng không trả.
 // Giới hạn: 1 máy tra 10 lần trong 10 phút; cả web 2000 lần trong 1 giờ.
 const BH_TRA = { may: [10, 10 * 60e3], tong: [2000, 60 * 60e3] };
@@ -1701,14 +1701,69 @@ const BH_MAU = [
   { may: 'iPad Gen 9', sua: 'Thay màn hình', ngay: '', han: '3 tháng', het: '', che: 'Lỗi do linh kiện thì đổi linh kiện mới, không mất phí.', imei: '', sn: '•••K7PA' },
 ];
 const bhLuhn = (v) => { let t = 0; for (let i = 0; i < 15; i++) { let d = +v[14 - i]; if (i % 2) { d *= 2; if (d > 9) d -= 9; } t += d; } return t % 10 === 0; };
-// khách nhập số điện thoại hoặc IMEI: trả { sdt } hoặc { imei }, sai thì null
+// khách nhập 1 trong 3: số điện thoại, IMEI, số sê-ri (SN). Trả { sdt }, { imei } hoặc { sn }, sai thì null
+const bhSn = (x) => { const v = String(x || '').replace(/[\s.-]/g, '').toUpperCase(); return /^[A-Z0-9]{6,20}$/.test(v) && /[A-Z]/.test(v) ? v : ''; };
 function bhHoi(b) {
-  const raw = String((b && (b.q ?? b.sdt)) ?? ''), d = raw.replace(/\D/g, '');
+  const raw = String((b && (b.q ?? b.sdt)) ?? '').trim().replace(/^(imei\s*\d?\s*[:：]|imei|(s\/?n|serial|số sê-?ri)(\s*[:：]|\s))\s*/i, ''), sn = bhSn(raw);
+  if (sn) return { sn, nhan: 'SN •••' + sn.slice(-4) };
+  const d = raw.replace(/\D/g, '');
   if (/^\d{15}$/.test(d) && !/^0/.test(d) && bhLuhn(d)) return { imei: d, nhan: 'IMEI •••' + d.slice(-4) };
   const sdt = bhSo(raw);
   return /^0\d{9,10}$/.test(sdt) ? { sdt, nhan: 'số ' + sdt.slice(0, 3) + '****' + sdt.slice(-3) } : null;
 }
-const BH_SAI = 'Nhập đủ 10 số điện thoại (bắt đầu bằng 0) hoặc 15 số IMEI.';
+const BH_SAI = 'Chưa đúng số. Nhập 1 trong 3: số điện thoại (10 số), IMEI (15 số) hoặc số sê-ri SN (chữ và số).';
+// Gom phiếu theo 1 trong 3 mã. Máy trong Kho và tin Bán máy cho biết IMEI nào đi với SN nào, nên phiếu chỉ ghi một mã vẫn tra được bằng mã kia.
+// Máy tiệm đã bán mà chưa có phiếu thì tính bảo hành từ ngày bán. Kho chỉ dùng để dò, không trả giá, tên khách, nguồn nhập.
+const BH_BAN = { 99: '1 tháng', cu: '1 tháng', moi: 'Theo hãng' };
+async function bhGom(db, h) {
+  await khoInit(db, '');
+  const ims = (x) => String(x || '').replace(/\s/g, '').split(/\D+/).filter((v) => khoIm(v)), goc = h.sn ? { SN: [h.sn], IM: [] } : { SN: [], IM: h.imei ? [h.imei] : [] };
+  const IM = new Set(goc.IM), SN = new Set(goc.SN), cot = 'id, loai, sdt, may, sua, ngay, han, het, che, imei, sn, huy';
+  const trung = (m) => m.im.some((v) => IM.has(v)) || (m.sn && SN.has(m.sn));
+  let mm = []; try { mm = JSON.parse((await db.prepare(`SELECT v FROM cfg WHERE k='muamay'`).first())?.v || '{}').may || []; } catch {}
+  const W = (Array.isArray(mm) ? mm : []).filter((u) => u && u.l !== 'pk').map((u) => ({ l: u.l, n: u.n, t: u.t, im: [...new Set([...ims(u.im), ...ims(u.bn?.imei)])], sn: bhSn(u.sn), tt: u.ban ? 'ban' : 'con', mm: String(u.id ?? ''), bn: u.ban ? u.bn : null }));
+  const khoMay = (r) => { const p = khoRa(r); return { l: p.l, n: p.n, t: p.t, im: ims(p.im), sn: bhSn(p.sn), tt: p.tt, mm: String(p.mm ?? ''), bn: p.tt === 'ban' ? p.bn : null }; };
+  let M = [], P = new Map();
+  const phieu = async (dk, a) => { for (const r of (await db.prepare(`SELECT ${cot} FROM bh WHERE xoa IS NULL AND (${dk}) ORDER BY id DESC LIMIT 60`).bind(...a).all()).results || []) P.set(r.id, r); };
+  if (h.sdt) {
+    await phieu('sdt=?', [h.sdt]);
+    const K = ((await db.prepare(`SELECT * FROM kho WHERE xoa IS NULL AND tt='ban' AND d LIKE ? ORDER BY id DESC LIMIT 30`).bind(`%"sdt":"${h.sdt}"%`).all()).results || []).map(khoMay);
+    M = [...K, ...W].filter((m) => m.bn && bhSo(m.bn.sdt) === h.sdt);
+    // phiếu bán của đúng máy khách đã mua mà phiếu quên ghi số hoặc ghi số khác (ngày lệch tối đa 7 hôm)
+    for (const m of M) { m.im.forEach((v) => IM.add(v)); if (m.sn) SN.add(m.sn); }
+    if (IM.size || SN.size) { const Q = P; P = new Map(); await theoMa(); for (const [id, r] of P) if (r.loai === 'ban' && M.some((m) => Math.abs(Date.parse(r.ngay) - Date.parse(m.bn.ngay)) <= 7 * 864e5)) Q.set(id, r); P = Q; }
+  } else for (let vong = 0; vong < 2; vong++) {
+    // hai vòng: SN tìm ra IMEI (hoặc ngược lại) rồi tìm tiếp theo mã kia
+    const n0 = IM.size + SN.size, w = [], a = [];
+    for (const v of IM) { w.push('imei=?'); a.push(v); }
+    for (const v of SN) { w.push('d LIKE ?'); a.push(`%"sn":"${v}"%`); }
+    const K = ((await db.prepare(`SELECT * FROM kho WHERE xoa IS NULL AND (${w.join(' OR ')}) ORDER BY id DESC LIMIT 20`).bind(...a).all()).results || []).map(khoMay);
+    M = [...K, ...W].filter(trung);
+    await theoMa();
+    for (const m of [...M, ...[...P.values()].map((r) => ({ im: ims(r.imei), sn: bhSn(r.sn) }))]) { m.im.forEach((v) => IM.add(v)); if (m.sn) SN.add(m.sn); }
+    if (IM.size + SN.size === n0) break;
+  }
+  async function theoMa() {
+    const w = [], a = [];
+    for (const v of IM) { w.push("REPLACE(imei,' ','') LIKE ?"); a.push(`%${v}%`); }
+    for (const v of SN) { w.push("UPPER(REPLACE(REPLACE(sn,' ',''),'-',''))=?"); a.push(v); }
+    await phieu(w.join(' OR '), a);
+  }
+  const L = [...P.values()], ds = L.filter((r) => !r.huy), da = [];
+  for (const m of M) {
+    const ngay = bhNg(m.bn?.ngay), han = BH_BAN[m.l];
+    if (!ngay || !han) continue;
+    const tuan = new Date(Date.parse(ngay) - 7 * 864e5).toISOString().slice(0, 10); // phiếu ghi lệch ngày bán vài hôm vẫn là một lần bán
+    const cung = (o) => o.im.some((v) => m.im.includes(v)) || !!(m.sn && o.sn === m.sn);
+    // đã có phiếu bán của lần bán này (kể cả phiếu đã ngừng) thì theo phiếu
+    if (L.some((r) => r.loai === 'ban' && (cung({ im: ims(r.imei), sn: bhSn(r.sn) }) ? !r.ngay || r.ngay >= (r.huy ? ngay : tuan) : h.sdt && r.ngay === ngay && khoHopTen(r.may, m.n)))) continue;
+    if (da.some((o) => (o.mm && o.mm === m.mm) || (o.ngay === ngay && cung(o)))) continue;
+    da.push({ im: m.im, sn: m.sn, mm: m.mm, ngay });
+    ds.push({ id: 0, loai: 'ban', may: [m.n, m.t].filter(Boolean).join(' '), sua: '', ngay, han, het: bhHet(ngay, han), che: '', imei: m.im[0] || '', sn: m.sn });
+  }
+  ds.sort((x, y) => String(y.het || '').localeCompare(String(x.het || '')) || y.id - x.id);
+  return { ds: ds.slice(0, 30), chua: !ds.length && M.some((m) => m.tt === 'con' || m.tt === 'sua') };
+}
 async function bhTra(request, db, ns) {
   if (request.method !== 'POST') return J({ ok: false }, 405);
   if (!db && ns) {
@@ -1716,7 +1771,7 @@ async function bhTra(request, db, ns) {
     const h = bhHoi(b);
     if (!h) return J({ ok: false, err: BH_SAI }, 400);
     const hom = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), lui = (n) => new Date(Date.parse(hom) - n * 864e5).toISOString().slice(0, 10);
-    const ds = h.sdt === '0900000000' || h.imei === '356679081234560' ? BH_MAU.map((x, i) => Object.assign({}, x, { ngay: lui(i ? 120 : 20) }, { het: bhHet(lui(i ? 120 : 20), x.han) })) : [];
+    const ds = h.sdt === '0900000000' || h.imei === '356679081234560' || h.sn === 'F2LX9ABCQ2LX' ? BH_MAU.map((x, i) => Object.assign({}, x, { ngay: lui(i ? 120 : 20) }, { het: bhHet(lui(i ? 120 : 20), x.han) })) : [];
     return J({ ok: true, mau: true, tra: h.nhan, hom, ds });
   }
   if (!db || db.fake) return J({ ok: false, err: 'Tra bảo hành tạm chưa chạy. Gọi 0372 659 937 để tiệm kiểm tra giúp.' }, 503);
@@ -1734,14 +1789,12 @@ async function bhTra(request, db, ns) {
     if (x.n >= lim && now - x.ts < w) return J({ ok: false, err: `Bạn tra nhiều lần quá. Thử lại sau ${Math.ceil((w - (now - x.ts)) / 60e3)} phút, hoặc gọi 0372 659 937.` }, 429);
   }
   const up = (k, w) => db.prepare(`INSERT INTO bh_tra(ip,n,ts) VALUES(?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN ?-ts>${w} THEN 1 ELSE n+1 END, ts=CASE WHEN ?-ts>${w} THEN ? ELSE ts END`).bind(k, now, now, now, now);
-  const [, , , q] = await db.batch([
+  await db.batch([
     up(ip, BH_TRA.may[1]), up('*', BH_TRA.tong[1]), db.prepare(`DELETE FROM bh_tra WHERE ts<?`).bind(now - 864e5),
-    h.sdt
-      ? db.prepare(`SELECT loai, may, sua, ngay, han, het, che, imei, sn FROM bh WHERE sdt=? AND xoa IS NULL AND huy IS NULL ORDER BY het DESC, id DESC LIMIT 30`).bind(h.sdt)
-      : db.prepare(`SELECT loai, may, sua, ngay, han, het, che, imei, sn FROM bh WHERE REPLACE(imei,' ','') LIKE ? AND xoa IS NULL AND huy IS NULL ORDER BY het DESC, id DESC LIMIT 30`).bind('%' + h.imei + '%'),
   ]);
-  const ds = (q.results || []).map((x) => ({ loai: x.loai === 'ban' || x.loai === 'pk' ? 'ban' : 'sua', may: x.may, sua: x.sua, ngay: x.ngay, han: x.han, het: x.het, che: x.che, imei: bhChe(x.imei), sn: bhChe(x.sn) }));
-  return J({ ok: true, tra: h.nhan, hom: new Date(now + 7 * 36e5).toISOString().slice(0, 10), ds });
+  const g = await bhGom(db, h);
+  const ds = g.ds.map((x) => ({ loai: x.loai === 'ban' || x.loai === 'pk' ? 'ban' : 'sua', may: x.may, sua: x.sua, ngay: x.ngay, han: x.han, het: x.het, che: x.che, imei: bhChe(x.imei), sn: bhChe(x.sn) }));
+  return J({ ok: true, tra: h.nhan, hom: new Date(now + 7 * 36e5).toISOString().slice(0, 10), ds, ...(g.chua ? { chua: true } : {}) });
 }
 
 // ----- Bản xem thử khi Cloudflare chưa nối D1 cho nhánh thử: giả D1 bằng bộ nhớ đệm Cloudflare (chỉ dùng để xem thử) -----
