@@ -136,7 +136,7 @@ async function bhVe(nap){const el=$("#bhDs");if(!el)return;
   el.innerHTML=(nChua?`<div class="bh-chip bh-loc2"><button type="button" data-chua="1" aria-pressed="${bhUi.chua}">Chưa ghi tiền · ${nChua}${bhUi.chua?" ✕":""}</button></div>`:"")+(L.length?`<p class="note">${bhUi.loc==="xoa"?"Bấm vào phiếu để khôi phục.":`${L.length} phiếu${bhUi.q?" khớp":""}${L.length<bhUi.n?" trong "+bhUi.n+" phiếu đang lưu":""}`}</p>`+L.map(p=>{const[c,tt]=bhTT(p);
     return `<button type="button" class="bh-the" data-id="${p.id}"><div class="bh-dau"><b>${p.loai==="ban"||p.loai==="pk"?`<span class="bh-tag ban">Bán</span>`:""}${esc(p.may||(bhLa(p)==="pk"?"Linh kiện, phụ kiện":"Máy chưa ghi tên"))}</b><span class="bh-tag ${c}">${esc(tt)}</span></div>
     <div class="sua">${esc([p.sua,p.ngay?bhNgDep(p.ngay):"chưa ghi ngày"].filter(Boolean).join(" · "))}</div>
-    <small>${esc([p.ten,bhSoDep(p.sdt)||(p.imei?"IMEI …"+String(p.imei).replace(/\s/g,"").slice(-4):""),p.het&&!p.huy?"đến "+bhNgDep(p.het):"",bhAnhDs(p).length?"📷 "+bhAnhDs(p).length:"",p.ai_tao&&p.ai_tao!=="Chủ tiệm"?p.ai_tao+" nhập":""].filter(Boolean).join(" · "))}</small>${bhChuaTien(p)?`<div class="bh-tien chua">Chưa ghi tiền khách trả</div>`:bhChu()&&p.loai!=="ban"&&p.tien!=null?`<div class="bh-tien">Khách trả ${esc(khoT(p.tien))}${p.von!=null&&p.tien>0?" · lời "+esc(khoT(p.tien-(p.von||0))):""}</div>`:""}</button>`;}).join("")
+    <small>${esc([p.ten,bhSoDep(p.sdt)||(p.imei?"IMEI …"+String(p.imei).replace(/\s/g,"").slice(-4):""),p.het&&!p.huy?"đến "+bhNgDep(p.het):"",bhAnhDs(p).length?bhAnhDs(p).length+" ảnh":"",p.ai_tao&&p.ai_tao!=="Chủ tiệm"?p.ai_tao+" nhập":""].filter(Boolean).join(" · "))}</small>${bhChuaTien(p)?`<div class="bh-tien chua">Chưa ghi tiền khách trả</div>`:bhChu()&&p.loai!=="ban"&&p.tien!=null?`<div class="bh-tien">Khách trả ${esc(khoT(p.tien))}${p.von!=null&&p.tien>0?" · lời "+esc(khoT(p.tien-(p.von||0))):""}</div>`:""}</button>`;}).join("")
    :`<div class="bh-rong">${bhUi.q?"Không có phiếu nào khớp.":bhUi.loc==="xoa"?"Chưa xoá phiếu nào.":bhUi.n?"Không có phiếu nào ở mục này.":"Chưa có phiếu bảo hành nào.<br>Bấm <b>＋ Nhập phiếu</b> để nhập phiếu đầu tiên."}</div>`);}
 function bhMayDs(){try{return [...new Set((D&&D.brands||[]).flatMap(b=>b.models.map(m=>m.n)))];}catch(e){return [];}}
 /* tiền của phiếu (nghìn đồng, null = chưa ghi): khách không thấy; tiền linh kiện chỉ chủ tiệm thấy */
@@ -149,7 +149,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main"),la=p.loai=bhLa(p),bn=l
   m.innerHTML=`<div class="pg bh-pg"><button class="bh-lui" id="bhLui">${moi?"‹ Danh sách bảo hành":"‹ Quay lại phiếu"}</button><h2 style="margin:6px 0 12px">${moi&&p.goc?"Bảo hành lại":moi?"Nhập phiếu bảo hành":"Sửa phiếu bảo hành"}</h2>
   <div class="bh-f" id="bhF">
    <div class="bh-loai ba" id="bhLoai" style="--i:${["sua","ban","pk"].indexOf(la)}">${[["sua","Sửa máy"],["ban","Bán máy"],["pk","Linh kiện, phụ kiện"]].map(([k,t])=>`<button type="button" data-loai="${k}" aria-pressed="${la===k}">${t}</button>`).join("")}</div>
-   <div${la==="pk"?" hidden":""}><button type="button" class="bh-quet" id="bhQuetN" style="margin:0">📷 Chụp IMEI, SN để tự điền</button><input type="file" accept="image/*" multiple id="bhQuetF" hidden>
+   <div${la==="pk"?" hidden":""}><button type="button" class="bh-quet" id="bhQuetN" style="margin:0">${SV.cam}Chụp IMEI, SN để tự điền</button><input type="file" accept="image/*" multiple id="bhQuetF" hidden>
     <small class="bh-quet-tt" id="bhQuetTT">Chụp hộp máy, *#06# hoặc màn Giới thiệu. Tự điền và lưu ảnh vào phiếu.</small>
     <div class="bh-2" style="margin-top:10px">${f("imei","IMEI",{im:"numeric",ph:"15 số"})}${f("sn","Số SN",{ph:"Hoặc ghi SN"})}</div><small class="bh-quet-tt" id="bhMaTT"></small></div>
    ${f("sdt",la==="pk"?"Số điện thoại khách":"Số điện thoại khách (để khách tự tra)",{im:"tel",ph:"0372 659 937"})}
@@ -342,7 +342,7 @@ function bhXlsx(tenSheet,H,R,W){
 function bhXemTrang(){const p=bhUi.xem,m=$("#main"),[c,tt]=bhTT(p),A=bhAnhDs(p),ban=p.loai==="ban"||p.loai==="pk";
   const d=(lb,v,o={})=>v?`<div class="bh-v-d"><span>${lb}</span><b${o.mono?' class="mono"':""}>${o.html?v:esc(v)}</b></div>`:"";
   const so=bhSo(p.sdt);
-  m.innerHTML=`<div class="pg bh-pg"><div class="bh-v-tren"><button class="bh-lui" id="bhVLui">‹ Danh sách bảo hành</button><button type="button" class="bh-v-sua" id="bhVSua">✎ Sửa</button></div>
+  m.innerHTML=`<div class="pg bh-pg"><div class="bh-v-tren"><button class="bh-lui" id="bhVLui">‹ Danh sách bảo hành</button><button type="button" class="bh-v-sua" id="bhVSua">${SV.but}Sửa</button></div>
   <div class="bh-v-dau"><h2>${ban?`<span class="bh-tag ban">Bán</span>`:""}${esc(p.may||"Máy chưa ghi tên")}</h2><span class="bh-tag ${c}">${esc(tt)}</span></div>
   ${p.huy?`<p class="note">Khách đã trả máy ngày ${esc(bhNgDep(p.huy))}. Phiếu ngừng hiệu lực, khách không tra ra nữa.</p>`:""}
   ${bhChuaTien(p)?`<button type="button" class="bh-ghi" id="bhGhiTien">Ghi tiền khách trả</button>`:""}
