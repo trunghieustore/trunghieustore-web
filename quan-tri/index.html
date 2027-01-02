@@ -237,26 +237,22 @@ body.co-luu .bar{display:flex}
 .nha-tien{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px;margin:0 0 10px}.nha-tien button{border:0;background:none;padding:10px 4px;text-align:center;color:var(--tx);min-width:0;-webkit-tap-highlight-color:transparent}.nha-tien button+button{border-left:1px solid rgba(20,55,38,.08)}
 .nha-tien small{display:block;font-size:12px;color:var(--mu)}.nha-tien b{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.nha-tien b.up{color:var(--grn)}.nha-tien b.dn{color:var(--rdn)}
 .nha-so .o{padding:13px 14px;display:flex;flex-direction:column;gap:3px;min-width:0;position:relative;overflow:hidden}
-.nha-so .o::after{content:"";position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:999px;background:var(--cc);opacity:.18;filter:blur(14px)}
-.nha-so .c1{--cc:var(--bl)}.nha-so .c2{--cc:var(--gr)}.nha-so .c3{--cc:#2f8763}.nha-so .c4{--cc:var(--vg)}
 .nha-so small{color:var(--mu);font-size:13px}.nha-so b{font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.02em}.nha-so span{color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nha-bd,.nha-ds,.nha-app{padding:12px 12px}
 .nha-bd .tt,.nha-ds .tt{display:flex;align-items:center;gap:8px;margin-bottom:8px}.nha-bd .tt b,.nha-ds .tt b{flex:1}
 .nha-bd .tt button{border:0;background:none;color:var(--ort);font-weight:700;font-size:13px}
 .cot{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;align-items:end;height:130px}
 .cc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
-.cc i{width:100%;max-width:30px;border-radius:10px 9px 5px 5px;background:linear-gradient(180deg,var(--bln),var(--bl));box-shadow:inset 0 1px 0 rgba(255,255,255,.9);animation:cotLen .7s cubic-bezier(.34,1.4,.5,1) both}
-.cc.nay i{background:linear-gradient(180deg,#a3dfc3,#2f8763)}
+.cc i{width:100%;max-width:30px;border-radius:10px 9px 5px 5px;background:#d3ecdf;animation:cotLen .5s ease both}
+.cc.nay i{background:#5cc497}
 .cc em{font-style:normal;font-size:12px;font-weight:700}.cc small{font-size:11px;color:var(--mu)}
 @keyframes cotLen{from{transform:scaleY(0);transform-origin:bottom}}
 .nha-h{margin:6px 2px -4px;font-size:15px;color:var(--mu);font-weight:700}
-.nha-nut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nha-nut button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:13px 13px;color:var(--tx);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
-
-.nha-nut .ic{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 16px -8px var(--c);margin-bottom:5px}
-.nha-nut b{font-size:15px}.nha-nut small{color:var(--mu);font-size:12px}
+.nha-nut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px;padding:16px 8px}
+.nha-nut button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--tx)}.nha-nut i{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:#f1f6f3;color:#3f6f58}.nha-nut .svi{width:22px;height:22px;margin:0}
+.svi{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;margin-right:5px}.kho-dau .svi,.btn .svi{pointer-events:none}
 .nha-ds .hang{padding:10px 6px}
-.nha-ds .dot{width:10px;height:10px;border-radius:999px;flex:none}.dot.vang{background:var(--vg);box-shadow:0 0 0 4px rgba(245,179,1,.15)}.dot.do{background:var(--rd);box-shadow:0 0 0 4px rgba(255,77,79,.18)}.dot.xanh{background:var(--gr);box-shadow:0 0 0 4px rgba(62,207,142,.15)}
+.nha-ds .dot{width:10px;height:10px;border-radius:999px;flex:none}.dot.vang{background:var(--vg);}.dot.do{background:var(--rd);}.dot.xanh{background:var(--gr)}
 .nha-ds .stt{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.7);font-size:12px;font-weight:800;flex:none}
 .nha-ds div.hang{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid rgba(20,55,38,.1)}.nha-ds div.hang:last-child{border:0}.nha-ds div.hang .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .nha-ds .ok{color:var(--gr);margin:4px 6px}.mu{color:var(--mu);margin:4px 6px}
@@ -309,7 +305,7 @@ body.gon .gbar{opacity:1;visibility:visible;pointer-events:auto;transform:none;t
 .bar{min-width:0;max-width:100%}
 .bar .info{flex:1 1 0}
 @media(max-width:430px){.bar{gap:6px;padding-left:10px;padding-right:10px}.bar button{padding:10px 11px!important;font-size:13px}.bar .save{padding:10px 14px!important}}
-@media(max-width:380px){#cmpb{font-size:0!important;padding:10px!important}#cmpb::before{content:"👁";font-size:15px}}
+@media(max-width:380px){#cmpb{font-size:0!important;padding:10px!important}#cmpb::before{content:"So sánh";font-size:13px}}
 @media (prefers-reduced-motion:reduce){.top,body.gon .top,.gbar,body.gon .gbar{transition:none}}
 /* 29/12 Sửa trên web: cả màn hình, giống web thật */
 body.web-full .top,body.web-full .tabs{display:none}
@@ -347,18 +343,18 @@ body::before,body::after{display:none;animation:none}
 .mm-loc{background:#edf4f0;border-color:#dde8e2;box-shadow:none}
 .mm-loc::before{background:linear-gradient(180deg,#fff,#f3faf6);box-shadow:0 1px 2px rgba(16,24,40,.08),0 4px 12px -6px rgba(70,175,130,.45);border:1px solid rgba(70,175,130,.18)}
 .mm-loc button[aria-pressed=true]{color:#2d6049}
-.kho-lau{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:18px;background:#fff6df;color:#2a3831;font:inherit;text-align:left}.kho-lau>i{flex:none;width:38px;height:38px;border-radius:12px;background:#ffe7ac;display:grid;place-items:center}.kho-lau svg{width:22px;height:22px;fill:none;stroke:#5c3d00;stroke-width:2;stroke-linecap:round}.kho-lau>span{flex:1;min-width:0}.kho-lau b{display:block;font-size:15px;font-weight:700}.kho-lau small{display:block;font-size:13px;color:#5f4a17;margin-top:1px}.kho-lau em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#6b4700}.kho-an .tien{filter:blur(7px)}.nha .kho-lau{margin:12px 0}
+.kho-lau{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:18px;background:#fff6df;color:#2a3831;font:inherit;text-align:left}.kho-lau>i{flex:none;width:38px;height:38px;border-radius:12px;background:#ffe7ac;display:grid;place-items:center}.kho-lau svg{width:22px;height:22px;fill:none;stroke:#5c3d00;stroke-width:2;stroke-linecap:round}.kho-lau>span{flex:1;min-width:0}.kho-lau b{display:block;font-size:15px;font-weight:700}.kho-lau small{display:block;font-size:13px;color:#5f4a17;margin-top:1px}.kho-lau em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#6b4700}.kho-an .tien{filter:blur(7px)}.nha .kho-lau,.nha .nha-tien{margin:0}
 </style>
 </head>
 <body>
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
 <div class="toast" id="toast"></div>
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
-<script src="/quan-tri/bh.js?v=31"></script>
+<script src="/quan-tri/bh.js?v=32"></script>
 <script src="/quan-tri/sl.js?v=5"></script>
 <script src="/quan-tri/bm.js?v=3"></script>
-<script src="/quan-tri/kho.js?v=30"></script>
-<script src="/quan-tri/lk.js?v=7"></script>
+<script src="/quan-tri/kho.js?v=31"></script>
+<script src="/quan-tri/lk.js?v=8"></script>
 <script src="/quan-tri/tien.js?v=6"></script>
 <script src="/quan-tri/dash.js?v=10"></script>
 <script>
@@ -467,7 +463,9 @@ const MENU=[["mua","Bán máy","Máy đăng web, máy 99%, thanh lý"],["gia","S
 const menuCo=()=>laChu()?MENU:MENU.filter(([k])=>k==="gia"?duoc("sua"):k==="mua"?duoc("ban"):k==="thu"?duoc("thu"):k==="tk"&&duoc("tk"));
 const menuSec=k=>NHOM[k]?(()=>{const c=localStorage.getItem("nhom_"+k);return NHOM[k].secs.some(x=>x[0]===c)?c:NHOM[k].secs[0][0];})():k;
 const tabOf=k=>TABS.some(t=>t[0]===k)?k:"them";
-const SEC_IC={kho:"📦",dt:"💰",sl:"☁️",nv:"👥",tk:"📈",ten:"✏️",tiem:"🏪",mau:"🎨",anh:"🖼️",banner:"🪧",trang:"🧩",ls:"🕘"};
+/* hình nét một màu cho cả quản trị, thay hình emoji nhiều màu (2/1/2027 anh Hiếu: "nhìn loè loẹt đau mắt"). Đừng đưa emoji màu vào lại */
+const svN=d=>`<svg class="svi" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const SV={cam:svN('<path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'),mat:svN('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>'),but:svN('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'),cong:svN('<path d="M12 5v14M5 12h14"/>'),may:svN('<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>'),khien:svN('<path d="M12 3l8 3v6c0 4.500-3.400 8.300-8 9-4.600-.7-8-4.500-8-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>'),tai:svN('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.500" height="6.500" rx="2"/><rect x="16.500" y="14" width="4.500" height="6.500" rx="2"/>'),len:svN('<path d="M12 16V5M8 9l4-4 4 4M5 20h14"/>'),xuong:svN('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>'),tien:svN('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.600"/>'),anh:svN('<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="M4 16l5-5 4 4 2.500-2.500L20 17"/><circle cx="15.500" cy="9" r="1.300"/>'),mau:svN('<path d="M12 3.500s6 6.500 6 10.500a6 6 0 0 1-12 0c0-4 6-10.500 6-10.500z"/>'),an:svN('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><path d="M4 4l16 16"/>'),giay:svN('<path d="M6 3h9l4 4v14H6z"/><path d="M9.500 11h6M9.500 15h6"/>'),web:svN('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.500 2.700 3.800 5.700 3.800 9s-1.300 6.300-3.800 9c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3z"/>'),sua:svN(IC_SUA),chinh:svN('<path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2.300"/><circle cx="15" cy="16" r="2.300"/>')};
 const SEC_MO={kho:"Quét IMEI, giá nhập, linh kiện, tồn kho",dt:"Lời, thu vào, bỏ ra từng ngày, từng mảng",trang:"Xem y hệt web, chạm vào chữ, ảnh để sửa ngay",sl:"Mỗi đêm tự sao lưu bảo hành, số liệu kho",nv:"Tạo tài khoản, chọn quyền cho từng người",tk:"Khách vào web, bấm gọi, Zalo",ten:"Tên và mô tả các dịch vụ sửa",tiem:"Số điện thoại, địa chỉ, giờ mở",mau:"Màu và cỡ chữ cả trang",anh:"Ảnh từng linh kiện",banner:"Banner chạy đầu trang",trang:"Sửa chữ trên trang chủ",ls:"Những gì đã sửa, khôi phục khi lỡ tay"};
 const tenSec=k=>({gia:"Sửa máy & linh kiện",mua:"Bán máy",thu:"Thu máy",bh:"Bảo hành"})[k]||(SECS.find(x=>x[0]===k)||[,""])[1];
 function tabGiot(){const n=$("#tabs"),b=n&&n.querySelector('[aria-pressed="true"]'),g=n&&n.querySelector(".tgiot");if(!g)return;if(!b){g.style.opacity=0;return;}
@@ -504,7 +502,7 @@ function secNv(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange=
 function nvDsVe(){const w=$("#main"),tm=t=>t?new Date(t).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):"chưa đăng nhập";
   w.innerHTML=`<div class="pg nha">
   <div class="nv-dau"><div><h2>Nhân viên</h2><p class="mu" style="margin:2px 0 0">Mỗi người một tài khoản, chỉ làm được việc anh giao.</p></div><button class="btn" data-nvmoi="1">＋ Thêm</button></div>
-  <button class="kinh nv-mo" data-nvlog=""><span class="ic">📜</span><span><b>Việc nhân viên đã làm</b><small>Xem trước và sau, thu hồi khi sai</small></span><i>›</i></button>
+  <button class="kinh nv-mo" data-nvlog=""><span class="ic">${SV.giay}</span><span><b>Việc nhân viên đã làm</b><small>Xem trước và sau, thu hồi khi sai</small></span><i>›</i></button>
   ${NV.length?NV.map(x=>`<div class="kinh nv-the${x.khoa?" khoa":""}"><div class="nv-tt"><span class="nv-av">${esc((x.ten||"?").trim().slice(0,1).toUpperCase())}</span><div><b>${esc(x.ten)}</b><small>Tên đăng nhập: ${esc(x.u)} · ${x.khoa?"đang khoá":"lần vào gần nhất "+tm(x.dn)}</small></div></div>
     <div class="nv-q">${x.q.length?x.q.map(k=>`<span>${esc((NVQ.find(z=>z[0]===k)||[,k])[1])}</span>`).join(""):`<span class="rong">Chưa giao việc gì</span>`}</div>
     <div class="nv-nut nv4"><button data-nvlog="${x.id}">Xem việc</button><button data-nvs="${x.id}">Sửa quyền</button><button data-nvk="${x.id}" class="${x.khoa?"on":""}">${x.khoa?"Mở khoá":"Khoá"}</button><button data-nvx="${x.id}" class="do">Xoá</button></div></div>`).join("")
@@ -580,15 +578,13 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
   </div>
   <div class="kinh nha-bd"><div class="tt"><b>Khách vào web 7 ngày</b><button data-go="tk">Xem chi tiết ›</button></div><div class="cot" id="sCot"><p class="mu">Đang tải…</p></div></div>
   <h3 class="nha-h">Làm nhanh</h3>
-  <div class="nha-nut">
-   <button data-q="kho" class="kinh"><span class="ic" style="--c:#2f8763">📦</span><b>Kho</b><small>Máy, linh kiện, vốn tồn</small></button>
-   <button data-q="dt" class="kinh"><span class="ic" style="--c:var(--gr)">💰</span><b>Doanh thu</b><small>Tiền vào, tiền ra, lời</small></button>
-   <button data-q="dang" class="kinh"><span class="ic" style="--c:var(--gr)">＋</span><b>Đăng máy 99%</b><small>Chụp ảnh, nhập giá</small></button>
-   <button data-q="gia" class="kinh"><span class="ic" style="--c:#2f8763">✎</span><b>Sửa giá sửa máy</b><small>Màn, pin, Face ID…</small></button>
-   <button data-q="bh" class="kinh"><span class="ic" style="--c:var(--vg)">🛡</span><b>Nhập bảo hành</b><small>Phiếu theo số điện thoại</small></button>
-   <button data-q="pk" class="kinh"><span class="ic" style="--c:var(--bl)">🎧</span><b>Thêm phụ kiện</b><small>Tai nghe, sạc, cường lực</small></button>
-   <button data-q="bang" class="kinh"><span class="ic" style="--c:var(--bl)">⬆</span><b>Tải bảng giá</b><small>Excel, ảnh bảng giá mới</small></button>
-   <button data-q="thu" class="kinh"><span class="ic" style="--c:var(--gr2)">₫</span><b>Giá thu máy</b><small>Thu cũ, thu xác</small></button>
+  <div class="kinh nha-nut">
+   <button data-q="dang"><i>${SV.may}</i>Đăng máy 99%</button>
+   <button data-q="bh"><i>${SV.khien}</i>Nhập bảo hành</button>
+   <button data-q="gia"><i>${SV.sua}</i>Sửa giá</button>
+   <button data-q="thu"><i>${SV.tien}</i>Giá thu máy</button>
+   <button data-q="pk"><i>${SV.tai}</i>Thêm phụ kiện</button>
+   <button data-q="bang"><i>${SV.len}</i>Tải bảng giá</button>
   </div>
   <h3 class="nha-h">Cần để ý</h3>
   <div class="kinh nha-ds" id="sDy"><p class="mu">Đang xem…</p></div>
@@ -629,7 +625,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     if(nP)dy.push(["vang",`${nP} ô giá sửa chưa lưu`,"Bấm Lưu lên web ở dưới để khách thấy","gia"]);
     if(ngay!=null&&ngay>14)dy.push(["vang",`Bảng giá máy mới đã ${ngay} ngày chưa cập nhật`,"Tải bảng giá mới để giá bán đúng","bang"]);
     if(!dang.length)dy.push(["xanh","Chưa có máy 99% nào đang bán","Đăng máy để khách thấy trên web","dang"]);
-    const cu=dang.filter(u=>u.ts&&Date.now()-u.ts>30*864e5).length;if(cu)dy.push(["vang",`${cu} máy 99% đăng hơn 30 ngày`,"Xem lại giá hoặc bấm Đã bán nếu đã bán","may"]);
+    const cu=dang.filter(u=>u.ts&&Date.now()-u.ts>30*864e5).length;if(cu&&!laChu())dy.push(["vang",`${cu} máy 99% đăng hơn 30 ngày`,"Xem lại giá hoặc bấm Đã bán nếu đã bán","may"]);
     const KO=await kP;if(ui.sec!=="nha")return;
     if(KO){const nay=hnay(),tv=khoUi.ds.filter(p=>!p.xoa&&p.tt!=="ra"&&p.gn==null).length,nT=noTong(),ch=(khoUi.bh||[]).filter(r=>r.loai==="sua"&&r.tien==null&&r.ngay&&r.ngay<nay&&!r.huy).length,dl=dcCuoi(),[dc,dk]=dcChu(dl);
       if(!khoUi.dc?.goc)dy.push(["vang","Chưa có mốc số dư tài khoản","Ghi số dư một lần, từ đó mỗi tối so được tài khoản với sổ","kdc"]);
@@ -638,7 +634,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
       if(tv)dy.push(["vang",`${tv} máy chưa ghi giá nhập`,"Thiếu giá nhập thì lời bị tính sai","kvon"]);
       if(ch)dy.push(["vang",`${ch} phiếu sửa chưa ghi tiền khách trả`,"Chưa ghi tiền thì phiếu chưa vào Doanh thu, bấm để ghi","kbh"]);
       if(nT)dy.push(["vang",`Khách, thợ còn nợ ${fmt(nT)}`,noDs().length+" người, bấm để ghi khi họ trả","kno"]);}
-    const DG=await dgP;if(ui.sec!=="nha")return;if(DG&&(DG.n||DG.nm))dy.push(["vang",`${[DG.nm&&DG.nm+" máy",DG.n&&DG.n+" món linh kiện"].filter(Boolean).join(", ")} nằm kho hơn 30 ngày`,`Vốn kẹt ${fmt(DG.v+DG.vm)}, nên xả giá sớm`,DG.n&&!DG.nm?"klk":"kmay"]);
+    const DG=await dgP;if(ui.sec!=="nha")return;if(DG&&w.querySelector(".kho-lau"))DG.nm=DG.vm=0;/* ô vàng ở trên đã nhắc máy nằm lâu */if(DG&&(DG.n||DG.nm))dy.push(["vang",`${[DG.nm&&DG.nm+" máy",DG.n&&DG.n+" món linh kiện"].filter(Boolean).join(", ")} nằm kho hơn 30 ngày`,`Vốn kẹt ${fmt(DG.v+DG.vm)}, nên xả giá sớm`,DG.n&&!DG.nm?"klk":"kmay"]);
     if(SL){const k=SL.kq,ng=k?Math.floor((Date.now()-k.ts)/864e5):0;
       if(SL.mat)dy.unshift(["do","Sao lưu Drive đã dừng: Google hết quyền ghi","Bấm vào để nối Google Drive lại","sl"]);
       else if(!SL.mk||!SL.gg)dy.push(["vang","Sao lưu Drive chưa bật","Đặt mật mã và nối Google Drive để mỗi đêm tự sao lưu","sl"]);
@@ -668,7 +664,7 @@ function render(){
     return `<div class="dmuc"><b>${esc(NHOM[g].ten)}</b></div><div class="mm-loc nam dm-tab" id="dmTab" style="--n:${L.length};--i:${j}" data-i="${i}">${L.map(([k,n])=>`<button data-dsec="${k}" aria-pressed="${k===ui.sec}">${n}</button>`).join("")}</div>`;})()}
   <div id="sub"></div></div>
   <div class="main" id="main"></div>
-  <div class="bar"><div class="info" id="info"></div><button class="undo" id="undo">Hủy</button><button class="undo" id="cmpb">👁 So sánh</button><button class="save" id="save">Lưu lên web</button></div>
+  <div class="bar"><div class="info" id="info"></div><button class="undo" id="undo">Hủy</button><button class="undo" id="cmpb">So sánh</button><button class="save" id="save">Lưu lên web</button></div>
   <nav class="tabs" id="tabs" style="--n:${tabsCo().length}">${tabsCo().map(([k,n,ic])=>`<button data-tab="${k}"${k==="kho"?' class="chinh"':""} aria-pressed="${k===tabOf(ui.sec)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${n}</span></button>`).join("")}<i class="tgiot" aria-hidden="true"></i></nav>
   <div class="them" id="them" hidden><div class="them-o"><div class="them-dau"><b>Menu</b><button id="themx" aria-label="Đóng">✕</button></div>${menuCo().map(([k,n,mo])=>`<button data-sec="${menuSec(k)}" aria-pressed="${k===ui.sec||k===nhomOf(ui.sec)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC[k]}</svg></span><span><b>${n}</b><small data-tt="${k}">${esc(TT[k]||mo)}</small></span><i>›</i></button>`).join("")}${laChu()?`<button data-sec="bm" class="cp" aria-pressed="${ui.sec==="bm"}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC.cp}</svg></span><span><b>Bảo mật</b><small>Đổi mật khẩu, đăng nhập 2 bước, máy đang vào</small></span><i>›</i></button>`:""}<button data-lo="1" class="lo"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MENU_IC.lo}</svg></span><span><b>Đăng xuất</b><small>${laChu()?"Chủ tiệm":"Nhân viên "+esc(AI.ten||"")}</small></span><i>›</i></button></div></div>`;
   $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.tab;if(k==="them"){$("#them").querySelectorAll("[data-tt]").forEach(x=>{if(TT[x.dataset.tt])x.textContent=TT[x.dataset.tt];});$("#them").hidden=false;return;}if(k===ui.sec&&k!=="nha")return;ui.sec=k;render();};
@@ -740,10 +736,10 @@ function secGia(){
   if(laThu)ui.b="thu";else if(!tabs.some(t=>t[0]===ui.b))ui.b="iphone";
   $("#sub").innerHTML=`<div class="chips" id="tb">${tabs.map(([k,n],i)=>(i===D.brands.length?'<span class="sep"></span>':"")+`<button data-b="${k}" aria-pressed="${k===ui.b}">${esc(n)}</button>`).join("")}</div>
   <div class="chips sv" id="sv"></div>
-  <div class="chips"><button id="tgBtn">⚡ Tăng / giảm giá hàng loạt</button><button id="xlBtn">⬇ Tải bảng giá Excel</button></div>`;
+  <div class="chips"><button id="tgBtn">${SV.chinh}Tăng / giảm giá hàng loạt</button><button id="xlBtn">${SV.xuong}Tải bảng giá Excel</button></div>`;
   $("#tgBtn").onclick=tangGia;$("#xlBtn").onclick=xuatExcel;
   $("#tb").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.b==="@anh"){ui.sec="anh";return render();}ui.b=b.dataset.b;ui.q="";secGia();};
-  if(laThu){$("#tb").remove();$("#tgBtn").textContent="⚡ Tăng / giảm giá thu hàng loạt";}
+  if(laThu){$("#tb").remove();$("#tgBtn").textContent="Tăng / giảm giá thu hàng loạt";}
   const w=$("#main");
   onEv(w,"focusin",e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;setTimeout(()=>i.select(),0);info(i);cross(i);});
   w.oninput=e=>{const i=e.target;if(i.tagName!=="INPUT"||!i.dataset.k)return;const v=parse(i.value),td=i.parentNode,k=i.dataset.k;
@@ -846,7 +842,7 @@ async function xuatExcel(){
     const d=new Date(),ten=`bang-gia-trunghieustore-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.xlsx`;
     X.writeFile(wb,ten);toast("Đã tải "+ten+(cntP()?" (gồm cả giá đang sửa chưa lưu)":""));}
   catch(e){toast("Chưa tạo được file: "+e.message,1);}
-  b.disabled=false;b.textContent="⬇ Tải bảng giá Excel";}
+  b.disabled=false;b.textContent="Tải bảng giá Excel";}
 function emptyQ(br){const q=qParse(ui.q).t,o=D.brands.filter(b=>b!==br).map(b=>[b,b.models.filter(m=>qOk(m.n,q)).length]).filter(x=>x[1]);
   $("#main").innerHTML=`<div class="empty">Không có máy nào trong ${esc(br.n)} khớp “${esc(ui.q)}”.${o.length?`<br><br>Có ở: <span class="btns" style="justify-content:center;margin-top:8px">${o.map(([b,n])=>`<button class="btn sec sm" data-go="${b.b}">${esc(b.n)} · ${n} máy</button>`).join("")}</span>`:""}</div>`;
   $("#main").querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{ui.b=x.dataset.go;secGia();});}
@@ -881,7 +877,7 @@ function tThu(w,q,sv){const gb=v=>v>=1024?v/1024+"TB":v+"GB";const TB=[D.thk[0],
 function label(k){const a=k.split("|");
   if(a[0]==="t"){const c=a[2]?thuCot(a[2]):null;return {m:a[1],t:"Thu mua"+(c?" · "+c[0][1]+" · "+c[1][1]:" · Máy đẹp"),base:thuBase(a[1],a[2]||""),na:"Liên hệ định giá",g:null};}
   if(a[0]==="f"){const f=D.fid[a[1]];return {m:f?f[0]:a[1],t:"Face ID · "+D.fidcols[+a[2]],base:f?f[1][+a[2]]:null,na:"Liên hệ",g:(f?f[0]:"")+a[2]};}
-  if(a[0]==="nv")return {m:"👤 "+a[1],t:"",base:null};
+  if(a[0]==="nv")return {m:"Nhân viên "+a[1],t:"",base:null};
   if(a[0]==="anh")return {m:"Ảnh",t:a.slice(1).join("|"),base:null};
   if(a[0]==="web")return {m:"Sửa trang",t:"",base:null};
   for(const br of D.brands)for(const m of br.models)if(m.n===a[1]){const t=(m.sv[a[2]]||[]).find(x=>x[0]===a[3]);return {m:a[1],t:SVC[a[2]]+" · "+a[3],base:t?t[1]:null,na:t?t[2]:null,g:a[1]+a[3]};}
@@ -927,7 +923,7 @@ function tBody(){const T=WD.ten||{},q=(ui.tq||"").toLowerCase().trim(),w=$("#mai
     h=`<h2>Tên các mục dịch vụ</h2><p class="note">Tên hiện trên các ô dịch vụ (Màn hình, Pin…) và trong ô tìm kiếm. Để trống = giữ tên gốc (chữ mờ).</p><div class="box">`+
       Object.keys(S).filter(k=>!q||S[k].toLowerCase().includes(q)).map(k=>f("sv|"+k,"Gốc: "+S[k],S[k])).join("")+`</div>`;}
   else{const L=tenList().filter(o=>o.sv.includes(ui.ts)&&(!q||(o.n+" "+o.d.join(" ")).toLowerCase().includes(q)));
-    h=`<h2>${ui.ts==="faceid"?"Face ID":SVC[ui.ts]}: tên loại, mô tả, bảo hành, thời gian</h2><p class="note">Mỗi loại sửa ở đây là đổi cho <b>mọi máy</b> có loại đó. Để trống = giữ chữ gốc (chữ mờ). Giá thì sửa ở mục Bảng giá. Bấm 👁 So sánh ở dưới để xem trước.</p>`+
+    h=`<h2>${ui.ts==="faceid"?"Face ID":SVC[ui.ts]}: tên loại, mô tả, bảo hành, thời gian</h2><p class="note">Mỗi loại sửa ở đây là đổi cho <b>mọi máy</b> có loại đó. Để trống = giữ chữ gốc (chữ mờ). Giá thì sửa ở mục Bảng giá. Bấm So sánh ở dưới để xem trước.</p>`+
       (L.map(o=>`<div class="box"><h3>${esc(o.n)} <small>${o.c?o.c+" máy · ":""}${esc(o.br.slice(0,4).join(", "))}${o.br.length>4?"…":""}</small></h3>
       ${f("tn|"+o.n,"Tên hiện trên web",o.n)}
       ${f("td|"+o.n,"Mô tả",o.d[0]||"",1,o.d.length>1?`Mô tả gốc có ${o.d.length} kiểu khác nhau theo máy (đang hiện kiểu hay gặp nhất). Ghi ở đây sẽ dùng chung cho mọi máy.`:"")}
@@ -1268,7 +1264,7 @@ document.addEventListener("input",e=>{const i=e.target;if(!i.matches||!i.matches
   const c=i.selectionStart??v.length,truoc=v.slice(0,c).replace(/\D/g,"").length;i.value=moi;
   let k=0,n=0;while(k<moi.length&&n<truoc){if(/\d/.test(moi[k]))n++;k++;}try{i.setSelectionRange(k,k);}catch(er){}},true);
 const vndA=p=>p>0?(Math.round(p)*1000).toLocaleString("vi-VN")+" đ":"";
-const mmOAnh=(ds,nh,pfx)=>{const n=ds.filter(Boolean).length,con=nh.length-n;return `<label class="mm-nhieu${con?"":" het"}"><input type="file" accept="image/*" multiple data-${pfx}o="0"${con?"":" disabled"}><b>📷 Chọn nhiều ảnh một lúc</b><small>${con?`Còn ${con} ô. Ảnh đầu tiên là ảnh đại diện trên web.`:"Đã đủ ảnh. Bỏ bớt ảnh để thêm."}</small></label>
+const mmOAnh=(ds,nh,pfx)=>{const n=ds.filter(Boolean).length,con=nh.length-n;return `<label class="mm-nhieu${con?"":" het"}"><input type="file" accept="image/*" multiple data-${pfx}o="0"${con?"":" disabled"}><b>${SV.cam}Chọn nhiều ảnh một lúc</b><small>${con?`Còn ${con} ô. Ảnh đầu tiên là ảnh đại diện trên web.`:"Đã đủ ảnh. Bỏ bớt ảnh để thêm."}</small></label>
   <div class="mm-o">${nh.map((t,i)=>{const a=ds[i];return `<label class="${a?"co":""}">${a?`<img src="/${esc(a)}" alt="">${i===0?`<em class="dd">Ảnh đại diện</em>`:`<button type="button" class="dd2" data-${pfx}c="${i}">Làm ảnh đại diện</button>`}<button type="button" class="x" data-${pfx}x="${i}" aria-label="Bỏ ảnh">×</button>`:`<i>＋</i>${i===0?"Ảnh đại diện":t}<input type="file" accept="image/*" multiple data-${pfx}o="${i}">`}</label>`;}).join("")}</div>`;};
 /* nhiều ảnh một lúc: tải lần lượt từng ảnh vào ô trống, ảnh đầu là ảnh đại diện */
 let mmDangTai=0;
@@ -1300,7 +1296,7 @@ function mmForm(){const sua=ui.mmF!=="moi"?MM.may.find(m=>m.id===ui.mmF):null;
   mmVe(`<button class="mm-lui" data-lui="1">‹ Danh sách máy</button>
   <div class="mm-top"><h2>${sua?"Sửa máy đã đăng":"Đăng máy"}</h2></div>
   <div class="mm-f">
-   <div><button type="button" class="bh-quet" id="mmQ" style="margin:0">📷 Chụp để tự điền: màn Giới thiệu, IMEI, mặt lưng</button><input type="file" accept="image/*" multiple id="mmQF" hidden><small class="bh-quet-tt${ui.mmTin?" ok":""}" id="mmQT">${esc(ui.mmTin||"Chọn nhiều ảnh cùng lúc được. Tự lấy tên máy, RAM/ROM, màu, IMEI. Ảnh ở đây không đăng lên web.")}</small></div>
+   <div><button type="button" class="bh-quet" id="mmQ" style="margin:0">${SV.cam}Chụp để tự điền: màn Giới thiệu, IMEI, mặt lưng</button><input type="file" accept="image/*" multiple id="mmQF" hidden><small class="bh-quet-tt${ui.mmTin?" ok":""}" id="mmQT">${esc(ui.mmTin||"Chọn nhiều ảnh cùng lúc được. Tự lấy tên máy, RAM/ROM, màu, IMEI. Ảnh ở đây không đăng lên web.")}</small></div>
    <div class="mm-seg" data-seg="l"><button data-sv="99" aria-pressed="${f.l!=="cu"}">Máy 99%</button><button data-sv="cu" aria-pressed="${f.l==="cu"}">Thanh lý</button></div>
    <label><span>Hãng</span>${sel("b",mmBRS(),f.b)}</label>
    <label><span>Đời máy</span><select data-v="n">${mods.map(m=>op(m.n,m.n,!f.tay&&m.n===f.n)).join("")}${op("__tay","Máy khác, gõ tên…",f.tay)}</select></label>
@@ -1577,7 +1573,7 @@ let ED={el:null,doc:null};
    chế độ Xem thì dùng như web thật (bấm thanh dưới, mở trang, lướt); chế độ Sửa thì chạm vào chữ, ảnh, khối để sửa. */
 function secTrang(){$("#sub").innerHTML="";document.body.classList.add("web-full");ED.sua=!!ED.sua;
   $("#main").innerHTML=`<div class="ed mb${ED.sua?" sua":""}" id="ed"><div class="wbar"><button type="button" class="wb-ve" id="wbVe" aria-label="Về trang quản trị">‹ Quản trị</button>
-   <div class="wb-tg" role="group" aria-label="Chế độ"><i aria-hidden="true"></i><button type="button" data-m="xem" aria-pressed="${!ED.sua}">Xem</button><button type="button" data-m="sua" aria-pressed="${ED.sua}">✏️ Sửa</button></div>
+   <div class="wb-tg" role="group" aria-label="Chế độ"><i aria-hidden="true"></i><button type="button" data-m="xem" aria-pressed="${!ED.sua}">Xem</button><button type="button" data-m="sua" aria-pressed="${ED.sua}">${SV.but}Sửa</button></div>
    <button type="button" class="wb-ds" id="dsc">Đã sửa ${nChg()+cntP()}</button></div>
    <div class="whint" id="whint">${ED.sua?"Chạm vào giá, chữ, ảnh để sửa. Bấm Xem để dùng web như khách.":"Đang xem như khách. Bấm Sửa rồi chạm vào chỗ muốn sửa."}</div>
    <div class="fw" id="fw"><iframe id="ef" title="Trang web"></iframe></div></div>`;
@@ -1646,12 +1642,12 @@ function sheet(mode){const el=ED.el;let s=$("#sheet");if(!s){s=document.createEl
   const imk=img&&(img.getAttribute("src")||"").replace(/^\//,"").replace(/\?.*$/,"");
   s.innerHTML=`<div class="sh"><b>${TEN[el.tagName]||"Khối"}</b><button class="btn sec sm" data-e="cha">↑ Chọn khối lớn hơn</button><button class="btn sec sm" data-e="dong">✕</button></div>
   <div class="pre">${esc(el.textContent.trim().slice(0,140))||(img?"Ảnh":"")}</div>
-  <div class="acts">${txt?`<button data-e="chu" aria-pressed="${mode==="chu"}">✏️ Sửa chữ</button>`:""}<button data-e="kieu" aria-pressed="${mode==="kieu"}">🎨 Màu, cỡ chữ</button>${imk&&/^(ph|img|u|pk|dv)\/[A-Za-z0-9._-]+\.(webp|png|jpe?g)$/.test(imk)?`<button data-e="anh">🖼 Đổi ảnh</button>`:""}<button data-e="them" aria-pressed="${mode==="them"}">➕ Thêm nội dung bên dưới</button><button data-e="an">🙈 Ẩn khối này</button></div>
+  <div class="acts">${txt?`<button data-e="chu" aria-pressed="${mode==="chu"}">${SV.but}Sửa chữ</button>`:""}<button data-e="kieu" aria-pressed="${mode==="kieu"}">${SV.mau}Màu, cỡ chữ</button>${imk&&/^(ph|img|u|pk|dv)\/[A-Za-z0-9._-]+\.(webp|png|jpe?g)$/.test(imk)?`<button data-e="anh">${SV.anh}Đổi ảnh</button>`:""}<button data-e="them" aria-pressed="${mode==="them"}">${SV.cong}Thêm nội dung bên dưới</button><button data-e="an">${SV.an}Ẩn khối này</button></div>
   <div id="sf"></div>`;
   const sf=s.querySelector("#sf");
   if(mode==="chu"){const h0=el.innerHTML;ED.h0={el,h:h0};
    sf.innerHTML=`<label class="fld"><span>Chữ mới (gõ tới đâu trang đổi tới đó)</span><textarea id="tx">${esc(el.innerText.trim())}</textarea>${el.children.length?"<small>Đoạn này có chữ đậm/màu bên trong, sửa xong sẽ thành chữ thường.</small>":""}</label>
-   <div class="note" style="margin:0 0 8px">Chữ cũ: <i>${esc(el.textContent.trim().slice(0,200))}</i></div><div class="btns"><button class="btn" data-e="chuok">Áp dụng</button><button class="btn sec sm" id="cmp1">👁 Giữ để xem bản cũ</button></div>`;
+   <div class="note" style="margin:0 0 8px">Chữ cũ: <i>${esc(el.textContent.trim().slice(0,200))}</i></div><div class="btns"><button class="btn" data-e="chuok">Áp dụng</button><button class="btn sec sm" id="cmp1">${SV.mat}Giữ để xem bản cũ</button></div>`;
    const tx=sf.querySelector("#tx");tx.oninput=()=>{el.innerHTML=esc(tx.value.trim()).replace(/\n/g,"<br>")||h0;};
    holdCmp(sf.querySelector("#cmp1"),()=>{el.innerHTML=h0;},()=>{tx.oninput();});}
   if(mode==="kieu"){const SW=["#ff7a1a","#e05a00","#000000","#ffffff","#141210","#625b54","#ff5a5f","#12a150","#0068ff","#ffb020"];
@@ -1659,7 +1655,7 @@ function sheet(mode){const el=ED.el;let s=$("#sheet");if(!s){s=document.createEl
    <label class="fld"><span>Cỡ chữ <b id="kcv">${k.co||100}%</b></span><input type="range" id="kc" min="60" max="220" step="10" value="${k.co||100}"></label>
    <div class="btns" style="margin-bottom:8px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="kd" ${k.dam?"checked":""}> Chữ đậm</label>
    <select id="kca" class="btn sec sm"><option value="">Canh lề: như cũ</option><option value="trai" ${k.canh==="trai"?"selected":""}>Canh trái</option><option value="giua" ${k.canh==="giua"?"selected":""}>Canh giữa</option><option value="phai" ${k.canh==="phai"?"selected":""}>Canh phải</option></select></div>
-   <div class="btns"><button class="btn" data-e="kieuok">Áp dụng</button><label style="font-size:13px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="knb" ${k.nen?"checked":""}> Đổi cả màu nền</label><button class="btn sec sm hb2" id="cmp0">👁 Giữ để xem bản cũ</button>${k.sel?`<button class="btn sec sm" data-e="kieuxoa">Trả kiểu gốc</button>`:""}</div>
+   <div class="btns"><button class="btn" data-e="kieuok">Áp dụng</button><label style="font-size:13px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="knb" ${k.nen?"checked":""}> Đổi cả màu nền</label><button class="btn sec sm hb2" id="cmp0">${SV.mat}Giữ để xem bản cũ</button>${k.sel?`<button class="btn sec sm" data-e="kieuxoa">Trả kiểu gốc</button>`:""}</div>
    <p class="note" style="margin:6px 0 0">Đổi màu, cỡ chữ là thấy ngay trên trang. Bấm Áp dụng để giữ lại.</p>`;
    const cur=()=>{const o={sel:s0,mau:sf.querySelector("#km").value,co:+sf.querySelector("#kc").value,dam:sf.querySelector("#kd").checked,canh:sf.querySelector("#kca").value};
      if(sf.querySelector("#knb").checked)o.nen=sf.querySelector("#kn").value;if(o.co===100)delete o.co;if(!o.dam)delete o.dam;if(!o.canh)delete o.canh;return o;};

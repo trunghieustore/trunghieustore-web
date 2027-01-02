@@ -158,10 +158,10 @@ function statsBody(R, n, tab) {
   const mob = dev.find((r) => r.m === 1)?.c || 0, pc = dev.find((r) => r.m === 0)?.c || 0;
   const hc = Array.from({ length: 24 }, (_, h) => hours.find((r) => r.h === h)?.c || 0), hm = Math.max(1, ...hc);
   const hourBars = hc.map((c, h) => `<div title="${h}h: ${c} lượt"><i style="height:${Math.round((c / hm) * 100)}%"></i><span>${h % 3 ? '' : h}</span></div>`).join('');
-  const LBL = { view: 'Vào web', goi: '📞 Bấm gọi', zalo: '💬 Bấm Zalo', map: '📍 Chỉ đường', fb: 'Facebook', tiktok: 'TikTok', gia: 'Xem giá sửa', thu: 'Xem giá thu', tim: '🔎 Tìm', chep: 'Chép câu hỏi giá' };
+  const LBL = { view: 'Vào web', goi: 'Bấm gọi', zalo: 'Bấm Zalo', map: 'Chỉ đường', fb: 'Facebook', tiktok: 'TikTok', gia: 'Xem giá sửa', thu: 'Xem giá thu', tim: 'Tìm', chep: 'Chép câu hỏi giá' };
   const tm = (ts) => { const x = new Date(ts + H); return `${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')} ${String(x.getUTCDate()).padStart(2, '0')}/${String(x.getUTCMonth() + 1).padStart(2, '0')}`; };
   const dot = (a) => a.filter(Boolean).map(esc).join(' · ');
-  const recentRows = recent.map((r) => `<div class="ev t-${r.t}"><time>${tm(r.ts)}</time><div><b>${LBL[r.t] || esc(r.t)}</b> ${esc(r.t === 'view' ? 'từ ' + (r.r || 'gõ thẳng') : r.l)}<small>${r.m ? '📱' : '💻'} ${dot([r.dev, cityNgan(r.city), r.isp])} <span class="sid">${esc(r.s.slice(0, 4))}</span></small></div></div>`).join('') || '<p class="note">Chưa có lượt nào</p>';
+  const recentRows = recent.map((r) => `<div class="ev t-${r.t}"><time>${tm(r.ts)}</time><div><b>${LBL[r.t] || esc(r.t)}</b> ${esc(r.t === 'view' ? 'từ ' + (r.r || 'gõ thẳng') : r.l)}<small>${dot([r.dev, cityNgan(r.city), r.isp])} <span class="sid">${esc(r.s.slice(0, 4))}</span></small></div></div>`).join('') || '<p class="note">Chưa có lượt nào</p>';
   const uniq = (x) => [...new Set(String(x || '').split(' | ').filter(Boolean))].slice(0, 6).join(', ');
   const peopleRows = people.map((p) => `<div class="kh"><div class="kh1"><span class="sid">${esc(p.s.slice(0, 4))}</span><b>${esc(p.dev || 'Không rõ máy')}</b><time>${tm(p.z)}</time></div>
 <small>${dot([p.os, p.br])}${p.os || p.br ? '<br>' : ''}${dot([cityNgan(p.city), p.isp])} <span class="sid">${esc(p.ip || '')}</span></small>
