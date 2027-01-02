@@ -237,7 +237,7 @@ function khoThe(p){const loi=khoLoi(p),von=khoVon(p),ng=khoNgay(p),ban=p.tt==="b
 
 /* ---------- Doanh thu ---------- */
 /* hình tròn: phan = [[tên, số tiền, màu]], giữa vòng ghi chữ nhỏ và số; hien = vẫn ghi dòng 0đ ở chú thích */
-const KHO_MAU=["#1e3a8a","#2563eb","#60a5fa","#0f9d63","#94a3b8"];
+const KHO_MAU=["#4a5059","#c8703a","#e6b48f","#3b7a5a","#c3c1bb"];
 function khoVong(ten,phu,phan,giua,so,dau){const S=a=>a.reduce((s,x)=>s+x,0),P=phan.filter(x=>x[1]>0),T=S(P.map(x=>x[1]));if(!T)return "";
   /* làm tròn sao cho cộng lại đúng 100% */
   const pt=P.map(x=>Math.floor(x[1]/T*100));P.map((x,i)=>[x[1]/T*100-pt[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,100-S(pt)).forEach(([,i])=>pt[i]++);
@@ -322,7 +322,7 @@ function khoVonKho(){const M=khoHang(),vM=M.reduce((s,p)=>s+(khoVon(p)||0),0),dM
    <div class="h"><span><b>Cộng tiền chưa về</b></span><b class="tien">${khoT(vM+L.v+no)}</b>${dM.length||L.D.length?`<small class="lo">Nằm quá ${LK_DONG} ngày: ${[dM.length&&dM.length+" máy",L.D.length&&L.D.length+" món linh kiện"].filter(Boolean).join(", ")}, vốn kẹt ${khoT(vD)}. Nên xả giá sớm.</small>`:""}</div>
    <div style="display:flex;gap:16px"><button type="button" class="lk" data-vk="may">Xem kho máy ›</button><button type="button" class="lk" data-vk="lk">Xem linh kiện ›</button></div></div>`;}
 /* ---------- Doanh thu trực quan: khung tổng, cột theo ngày, tiền vào từ đâu ---------- */
-const KHO_MGM={sua:"#1e3a8a",may:"#2563eb",lk:"#60a5fa",khac:"#94a3b8"};
+const KHO_MGM={sua:"#4a5059",may:"#c8703a",lk:"#e6b48f",khac:"#c3c1bb"};
 function khoHero(t,tr,K,kt,mg,con){const hon=t.loi-tr.loi,T=v=>`<span class="tien">${khoT(v)}</span>`;
   const phu=[t.nS&&t.nS+" phiếu sửa",t.n&&"bán "+t.n+" máy",t.XB.length&&t.XB.length+" lần bán linh kiện",t.no&&"khách còn nợ "+T(t.no),t.lO&&!t.thu&&"sổ cũ chỉ ghi tiền lời",con<0&&!t.gop&&(!mg||mg==="may")&&"tiền về âm vì đang nằm trong hàng tồn",t.gop&&"có "+T(t.gop)+" khách trả nợ"].filter(Boolean).join(" · ");
   return `<div class="kinh kho-hero"><small>Lời ${K.ten.toLowerCase()}${mg?" · "+(KHO_MG.find(x=>x[0]===mg)||["",""])[1].toLowerCase():""}</small><b class="tien ${khoMau(t.co?t.loi:null)}">${t.co?khoDau(t.loi):"0đ"}</b>
