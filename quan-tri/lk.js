@@ -75,9 +75,9 @@ async function khoLkViec(x,v,bo){const c=lkCon(x),ve=()=>{if(khoUi.lkXem===x.id)
     await api({act:"kho-lk-xoa",id:x.id});khoUi.lk=khoUi.lk.filter(y=>y.id!==x.id);lkXc=null;khoUi.lkXem=0;toast("Đã xoá");return khoUi.tab==="dt"?khoDt():khoVe();}
   const sl=(a,mx)=>`<label><span>Số lượng (còn ${mx})</span><input data-k="sl" inputmode="numeric" value="${a}" autocomplete="off"></label>`,soL=s=>{const n=parseInt(String(s).replace(/\D/g,""),10);return n>0?n:0;};
   if(v==="ban"){const g=x.tv==null?null:Math.round(x.tv/x.sl);
-    const f=await mmSheet("Bán "+x.t,`<div class="mm-2">${sl(1,c.sl)}<label><span>Giá bán mỗi cái</span><input data-k="p" data-tien placeholder="${g==null?"Ví dụ 350k":"Vốn "+esc(khoT(g))}" autocomplete="off"></label></div>
+    const f=await mmSheet("Bán "+x.t,`<div class="mm-2">${sl(1,c.sl)}<label><span>Giá bán mỗi cái</span><input data-k="p" data-tien inputmode="numeric" placeholder="${g==null?"Ví dụ 350.000":"Vốn "+esc(khoT(g))}" autocomplete="off"></label></div>
       <div class="mm-2"><label><span>Ngày bán</span><input data-k="ngay" type="date" value="${hnay()}" max="${hnay()}"></label><label><span>Bán cho ai</span><input data-k="ghi" placeholder="Ví dụ anh Tâm thợ" autocomplete="off"></label></div>
-      <label><span>Còn nợ (chưa chuyển)</span><input data-k="no" data-tien placeholder="Trả đủ thì để trống" autocomplete="off"></label>`,"Lưu bán");if(!f)return;
+      <label><span>Còn nợ (chưa chuyển)</span><input data-k="no" data-tien inputmode="numeric" placeholder="Trả đủ thì để trống" autocomplete="off"></label>`,"Lưu bán");if(!f)return;
     const n=soL(f.sl),p=khoP(f.p);if(!n||n>c.sl)return toast(`Số lượng từ 1 tới ${c.sl}`,1);if(!(p>=0)||p===null)return toast("Ghi giá bán, kiểu 350k",1);if(!f.ngay)return toast("Chọn ngày bán",1);
     const no=khoP(f.no)||0;if(Number.isNaN(no)||no>p*n)return toast("Tiền nợ chưa đúng",1);if(no&&!f.ghi.trim())return toast("Ghi tên người nợ ở ô Bán cho ai",1);
     const y={i:Date.now(),k:"ban",sl:n,p:p*n,ngay:f.ngay,ghi:f.ghi.trim()},q=(await lkLuu([{...x,x:[...x.x,y]}]))[0],l=y.p-lkVx(q,y);
@@ -91,7 +91,7 @@ async function khoLkViec(x,v,bo){const c=lkCon(x),ve=()=>{if(khoUi.lkXem===x.id)
     const y={i:Date.now(),k:"sua",sl:n,p:0,ngay:r?r.ngay:f.ngay||hnay(),bh:r?r.id:null,ghi:""};await lkLuu([{...x,x:[...x.x,y]}]);toast("Đã trừ "+n+" cái khỏi kho");return ve();}
   if(v==="sua"){const da=x.sl-c.sl;
     const f=await mmSheet("Sửa món",`<label><span>Tên món</span><input data-k="t" value="${esc(x.t)}" autocomplete="off"></label>
-      <div class="mm-2"><label><span>Số lượng nhập</span><input data-k="sl" inputmode="numeric" value="${x.sl}" autocomplete="off"></label><label><span>Tổng vốn cả món</span><input data-k="tv" data-tien value="${esc(bhTienChu(x.tv))}" placeholder="Ví dụ 2tr" autocomplete="off"></label></div>
+      <div class="mm-2"><label><span>Số lượng nhập</span><input data-k="sl" inputmode="numeric" value="${x.sl}" autocomplete="off"></label><label><span>Tổng vốn cả món</span><input data-k="tv" data-tien inputmode="numeric" value="${esc(bhTienChu(x.tv))}" placeholder="Ví dụ 2.000.000" autocomplete="off"></label></div>
       <div class="mm-2"><label><span>Ngày nhập</span><input data-k="ngay" type="date" value="${esc(x.ngay)}" max="${hnay()}"></label><label><span>Mua của ai</span><input data-k="nguon" value="${esc(x.nguon||"")}" autocomplete="off"></label></div>
       <label><span>Ghi chú</span><input data-k="ghi" value="${esc(x.ghi||"")}" placeholder="Không bắt buộc" autocomplete="off"></label>`,"Lưu");if(!f)return;
     const n=soL(f.sl),tv=khoP(f.tv);if(!f.t.trim())return toast("Ghi tên món",1);if(!n||n<da)return toast(da?`Đã xuất ${da} cái, số lượng phải từ ${da} trở lên`:"Số lượng phải từ 1",1);if(khoLoiTien([tv]))return;if(!f.ngay)return toast("Chọn ngày nhập",1);
@@ -107,9 +107,9 @@ function lkChia(D,tong){const co=D.filter(d=>d.g!=null),ko=D.filter(d=>d.g==null
   const con=tong-daCo,cai=ko.reduce((s,d)=>s+d.sl,0);let du=con;const R=D.map(d=>{if(d.g!=null)return {...d,tv:d.g*d.sl};const v=Math.floor(con*d.sl/cai);du-=v;return {...d,tv:v};});
   for(const d of R)if(du>0&&d.g==null){d.tv++;du--;}return {D:R,tong};}
 function khoLkLo(){const m=$("#main"),ten=[...new Set([...(khoUi.lk||[]).map(x=>x.t),...LK_GOI])].slice(0,200);khoUi.loN=khoUi.loN||5;
-  const dong=i=>`<div class="lk-lo" data-d="${i}"><input data-m="t" list="lkGoi" placeholder="${i?"Món "+(i+1):"Ví dụ Cam sau 13 Pro Max"}" autocomplete="off"><input data-m="sl" inputmode="numeric" placeholder="SL" autocomplete="off"><input data-m="g" data-tien placeholder="Giá/cái" autocomplete="off"></div>`;
+  const dong=i=>`<div class="lk-lo" data-d="${i}"><input data-m="t" list="lkGoi" placeholder="${i?"Món "+(i+1):"Ví dụ Cam sau 13 Pro Max"}" autocomplete="off"><input data-m="sl" inputmode="numeric" placeholder="SL" autocomplete="off"><input data-m="g" data-tien inputmode="numeric" placeholder="Giá/cái" autocomplete="off"></div>`;
   m.innerHTML=`<div class="pg kho"><div class="kho-dau"><button class="mm-lui" data-lui="1" style="flex:1;text-align:left">‹ Kho linh kiện</button></div><h2 style="margin:0 0 10px">Nhập lô linh kiện</h2>
-  <div class="kinh kho-o mm-f"><div class="mm-2"><label><span>Ngày nhập</span><input id="loNg" type="date" value="${hnay()}" max="${hnay()}"></label><label><span>Tổng tiền cả lô</span><input id="loTong" data-tien placeholder="Ví dụ 2tr" autocomplete="off"></label></div>
+  <div class="kinh kho-o mm-f"><div class="mm-2"><label><span>Ngày nhập</span><input id="loNg" type="date" value="${hnay()}" max="${hnay()}"></label><label><span>Tổng tiền cả lô</span><input id="loTong" data-tien inputmode="numeric" placeholder="Ví dụ 2.000.000" autocomplete="off"></label></div>
    <label><span>Mua của ai</span><input id="loNguon" placeholder="Không bắt buộc" autocomplete="off"></label></div>
   <div class="kinh kho-o"><div class="lk-lo lk-lo-dau"><span>Món</span><span>SL</span><span>Giá/cái</span></div><div id="loDs">${Array.from({length:khoUi.loN},(_,i)=>dong(i)).join("")}</div>
    <button type="button" class="btn sec sm" id="loThem" style="width:100%;margin-top:4px">＋ Thêm dòng</button>
@@ -119,7 +119,7 @@ function khoLkLo(){const m=$("#main"),ten=[...new Set([...(khoUi.lk||[]).map(x=>
   <button class="btn" id="loOk" style="width:100%;padding:14px;font-size:16px">Nhập vào kho</button></div>`;
   const doc=()=>{const D=[...m.querySelectorAll("#loDs .lk-lo")].map(r=>{const v=k=>r.querySelector(`[data-m=${k}]`).value.trim();return {t:v("t"),sl:parseInt(v("sl").replace(/\D/g,""),10)||0,g:khoP(v("g"))};}).filter(d=>d.t||d.sl);
     const tong=khoP($("#loTong").value);if(!D.length)return {err:"Ghi ít nhất một món"};
-    if(D.some(d=>!d.t))return {err:"Có dòng chưa ghi tên món"};if(D.some(d=>!d.sl))return {err:"Có dòng chưa ghi số lượng"};if(Number.isNaN(tong)||D.some(d=>Number.isNaN(d.g)))return {err:"Có ô tiền chưa đúng, ghi kiểu 350k, 1tr2"};
+    if(D.some(d=>!d.t))return {err:"Có dòng chưa ghi tên món"};if(D.some(d=>!d.sl))return {err:"Có dòng chưa ghi số lượng"};if(Number.isNaN(tong)||D.some(d=>Number.isNaN(d.g)))return {err:"Có ô tiền chưa đúng, ghi kiểu 350.000, 1.200.000"};
     return lkChia(D,tong);};
   const xem=()=>{const k=doc(),e=$("#loXem");if(!e)return;e.innerHTML=k.err?esc(k.err):k.D.map(d=>`${esc(d.t)}: ${d.sl} cái × <b class="tien">${khoT(Math.round(d.tv/d.sl))}</b>`).join("<br>")+`<br>Cộng <b class="tien">${khoT(k.tong)}</b>`;};
   m.oninput=xem;m.onchange=null;

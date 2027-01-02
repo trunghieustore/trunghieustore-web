@@ -141,8 +141,8 @@ async function bhVe(nap){const el=$("#bhDs");if(!el)return;
 function bhMayDs(){try{return [...new Set((D&&D.brands||[]).flatMap(b=>b.models.map(m=>m.n)))];}catch(e){return [];}}
 /* tiền của phiếu (nghìn đồng, null = chưa ghi): khách không thấy; tiền linh kiện chỉ chủ tiệm thấy */
 const bhChu=()=>typeof laChu!=="function"||laChu(),bhTienChu=v=>v==null?"":v===0?"0":vndO(v);
-const bhTienO=p=>{const o=(k,lb)=>`<label><span>${lb}</span><input data-f="${k}T" data-tien value="${esc(p[k+"T"]??bhTienChu(p[k]))}" placeholder="Ví dụ 350k" autocomplete="off"></label>`;
-  const no=p.loai!=="ban"&&p.loai!=="pk"&&bhChu()?`<label style="margin-top:8px;display:block"><span>Khách nợ lại (chưa chuyển)</span><input data-f="noT" data-tien value="${esc(p.noT??(p.id&&typeof noBh==="function"&&noBh(p.id)?vndO(noBh(p.id).p):""))}" placeholder="Trả đủ thì để trống" autocomplete="off"></label>`:"";
+const bhTienO=p=>{const o=(k,lb)=>`<label><span>${lb}</span><input data-f="${k}T" data-tien inputmode="numeric" value="${esc(p[k+"T"]??bhTienChu(p[k]))}" placeholder="Ví dụ 350.000" autocomplete="off"></label>`;
+  const no=p.loai!=="ban"&&p.loai!=="pk"&&bhChu()?`<label style="margin-top:8px;display:block"><span>Khách nợ lại (chưa chuyển)</span><input data-f="noT" data-tien inputmode="numeric" value="${esc(p.noT??(p.id&&typeof noBh==="function"&&noBh(p.id)?vndO(noBh(p.id).p):""))}" placeholder="Trả đủ thì để trống" autocomplete="off"></label>`:"";
   return `<div><div class="bh-2">${o("tien","Khách trả")}${bhChu()?o("von","Tiền linh kiện"):"<span></span>"}</div>${no}<small class="bh-quet-tt">${p.loai==="pk"?"Khách không thấy.":p.loai==="ban"?"Bán máy có trong Kho máy thì để trống, kho đã tính rồi.":"Khách không thấy. Sửa miễn phí thì ghi 0."}</small></div>`;};
 function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main"),la=p.loai=bhLa(p),bn=la!=="sua",thieuCu=!moi&&(p.thieuCu??=!coMa(p.imei,p.sn));
   const f=(k,lb,o={})=>`<label><span>${lb}</span><input data-f="${k}" value="${esc(p[k]||"")}"${o.t?` type="${o.t}"`:""}${o.im?` inputmode="${o.im}"`:""}${o.ph?` placeholder="${esc(o.ph)}"`:""}${o.l?` list="${o.l}"`:""} autocomplete="off"></label>`;
@@ -266,7 +266,7 @@ function bhForm(){const p=bhUi.sua,moi=!p.id,m=$("#main"),la=p.loai=bhLa(p),bn=l
     if(s&&!/^0\d{9,10}$/.test(s)||la==="pk"&&!s)return sai("sdt",s?"Số điện thoại chưa đúng, cần 10 số.":"Nhập số điện thoại khách để sau này tra bảo hành.");
     if(!String(p.may||"").trim()&&!String(p.sua||"").trim())return toast("Nhập tên máy hoặc sửa gì.",1);
     if(!p.ngay){g("ngay").focus();return toast("Chọn ngày, thiếu ngày thì phiếu không vào Doanh thu.",1);}
-    const td={};for(const k of ["tien","von"])if(p[k+"T"]!==undefined){td[k]=khoP(p[k+"T"]);if(Number.isNaN(td[k])){g(k+"T").focus();return toast("Ô tiền chưa đúng, ghi kiểu 350k, 1tr2",1);}}
+    const td={};for(const k of ["tien","von"])if(p[k+"T"]!==undefined){td[k]=khoP(p[k+"T"]);if(Number.isNaN(td[k])){g(k+"T").focus();return toast("Ô tiền chưa đúng, ghi kiểu 350.000, 1.200.000",1);}}
     /* phiếu sửa: chưa ghi tiền khách trả thì hỏi, máy còn đang sửa thì lưu tạm, Hôm nay sẽ nhắc */
     const tienCo="tien" in td?td.tien:p.tien;
     if(la==="sua"&&bhChu()&&tienCo==null&&!tuLuu&&!await hoi("Phiếu sửa chưa ghi tiền khách trả. Máy còn đang sửa thì Lưu tạm, sửa xong nhớ ghi tiền. Sửa miễn phí thì ghi 0.",{nut:"Lưu tạm"}))return setTimeout(()=>g("tienT")?.focus(),50);

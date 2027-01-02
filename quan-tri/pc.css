@@ -165,3 +165,8 @@ html body.pc .pg .tk h2{font-size:15px}
 @media(prefers-reduced-motion:reduce){.cuoi::before{animation:none;opacity:0}}
 @media(min-width:1291px) and (max-width:1420px){#pcMang h3{display:none}#pcMang .kd{justify-content:space-between}}
 @media(max-width:1420px){#pcDuong .kd>i{display:none}}
+/* việc cần xử lý: một hàng trên cùng trang Hôm nay */
+#pcViec{grid-column:1/-1;display:flex;gap:10px;min-width:0}#pcViec[hidden]{display:none}.pcn:has(#pcViec:not([hidden])){grid-template-rows:auto minmax(0,1fr)}
+#pcViec button{flex:1 1 0;min-width:0;max-width:460px;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border:0;border-radius:14px;background:#fff;text-align:left;font-size:14px;cursor:pointer;box-shadow:0 1px 2px rgba(23,24,27,.05),inset 3px 0 0 #f59e0b;transition:transform .26s cubic-bezier(.16,.84,.24,1)}#pcViec button:has(.do){box-shadow:0 1px 2px rgba(23,24,27,.05),inset 3px 0 0 #dc2626}#pcViec button:hover{transform:translate3d(0,-2px,0)}
+#pcViec b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pcViec i{font-style:normal;color:var(--phu)}#pcViec .dot{flex:none}
+@media(max-height:800px){.pcn:has(#pcViec:not([hidden])) .c1 h2{display:none!important}#pcViec button{height:38px}}
