@@ -106,7 +106,7 @@ function dbXu(C,P,K,mg){const nay=hnay(),don=a=>{let s=0;return [0,...a.map(x=>s
 function dbXuChu(i){const {A,B,C,P,K,coB}=khoUi.xu,co=i!=null,a=co?A[i]:null,b=co?B[Math.min(i,B.length-1)]:B[B.length-1],T=v=>`<b class="tien">${dbT(v)}</b>`,ng=co?khoUi.ky==="nam"?"hết "+C[Math.min(i,C.length)-1].dai.toLowerCase():"tới "+(khoUi.ky==="tuan"?C[i-1].ten:"ngày "+i):"";
   return `<span><i></i>${esc(K.ten)}${co?(a==null?" chưa tới":" "+ng+" "+T(a)):""}</span>${coB?`<span><i class="tr"></i>${esc(P.k.ten)} ${T(b)}</span>`:""}`;}
 function dbXuNoi(m){const s=m.querySelector(".dt-xu svg"),D=khoUi.xu;if(!s||!D)return;const g=s.querySelector(".re"),p=s.parentNode.querySelector("p"),cu=s.querySelector(".cu");let cho=0;
-  const di=ev=>{const r=s.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*340,i=Math.max(1,Math.min(Math.max(D.C.length,1),Math.round((x-3)/(D.X(1)-D.X(0))))),X=D.X(i),b=D.B[Math.min(i,D.B.length-1)],a=D.A[i],ca=g.querySelector(".a"),cb=g.querySelector(".b");
+  const di=ev=>{const r=s.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*(s.viewBox.baseVal.width||340),i=Math.max(1,Math.min(Math.max(D.C.length,1),Math.round((x-3)/(D.X(1)-D.X(0))))),X=D.X(i),b=D.B[Math.min(i,D.B.length-1)],a=D.A[i],ca=g.querySelector(".a"),cb=g.querySelector(".b");
     g.setAttribute("visibility","visible");cu.style.opacity=i===D.A.length-1?1:.25;g.querySelector("path").setAttribute("transform",`translate(${X} 0)`);
     cb.setAttribute("cx",X);cb.setAttribute("cy",D.Y(b));cb.style.display=D.coB?"":"none";ca.style.display=a==null?"none":"";if(a!=null){ca.setAttribute("cx",X);ca.setAttribute("cy",D.Y(a));}p.innerHTML=dbXuChu(i);clearTimeout(cho);},
    thoi=()=>{g.setAttribute("visibility","hidden");cu.style.opacity=1;p.innerHTML=dbXuChu();};
