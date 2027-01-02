@@ -1435,8 +1435,7 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 .tm2-may .mk-thuc img{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%;transform:scale(1.2)}
 .tm2-may .mk-thuc .mk-mo{filter:blur(5px) brightness(.62) saturate(.8)}
 .tm2-may .mk-thuc .mk-net{-webkit-mask-image:radial-gradient(ellipse 44% 56% at 51% 47%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 44% 56% at 51% 47%,#000 72%,transparent 100%)}
-.mk-hinh{background:linear-gradient(180deg,#e9f0fb,#c6d5ec)}
-@supports(background:color-mix(in srgb,red,blue)){.mk-hinh{background:radial-gradient(70% 55% at 50% 40%,rgba(255,255,255,.85),transparent),linear-gradient(180deg,color-mix(in srgb,var(--mc) 30%,#eef3fc),color-mix(in srgb,var(--mc) 62%,#c3d2ea))}}
+.mk-hinh{background:radial-gradient(75% 55% at 50% 38%,#fff,rgba(255,255,255,0)),linear-gradient(180deg,#eaf2ff,#bcd3fb)}
 .tm2-may .mk-hinh img{object-fit:contain;left:10%;top:7%;width:80%;height:86%;filter:drop-shadow(0 12px 10px rgba(11,37,69,.38))}
 .tm2-may .mk-doi .mk-truoc{left:36%;width:62%;top:6%;height:78%;transform:rotate(7deg)}
 .tm2-may .mk-doi .mk-sau{left:2%;width:62%;top:11%;height:84%;transform:rotate(-5deg)}
@@ -1451,3 +1450,25 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 .tm2-loai .tl-noi em{margin-top:auto;font:600 .7rem/1.3 var(--f-body);font-style:normal;color:#3c536f;position:relative;z-index:1}
 .tm2-loai .tl-noi strong{display:block;font:800 1rem/1.2 var(--f-body);color:#123fb8}
 .tm2-loai .tl-noi img{position:absolute;right:-16px;top:26px;height:118px;width:auto;transform:rotate(9deg);filter:drop-shadow(0 8px 8px rgba(11,37,69,.35));pointer-events:none}
+
+/* 2/1/2027 anh Hiếu: đổi ô khựng, màu chưa đẹp. Trang Mua máy: ô đang chọn xanh đậm chữ trắng, ô hãng đang chọn viền xanh.
+   Lớp màu chọn nằm sẵn ở ::before, chỉ đổi độ trong suốt nên chạy trên GPU. Bỏ kính mờ và vệt sáng chạy liên tục ở các ô này */
+#trangMua .tm2-noi{min-height:70vh}
+#trangMua .tm2-luoi>.tm2-may{animation:none}
+#trangMua :is(.tm2-loai,.tm2-hang)>button:is([data-tl],[data-th]){position:relative;isolation:isolate;overflow:hidden;border:0!important;background:#fff!important;color:#0b2545!important;font-weight:800;animation:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ box-shadow:inset 0 0 0 1px rgba(20,60,130,.1),0 10px 22px -16px rgba(18,42,96,.45)!important;transition:transform .3s cubic-bezier(.22,1,.36,1)!important}
+#trangMua :is(.tm2-loai,.tm2-hang)>button:active{transform:scale(.97)!important}
+#trangMua :is(.tm2-loai,.tm2-hang)>button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:0;transition:opacity .36s ease;pointer-events:none}
+#trangMua .tm2-loai>button::before{background:linear-gradient(155deg,#3b82ff,#1257e6 62%,#0b46c9)}
+#trangMua .tm2-hang>button::before{background:#edf4ff;box-shadow:inset 0 0 0 2.5px #1f6bff}
+#trangMua .tm2-loai>button[aria-selected="true"]::before,#trangMua .tm2-hang>button[aria-pressed="true"]::before{opacity:1}
+#trangMua .tm2-loai>button.tl-noi.tl-c99{background:linear-gradient(150deg,#fff 30%,#ffe3cb)!important}
+#trangMua .tm2-loai>button.tl-noi.tl-cu{background:linear-gradient(150deg,#fff 30%,#d5e4ff)!important}
+#trangMua .tm2-loai>button :is(b,span,em,strong){transition:color .36s ease}
+#trangMua .tm2-loai>button b{color:#0b2545}#trangMua .tm2-loai>button span{color:#4c6482!important;font-weight:600}
+#trangMua .tm2-loai>button strong{color:#0f4fd6}
+#trangMua .tm2-loai>button[aria-selected="true"] :is(b,strong){color:#fff!important}
+#trangMua .tm2-loai>button[aria-selected="true"] :is(span,em){color:#e3edff!important}
+.giot-m{position:absolute;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(120,170,255,.34),rgba(31,107,255,.3));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65);will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){#trangMua :is(.tm2-loai,.tm2-hang)>button,#trangMua :is(.tm2-loai,.tm2-hang)>button::before,#trangMua .tm2-loai>button :is(b,span,em,strong){transition:none!important}}
+#trangMua .tm2-loai>button[data-tl][aria-selected="true"]{box-shadow:0 12px 24px -14px rgba(18,87,230,.85)!important}
