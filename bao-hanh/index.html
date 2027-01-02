@@ -91,7 +91,8 @@ img{display:block}
 #kq:not(:empty){margin-top:18px}
 .dem{font-size:13px;color:var(--mu);margin:0 6px 10px}
 .dem b{color:var(--ink)}
-.the{padding:16px;margin-bottom:14px;animation:len .45s var(--lo) both}
+.the{padding:16px;margin-bottom:14px;--b:0s;--x:1;animation:theVao .7s var(--b) var(--lo) both}
+@keyframes theVao{from{opacity:0;transform:translate3d(0,22px,0) scale(.965)}}
 @keyframes len{from{opacity:0;transform:translate3d(0,12px,0)}}
 .the-dau{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .loai{font-size:12px;font-weight:700;color:var(--mu);letter-spacing:.02em}
@@ -102,18 +103,21 @@ img{display:block}
 .the .sua{margin:3px 0 0;font-size:14.5px;color:var(--mu)}
 .so{display:flex;align-items:baseline;gap:8px;margin-top:14px}
 .so b{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.so span{font-size:14px;font-weight:700;color:var(--mu)}
+.so>span{font-size:14px;font-weight:700;color:var(--mu)}
 .con .so b{color:var(--gr)}.sap .so b{color:var(--or)}
 .so.chu b{font-size:24px;letter-spacing:-.01em}.het .so b{color:var(--rd)}.khong .so b,.lh .so b{color:var(--mu)}
 .thoi{margin-top:12px}
 .thoi-thanh{height:8px;border-radius:9px;background:hsl(219 40% 40%/.1);box-shadow:inset 0 1px 2px hsl(219 50% 25%/.1);overflow:hidden}
-.thoi-thanh i{display:block;height:100%;border-radius:9px;background:var(--gr);transform-origin:0 50%;transform:scaleX(var(--p,1));animation:day .9s .15s var(--lo) both}
+.thoi-thanh{position:relative}
+.thoi-thanh i{display:block;height:100%;border-radius:9px;background:var(--gr);transform-origin:0 50%;transform:scaleX(var(--p,1));animation:day calc(1.9s*var(--x)) calc(var(--b) + .55s*var(--x)) cubic-bezier(.16,1,.3,1) both}
+.thoi-thanh::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translate3d(-120%,0,0);animation:loe .8s calc(var(--b) + 2.35s*var(--x)) ease-out both;pointer-events:none}
+@keyframes loe{to{transform:translate3d(260%,0,0)}}
 .sap .thoi-thanh i{background:var(--or)}
 @keyframes day{from{transform:scaleX(0)}}
 .thoi-ngay{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
 .thoi-ngay small{display:block;font-size:11.5px;color:var(--mu);font-weight:600}
 .thoi-ngay b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-.thoi-ngay span:last-child{text-align:right}
+.thoi-ngay>span:last-child{text-align:right}
 .ma{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .ma span{font-size:12.5px;font-weight:600;color:#28405f;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.6);box-shadow:var(--lom)}
 .ma span em{font-style:normal;color:var(--mu);font-weight:500;margin-right:4px}
@@ -213,8 +217,29 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .duoi a.goi{color:var(--goi);background:rgba(255,255,255,.7);box-shadow:var(--mep-kinh)}
 .duoi a.zl{color:#fff;background:linear-gradient(180deg,#2f83ff,var(--zl));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 16px -10px rgba(0,104,255,.8)}
 
+/* 2/1/2027 anh Hiếu: "phải có intro cỡ 3s, các số chạy". Màn mở thẻ kết quả khoảng 3 giây, chỉ transform và opacity:
+   thẻ nổi lên, tên máy hiện từng chữ, số ngày chạy như đồng hồ lật, thanh thời hạn chạy rồi loé sáng một lần, ngày tháng lật số, nhãn trạng thái bật ra, phần dưới hiện lần lượt.
+   --b: lúc bắt đầu của thẻ, --x: hệ số thời gian (thẻ đầu 1, thẻ sau nhanh hơn). */
+.the .loai,.the .sua,.so>span,.thoi-ngay small{animation:mo .6s calc(var(--b) + var(--t0,.2s)*var(--x)) var(--lo) both}
+.the .sua{--t0:.55s}.so>span{--t0:1.15s}.so.chu b{animation:mo .6s calc(var(--b) + .6s*var(--x)) var(--lo) both}.thoi-ngay small{--t0:.9s}
+@keyframes mo{from{opacity:0;transform:translate3d(0,8px,0)}}
+.tu{display:inline-block;animation:mo .6s calc(var(--b) + (.22s + var(--k)*.06s)*var(--x)) var(--lo) both}
+.the .tt{animation:bat .7s calc(var(--b) + 2.15s*var(--x)) cubic-bezier(.34,1.56,.64,1) both}
+@keyframes bat{from{opacity:0;transform:scale(.55)}}
+.the .tt::before{animation:cham .9s calc(var(--b) + 2.5s*var(--x)) ease-out both}
+@keyframes cham{40%{transform:scale(1.9);opacity:.55}}
+.the .sau{animation:mo .65s calc(var(--b) + var(--t0)*var(--x)) var(--lo) both}
+/* số lật: mỗi chữ số là một cột 0-9 xếp dọc, trượt tới chữ số đúng */
+.od{display:inline-flex;white-space:nowrap}
+.od-c{display:inline-block;height:var(--lh);line-height:var(--lh);overflow:hidden;vertical-align:bottom}
+.od-d{display:block;transform:translate3d(0,calc(var(--t)*var(--lh)*-1),0);animation:lat var(--du) calc(var(--b) + var(--de)*var(--x)) cubic-bezier(.16,1,.3,1) both;will-change:transform}
+.od-d i{display:block;font-style:normal;height:var(--lh);text-align:center}
+@keyframes lat{from{transform:translate3d(0,0,0)}}
+.so .od{--lh:1.06em}
+.od-c:has(.od-d){-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.thoi-ngay .od{--lh:1.3em}
 @media (max-width:360px){.hero{grid-template-columns:1fr 92px}.hero-anh{height:128px}.hero-anh .may{height:128px;right:0}.gio,.cam{grid-template-columns:1fr}.hua b{font-size:14px}}
-@media (prefers-reduced-motion:reduce){body::before,body::after,.the,.rong,.thoi-thanh i,.bang.vao,.hoi details[open] p,.chon .giot.keo{animation:none}.chon .giot,.hoi summary::after{transition:none}}
+@media (prefers-reduced-motion:reduce){body::before,body::after,.the,.the *,.the ::before,.the ::after,.rong,.thoi-thanh i,.bang.vao,.hoi details[open] p,.chon .giot.keo{animation:none}.chon .giot,.hoi summary::after{transition:none}}
 </style>
 </head>
 <body>
@@ -347,14 +372,22 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
     if(n<=7)return["sap","Sắp hết hạn",p,n];
     return["con","Còn bảo hành",p,n];}
   var thu={con:0,sap:1,lh:2,khong:3,het:4};
+  // số lật: vong = số vòng quay thêm, du = thời gian, de = lúc bắt đầu, buoc = lệch giữa các cột
+  function odo(str,o){var s=String(str),cs=[],nd=0,i;for(i=0;i<s.length;i++)if(/\d/.test(s[i]))nd++;var k=0;
+    for(i=0;i<s.length;i++){var ch=s[i];if(!/\d/.test(ch)){cs.push('<span class="od-c">'+esc(ch)+'</span>');continue;}
+      var d=+ch,v=o.vong+(nd-1-k),li="",j;for(j=0;j<=v*10+d;j++)li+='<i>'+(j%10)+'</i>';
+      cs.push('<span class="od-c"><span class="od-d" style="--t:'+(v*10+d)+';--du:'+(o.du+k*o.buoc*2).toFixed(2)+'s;--de:'+(o.de+k*o.buoc).toFixed(2)+'s">'+li+'</span></span>');k++;}
+    return '<span class="od" aria-label="'+esc(s)+'"><span aria-hidden="true" style="display:contents">'+cs.join("")+'</span></span>';}
+  var tach=function(t){return esc(t).split(" ").map(function(w,k){return '<span class="tu" style="--k:'+k+'">'+w+'</span>'}).join(" ")};
   function the(x,t,i){
     var dau=i===0,ban=x.loai==="ban",c=t[0],n=t[3],dang=c==="con"||c==="sap",so1;
-    if(dang)so1=n===0?'<div class="so chu"><b>Hôm nay</b><span>là ngày cuối</span></div>':n>60?'<div class="so"><b>'+Math.round(n/30)+'</b><span>tháng còn lại</span></div>':'<div class="so"><b>'+n+'</b><span>ngày còn lại</span></div>';
+    var soLat={vong:1,du:1.75,de:.5,buoc:.06},ngLat={vong:0,du:1,de:.8,buoc:.03};
+    if(dang)so1=n===0?'<div class="so chu"><b>Hôm nay</b><span>là ngày cuối</span></div>':n>60?'<div class="so"><b>'+odo(Math.round(n/30),soLat)+'</b><span>tháng còn lại</span></div>':'<div class="so"><b>'+odo(n,soLat)+'</b><span>ngày còn lại</span></div>';
     else if(c==="het")so1='<div class="so chu"><b>Đã hết hạn</b><span>từ '+esc(ngay(x.het))+'</span></div>';
     else if(c==="khong")so1='<div class="so chu"><b>Không bảo hành</b></div>';
     else so1='<div class="so chu"><b>Liên hệ tiệm</b><span>để biết hạn</span></div>';
     var thoi=dang?'<div class="thoi-thanh"><i style="--p:'+Math.max(.02,t[2]).toFixed(3)+'"></i></div>':'';
-    var ngay2='<div class="thoi-ngay"><span><small>Ngày giao máy</small><b>'+esc(ngay(x.ngay)||"Chưa ghi")+'</b></span>'+(c==="khong"?'':'<span><small>Bảo hành đến</small><b>'+esc(ngay(x.het)||"Liên hệ")+'</b></span>')+'</div>';
+    var ngay2='<div class="thoi-ngay"><span><small>Ngày giao máy</small><b>'+(x.ngay?odo(ngay(x.ngay),ngLat):"Chưa ghi")+'</b></span>'+(c==="khong"?'':'<span><small>Bảo hành đến</small><b>'+(x.het?odo(ngay(x.het),{vong:0,du:1,de:1.05,buoc:.03}):"Liên hệ")+'</b></span>')+'</div>';
     var ma=(x.han&&!khongHan(x)?'<span><em>Thời hạn</em>'+esc(x.han)+'</span>':'')+(x.imei?'<span><em>IMEI</em>'+esc(x.imei)+'</span>':'')+(x.sn?'<span><em>SN</em>'+esc(x.sn)+'</span>':'');
     var che=x.che?'<div class="che"><b>Chế độ bảo hành trên phiếu</b>'+esc(x.che)+'</div>':(c==="khong"||!dau?'':'<div class="gio"><div class="duoc"><b>Được bảo hành</b><ul><li>'+(ban?'Lỗi do linh kiện: đổi linh kiện mới':'Linh kiện tiệm thay bị lỗi: đổi mới')+'</li><li>Không mất phí, kiểm tra miễn phí</li></ul></div><div class="khg"><b>Không bảo hành</b><ul><li>Rơi vỡ, vào nước, cấn móp</li><li>Rách tem, sửa nơi khác</li></ul></div></div>');
     var viec;
@@ -362,9 +395,10 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
     else if(c==="het")viec='<p><b>Hết hạn vẫn được kiểm tra miễn phí.</b> Tiệm lưu lịch sử sửa, báo giá trước, bạn đồng ý mới sửa.</p>';
     else if(c==="khong")viec='<p>Phiếu này không kèm bảo hành. Máy có lỗi, tiệm vẫn kiểm tra miễn phí và báo giá trước.</p>';
     else viec='<p>Phiếu chưa ghi hạn. Nhắn tiệm để kiểm tra giúp.</p>';
-    return '<article class="the kinh '+c+'" style="animation-delay:'+(i*.07)+'s"><div class="the-dau"><span class="loai">'+(ban?'Mua tại tiệm':'Sửa tại tiệm')+'</span><span class="tt">'+esc(t[1])+'</span></div>'+
-      '<h2>'+esc(x.may||"Máy của bạn")+'</h2>'+(x.sua?'<p class="sua">'+esc(x.sua)+'</p>':'')+so1+'<div class="thoi">'+thoi+ngay2+'</div>'+
-      (ma?'<div class="ma">'+ma+'</div>':'')+che+(dau?'<div class="viec">'+viec+nutLh+'</div>':'')+'</article>';}
+    var sau=function(h,t0){return h?h.replace(/^<div class="([^"]+)"/,'<div class="$1 sau" style="--t0:'+t0+'s"'):''};
+    return '<article class="the kinh '+c+'" style="--b:'+(dau?.08:(1.1+i*.15))+'s;--x:'+(dau?1:.55)+'"><div class="the-dau"><span class="loai">'+(ban?'Mua tại tiệm':'Sửa tại tiệm')+'</span><span class="tt">'+esc(t[1])+'</span></div>'+
+      '<h2>'+tach(x.may||"Máy của bạn")+'</h2>'+(x.sua?'<p class="sua">'+esc(x.sua)+'</p>':'')+so1+'<div class="thoi">'+thoi+ngay2+'</div>'+
+      sau(ma?'<div class="ma">'+ma+'</div>':'',2.3)+sau(che,2.45)+(dau?'<div class="viec sau" style="--t0:2.6s">'+viec+nutLh+'</div>':'')+'</article>';}
   function rong(tieu,mo,ds,loi){
     kq.innerHTML='<div class="rong kinh'+(loi?' loi':'')+'">'+(loi?'':'<img src="/bao-hanh/may.webp" alt="">')+'<h3>'+tieu+'</h3>'+(mo?'<p>'+mo+'</p>':'')+(ds?'<ul>'+ds.map(function(s){return '<li>'+s+'</li>'}).join("")+'</ul>':'<div class="cach"></div>')+nutLh+'</div>';}
   function ve(j){
