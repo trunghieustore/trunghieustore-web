@@ -362,7 +362,7 @@ function khoDt(){const m=$("#main"),nay=hnay();if(!khoUi.moc||khoUi.moc>nay)khoU
    .filter(x=>x[2]).map(([k,ten,n,l,ds])=>`<details class="kho-ct" data-ct="${k}"${khoUi.mo?.[k]?" open":""}><summary><span>${ten} <small>${n}</small></span><span class="tien ${khoMau(l)}" style="margin:0 10px 0 auto">${khoDau(l)}</span></summary>${ds}</details>`).join("")}
   ${mg?"":tienDong()}
   <details class="kho-ct" data-ct="them"${khoUi.mo?.them?" open":""}><summary><span>Biểu đồ, số liệu khác</span></summary>${dbPhu(t,tr)}${mg?"":dbMang(K)}${!mg||mg==="sua"?dbSua(t,K):""}${dbThac(t,K)}${mg?"":dbDoi(K,kt)}${mg?khoTron(t,K,mg):khoRaDau(t,K)+khoVonKho()}<div id="khoGg"></div></details></div></div>`;
-  khoVeGg();m.oninput=m.onchange=null;$("#dtMg").onchange=e=>{e.stopPropagation();khoMgDoi(e.target.value);};m.querySelectorAll("details[data-ct]").forEach(x=>x.ontoggle=()=>{(khoUi.mo=khoUi.mo||{})[x.dataset.ct]=x.open;});
+  khoVeGg();dbXuNoi(m);m.oninput=m.onchange=null;$("#dtMg").onchange=e=>{e.stopPropagation();khoMgDoi(e.target.value);};m.querySelectorAll("details[data-ct]").forEach(x=>x.ontoggle=()=>{(khoUi.mo=khoUi.mo||{})[x.dataset.ct]=x.open;});
   m.onclick=async e=>{const b=e.target.closest("button");
     if(!b){const c=e.target.closest(".kho-h");const mz=e.target.closest("tr[data-mgd]");if(mz)return khoMgDoi(mz.dataset.mgd);if(c)khoXemMo(+c.dataset.id);return;}
     const d=b.dataset;
