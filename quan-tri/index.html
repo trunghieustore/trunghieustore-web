@@ -426,12 +426,12 @@ html .gtim input,html .gtim select{box-shadow:none}
 <iframe id="fr" title="bảng giá" aria-hidden="true" tabindex="-1"></iframe>
 <script src="/quan-tri/bh.js?v=36"></script>
 <script src="/quan-tri/sl.js?v=5"></script>
-<script src="/quan-tri/bm.js?v=3"></script>
-<script src="/quan-tri/kho.js?v=38"></script>
+<script src="/quan-tri/bm.js?v=4"></script>
+<script src="/quan-tri/kho.js?v=39"></script>
 <script src="/quan-tri/lk.js?v=11"></script>
 <script src="/quan-tri/tien.js?v=9"></script>
 <script src="/quan-tri/dash.js?v=16"></script>
-<script src="/quan-tri/tiem.js?v=1"></script>
+<script src="/quan-tri/tiem.js?v=2"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -702,7 +702,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
     const ng=window.MKN||"",m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(ng),ngay=m?Math.floor((Date.now()-new Date(+m[3],+m[2]-1,+m[1]).getTime())/864e5):null;
     so("sBg",ng?ng.slice(0,5):"–",ngay==null?"":ngay<=0?"cập nhật hôm nay":`${ngay} ngày trước`);
     const dy=[];const nP=cntP();
-    const dyOk=k=>AI.tiem?k==="kno"||duoc({kdc:"dt",kvon:"kho",kmay:"kho",klk:"kho",kbh:"bh"}[k]||"-"):k==="gia"?(duoc("sua")||duoc("thu")):k==="bang"||k==="sl"||k==="bm"||k==="kmay"||k==="klk"||k[0]==="k"?laChu():duoc("ban");
+    const dyOk=k=>AI.tiem?k==="kno"||duoc({kdc:"dt",kvon:"kho",kmay:"kho",klk:"kho",kbh:"bh"}[k]||"-"):k==="gia"?(duoc("sua")||duoc("thu")):k==="bang"||k==="sl"||k==="bm"||k==="bao"||k==="kmay"||k==="klk"||k[0]==="k"?laChu():duoc("ban");
     if(nP)dy.push(["vang",`${nP} ô giá sửa chưa lưu`,"Bấm Lưu lên web ở dưới để khách thấy","gia"]);
     if(ngay!=null&&ngay>14)dy.push(["vang",`Bảng giá máy mới đã ${ngay} ngày chưa cập nhật`,"Tải bảng giá mới để giá bán đúng","bang"]);
     if(!dang.length)dy.push(["xanh","Chưa có máy 99% nào đang bán","Đăng máy để khách thấy trên web","dang"]);
@@ -721,12 +721,12 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
       else if(!SL.mk||!SL.gg)dy.push(["vang","Sao lưu Drive chưa bật","Đặt mật mã và nối Google Drive để mỗi đêm tự sao lưu","sl"]);
       else if(k&&!k.ok)dy.unshift(["do","Sao lưu Drive bị lỗi",k.err||"Bấm vào để xem","sl"]);
       else if(k&&ng>=2)dy.unshift(["do",`Sao lưu Drive đã ${ng} ngày chưa chạy`,"Bấm vào rồi bấm Sao lưu ngay","sl"]);}
-    const nCho=await choP;if(ui.sec!=="nha")return;if(nCho)dy.unshift(["xanh",`${nCho} cửa hàng đăng ký chờ anh duyệt`,"Bấm vào để duyệt hoặc từ chối","ch"]);
+    const nCho=await choP;if(ui.sec!=="nha")return;if(nCho)dy.unshift(["xanh",`${nCho} cửa hàng đăng ký chờ anh duyệt`,"Bấm vào để duyệt hoặc từ chối","ch"]);if(baoNhac())dy.push(["xanh","Bật thông báo trên máy này","Có cửa hàng xin tài khoản, có người dò mật khẩu là báo ngay","bao"]);
     const BM=await bmP;if(ui.sec!=="nha")return;if(BM){if(BM.sai)dy.unshift(["do",`${BM.sai} lần đăng nhập sai trong 24 giờ qua`,"Bấm vào để xem máy nào đã thử","bm"]);if(!BM.t2)dy.push(["vang","Đăng nhập 2 bước chưa bật","Bật để ai biết mật khẩu cũng không vào được","bm"]);else if(BM.du<3)dy.push(["vang",`Chỉ còn ${BM.du} mã dự phòng đăng nhập 2 bước`,"Tắt rồi bật lại để có 8 mã mới","bm"]);}
     const dy2=dy.filter(x=>dyOk(x[3]));dy.length=0;dy.push(...dy2);const e=document.getElementById("sDy");{const dn=document.getElementById("sDyN");if(dn)dn.textContent=dy.length||"";}if(e)e.innerHTML=dy.length?dy.map(([c,a,b,k])=>`<button class="hang h-${c}" data-dy="${k}"><span class="dot ${c}"></span><span class="tn"><b>${esc(a)}</b><small>${esc(b)}</small></span><i>›</i></button>`).join(""):`<p class="ok">Mọi thứ ổn, không có gì cần sửa.</p>`;
     if(e)e.onclick=ev=>{const b=ev.target.closest("[data-dy]");if(!b)return;const k=b.dataset.dy;ev.stopPropagation();
       if(k==="kdc")return dcMo();if(k==="kno")return noMo();if(k==="kvon"){ui.sec="kho";khoUi.kt="may";khoUi.lkXem=0;khoUi.loc="con";khoUi.sua=null;khoUi.thieu=true;return render();}if(k==="kbh"){ui.sec="bh";bhUi.xem=null;bhUi.sua=null;bhUi.loc="tat";bhUi.chua=true;return render();}
-      if(k==="gia")ui.sec="gia";else if(k==="sl")ui.sec="sl";else if(k==="bm"||k==="ch")ui.sec=k;else if(k==="kmay"||k==="klk"){ui.sec="kho";khoUi.kt=k==="klk"?"lk":"may";khoUi.lkXem=0;khoUi.loc="con";khoUi.sua=null;}else if(k==="bang"){ui.sec="mua";ui.mt="bang";}else if(k==="dang"){ui.sec="mua";ui.mt="may";ui.mmF="moi";ui.mmN=null;}else{ui.sec="mua";ui.mt="may";ui.ml="ban";ui.mmF=null;}render();};
+      if(k==="gia")ui.sec="gia";else if(k==="sl")ui.sec="sl";else if(k==="bm"||k==="ch")ui.sec=k;else if(k==="bao")ui.sec="bm";else if(k==="kmay"||k==="klk"){ui.sec="kho";khoUi.kt=k==="klk"?"lk":"may";khoUi.lkXem=0;khoUi.loc="con";khoUi.sua=null;}else if(k==="bang"){ui.sec="mua";ui.mt="bang";}else if(k==="dang"){ui.sec="mua";ui.mt="may";ui.mmF="moi";ui.mmN=null;}else{ui.sec="mua";ui.mt="may";ui.ml="ban";ui.mmF=null;}render();};
   }).catch(()=>{so("s99","–","Chưa tải được");so("sBg","–","");const e=document.getElementById("sDy");if(e)e.innerHTML=`<p class="mu">Chưa tải được danh sách máy.</p>`;});}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__qtCai=e;});
 
@@ -1858,5 +1858,6 @@ function secLs(){$("#sub").innerHTML="";
 <script src="/quan-tri/hieu-ung.js?v=2"></script>
 <script src="/quan-tri/pc.js?v=3"></script>
 <script src="/quan-tri/keo.js?v=1"></script>
+<script src="/quan-tri/bao.js?v=1"></script>
 </body>
 </html>
