@@ -1497,6 +1497,19 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 .tp-buoc b{font-size:clamp(.8rem,3.6vw,.95rem);line-height:26px;white-space:nowrap}.tp-buoc small{margin-top:3px;font-size:.8rem;line-height:1.35;color:var(--muted);transition:color .3s}
 .tp-buoc .qua i{background:#2a5cf5;color:#fff}.tp-buoc .on{background:#2a5cf5;border-color:#2a5cf5;color:#fff}.tp-buoc .on small{color:#e6eeff}.tp-buoc .on i{background:#fff;color:#1f5cf0}
 @media (min-width:800px){.tp-buoc{grid-template-columns:repeat(4,1fr)}}
+/* 2/1/2027 anh Hiếu "dừng lại đúng khung hình rồi khách tự lướt 4 lần": khung ghim (sticky) vừa một màn hình giữa ô tìm kiếm và thanh dưới,
+   vùng lướt cao thêm 4 khoảng, mỗi khoảng là một chỗ dừng. Chỉ bật khi thay-pin.js thêm .tp-on (khách tắt hiệu ứng thì như cũ) */
+#thayPin{--tpT:58px;--tpH:calc(100svh - 58px - 80px);--tpD:40svh}
+#thayPin.tp-on{padding-block:1.2rem 2rem}
+#thayPin.tp-on .tp-luot{position:relative;height:calc(var(--tpH) + 4 * var(--tpD))}
+#thayPin.tp-on .tp-dinh{position:sticky;top:var(--tpT);height:var(--tpH);min-height:420px;display:flex;flex-direction:column;padding-bottom:10px}
+#thayPin.tp-on .sec-head{flex:none}#thayPin.tp-on .sec-head h2{margin-bottom:0}
+#thayPin.tp-on .tp-hinh{flex:1 1 auto;height:auto;min-height:0;margin-top:.2rem;cursor:default}
+#thayPin.tp-on .tp-buoc{flex:none;margin-top:.5rem}
+.tp-goi{margin:.3rem 0 0;font-size:.85rem;color:var(--muted);transition:opacity .4s}#thayPin:not(.tp-on) .tp-goi,#thayPin.da-luot .tp-goi{opacity:0}
+html.tp-khoa,html.tp-khoa body{overflow:hidden}
+@media (max-height:700px){#thayPin.tp-on .tp-buoc small{display:none}#thayPin.tp-on .tp-buoc button{padding:8px 9px}}
+@media (min-width:800px){#thayPin{--tpT:70px;--tpH:calc(100svh - 90px)}}
 /* ===== 2/1/2027 anh Hiếu: "làm cả 2 có chiều sâu". Không thêm màu, không thêm chuyển động.
    Theo Apple HIG (Materials): nền loang là lớp xa nhất, khung nhóm là kính mỏng, ô để chọn nổi lên trên, thanh tìm kiếm và thanh dưới là kính nổi cao nhất.
    Bóng nhiều lớp mỏng cùng tông xanh của nền, một nguồn sáng từ trên (Josh Comeau, Designing Beautiful Shadows): càng nổi bóng càng xa, càng nhạt.
