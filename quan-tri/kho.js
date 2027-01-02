@@ -492,7 +492,7 @@ async function khoGiaWeb(q){const w=khoWeb(q);if(q.tt==="ban"||!w||w.ban)return;
    tra = thông tin máy này tiệm từng ghi (kho, bán máy, bảo hành). Chỉ nhận số sê-ri có nhãn hoặc mã vạch. ngo = IMEI đọc chưa chắc; co2 = những chỗ đã ghi máy này */
 /* nạp bộ đọc IMEI một lần; gọi ngay lúc bấm nút chụp để bộ đọc chữ sẵn sàng trong lúc chọn ảnh */
 let khoQuetP=null;
-const khoNapQuet=()=>khoQuetP||(khoQuetP=new Promise((ok,no)=>{if(window.bhMau)return ok();const s=document.createElement("script");s.src="/quan-tri/quet.js?v=9";s.onload=ok;s.onerror=()=>{khoQuetP=null;no(new Error("Không tải được bộ đọc"));};document.head.appendChild(s);}));
+const khoNapQuet=()=>khoQuetP||(khoQuetP=new Promise((ok,no)=>{if(window.bhMau)return ok();const s=document.createElement("script");s.src="/quan-tri/quet.js?v=10";s.onload=ok;s.onerror=()=>{khoQuetP=null;no(new Error("Không tải được bộ đọc"));};document.head.appendChild(s);}));
 const khoNapTruoc=()=>{khoNapQuet().then(()=>window.bhNapTruoc&&window.bhNapTruoc()).catch(()=>{});};
 async function khoDocAnh(fs,bao,o={}){await khoNapQuet();
   const r=await window.bhQuetNhieu(Array.isArray(fs)?fs:[fs],bao);
