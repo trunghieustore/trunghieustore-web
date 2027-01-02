@@ -9,15 +9,16 @@ const huA=(el,k,ms,cho=0,e=HU_E)=>el&&huOn()?el.animate(k,{duration:ms,delay:cho
 const huLan=(L,{x=0,y=0,s=1,ms=520,cho=0,buoc=45}={})=>[...L].forEach((el,i)=>huA(el,[{opacity:0,transform:`translate3d(${x}px,${y}px,0) scale(${s})`},{opacity:1,transform:"none"}],ms,cho+i*buoc));
 document.head.insertAdjacentHTML("beforeend",`<style>hu-d{display:inline-block;overflow:hidden;vertical-align:top;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}hu-d>hu-o{visibility:hidden}hu-d>hu-s{position:absolute;left:0;top:0;will-change:transform}hu-s>hu-c{display:block}
 @media(prefers-reduced-motion:no-preference){.mg .o,.mg button,.dt-hai button,.dt-loi,.kho-h,#tabs button svg{transition:transform .22s cubic-bezier(.16,.84,.24,1)}.mg button:active,.dt-hai button:active,.dt-loi:active,.kho-h:active{transform:scale(.975)}#tabs button:active svg{transform:scale(.88)}}</style>`);
+/* vong: quay thêm nhiều vòng trước khi dừng, mỗi chữ số một kiểu */
 /* số lăn: từng chữ số cuộn từ số cũ tới số mới, xong trả lại chữ thường.
    Anh Hiếu 2/1/2027: các số không chạy cùng lúc, số này xong mới tới số kia. Nên mọi số vào chung một hàng chờ,
    chạy từ trên xuống; chưa tới lượt thì đứng yên ở số cũ (lần đầu là số 0), mờ hơn. khi() chạy đúng lúc số bắt đầu lăn */
 const huHang=[];let huDang=null,huHen=0;
 const huThay=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight;};
-function huSo(el,t,{tu,cho=0,ms=340,khi}={}){if(!el)return;const cu=String(tu??el._huT??""),ma=el._huM=(el._huM||0)+1;el.removeAttribute("data-hux");el._huT=t;el._huW=null;el.style.opacity="";
-  if(!huOn()||!/\d/.test(t)||cu===t||!/[1-9]/.test(t+cu)||!huThay(el)){el.textContent=t;el.removeAttribute("aria-label");khi?.(false);return;}
+function huSo(el,t,{tu,cho=0,ms=340,khi,vong=0}={}){if(!el)return;const cu=String(tu??el._huT??""),ma=el._huM=(el._huM||0)+1;el.removeAttribute("data-hux");el._huT=t;el._huW=null;el.style.opacity="";
+  if(!huOn()||!/\d/.test(t)||cu===t&&!vong||!/[1-9]/.test(t+cu)||!huThay(el)){el.textContent=t;el.removeAttribute("aria-label");khi?.(false);return;}
   el.setAttribute("aria-label",t);el._huW=/\d/.test(cu)?cu:t.replace(/\d/g,"0");el.textContent=el._huW;el.style.opacity=.4;
-  huHang.push({el,t,cu,ma,ms,khi,luc:performance.now()+cho});huToi();}
+  huHang.push({el,t,cu,ma,ms,khi,vong,luc:performance.now()+cho});huToi();}
 function huToi(){if(huDang)return;clearTimeout(huHen);
   for(let i=huHang.length;i--;){const q=huHang[i];if(q.el._huM!==q.ma||!q.el.isConnected)huHang.splice(i,1);}
   if(!huHang.length)return;if(!huOn()){for(const q of huHang.splice(0)){huXongSo(q);q.khi?.(false);}return;}
@@ -27,8 +28,8 @@ function huToi(){if(huDang)return;clearTimeout(huHen);
   if(truoc||q.luc>nay){huHen=setTimeout(huToi,truoc?50:q.luc-nay);return;}
   huHang.shift();huDang=q;huLanSo(q);}
 const huXongSo=q=>{if(q.el._huM!==q.ma)return;q.el._huW=null;q.el.textContent=q.t;q.el.removeAttribute("aria-label");q.el.style.opacity="";};
-function huLanSo(q){const {el,t,cu,ms}=q,a=cu.replace(/\D/g,""),so=t.replace(/\D/g,"").length;let j=0,het=false;el.style.opacity="";el._huW=null;
-  el.innerHTML=[...t].map(c=>{if(!/\d/.test(c))return c===" "?" ":`<hu-c>${c.replace(/[&<]/g,"")}</hu-c>`;const k=so-j++,d=+(a[a.length-k]||0),m=(+c-d+10)%10;
+function huLanSo(q){const {el,t,cu,ms,vong}=q,a=cu.replace(/\D/g,""),so=t.replace(/\D/g,"").length;let j=0,het=false;el.style.opacity="";el._huW=null;
+  el.innerHTML=[...t].map(c=>{if(!/\d/.test(c))return c===" "?" ":`<hu-c>${c.replace(/[&<]/g,"")}</hu-c>`;const k=so-j++,d=+(a[a.length-k]||0),m=(+c-d+10)%10+(vong?10*(1+(vong>1?j%vong:0)):0);
     return m?`<hu-d data-m="${m}"><hu-o>${c}</hu-o><hu-s>${Array.from({length:m+1},(_,i)=>`<hu-c>${(d+i)%10}</hu-c>`).join("")}</hu-s></hu-d>`:c;}).join("");
   const R=[...el.querySelectorAll("hu-d")],buoc=R.length>6?12:26,dai=R.length?ms+(R.length-1)*buoc:60;
   R.forEach((d,i)=>{const m=+d.dataset.m;huA(d.lastElementChild,[{transform:"translate3d(0,0,0)"},{transform:`translate3d(0,${-m/(m+1)*100}%,0)`}],ms,i*buoc,"cubic-bezier(.3,.6,.3,1)")?.effect.updateTiming({fill:"both"});});
