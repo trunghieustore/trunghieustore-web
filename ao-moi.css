@@ -161,7 +161,7 @@ html.dang-intro:not(.lg-may) :is(#moMan,.hero){background:#070608}
 @keyframes mmTho{from{opacity:0}}
 #moMan canvas{position:absolute;left:0;top:0;pointer-events:none}
 .mm-l{position:absolute;left:0;top:0;overflow:hidden;opacity:0;transform-origin:0 0}.mm-l img{position:absolute;display:block;max-width:none}
-#moMan.tat{opacity:0;pointer-events:none;transition:opacity .35s ease}
+#moMan.tat{opacity:0;pointer-events:none;transition:opacity .25s ease}
 /* logo trên trang chỉ hiện khi màn mở nhường chỗ; máy trồi lên lúc màn kéo lên; nút nổi vào sau cùng */
 .lg-on :is(.lg-mark-w,.lg-text-w){animation:none!important}
 html.js:not(.lg-on):not(.lg-may) #m3dAnh{visibility:hidden}
