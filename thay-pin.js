@@ -1,4 +1,4 @@
-/* Cảnh thay pin iPhone 15 Pro Max (2/1/2027): nằm giữa khối chọn đời máy và dải chữ chạy.
+/* Cảnh thay pin iPhone 15 Pro Max (2/1/2027): nằm cuối trang chủ, dưới phần liên hệ, trên bảng giá theo dịch vụ và chân trang (anh Hiếu dời xuống tối 2/1/2027).
    Anh Hiếu: "dừng lại đúng khung hình rồi khách tự lướt 4 lần". Lướt tới là trang dừng đúng khung cảnh (khung ghim lại),
    mỗi lần khách lướt chạy đúng một bước rồi đứng yên ở hình nét: máy nguyên, mở màn, nhấc pin, pin mới, úp màn sáng lên. 4 lần lướt là xong, lướt tiếp thì trang đi tiếp.
    Ở hình đầu lướt lên thì trang đi lên như thường. Đi từ dưới lên thì không giữ, hình lùi theo trang.
@@ -75,7 +75,7 @@ const di=n=>{n=Math.max(0,Math.min(CUOI,n));datMuc(n);if(bat&&!an&&n===CUOI&&tro
 /* thả cho trang đi lên: về đầu vùng ghim (khung đứng yên nên không ai thấy) rồi để trình duyệt cuộn */
 const thaLen=()=>{tha=true;const c=S(0);if(Math.abs(scrollY-c)>1&&trong(scrollY))dat(c)};
 /* thu vùng ghim khi nó đã khuất hẳn phía trên và trang đang đứng yên; bù lại vị trí trang trong cùng lúc nên không thấy gì dời */
-const thuGon=()=>{if(gon||tay||an||window.DANG_TROI)return;const r=vung.getBoundingClientRect();if(r.bottom>-20)return;const h=vung.offsetHeight,y=scrollY;/* tắt neo cuộn của trình duyệt lúc này, không thì trình duyệt bù thêm một lần nữa */el.style.overflowAnchor="none";hop.classList.add("tp-gon");const bot=h-vung.offsetHeight;if(bot>0){window.TP_BU=1;scrollTo(0,y-bot)}requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.overflowAnchor=""));gon=true;tha=false;ro=null;doVT()};
+const thuGon=()=>{if(gon||tay||an||window.DANG_TROI)return;const r=vung.getBoundingClientRect();/* cuối trang không cuộn thêm được nữa thì cũng thu, dù cảnh chưa khuất hẳn (màn máy tính cao hơn chân trang) */if(r.bottom>-20&&(scrollY<S(CUOI)||scrollY+innerHeight<el.scrollHeight-4))return;const h=vung.offsetHeight,y=scrollY;/* tắt neo cuộn của trình duyệt lúc này, không thì trình duyệt bù thêm một lần nữa */el.style.overflowAnchor="none";hop.classList.add("tp-gon");const bot=h-vung.offsetHeight;if(bot>0){window.TP_BU=1;scrollTo(0,y-bot)}requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.overflowAnchor=""));gon=true;tha=false;ro=null;doVT()};
 const moLai=()=>{hop.classList.remove("tp-gon");gon=false;tha=false;ro=null;datMuc(0);doVT()};
 const luotT=()=>{if(!bat||an)return;const y=scrollY,H=innerHeight;
   /* khung đã khuất hẳn phía dưới màn hình: về hình đầu, mở lại vùng ghim */

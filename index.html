@@ -777,7 +777,7 @@ body:has(#gsRes:not([hidden])) :is(.fabs,.updating){opacity:0;pointer-events:non
 .gs.gsup .gs-h{opacity:0}
 </style>
 <link rel="stylesheet" href="bung/bung.css?v=11"><link rel="preload" as="image" href="logo-mark.webp" fetchpriority="high"><link rel="preload" as="image" href="logo-text.webp" fetchpriority="high"><link rel="preload" as="image" href="may3d/canh-0.webp"><link rel="preload" as="image" href="mo-man.webp?v=2">
-<link rel="stylesheet" href="ao-moi.css?v=142">
+<link rel="stylesheet" href="ao-moi.css?v=143">
 <script>if(self===top&&matchMedia("(min-width:1100px)").matches){document.documentElement.classList.add("pcw-cho");setTimeout(function(){document.documentElement.classList.remove("pcw-cho")},9000)}</script>
 <style>html.pcw-cho{background:#eeeef0}html.pcw-cho body>:not(#moMan){visibility:hidden}</style>
 <div id="moMan" aria-hidden="true" hidden><div class="mm-man"><i class="mm-vien"></i><div class="mm-tam"><i class="mm-nen"></i></div></div></div>
@@ -869,15 +869,6 @@ setTimeout(function(){if(!window.MOMAN){m.remove();d.classList.remove("dang-intr
     <p class="other-hint" data-r>Không thấy lỗi của máy bạn? <button type="button" id="goOther">Chọn Lỗi khác và để lại số điện thoại</button></p>
     <p class="note" data-r><strong>Giá theo bảng giá hiện tại của tiệm.</strong> Gọi hoặc nhắn Zalo để được báo đúng giá cho máy của bạn.</p>
   </section>
-
-
-
-  <section id="thayPin" aria-labelledby="tpT">
-    <div class="tp-luot"><div class="tp-dinh">
-    <div class="sec-head" data-r><div class="eyebrow">iPhone 15 Pro Max</div><h2 id="tpT">Thay pin trong 4 bước</h2><p class="tp-goi">Lướt để xem từng bước</p></div>
-    <div class="tp-hinh" role="img" aria-label="Cảnh thay pin iPhone 15 Pro Max"><canvas aria-hidden="true"></canvas></div>
-    </div></div>
-  </section>
 </main>
 <div class="band top" aria-hidden="true"><div class="track loop l-left"><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span><span>Thay màn hình</span><span>Thay pin</span><span>Face ID</span><span>Camera</span><span>Sửa main</span><span>Chân sạc</span><span>Kính lưng</span></div></div>
 <div class="band b2" aria-hidden="true"><div class="track loop l-right"><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span><span>Kiểm tra miễn phí</span><span>Báo giá trước khi sửa</span><span>Sửa trước mặt khách</span><span>Bảo hành rõ ràng</span><span>Tặng cường lực</span><span>Thu mua máy cũ</span><span>Thu xác điện thoại</span></div></div>
@@ -950,6 +941,13 @@ setTimeout(function(){if(!window.MOMAN){m.remove();d.classList.remove("dang-intr
         </div>
       </div>
     </div>
+  </section>
+
+  <section id="thayPin" aria-labelledby="tpT">
+    <div class="tp-luot"><div class="tp-dinh">
+    <div class="sec-head" data-r><div class="eyebrow">iPhone 15 Pro Max</div><h2 id="tpT">Thay pin trong 4 bước</h2><p class="tp-goi">Lướt để xem từng bước</p></div>
+    <div class="tp-hinh" role="img" aria-label="Cảnh thay pin iPhone 15 Pro Max"><canvas aria-hidden="true"></canvas></div>
+    </div></div>
   </section>
 </main>
 
@@ -2111,8 +2109,8 @@ const q=()=>{if(!tk)tk=requestAnimationFrame(up)};addEventListener("scroll",q,{p
 </script>
 <script src="mo-man.js?v=8"></script>
 <script src="mua-may.js?v=11"></script>
-<script src="ao-moi.js?v=156"></script>
-<script src="thay-pin.js?v=5" defer></script>
+<script src="ao-moi.js?v=157"></script>
+<script src="thay-pin.js?v=6" defer></script>
 <script>/* máy tính từ 1100px: khung riêng kiểu trang quản trị, điện thoại không nạp */
 (function(){var q=matchMedia("(min-width:1100px)"),d=document.documentElement,n=0;if(self!==top)return;
 function tai(){if(n||!q.matches)return;n=1;var l=document.createElement("link");l.rel="stylesheet";l.href="/pc-web.css?v=1";l.onload=function(){var s=document.createElement("script");s.src="/pc-web.js?v=1";s.onload=s.onerror=function(){d.classList.remove("pcw-cho")};document.body.appendChild(s)};l.onerror=function(){d.classList.remove("pcw-cho")};document.head.appendChild(l)}

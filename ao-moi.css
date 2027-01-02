@@ -1499,7 +1499,7 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 @media (min-width:800px){.tp-buoc{grid-template-columns:repeat(4,1fr)}}
 /* 2/1/2027 anh Hiếu "dừng lại đúng khung hình rồi khách tự lướt 4 lần": khung ghim (sticky) vừa một màn hình giữa ô tìm kiếm và thanh dưới,
    vùng lướt cao thêm 4 khoảng, mỗi khoảng là một chỗ dừng. Chỉ bật khi thay-pin.js thêm .tp-on (khách tắt hiệu ứng thì như cũ) */
-#thayPin{--tpT:58px;--tpH:calc(100svh - 58px - 80px);--tpD:40svh}
+#thayPin{--tpT:102px;--tpH:calc(100svh - 102px - 80px);--tpD:40svh}
 #thayPin.tp-on{padding-block:1.2rem 2rem}
 #thayPin.tp-on .tp-luot{position:relative;height:calc(var(--tpH) + 4 * var(--tpD))}
 #thayPin.tp-on .tp-dinh{position:sticky;top:var(--tpT);height:var(--tpH);min-height:420px;display:flex;flex-direction:column;padding-bottom:10px}
