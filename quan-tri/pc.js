@@ -87,7 +87,7 @@ function pcVeTin(doi){const el=$("#pcTin"),p=pcMay();if(!el)return;const maCu=el
    <small class="ma">${p.im?"IMEI":p.sn?"Số SN":"IMEI"}</small><strong>${esc(p.im||p.sn||"Chưa ghi")}</strong>${pcVach(p.im||p.sn)}
    <div class="h">${r("the","Loại",[loai,p.ngoai].filter(Boolean).join(", "))}${r("hop","Bản, màu",[p.t,p.mau].filter(Boolean).join(", ")||"Chưa ghi")}${r("pin","Pin",p.pin?p.pin+"%":"Chưa ghi")}${r("tien","Vốn"+(lk?" (có linh kiện)":""),p.gn==null?"Chưa ghi giá nhập":pcT(khoVon(p)),p.gn==null?"cam":"")}${r("web",ban?"Bán được":"Giá bán",ban?pcT(p.bn.p):(w?.p||p.gb)>0?khoT(w?.p||p.gb):"Chưa ghi")}${r("loi",ban?"Lời":"Lời dự kiến",loi==null?"Chưa tính được":pcD(loi),loi==null?"":loi<0?"do":"la")}${r("lich",ban?"Khách mua":"Trong kho",ban?(p.bn.ten||"Chưa ghi"):n==null?"Chưa ghi ngày":n?n+" ngày":"Nhập hôm nay")}</div>`;
   const k=doi?.4:pcUi.hu;if(!k||!huOn())return;const S=el.querySelector("strong"),t=S.textContent,tre=k===1?300:0;
-  if(doi)huSo(S,t,{tu:maCu,ms:520});else huGo(S,{cho:tre,buoc:k===1?42:16});
+  if(doi)huSo(S,t,{tu:maCu});else huGo(S,{cho:tre,buoc:k===1?42:16});
   huA(el.querySelector(".vach"),[{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}],700*Math.max(k,.7),tre+60,HU_IO);
   if(doi)huLan(el.querySelectorAll(".h b"),{x:12*(pcUi.huong||1),ms:420,buoc:32});else huLan(el.querySelectorAll(".h>div"),{x:-14,ms:560,cho:tre+220*k,buoc:85*k});}
 
@@ -115,7 +115,7 @@ async function pcSanVao(el,kieu,{ma,cao,giaT,tenCu}){const s=el.querySelector(".
   k.style.opacity=0;if(gia&&!kieu)gia.style.opacity=0;await pcAnhXong(k);if(!k.isConnected)return;k.style.opacity="";if(gia)gia.style.opacity="";
   if(kieu)I.forEach((x,i)=>huA(x,[{opacity:0,translate:`${h*(130+i*50)}px 0`},{opacity:1,translate:"0 0"}],700,130+i*70));
   else{huA(k,[{scale:1.07},{scale:1}],1500*Math.max(hu,.6),tre);I.forEach((x,i)=>huA(x,[{opacity:0,translate:`${i?90:-90}px 0`},{opacity:1,translate:"0 0"}],1100*Math.max(hu,.6),tre+i*90));}
-  if(gia){const b=gia.querySelector("b"),t=b.textContent;if(kieu)huSo(b,t,{tu:giaT,ms:600});else{huA(gia,[{opacity:0,transform:"translate3d(0,18px,0)"},{opacity:1,transform:"none"}],560,tre+560*hu);huSo(b,t,{tu:"",vong:true,cho:tre+620*hu});}}
+  if(gia){const b=gia.querySelector("b"),t=b.textContent;if(kieu)huSo(b,t,{tu:giaT});else{huA(gia,[{opacity:0,transform:"translate3d(0,18px,0)"},{opacity:1,transform:"none"}],560,tre+560*hu);huSo(b,t,{tu:hu===1?"":t,cho:tre+300});}}
   if(!kieu)huLan(el.querySelectorAll(".sd>*,.sn>*"),{y:8,ms:460,cho:tre*.5,buoc:45*hu});}
 /* tách: từng món bay từ giữa máy ra chỗ của nó; gom: bay ngược về */
 function pcMonBay(s,ra){const g=s.getBoundingClientRect(),x0=g.left+g.width/2,y0=g.top+g.height/2;let c=null;
@@ -142,7 +142,9 @@ function pcVeMang(doi){const el=$("#pcMang");if(!el)return;const cu=doi?[...el.q
   M.forEach(x=>x.h=x.c.thu>0?+Math.max(3,x.c.thu/mx*80).toFixed(1):0);
   el.innerHTML=`<div class="kd"><i>${pcI(PC_IC.cot)}</i><h3>Doanh thu</h3>${pcKyNut()}</div><div class="cots">${M.map(x=>`<button data-mg="${x.k}" class="${x===top&&x.c.thu>0?"nhat":""} g-${x.k}" title="${x.n}: thu ${pcT(x.c.thu)}, lời ${pcT(x.c.loi)}"><small>${x.n}</small><i data-h="${x.h}" style="transform:translate3d(0,${100-x.h}%,0)"></i><b>${pcT(Math.round(x.c.thu))}</b></button>`).join("")}</div>`;
   const k=doi?.5:pcUi.hu;if(!k||!huOn())return;const tre=k===1?420:0;
-  el.querySelectorAll(".cots button").forEach((b,i)=>{const c=b.querySelector("i"),s=b.querySelector("b"),h0=cu[i]?.[0]||0;huA(c,[{transform:`translate3d(0,${100-h0}%,0)`},{transform:`translate3d(0,${100-M[i].h}%,0)`}],doi?620:900,tre+i*120*k,doi?HU_IO:HU_E);huSo(s,s.textContent,{tu:cu[i]?.[1]||"",cho:tre+i*120*k,ms:doi?560:800,vong:!doi});});}
+  const T=pcUi.soCot||(pcUi.soCot={});el.querySelectorAll(".cots button").forEach((b,i)=>{const c=b.querySelector("i"),s=b.querySelector("b"),t=s.textContent,y=100-M[i].h,y0=100-(cu[i]?.[0]||0),kh=b.dataset.mg;if(y!==y0)c.style.transform=`translate3d(0,${y0}%,0)`;
+    /* cột mọc đúng lúc số của nó chạy */
+    huSo(s,t,{tu:doi?cu[i]?.[1]||"":k===1?"":T[kh]||"",cho:tre,khi:lan=>{c.style.transform=`translate3d(0,${y}%,0)`;if(y!==y0)huA(c,[{transform:`translate3d(0,${y0}%,0)`},{transform:`translate3d(0,${y}%,0)`}],lan?560:620,lan?0:i*70);}});T[kh]=t;});}
 function pcVeDuong(doi){const el=$("#pcDuong");if(!el)return;const soCu=$("#pcDSo")?._huT||$("#pcDSo")?.textContent||"";const nay=hnay(),K=khoKy(pcUi.ky,nay),C=K.con.filter(c=>c.tu<=nay).map(c=>({...c,loi:khoTong(c.tu,c.den).loi||0}));let s=0;const A=C.map(c=>s+=c.loi),W=400,H=170,tr=14,du=30,n=K.con.length;
   const mx=Math.max(1,...A),mn=Math.min(0,...A),X=i=>18+(W-36)*i/Math.max(1,n-1),Y=v=>H-du-(H-du-tr-22)*(v-mn)/(mx-mn),P=A.map((v,i)=>[+X(i).toFixed(1),+Y(v).toFixed(1)]),d=dbCong(P),e=P[P.length-1];
   const ghim=C.map((c,i)=>({i,v:c.loi})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
@@ -152,7 +154,7 @@ function pcVeDuong(doi){const el=$("#pcDuong");if(!el)return;const soCu=$("#pcDS
    ${K.con.map((c,i)=>n>12&&i%5&&i!==n-1||n>12&&i===n-2?"":`<small style="left:${X(i)/W*100}%">${esc(c.ten)}</small>`).join("")}</div><p id="pcDChu">${ghim.length?`Ngày lời nhiều nhất: ${esc(C[ghim[0].i].dai)}, ${pcT(ghim[0].v)}`:"Chưa có khoản lời nào."}</p>`;
   if(pcUi.ky==="nam"&&ghim.length)$("#pcDChu").textContent=`Tháng lời nhiều nhất: ${C[ghim[0].i].dai}, ${pcT(ghim[0].v)}`;
   {const k=doi?.5:pcUi.hu;if(k&&huOn()){const tre=k===1?520:60,ms=k===1?1400:850;huA(el.querySelector("svg.ve"),[{clipPath:"inset(-20px 100% -20px 0)"},{clipPath:"inset(-20px -2% -20px 0)"}],ms,tre,HU_IO);
-    el.querySelectorAll(".ghim").forEach((g,i)=>huA(g,[{opacity:0,translate:"0 -18px"},{opacity:1,translate:"0 0"}],480,tre+ms*(P[ghim[i].i][0]/W)*.9+80));const b=$("#pcDSo");huSo(b,b.textContent,{tu:doi?soCu:"",vong:!doi,cho:tre,ms:doi?600:900});
+    el.querySelectorAll(".ghim").forEach((g,i)=>huA(g,[{opacity:0,translate:"0 -18px"},{opacity:1,translate:"0 0"}],480,tre+ms*(P[ghim[i].i][0]/W)*.9+80));const b=$("#pcDSo");huSo(b,b.textContent,{tu:doi?soCu:k===1?"":b.textContent});
     huLan(el.querySelectorAll(".bd small"),{y:6,ms:360,cho:tre*.6,buoc:40});}}
   const bd=el.querySelector(".bd"),tro=bd.querySelector(".tro"),chu=$("#pcDChu"),goc=chu.textContent;
   bd.onpointermove=e=>{const r=bd.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let i=0;P.forEach((p,j)=>{if(Math.abs(p[0]-x)<Math.abs(P[i][0]-x))i=j;});tro.hidden=false;tro.style.left=P[i][0]/W*100+"%";tro.style.top=P[i][1]/H*100+"%";chu.textContent=`${C[i].dai}: lời ${pcT(C[i].loi)}, cộng dồn ${pcT(A[i])}`;};
@@ -163,7 +165,7 @@ function pcVeDs(doi){const el=$("#pcDs");if(!el)return;const L=pcL(),cu=pcMay(),
      <span class="a">${mmImg(a)}${hai?mmImg(`/bung/anh/${d.a}/man-${d.c}.webp`):""}</span><span class="c"><span>${p.im?"IMEI …"+p.im.slice(-5):p.sn?"SN …"+esc(p.sn.slice(-5)):"Chưa có IMEI"}</span><b>${p.tt==="ban"?pcT(p.bn.p):p.gn==null?"Chưa ghi giá":pcT(khoVon(p))}</b></span></button>`;}).join(""):`<p class="rong">${pcUi.ds==="ban"?"Chưa bán máy nào.":"Kho đang trống. Bấm Nhập máy ở thanh trên."}</p>`}</div>`;el.querySelector(".cuon").scrollTop=y;
   const k=doi?.5:pcUi.hu;if(!k||!huOn())return;const T=[...el.querySelectorAll(".th")].slice(0,7),tre=k===1?260:0;huLan(T,{y:12,ms:480,cho:tre,buoc:80*k});
   T.forEach((t,i)=>huA(t.querySelector(".a"),[{opacity:0,translate:"70px 0"},{opacity:1,translate:"0 0"}],760,tre+140+i*130*k));}
-function pcVe(){const r=ttKho(),g=(id,v,c,p)=>{const e=document.getElementById(id);if(e){e.className=c||"";const T=pcUi.so||(pcUi.so={}),i=["pcLoi","pcMatT","pcVon"].indexOf(id),h=pcUi.hu;e._huT=T[id]||"";huSo(e,v,{tu:h===1?"":T[id]??"",vong:h===1,cho:h===1?180+i*130:0,ms:h===1?1000:600});T[id]=v;}const f=document.getElementById(id+"2");if(f)f.textContent=p||"";};
+function pcVe(){const r=ttKho(),g=(id,v,c,p)=>{const e=document.getElementById(id);if(e){e.className=c||"";const T=pcUi.so||(pcUi.so={}),i=["pcLoi","pcMatT","pcVon"].indexOf(id),h=pcUi.hu;e._huT=T[id]||"";huSo(e,v,{tu:h===1?"":T[id]??"",cho:h===1?180:0});T[id]=v;}const f=document.getElementById(id+"2");if(f)f.textContent=p||"";};
   const x=r.t;g("pcLoi",pcD(x.loi),x.loi<0?"do":x.loi>0?"la":"",[x.n&&x.n+" máy bán",x.nS&&x.nS+" máy sửa"].filter(Boolean).join(", ")||"Chưa có khoản nào");g("pcMatT",pcD(x.mat),x.mat<0?"do":x.mat>0?"la":"",x.mat<0?"Chi nhiều hơn thu":"Thu trừ chi hôm nay");g("pcVon",pcT(r.von),"",`${r.nM} máy, ${r.nL} linh kiện`);
   if(pcUi.hu)document.querySelectorAll(".pcn .o").forEach((o,i)=>huLan(o.querySelectorAll(":scope>span,:scope>small,:scope>em"),{y:7,ms:460,cho:i*130*pcUi.hu,buoc:60*pcUi.hu}));
   pcVeDs();pcVeSan();pcVeTin();pcVeMang();pcVeDuong();pcUi.hien=true;pcUi.hu=0;}
@@ -171,7 +173,7 @@ function pcVe(){const r=ttKho(),g=(id,v,c,p)=>{const e=document.getElementById(i
 {const cu=secNha,nap=khoNap;secNha=function(){if(!document.body.classList.contains("pc")||!laChu())return cu();
   let P=null;const g=khoNap;khoNap=()=>P||(P=nap());const den=document.querySelector("#pcBao");den.remove();
   try{cu();}finally{khoNap=g;}
-  const m=$("#main");m.onclick=null;document.querySelector("#pcBar").append(den);pcNha();if(pcUi.hu)huXem($("#sKh"));pcBaoMo(pcUi.bao);pcUi.bao=false;
+  const m=$("#main");m.onclick=null;document.querySelector("#pcBar").append(den);pcNha();if(pcUi.hu){huXem($("#sKh"));for(const i of ["pcLoi","pcMatT","pcVon"]){const e=$("#"+i);e._huL=performance.now();e.dataset.hux=1;}}pcBaoMo(pcUi.bao);pcUi.bao=false;
   const lk=()=>document.getElementById("mmCss")||document.head.insertAdjacentHTML("beforeend",MM_CSS);lk();
   Promise.all([P||nap(),mmNap()]).then(()=>{if(ui.sec==="nha"&&$("#pcSan"))pcVe();}).catch(e=>{if(ui.sec==="nha"&&$("#pcSan"))$("#pcSan").innerHTML=`<p class="rong">Chưa tải được kho: ${esc(e.message)}. Bấm F5 để thử lại.</p>`;});
   m.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
