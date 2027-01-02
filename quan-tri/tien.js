@@ -65,10 +65,9 @@ async function dcMo(){tienCss();const g=khoUi.dc?.goc,nay=hnay();
    <p class="note" style="margin:8px 0 0">Xem từng ngày ở Doanh thu để tìm khoản thiếu. Sửa xong thì đối chiếu lại.${f.moc?" Anh đã lấy số này làm mốc mới.":""}</p>`,"Đã hiểu");}
 /* vẽ lại trang đang mở sau khi ghi nợ hoặc đối chiếu */
 function tienVeLai(){try{ttKho();}catch(e){}if(ui.sec==="dt")return khoVeLai();if(ui.sec==="kho"){const m=$("#main"),y=m.scrollTop;khoUi.xem?khoXem():khoVe();m.scrollTop=y;return;}if(ui.sec==="nha")render();}
-/* hai ô ở Doanh thu: đối chiếu tài khoản, ai còn nợ */
-function tienHai(){tienCss();const l=dcCuoi(),[c,k]=dcChu(l),n=noTong(),dsN=noDs().length,T=v=>khoUi.an?"•••":khoT(v);
-  return `<div class="tien-hai"><button type="button" data-tdc="1"><small>Đối chiếu tài khoản</small><b class="${k}">${khoUi.dc?.goc?esc(c):"Ghi số dư"}</b><span>${l?"lần cuối "+esc(bhNgDep(l.ngay)):khoUi.dc?.goc?"chưa so lần nào":"làm mốc một lần"}</span></button>
-   <button type="button" data-tno2="1"><small>Khách, thợ còn nợ</small><b class="${n?"lech":""}">${n?T(n):"0đ"}</b><span>${dsN?dsN+" người":"không ai nợ"}</span></button></div>`;}
+/* hai dòng trong khung cuối Doanh thu: đối chiếu tài khoản, ai còn nợ */
+function tienDong(){tienCss();const l=dcCuoi(),[c,k]=dcChu(l),n=noTong(),T=v=>khoUi.an?"•••":khoT(v);
+  return `<button type="button" class="dt-dong" data-tno2="1"><span>Khách, thợ còn nợ</span><b class="${n?"lech":""}">${T(n)}</b></button><button type="button" class="dt-dong" data-tdc="1"><span>Đối chiếu tài khoản</span><b class="${k}">${khoUi.dc?.goc?esc(c):"Ghi số dư"}</b></button>`;}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tdc],[data-tno2]");if(!b||b.closest(".mm-sh"))return;e.stopPropagation();b.dataset.tdc?dcMo():noMo();},true);
 /* chọn linh kiện trong kho cho một phiếu sửa */
 async function lkChoBh(r){const L=(khoUi.lk||[]).filter(x=>lkCon(x).sl>0).sort((a,b)=>a.t.localeCompare(b.t));if(!L.length)return toast("Kho linh kiện đang trống",1);
