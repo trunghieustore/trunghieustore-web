@@ -601,12 +601,34 @@ const doiLoaiK=l=>{const K=KHO(),x=K&&tm2.k!=null?K[tm2.k]:null;tm2.loai=l;if(!x
 const baoTv=()=>tm2.tv&&tm2.k==null?`<div class="tm2-tv"><p>Hiện chưa có <b>${tm2.tv.n}</b> ở mục ${tenLoai(tm2.loai)}. ${KHO().some(y=>y.l===tm2.loai&&y.c.length)?`Các ${tenLoai(tm2.loai).toLowerCase()} khác ở bên dưới.`:""}</p><button type="button" data-tv="1">‹ Quay lại ${tm2.tv.n} ${tenLoai(tm2.tv.l).toLowerCase()}</button></div>`:"";
 const noiTrang=()=>KHO()?(tm2.k!=null?veMayK():baoTv()+veDsK()):(tm2.m?veMay():veDs());
 const veTrang=()=>{tr.innerHTML=`<header class="tm2-dau"><button type="button" class="tm2-ve" data-tg="dong" aria-label="Về trang chủ">‹</button><h1>Mua máy</h1><span class="tm2-logo"><img src="logo-mark.webp" alt=""> Trung Hieu Store</span></header>
-  <div class="tm2-than"><div class="tm2-noibat"><b>${{"99":"Máy 99% đẹp như mới",cu:"Máy cũ thanh lý giá mềm",pk:"Phụ kiện chính hãng"}[tm2.loai]||"Máy mới giá tận kho"}</b><span>${KHO()?"Máy mới, máy 99% và phụ kiện đang có ở tiệm. Giá tận kho cập nhật "+(window.MUA_KHO_NGAY||"")+".":"Máy mới, máy 99% và máy cũ thanh lý. Nhắn Zalo để có giá mới nhất."}</span></div><div class="tm2-loai" role="tablist" aria-label="Loại máy">${["99","cu","moi","pk"].map(k=>LOAI.find(x=>x[0]===k)).map(([id,t,mt])=>{const l=id==="99"||id==="cu"?(KHO()||[]).filter(x=>x.l===id&&x.c.length):[];if(!l.length)return `<button type="button" role="tab" data-tl="${id}" aria-selected="${id===tm2.loai}"><b>${t}</b><span>${mt}</span></button>`;
+  <div class="tm2-than"><div class="tm2-noibat"><b>${TD_[tm2.loai]}</b><span>${KHO()?"Máy mới, máy 99% và phụ kiện đang có ở tiệm. Giá tận kho cập nhật "+(window.MUA_KHO_NGAY||"")+".":"Máy mới, máy 99% và máy cũ thanh lý. Nhắn Zalo để có giá mới nhất."}</span></div><div class="tm2-loai" role="tablist" aria-label="Loại máy">${["99","cu","moi","pk"].map(k=>LOAI.find(x=>x[0]===k)).map(([id,t,mt])=>{const l=id==="99"||id==="cu"?(KHO()||[]).filter(x=>x.l===id&&x.c.length):[];if(!l.length)return `<button type="button" role="tab" data-tl="${id}" aria-selected="${id===tm2.loai}"><b>${t}</b><span>${mt}</span></button>`;
    const re=Math.min(...l.flatMap(x=>x.c.map(c=>c[2]))),h=id==="99"?l.find(x=>x.am?.length):null,a=h?mauK(h)[0]:{src:"bung/anh/iphone-11-pro-max/lung-gold.webp"};
    return `<button type="button" role="tab" class="tl-noi tl-${id==="99"?"c99":"cu"}" data-tl="${id}" aria-selected="${id===tm2.loai}"><b>${id==="cu"?"Máy thanh lý":t}</b><span>${id==="cu"?"Đã kiểm tra":mt}</span><em>${l.length} máy, từ<strong>${tienK(re)}</strong></em><img src="${a.src}" alt="" decoding="async"></button>`}).join("")}</div>
   ${(tm2.m||tm2.k!=null)?"":`<input class="tm2-tim" type="search" placeholder="${tm2.loai==="pk"?"Tìm phụ kiện, ví dụ AirPods":"Tìm máy muốn mua, ví dụ 15 Pro Max"}" aria-label="${tm2.loai==="pk"?"Tìm phụ kiện":"Tìm máy muốn mua"}" autocomplete="off" value="${tm2.q.replace(/"/g,"&quot;")}">`}
   <div class="tm2-noi">${noiTrang()}</div></div>`};
-const veNoi=()=>{const n=tr.querySelector(".tm2-noi");if(n)n.innerHTML=noiTrang()};
+let lanD=0;const veNoi=()=>{lanD++;const n=tr.querySelector(".tm2-noi");if(n)n.innerHTML=noiTrang()};
+/* 2/1/2027 anh Hiếu: bấm đổi ô bị khựng. Không dựng lại cả trang nữa: chỉ đổi danh sách, hàng ô hãng giữ nguyên nếu vẫn hãng đó.
+   Danh sách cũ mờ đi, chờ ảnh mới giải mã xong (tối đa 0,26 giây) rồi mới hiện, nên ảnh không nháy */
+const TD_={"99":"Máy 99% đẹp như mới",cu:"Máy cũ thanh lý giá mềm",pk:"Phụ kiện chính hãng",moi:"Máy mới giá tận kho"};
+const doiNoi=async()=>{const n=tr.querySelector(".tm2-noi");if(!n)return;if(!motionOK||!n.animate)return veNoi();
+  const lan=++lanD,t=document.createElement("div");t.innerHTML=noiTrang();
+  /* đang đổi ô: nền loang và vệt sáng nghỉ nhường máy */
+  document.body.classList.add("dang-luot");clearTimeout(doiNoi.t);doiNoi.t=setTimeout(()=>document.body.classList.remove("dang-luot"),620);
+  const ks=h=>h?[...h.children].map(x=>x.dataset.th||"").filter(Boolean).join():"",hc=n.querySelector(".tm2-hang"),hm=t.querySelector(".tm2-hang"),giu=hc&&ks(hc)===ks(hm)?hc.closest(".tm2-buoc"):null;
+  if(giu)hc.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===tm2.b));
+  const cho=ms=>new Promise(k=>setTimeout(k,ms));
+  [...n.children].forEach(x=>x!==giu&&x.animate([{opacity:0}],{duration:130,easing:"ease-out",fill:"forwards"}));
+  const anh=[...new Set([...t.querySelectorAll(".tm2-may")].slice(0,4).flatMap(x=>[...x.querySelectorAll("img")].map(i=>i.getAttribute("src"))))].map(u=>{const i=new Image();i.src=u;return i.decode().catch(()=>{})});
+  await Promise.all([cho(130),Promise.race([Promise.all(anh),cho(260)])]);
+  if(lan!==lanD||!n.isConnected)return;
+  const moi=[...t.children];
+  if(giu){const k=moi.indexOf(hm.closest(".tm2-buoc")),truoc=moi.slice(0,k),sau=moi.slice(k+1);[...n.children].forEach(x=>x!==giu&&x.remove());giu.before(...truoc);giu.after(...sau);moi.splice(k,1)}else n.replaceChildren(...moi);
+  moi.forEach(x=>x.animate([{opacity:0,transform:"translate3d(0,10px,0)"},{opacity:1,transform:"none"}],{duration:340,easing:"cubic-bezier(.22,1,.36,1)"}))};
+const doiLoaiMuot=()=>{tr.querySelectorAll(".tm2-loai>[data-tl]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tl===tm2.loai));
+  const h=tr.querySelector(".tm2-noibat b"),i=tr.querySelector(".tm2-tim");
+  if(h){h.textContent=TD_[tm2.loai];motionOK&&h.animate?.([{opacity:0},{opacity:1}],{duration:320,easing:"ease-out"})}
+  if(i){const pk=tm2.loai==="pk";i.placeholder=pk?"Tìm phụ kiện, ví dụ AirPods":"Tìm máy muốn mua, ví dụ 15 Pro Max";i.setAttribute("aria-label",pk?"Tìm phụ kiện":"Tìm máy muốn mua")}
+  return doiNoi()};
 const moTrang=(loai,b)=>{if(loai)tm2.loai=loai;if(b){tm2.b=b;tm2.ser=null;tm2.m=null;tm2.q=""}if(b)tm2.k=null;if(!loai&&!b&&tr.hidden){tm2.m=null;tm2.k=null}
   const moi=tr.hidden;tr.hidden=false;veTrang();if(moi){tr.scrollTop=0;el.classList.add("co-o","co-trang")}
   if(location.hash!=="#mua-may"){history.pushState({trang:"mua"},"","#mua-may");trDay=1}window.__datTab?.()};
@@ -628,9 +650,9 @@ tr.addEventListener("input",e=>{if(!e.target.matches(".tm2-tim"))return;tm2.q=e.
 tr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.tg==="dong")return dongTrang();
   if(d.tg==="ds"){if(history.state?.may!=null)return history.back();tm2.m=null;tm2.k=null;veTrang();return tr.scrollTo({top:0,behavior:motionOK?"smooth":"auto"})}
-  if(d.tl){const xem=tm2.k!=null;if(KHO())doiLoaiK(d.tl);else{tm2.loai=d.tl;tm2.k=null}const y=tr.scrollTop;veTrang();tr.scrollTop=xem&&tm2.k!=null?y:Math.min(y,tr.querySelector(".tm2-tv")?.offsetTop-80||y);return}
+  if(d.tl){const xem=tm2.k!=null;if(KHO()&&!xem&&!tm2.m&&!tm2.tv&&b.closest(".tm2-loai")){if(d.tl!==tm2.loai){doiLoaiK(d.tl);doiLoaiMuot()}return}if(KHO())doiLoaiK(d.tl);else{tm2.loai=d.tl;tm2.k=null}const y=tr.scrollTop;veTrang();tr.scrollTop=xem&&tm2.k!=null?y:Math.min(y,tr.querySelector(".tm2-tv")?.offsetTop-80||y);return}
   if(d.tv&&tm2.tv){tm2.loai=tm2.tv.l;tm2.k=tm2.tv.k;tm2.tv=null;veTrang();return}
-  if(d.th){tm2.tv=null;tm2.b=d.th;tm2.ser=null;tm2.q="";const i=tr.querySelector(".tm2-tim");if(i)i.value="";return veNoi()}
+  if(d.th){tm2.tv=null;tm2.b=d.th;tm2.ser=null;tm2.q="";const i=tr.querySelector(".tm2-tim");if(i)i.value="";return KHO()?doiNoi():veNoi()}
   if(d.ts){tm2.ser=d.ts;return veNoi()}
   if(d.may){const f=timMay(d.may);if(!f)return;Object.assign(tm2,{b:f.b,ser:f.ser,m:f.m,mau:0,gb:0});veTrang();return tr.scrollTo({top:0})}
   if(d.tgb){tm2.gb=+d.tgb;tm2.pb=0;return veNoi()}
@@ -927,6 +949,10 @@ luot();
   if(xa<3&&Math.abs(den.w-tu.w)<3)return;
   const cu=dang.get(k);if(cu){cu.a.cancel();cu.g.remove();cu.c.classList.remove("truot")}
   if(getComputedStyle(c).position==="static")c.style.position="relative";
+  /* trang Mua máy: ô tự chuyển màu êm, chỉ thêm một tấm kính xanh lướt qua rồi tan dần, không nảy, không dừng khựng */
+  if(c.closest("#trangMua")){const g=document.createElement("i");g.className="giot-m";g.setAttribute("aria-hidden","true");Object.assign(g.style,{left:den.x+"px",top:den.y+"px",width:den.w+"px",height:den.h+"px",borderRadius:getComputedStyle(s).borderRadius});c.append(g);
+   const a=g.animate([{transform:`translate3d(${-dx}px,${-dy}px,0) scale(${tu.w/den.w},${tu.h/den.h})`,opacity:.9},{opacity:.75,offset:.45},{transform:"none",opacity:0}],{duration:460,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+   const x={a,g,c};dang.set(k,x);a.onfinish=()=>{g.remove();if(dang.get(k)===x)dang.delete(k)};return}
   const g=document.createElement("i");g.className="giot-o";g.setAttribute("aria-hidden","true");
   g.style.borderRadius=getComputedStyle(s).borderRadius;c.append(g);c.classList.add("truot");
   /* chỉ dùng transform: giọt đứng sẵn ở chỗ đến, trượt từ chỗ cũ tới bằng translate + scale, Safari chạy trên GPU nên không khựng */
