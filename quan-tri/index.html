@@ -418,6 +418,7 @@ html .sheet{box-shadow:inset 0 1px 0 #fff,0 -10px 30px -12px rgba(17,24,39,.22)}
 html .gres{box-shadow:inset 0 1px 0 #fff,var(--d3)}
 html .gtim input,html .gtim select{box-shadow:none}
 </style>
+<link rel="stylesheet" href="/quan-tri/pc.css?v=1" media="(min-width:1100px)">
 </head>
 <body>
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
@@ -554,8 +555,10 @@ function gTimGan(){const i=$("#gq"),r=$("#gres"),x=$("#gqx");if(!i)return;
     for(const b of D.brands||[])for(const m of b.models||[])if(gKhop(m.n,q))L.push({k:"gia",n:m.n,s:"Giá sửa · "+b.n,go:()=>{ui.sec="gia";ui.b=b.b;ui.q=m.n;}});
     if(MK&&MM){for(const x of MK)if(gKhop(x.n,q))L.push({k:"mua",n:x.n,s:x.l==="pk"?"Phụ kiện · giá bán":"Máy mới · giá bán",go:()=>{ui.sec="mua";ui.mt=x.l==="pk"?"pk":"moi";ui.mq=x.n;ui.mmF=ui.pkF=null;}});
       for(const x of MM.may)if(gKhop(x.n,q))L.push({k:"mua",n:x.n,s:(x.ban?"Đã bán":x.giu?"Khách giữ":x.l==="cu"?"Thanh lý":"Máy 99%")+" · "+vndA(x.p),go:()=>{ui.sec="mua";ui.mt="may";ui.ml=x.ban?"da":x.giu?"giu":x.an?"an":"ban";ui.mmF=null;}});}
+    if(laChu()&&khoUi.ds){const so=q.replace(/[\s.-]/g,""),K=khoUi.ds.filter(p=>!p.xoa&&(/^[a-z0-9]{4,}$/i.test(so)&&/\d{3}/.test(so)&&[p.im,p.sn].some(x=>String(x||"").toUpperCase().includes(so.toUpperCase()))||gKhop([p.n,p.t,p.mau].join(" "),q))).slice(0,5);
+      L.unshift(...K.map(p=>({k:"kho",n:khoTen(p),s:(p.tt==="ban"?"Kho · đã bán":"Kho · đang có")+(p.im?" · IMEI …"+p.im.slice(-5):p.sn?" · SN "+p.sn:""),go:()=>{khoUi.moXem=p.id;khoUi.kt="may";khoUi.lkXem=0;khoUi.sua=null;ui.sec="kho";}})));}
     const g1=L.find(z=>z.k==="gia");if(g1)L.push({k:"thu",n:g1.n,s:"Giá thu máy cũ, thu xác",go:()=>{ui.sec="thu";ui.q=g1.n;}});
-    const ok=z=>z.k==="gia"?duoc("sua"):z.k==="thu"?duoc("thu"):z.s.startsWith("Máy mới")?laChu():duoc("ban");
+    const ok=z=>z.k==="kho"?laChu():z.k==="gia"?duoc("sua"):z.k==="thu"?duoc("thu"):z.s.startsWith("Máy mới")?laChu():duoc("ban");
     const M=L.filter(ok).slice(0,14);
     r.innerHTML=M.length?M.map((z,j)=>`<button data-j="${j}" class="k-${z.k}"><span class="dot"></span><span><b>${esc(z.n)}</b><small>${esc(z.s)}</small></span><i>›</i></button>`).join(""):`<p class="rong">Không thấy “${esc(q)}”. Thử gõ ngắn hơn, ví dụ 15 pro max.</p>`;r.hidden=false;
     r.onclick=e=>{const b=e.target.closest("[data-j]");if(!b)return;M[+b.dataset.j].go();i.value="";dong();render();};};
@@ -678,7 +681,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
   const so=(id,a,b)=>{const e=document.getElementById(id);if(e)e.innerHTML=a;const f=document.getElementById(id+"2");if(f&&b!=null)f.innerHTML=b;};
   if(duoc("tk"))api({act:"thong-ke",n:7}).then(j=>{if(ui.sec!=="nha")return;const S=j.so||{},L=(S.byDay||[]).slice().reverse(),hn=new Date(Date.now()+7*36e5).toISOString().slice(0,10),h0=L.find(x=>x.d===hn)||{v:0,k:0,goi:0,zalo:0},hq=L.find(x=>x.d===new Date(Date.now()-17*36e5).toISOString().slice(0,10));
     TT.tk=`Hôm nay ${h0.k||0} khách, ${(+h0.goi||0)+(+h0.zalo||0)} lượt gọi, Zalo`;
-    so("sKh",h0.k||0,`${h0.v||0} lượt xem${hq?` · hôm qua ${hq.k||0}`:""}`);so("sLh",(+h0.goi||0)+(+h0.zalo||0),`${h0.goi||0} gọi · ${h0.zalo||0} Zalo`);
+    so("sKh",h0.k||0,`${h0.v||0} ${document.body.classList.contains("pc")?"xem":"lượt xem"}${hq?` · hôm qua ${hq.k||0}`:""}`);so("sLh",(+h0.goi||0)+(+h0.zalo||0),`${h0.goi||0} gọi · ${h0.zalo||0} Zalo`);
     const mx=Math.max(1,...L.map(x=>+x.k||0)),c=document.getElementById("sCot");
     if(c)c.innerHTML=L.length?L.map(x=>`<div class="cc${x.d===hn?" nay":""}"><em>${x.k||0}</em><i style="height:calc((100% - 42px)*${Math.max(.03,(+x.k||0)/mx).toFixed(3)})"></i><small>${x.d.slice(8,10)}/${x.d.slice(5,7)}</small></div>`).join(""):`<p class="mu">Chưa có số liệu.</p>`;
     const t=document.getElementById("sTop"),G5=(S.gia||[]).slice(0,5);if(t)t.innerHTML=G5.length?G5.map((x,i)=>`<div class="hang"><span class="stt">${i+1}</span><span class="tn">${esc(x.l)}</span><b>${x.c}</b></div>`).join(""):`<p class="mu">Chưa có ai xem giá.</p>`;
@@ -1844,5 +1847,6 @@ function secLs(){$("#sub").innerHTML="";
  const r0=render;render=function(){B.classList.remove("gon","web-full");cu=0;const r=r0.apply(this,arguments);dung();return r};})();
 (async()=>{localStorage.removeItem("qtpw");try{const j=await api({act:"login"});AI=j.ai||{chu:true};PW="";if(location.hash.startsWith("#sl=")&&AI.chu)ui.sec="sl";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
+<script src="/quan-tri/pc.js?v=1"></script>
 </body>
 </html>
