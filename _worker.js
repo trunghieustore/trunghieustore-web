@@ -2037,6 +2037,16 @@ export default {
     const url = new URL(request.url);
     if (env.DB && url.hostname === MAIN && ctx && ctx.waitUntil) ctx.waitUntil(slTuDong(env).catch(() => {}));
     const hd = new Headers(res.headers);
+    // 2/1/2027 anh Hiếu "mỗi lần mở web lại lâu": tệp tĩnh mặc định max-age=0 nên mỗi lần mở, trình duyệt hỏi lại từng tệp (hơn 70 lượt).
+    // Tệp có ?v= (sửa tệp là tăng số) giữ 1 năm; ảnh, phông không có ?v= dùng 1 giờ, sau đó vẫn hiện bản cũ ngay trong lúc hỏi lại máy chủ.
+    if (res.status === 200 && request.method === 'GET' && !url.pathname.startsWith('/api/')) {
+      const cc = hd.get('cache-control') || '', coV = url.searchParams.has('v') && /\.(js|css|webp|png|jpe?g|svg|woff2?|bin|json)$/.test(url.pathname);
+      if (url.pathname.startsWith('/quan-tri/')) { if (coV && /\.(js|css)$/.test(url.pathname)) hd.set('cache-control', 'public, max-age=31536000, immutable'); }
+      else if (/max-age=0/.test(cc)) {
+        if (coV) hd.set('cache-control', 'public, max-age=31536000, immutable');
+        else if (/\.(webp|png|jpe?g|gif|svg|ico|woff2?|mp4|bin)$/.test(url.pathname)) hd.set('cache-control', 'public, max-age=3600, stale-while-revalidate=604800');
+      }
+    }
     if (url.protocol === 'https:') hd.set('strict-transport-security', 'max-age=31536000');
     hd.set('x-content-type-options', 'nosniff');
     hd.set('x-frame-options', 'SAMEORIGIN');
