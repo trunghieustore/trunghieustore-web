@@ -22,7 +22,8 @@ Web tĩnh báo giá sửa điện thoại, không có bước build. Cloudflare 
 |---|---|
 | Giao diện đang chạy (đè lên CSS cũ) | `ao-moi.css` |
 | Màn mở giọt nước (chạy mỗi lần mở trang, xong bay vào logo trên banner) | `mo-man.js`; CSS ở mục "màn mở" và `.mm-nen` trong `ao-moi.css`; `mo-man.webp` (khuôn chữ và 12 hình nặn giọt lớn thành dấu TL) do `tools/mo-man/khuon.py` tạo từ hai file logo |
-| Màn đầu: biển hiệu và ảnh đứng yên chiếc 15 Pro Max (`may3d/canh-0.webp`) | `.stage`, `#m3dAnh` trong `ao-moi.css`. Cảnh lướt thay pin chủ tiệm đã cho bỏ 26/12/2026, đừng đưa lại |
+| Màn đầu: biển hiệu và ảnh đứng yên chiếc 15 Pro Max (`may3d/canh-0.webp`) | `.stage`, `#m3dAnh` trong `ao-moi.css`. Cảnh lướt thay pin ở đầu trang chủ tiệm đã cho bỏ 26/12/2026, đừng đưa lại lên đầu trang |
+| Cảnh thay pin 15 Pro Max 4 bước (2/1/2027), dưới khối chọn đời máy, trên dải chữ chạy; tự chạy khi lướt tới, không giữ lướt | `thay-pin.js`, `#thayPin` trong `index.html` và cuối `ao-moi.css`, hình ở `thay-pin/` |
 | Đầu trang, lướt, khối bung linh kiện, ô thông tin món, nút ba gạch, bảng giá mọi đời | `ao-moi.js` |
 | CSS cũ, khung HTML, dữ liệu giá, cách chọn máy, tìm kiếm, thu mua | `index.html` |
 | Hình bung linh kiện | `bung/bung.js`, `bung/bung.css`; dữ liệu ở `bung/du-lieu.js` (iPhone), `du-lieu-ipad.js`, `du-lieu-android.js` |
