@@ -158,7 +158,7 @@ html body.pc .pg .tk h2{font-size:15px}
 .pcn .cots button i{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 52%,rgba(23,24,27,.07)),linear-gradient(90deg,#dbe6fb,#8fb2f3)}
 .pcn .cots .nhat i{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%,rgba(23,24,27,.1)),linear-gradient(90deg,#ff9a76,#f04e30)}
 .pcn .cots .noi.len{background:#fff!important}
-.bd .ray{stroke:#f04e30;stroke-opacity:.36;stroke-width:6}.bd .duong{stroke:url(#pcL);stroke-width:4}
+.bd .ray{stroke:#f04e30;stroke-opacity:.36;stroke-width:6}.bd .duong{stroke:url(#pcL) #f04e30;stroke-width:4}
 .ghim{background:linear-gradient(135deg,#3a3c44,#17181b);box-shadow:-3px 5px 8px -2px rgba(23,24,27,.35)}
 .cuoi{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;box-sizing:border-box;border-radius:50%;background:#f04e30;border:3px solid #fff;box-shadow:0 3px 8px rgba(240,78,48,.55);pointer-events:none}
 .cuoi::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:#f04e30;z-index:-1;animation:kgNhip 2.2s cubic-bezier(.2,.6,.3,1) infinite}
