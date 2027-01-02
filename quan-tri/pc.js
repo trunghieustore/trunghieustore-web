@@ -21,8 +21,8 @@ function pcKhung(){const B=document.body;document.getElementById("pcRay")?.remov
    <div><button data-k="them" data-ten="Cài đặt, mục khác" aria-label="Cài đặt, mục khác"${dang?"":' aria-current="page"'}>${pcI(PC_IC.dat)}</button><button data-k="ra" data-ten="Đăng xuất" aria-label="Đăng xuất">${pcI(MENU_IC.lo)}</button></div></nav>
   <header id="pcBar"><a class="pc-lg" href="/" target="_blank" title="Xem web"><img src="/logo-mark.png" alt=""><b>TrungHieuStore</b></a>
    <div class="pc-tim" id="pcTim">${laChu()?`<button id="pcNhap" title="Nhập máy vào kho">${pcI(PC_IC.cong)}<span>Nhập máy</span></button>`:""}</div>
-   <div class="pc-ph">${cai?"":`<button id="pcCai" class="chu">${pcI(PC_IC.tai)}<span>Cài vào máy tính</span></button>`}${laChu()?`<button id="pcMat" aria-pressed="${khoUi.an}" title="${khoUi.an?"Hiện số tiền":"Che số tiền"}" aria-label="${khoUi.an?"Hiện số tiền":"Che số tiền"}">${pcI(khoUi.an?PC_IC.an:PC_IC.mat)}</button><button id="pcChuong" title="Cần để ý" aria-label="Cần để ý" aria-expanded="false">${pcI(PC_IC.chuong)}<em id="sDyN"></em></button>`:""}<a href="/" target="_blank" title="Xem web" aria-label="Xem web">${pcI(PC_IC.web)}</a></div>
-   <section id="pcBao" hidden><h3>Cần để ý</h3><div class="nha-ds nha-dy" id="sDy"><p class="mu">Đang xem…</p></div></section></header>`);
+   <div class="pc-ph">${cai?"":`<button id="pcCai" class="chu">${pcI(PC_IC.tai)}<span>Cài vào máy tính</span></button>`}${laChu()?`<button id="pcMat" aria-pressed="${khoUi.an}" title="${khoUi.an?"Hiện số tiền":"Che số tiền"}" aria-label="${khoUi.an?"Hiện số tiền":"Che số tiền"}">${pcI(khoUi.an?PC_IC.an:PC_IC.mat)}</button><button id="pcChuong" title="Cần xử lý" aria-label="Cần để ý" aria-expanded="false">${pcI(PC_IC.chuong)}<em id="sDyN"></em></button>`:""}<a href="/" target="_blank" title="Xem web" aria-label="Xem web">${pcI(PC_IC.web)}</a></div>
+   <section id="pcBao" hidden><h3>Cần xử lý</h3><div class="nha-ds nha-dy" id="sDy"><p class="mu">Đang xem…</p></div></section></header>`);
   /* ô tìm của trang chính dời lên thanh trên, vẫn là ô cũ nên cách tìm giữ nguyên */
   const g=document.querySelector("#app .gtim"),r=document.querySelector("#app .gres"),t=$("#pcTim");if(g){g.hidden=false;t.prepend(g);t.append(r);$("#gq").placeholder="Tìm máy, IMEI, giá sửa (Ctrl K)";}
   pcVet();
@@ -55,7 +55,7 @@ async function pcCai(){if(window.__qtCai){const c=window.__qtCai;c.prompt();try{
 const pcSk=(n,c="")=>Array.from({length:n},()=>`<i class="sk ${c}"></i>`).join("");
 function pcNha(){const m=$("#main"),d=new Date(),thu=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"][d.getDay()];
   const o=(k,ic,ten,id,go)=>`<button class="o" data-go="${go}"><span><i>${pcI(PC_IC[ic])}</i><i class="mt">${pcI(PC_IC.len)}</i></span><small>${ten}</small><b id="${id}"><i class="sk"></i></b><em id="${id}2"></em></button>`;
-  m.innerHTML=`<div class="pcn${pcUi.hien?"":" moi"}"><div class="c1">
+  m.innerHTML=`<div class="pcn${pcUi.hien?"":" moi"}"><div id="pcViec" hidden></div><div class="c1">
     <h2><span><b>Tiệm</b> <svg viewBox="0 0 60 14" aria-hidden="true"><path pathLength="1" d="M2 7h54"/><path pathLength="1" d="M50 2l6 5-6 5"/></svg></span><b>hôm nay</b><small>${thu}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}</small></h2>
     <div class="o4">${o(0,"loi","Lời hôm nay","pcLoi","dt")}${o(1,"vi","Tiền về tài khoản","pcMatT","dt")}${o(2,"hop","Vốn tồn kho","pcVon","kho")}${o(3,"nguoi","Khách vào web","sKh","tk")}</div>
     <section class="k" id="pcTin"><div class="kd"><i>${pcI(PC_IC.may)}</i><h3>Thông tin máy</h3></div>${pcSk(7,"d")}</section></div>
@@ -73,7 +73,7 @@ function pcVach(s){if(!s)return "";const c=[];let i=0;
   c.push(c.reduce((t,v,j)=>t+v*(j||1),0)%103);let x=10,h="";
   for(const w of [...c.map(v=>PC_128[v]),"2331112"])[...w].forEach((n,j)=>{if(!(j%2))h+=`M${x} 0h${n}v40h-${n}z`;x+=+n;});
   return `<svg class="vach" viewBox="0 0 ${x+10} 40" preserveAspectRatio="none" role="img" aria-label="Mã vạch ${esc(s)}"><path d="${h}"/></svg>`;}
-const pcCon=()=>khoHang().slice().sort((a,b)=>(a.ngn||"9").localeCompare(b.ngn||"9")||a.id-b.id);
+const pcCon=()=>khoHang().slice().sort((a,b)=>(b.gn==null)-(a.gn==null)||(a.ngn||"9").localeCompare(b.ngn||"9")||a.id-b.id);
 const pcBan=()=>khoUi.ds.filter(p=>!p.xoa&&p.tt==="ban"&&p.bn).sort((a,b)=>(b.bn.ngay||"").localeCompare(a.bn.ngay||"")||b.id-a.id).slice(0,40);
 const pcL=()=>pcUi.ds==="ban"?pcBan():pcCon();
 const pcMay=()=>{const L=pcL();return L.find(p=>p.id===pcUi.id)||L[0]||null;};

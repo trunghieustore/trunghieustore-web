@@ -34,10 +34,10 @@ async function noMo(){tienCss();const L=noDs(),T=v=>khoUi.an?"•••":khoT(v)
   if(r.may){return khoXemMo(r.may.id);}
   return noTra(r.x);}
 async function noTra(x){const c=noCon(x);
-  const f=await mmSheet("Trả nợ",`<p class="note" style="margin:0">${esc([x.ten,x.ghi].filter(Boolean).join(" · "))} · còn nợ ${esc(khoT(c))}</p><div class="mm-2"><label><span>Trả bao nhiêu</span><input data-k="p" data-tien value="${esc(vndO(c))}" autocomplete="off"></label><label><span>Ngày trả</span><input data-k="ngay" type="date" value="${hnay()}" max="${hnay()}"></label></div>`,"Ghi đã trả");if(!f)return;
+  const f=await mmSheet("Trả nợ",`<p class="note" style="margin:0">${esc([x.ten,x.ghi].filter(Boolean).join(" · "))} · còn nợ ${esc(khoT(c))}</p><div class="mm-2"><label><span>Trả bao nhiêu</span><input data-k="p" data-tien inputmode="numeric" value="${esc(vndO(c))}" autocomplete="off"></label><label><span>Ngày trả</span><input data-k="ngay" type="date" value="${hnay()}" max="${hnay()}"></label></div>`,"Ghi đã trả");if(!f)return;
   const p=khoP(f.p);if(!(p>0)||p>c)return toast("Số tiền trả từ 1k tới "+khoT(c),1);
   try{const j=await api({act:"kho-no-luu",x:{...x,tra:[...x.tra,{ngay:f.ngay||hnay(),p}]}});khoUi.no=khoUi.no.map(y=>y.id===x.id?j.x:y);toast(p===c?"Đã trả hết":"Đã ghi trả "+khoT(p)+", còn "+khoT(c-p));tienVeLai();}catch(e){toast(e.message,1);}}
-async function noMoi(){const f=await mmSheet("Ghi khoản nợ",`<div class="mm-2"><label><span>Ai nợ</span><input data-k="ten" placeholder="Ví dụ anh Tâm thợ" autocomplete="off"></label><label><span>Số tiền</span><input data-k="p" data-tien placeholder="Ví dụ 500k" autocomplete="off"></label></div>
+async function noMoi(){const f=await mmSheet("Ghi khoản nợ",`<div class="mm-2"><label><span>Ai nợ</span><input data-k="ten" placeholder="Ví dụ anh Tâm thợ" autocomplete="off"></label><label><span>Số tiền</span><input data-k="p" data-tien inputmode="numeric" placeholder="Ví dụ 500.000" autocomplete="off"></label></div>
    <div class="mm-2"><label><span>Nợ tiền gì</span><input data-k="ghi" placeholder="Ví dụ mua màn 13 Pro" autocomplete="off"></label><label><span>Ngày</span><input data-k="ngay" type="date" value="${hnay()}" max="${hnay()}"></label></div>
    <p class="note" style="margin:0">Chỉ ghi khoản chưa có ở đâu khác. Máy bán chịu ghi ở nút Bán của máy, phiếu sửa ghi ở ô Khách nợ lại của phiếu.</p>`,"Lưu");if(!f)return;
   const p=khoP(f.p);if(!(p>0)||!f.ten.trim())return toast("Ghi tên người nợ và số tiền",1);
@@ -49,15 +49,15 @@ function dcPhai(){const g=khoUi.dc?.goc;if(!g)return null;const nay=hnay();if(g.
 const dcCuoi=()=>{const L=khoUi.dc?.ls||[];return L[L.length-1]||null;};
 function dcChu(l){if(!l)return ["Chưa đối chiếu",""];const d=l.so-l.phai;return [Math.abs(d)<1?"Khớp":(d>0?"Dư ":"Thiếu ")+khoT(Math.abs(d)),Math.abs(d)<1?"khop":"lech"];}
 async function dcMo(){tienCss();const g=khoUi.dc?.goc,nay=hnay();
-  if(!g){const f=await mmSheet("Đối chiếu tài khoản",`<p class="note" style="margin:0">Lần đầu: anh mở app ngân hàng, ghi số dư hiện giờ để làm mốc. Ghi sau khi đã nhận và chi xong các khoản hôm nay. Từ mai, mỗi lần anh ghi số dư, app so với số phải có và báo lệch.</p><label><span>Số dư tài khoản lúc này</span><input data-k="so" data-tien placeholder="Ví dụ 25tr4" autocomplete="off"></label>`,"Lưu mốc");if(!f)return;
-    const so=khoP(f.so);if(so==null||Number.isNaN(so))return toast("Ghi số dư, ví dụ 25tr4",1);
+  if(!g){const f=await mmSheet("Đối chiếu tài khoản",`<p class="note" style="margin:0">Lần đầu: anh mở app ngân hàng, ghi số dư hiện giờ để làm mốc. Ghi sau khi đã nhận và chi xong các khoản hôm nay. Từ mai, mỗi lần anh ghi số dư, app so với số phải có và báo lệch.</p><label><span>Số dư tài khoản lúc này</span><input data-k="so" data-tien inputmode="numeric" placeholder="Ví dụ 25.400.000" autocomplete="off"></label>`,"Lưu mốc");if(!f)return;
+    const so=khoP(f.so);if(so==null||Number.isNaN(so))return toast("Ghi số dư, ví dụ 25.400.000",1);
     try{khoUi.dc=(await api({act:"kho-dc",goc:{ngay:nay,so}})).dc;toast("Đã lưu mốc "+khoT(so));tienVeLai();}catch(e){toast(e.message,1);}return;}
   const phai=dcPhai(),L=(khoUi.dc.ls||[]).slice(-5).reverse();
   const f=await mmSheet("Đối chiếu tài khoản",`<p class="note" style="margin:0">Theo sổ, tài khoản phải có <b class="tien">${esc(khoT(phai))}</b> (mốc ${esc(khoT(g.so))} ngày ${esc(bhNgDep(g.ngay))}, cộng tiền về, trừ tiền ra từ đó tới nay).</p>
-   <label><span>Số dư trong app ngân hàng</span><input data-k="so" data-tien placeholder="Ví dụ 25tr4" autocomplete="off"></label>
+   <label><span>Số dư trong app ngân hàng</span><input data-k="so" data-tien inputmode="numeric" placeholder="Ví dụ 25.400.000" autocomplete="off"></label>
    <button type="button" class="mm-bat" data-bat="moc" aria-pressed="false"><i></i>Lấy số này làm mốc mới (khi đã kiểm và sửa xong chỗ lệch)</button>
    ${L.length?`<div class="tdc-ls">${L.map(l=>{const [c,k]=dcChu(l);return `<div><span>${esc(bhNgDep(l.ngay))} · có ${esc(khoT(l.so))}</span><b class="${k}">${esc(c)}</b></div>`;}).join("")}</div>`:""}`,"So ngay");if(!f)return;
-  const so=khoP(f.so);if(so==null||Number.isNaN(so))return toast("Ghi số dư, ví dụ 25tr4",1);
+  const so=khoP(f.so);if(so==null||Number.isNaN(so))return toast("Ghi số dư, ví dụ 25.400.000",1);
   try{khoUi.dc=(await api({act:"kho-dc",lan:{ngay:nay,so,phai},...(f.moc?{goc:{ngay:nay,so}}:{})})).dc;}catch(e){return toast(e.message,1);}
   const d=so-phai;tienVeLai();
   if(Math.abs(d)<1)return toast("Khớp, tài khoản đúng bằng sổ");
