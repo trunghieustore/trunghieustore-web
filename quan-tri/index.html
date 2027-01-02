@@ -392,6 +392,31 @@ html .mm-nut button.chinh,html .bh-ghi{background:#ea580c;border-color:#ea580c;c
 html .kho-quet .q{background:#ea580c;box-shadow:0 2px 6px -2px rgba(234,88,12,.5)}
 html .tabs button.chinh svg{background:#ea580c}
 html .kinh,html .box{background:#fff;border-color:#e5e7eb}
+/* 2/1/2027 anh Hiếu: "làm cả 2 có chiều sâu". Giữ nguyên màu cơ bản và độ gọn, chỉ thêm lớp và bóng.
+   Theo Apple HIG (Materials): lớp nội dung ở dưới, thanh điều khiển là kính nổi cao nhất, nội dung lướt lộ mờ bên dưới.
+   Bóng nhiều lớp mỏng, một nguồn sáng từ trên (Josh Comeau, Designing Beautiful Shadows): càng nổi bóng càng xa, càng nhạt.
+   Thứ tự: nền xám > khối trắng (d2) > ô trong khối (d1) > thanh trên, thanh dưới, bảng trượt (d3). Ô nhập, thanh chọn là rãnh lõm. Không thêm chuyển động. */
+html{--d1:0 1px 1px rgba(17,24,39,.04),0 1px 3px rgba(17,24,39,.05),0 4px 8px -5px rgba(17,24,39,.08);
+ --d2:0 1px 1px rgba(17,24,39,.03),0 2px 4px rgba(17,24,39,.04),0 6px 12px -4px rgba(17,24,39,.06),0 16px 30px -16px rgba(17,24,39,.16);
+ --d3:0 1px 2px rgba(17,24,39,.05),0 8px 18px -6px rgba(17,24,39,.12),0 26px 48px -20px rgba(17,24,39,.28);
+ --lom:inset 0 1px 2px rgba(17,24,39,.07),inset 0 0 0 1px rgba(17,24,39,.04);
+ --mep:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(17,24,39,.03)}
+html .kinh,html .box,html .mg,html .mg-m,html .mg-k,html .mg-n,html .mg-y,html .mm-nhieu,html .dt-ct{border-color:rgba(17,24,39,.06);box-shadow:var(--mep),var(--d2)}
+html .mg .o,html .mg .nha-tien button,html .mg .nha-nut button,html .mg .nha-dy .hang,html .mg .kho-lau,html .dt-hai button,html .dt-hai button+button,html .dt-nhanh i,html .kho-mat,html .bh-loai,html .kho-ban{border-color:rgba(17,24,39,.07);box-shadow:var(--mep),var(--d1)}
+html .mg .kho-lau,html .kho-lau{border-left:3px solid #f59e0b}html .mg .nha-dy .h-do{border-left:3px solid #dc2626}
+html .dt-lich>button{box-shadow:var(--mep),0 1px 2px rgba(17,24,39,.06)}
+html .dt-seg,html .mm-loc,html input:not([type=checkbox]):not([type=radio]):not([type=range]),html select,html textarea,html .gtim{box-shadow:var(--lom)}
+html .dt-seg button[aria-pressed=true]{box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(17,24,39,.1),0 3px 8px -3px rgba(17,24,39,.18)}
+html .mm-loc::before{box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(17,24,39,.1),0 3px 8px -3px rgba(17,24,39,.2);border-color:rgba(17,24,39,.08)}
+html .top{background:rgba(255,255,255,.78);border-bottom-color:rgba(17,24,39,.06);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 16px -12px rgba(17,24,39,.22)}
+html .tabs{background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(17,24,39,.06),inset 0 1px 0 #fff,var(--d3)}
+html .tabs button.chinh svg{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 4px -1px rgba(234,88,12,.4),0 8px 16px -8px rgba(234,88,12,.55)}
+html .btn:not(.sec):not(.red),html .mm-nut button.chinh,html .bh-ghi,html .kho-quet .q{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.08),0 1px 2px rgba(234,88,12,.3),0 6px 14px -6px rgba(234,88,12,.5)}
+html .btn.sec{box-shadow:var(--mep),var(--d1)}
+html .them-o,html .hoi{box-shadow:inset 0 1px 0 #fff,0 -2px 6px rgba(17,24,39,.04),0 -18px 40px -16px rgba(17,24,39,.22)}
+html .sheet{box-shadow:inset 0 1px 0 #fff,0 -10px 30px -12px rgba(17,24,39,.22)}
+html .gres{box-shadow:inset 0 1px 0 #fff,var(--d3)}
+html .gtim input,html .gtim select{box-shadow:none}
 </style>
 </head>
 <body>
