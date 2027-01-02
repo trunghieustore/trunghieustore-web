@@ -87,7 +87,7 @@ const khoMau=v=>v==null?"":v<0?"lo":"lai";
 const khoNgay=p=>p.ngn?Math.max(0,Math.round((Date.parse(hnay())-Date.parse(p.ngn))/864e5)):null;
 const khoSrc=k=>"/api/gia?kha="+encodeURIComponent(k)+tmQs();
 const khoWebAnh=p=>{const w=khoWeb(p);return (w?.anh||[]).filter(Boolean);};
-const khoTh=p=>{const a=(p.anh||[]).find(x=>x.l==="may");if(a)return khoSrc(a.k);const wa=khoWebAnh(p)[0];if(wa)return "/"+wa;const o=p.n&&mmMods(p.b).find(x=>x.n===p.n),c=p.ma||o?.mau?.[0]?.[0];return o?.a&&c?mmLung(o.a,c):(p.anh||[])[0]?khoSrc(p.anh[0].k):"";};
+const khoTh=p=>{const wa=khoWebAnh(p)[0];if(wa)return "/"+wa;const a=(p.anh||[]).find(x=>x.l==="may");if(a)return khoSrc(a.k);const o=p.n&&mmMods(p.b).find(x=>x.n===p.n),c=p.ma||o?.mau?.[0]?.[0];return o?.a&&c?mmLung(o.a,c):(p.anh||[])[0]?khoSrc(p.anh[0].k):"";};
 const khoWeb=p=>MM?MM.may.find(u=>(p.mm&&u.id===p.mm||p.im&&u.im===p.im)&&(!u.ban||p.tt!=="ban")):null;
 /* mọi lần bán của một máy: các lần khách đã trả lại (ls) và lần đang bán */
 const khoLanBan=p=>[...(p.ls||[]),...(p.tt==="ban"&&p.bn?[p.bn]:[])];
