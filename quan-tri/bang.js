@@ -33,7 +33,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 </style>`);
 
 /* ---------- ô nổi khối theo chuột ---------- */
-{const CH=".pcn .o,.pcn .th,.pcn .mon,.pcn .cots button";let o=null,cho=0,ev=null;
+{const CH=".pcn .o,.pcn .th,.pcn .mon,.pcn .cots button,.kg .o";let o=null,cho=0,ev=null;
  const bo=()=>{if(!o)return;o.classList.remove("len");for(const k of ["--nx","--ny","--nb"])o.style.removeProperty(k);o=null;};
  document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;ev=e;if(cho)return;cho=requestAnimationFrame(()=>{cho=0;const b=ev.target.closest?.(CH);if(b!==o){bo();if(b&&!pcUi.bay&&!document.getElementById("bgO")){o=b;if(!b.classList.contains("noi")){b.classList.add("noi");b.offsetWidth;}b.classList.add("len");}}
   if(!o)return;const w=o.offsetWidth,q=o.getBoundingClientRect(),x=Math.min(1,Math.max(0,(ev.clientX-q.left)/q.width)),y=Math.min(1,Math.max(0,(ev.clientY-q.top)/q.height)),n=w>200?5:9;
