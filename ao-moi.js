@@ -556,8 +556,14 @@ const tienK=p=>(p*1000).toLocaleString("vi-VN")+"đ";
 const hangK=()=>{const K=KHO(),co=new Set(K.filter(x=>x.l===tm2.loai&&x.c.length).map(x=>x.b));return (tm2.loai==="pk"?PKL.map(z=>z[0]):Object.keys(BR)).filter(b=>co.has(b))};
 const dsK=b=>{const K=KHO(),l=[];K.forEach((x,i)=>{if(x.l===tm2.loai&&x.b===b&&x.c.length)l.push(i)});
   return l.length?[["Tất cả",l.sort((i,j)=>Math.max(...K[j].c.map(c=>c[2]))-Math.max(...K[i].c.map(c=>c[2])))]]:[]};
+/* ảnh đại diện ô máy. Ảnh chụp thật: phóng gần vào máy, phủ kín đầu ô, hậu cảnh mờ tối dần như chụp chân dung. Ảnh hãng: mặt trước sau lưng máy, nền theo màu máy */
+const anhO=(src,c="")=>`<img src="${src}"${c?` class="${c}"`:""} alt="" loading="lazy" decoding="async">`;
+const daiDien=(x,a)=>{if(!a)return `<span class="mk-a mk-hinh"><span class="tm2-khong hg">${x.b==="khac"?`<b>${x.s}</b>`:logoH(x.b)}</span></span>`;if(x.l==="pk")return anhO(a.src);
+  if(a.ma==="u"){const pin=/pin|sạc/i.test(x.n)?"":String(x.tt?.pin||"").replace("%","").trim();
+    return `<span class="mk-a mk-thuc">${anhO(a.src,"mk-mo")}${anhO(a.src,"mk-net")}${/^\d{2,3}$/.test(pin)?`<i class="mk-pin">Pin ${pin}%</i>`:""}</span>`}
+  return `<span class="mk-a mk-hinh${a.truoc?" mk-doi":""}"${/^#[\da-f]{3,8}$/i.test(a.hex||"")?` style="--mc:${a.hex}"`:""}>${a.truoc?anhO(a.truoc,"mk-truoc"):""}${anhO(a.src,"mk-sau")}</span>`};
 const oMayK=i=>{const x=KHO()[i],a=mauK(x)[0],lo=Math.min(...x.c.map(c=>c[2])),logo=document.querySelector(`#brands .brand[data-k="${x.b}"] img`)?.getAttribute("src");
-  return `<button type="button" class="tm2-may" data-mk="${i}">${a?`<img src="${a.src}" alt="" loading="lazy" decoding="async">`:`<span class="tm2-khong hg">${x.b==="khac"?`<b>${x.s}</b>`:logoH(x.b)}</span>`}<b>${x.n}</b>${x.c.length>1||x.c[0][0]?`<span class="tm2-ten-n">${[...new Set(x.c.map(c=>c[0]).filter(Boolean))].join(" · ")}</span>`:""}<span class="tm2-tk">${x.l==="99"?"Giá máy 99%":x.l==="cu"?"Giá thanh lý":"Giá tận kho"}</span><span class="tm2-gia">${x.c.length>1?"<small>từ</small>":""}${tienK(lo)}</span>${x.dh?'<span class="tm2-dh">Đặt hàng</span>':""}</button>`};
+  return `<button type="button" class="tm2-may" data-mk="${i}">${daiDien(x,a)}<b>${x.n}</b>${x.c.length>1||x.c[0][0]?`<span class="tm2-ten-n">${[...new Set(x.c.map(c=>c[0]).filter(Boolean))].join(" · ")}</span>`:""}<span class="tm2-tk">${x.l==="99"?"Giá máy 99%":x.l==="cu"?"Giá thanh lý":"Giá tận kho"}</span><span class="tm2-gia">${x.c.length>1?"<small>từ</small>":""}${tienK(lo)}</span>${x.dh?'<span class="tm2-dh">Đặt hàng</span>':""}</button>`};
 const veDsK=()=>{const K=KHO(),hs=hangK(),pkM=tm2.loai==="pk";if(!hs.length)return `<div class="tm2-trong"><b>${tenLoai(tm2.loai)}</b> đang cập nhật.<br>Anh chị nhắn Zalo để hỏi máy đang có nhé.</div>`;
   if(!hs.includes(tm2.b))tm2.b=hs[0];const ds=dsK(tm2.b);if(!ds.some(x=>x[0]===tm2.ser))tm2.ser=ds[0]?.[0];
   let ket="";if(tm2.q){const t=tm2.q.toLowerCase().replace(/\s+/g," "),kq=[];K.forEach((x,i)=>{if(x.l===tm2.loai&&x.c.length&&x.n.toLowerCase().replace(/\s+/g," ").includes(t)&&kq.length<40)kq.push(oMayK(i))});
