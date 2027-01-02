@@ -871,7 +871,8 @@ luot();
  const mh=document.getElementById("minihead"),bg=document.querySelector("body>.ba-gach"),KE=[mh,g,bg].filter(Boolean);let kpS="";
  const datK=v=>{kp=Math.max(0,Math.min(1,v));const s=kp.toFixed(3);if(s!==kpS){kpS=s;for(const e of KE)e.style.setProperty("--kp",s)}const a=kp>.5;if(mh&&mh.classList.contains("kp-an")!==a)mh.classList.toggle("kp-an",a)};
  const dat=v=>{if(H.classList.contains("an-dau")===v)return;if(v){H.style.setProperty("--dh",bx.offsetHeight+"px");const r=g.getBoundingClientRect();H.style.setProperty("--gsr",Math.max(0,document.documentElement.clientWidth-(parseFloat(g.style.getPropertyValue("--gsl"))||r.left)-(parseFloat(g.style.getPropertyValue("--gsw"))||r.width))+"px")}H.classList.toggle("an-dau",v)};
- const up=()=>{tk=0;const y=scrollY,d=y-y0;y0=y;if(H.classList.contains("co-o")||H.classList.contains("co-trang"))return;
+ /* TP_BU: thay-pin.js vừa thu vùng ghim và bù vị trí trang, cú dời đó không phải khách lướt lên */
+ const up=()=>{tk=0;const y=scrollY,d=window.TP_BU?0:y-y0;window.TP_BU=0;y0=y;if(H.classList.contains("co-o")||H.classList.contains("co-trang"))return;
   /* 28/12: chuyển cảnh theo tay lướt: --kp đi từ 0 (thanh logo) tới 1 (ô tìm kiếm lên đầu) theo đúng số px khách lướt, lướt ngược chạy ngược. Thả tay thì tự về nấc gần nhất */
   if(!g.classList.contains("pin")){don=0;if(kp)datK(0);return}
   if(!d)return;if(!tayK){tayK=1;for(const e of KE)e.classList.add("kp-tay")}datK(kp+d/90);clearTimeout(tkp);tkp=setTimeout(()=>{tayK=0;for(const e of KE)e.classList.remove("kp-tay");datK(kp>.5?1:0)},130)};
