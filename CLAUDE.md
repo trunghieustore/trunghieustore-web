@@ -59,6 +59,7 @@ Tìm theo tên trong `index.html` (số dòng hay đổi, tên thì ít đổi):
 
 - Giá tính bằng nghìn đồng: `490` là 490.000đ.
 - Giá chủ tiệm sửa ở `/quan-tri` lưu trong kho D1 và đè lên giá trong mã. Đổi giá trong mã mà web không đổi thì kiểm tra chỗ này trước. Chỉ đổi vài giá thì nhắc chủ tiệm tự sửa ở `/quan-tri`.
+- Từ 2/1/2027 tệp có `?v=` được trình duyệt giữ 1 năm (`_worker.js`, khối cache-control trong `fetch`): sửa tệp nào có `?v=` mà quên tăng số thì khách kẹt bản cũ rất lâu. Ảnh không có `?v=` giữ 1 giờ.
 - Sửa `ao-moi.js`, `ao-moi.css`, `mo-man.js` hoặc `bung/bung.css` thì tăng số `?v=` tương ứng trong `index.html`, không thì khách vẫn thấy bản cũ. File do `ao-moi.js` tự nạp thì tăng hằng `V` ở đầu file đó.
 - Đổi giá trong `index.html` thì chạy lại `node tools/dich-vu/gen.js` (cần playwright) để cập nhật trang dịch vụ và `sitemap.xml`.
 - Thêm `?goc=1` vào link để xem trang gốc, chưa áp phần sửa ở `/quan-tri`.
