@@ -85,7 +85,7 @@ const khoT=v=>v==null?"–":(v<0?"−":"")+(v===0?"0đ":fmt(Math.abs(v)));
 const khoDau=v=>v==null?"–":(v>0?"+":"")+khoT(v);
 const khoMau=v=>v==null?"":v<0?"lo":"lai";
 const khoNgay=p=>p.ngn?Math.max(0,Math.round((Date.parse(hnay())-Date.parse(p.ngn))/864e5)):null;
-const khoSrc=k=>"/api/gia?kha="+encodeURIComponent(k);
+const khoSrc=k=>"/api/gia?kha="+encodeURIComponent(k)+tmQs();
 const khoWebAnh=p=>{const w=khoWeb(p);return (w?.anh||[]).filter(Boolean);};
 const khoTh=p=>{const a=(p.anh||[]).find(x=>x.l==="may");if(a)return khoSrc(a.k);const wa=khoWebAnh(p)[0];if(wa)return "/"+wa;const o=p.n&&mmMods(p.b).find(x=>x.n===p.n),c=p.ma||o?.mau?.[0]?.[0];return o?.a&&c?mmLung(o.a,c):(p.anh||[])[0]?khoSrc(p.anh[0].k):"";};
 const khoWeb=p=>MM?MM.may.find(u=>(p.mm&&u.id===p.mm||p.im&&u.im===p.im)&&(!u.ban||p.tt!=="ban")):null;
@@ -706,7 +706,7 @@ function khoWb(X,{ds=khoUi.ds,bh=null,may=null,tc=khoUi.tc||[],lk:LKD=khoUi.lk||
   return wb;}
 let khoHen=0,khoDangGg=false,khoCanGg=false;
 /* Lưu kho, bán máy hay phiếu bảo hành xong vài giây thì ghi lại Sheet; mở trang quản trị cũng kiểm tra để ghi bù (vd nhân viên vừa làm). Chỉ chạy với chủ tiệm. */
-function khoGgHen(cho=5000){if(THU||!laChu())return;clearTimeout(khoHen);khoHen=setTimeout(()=>khoGgGhi().catch(()=>{}),cho);}
+function khoGgHen(cho=5000){if(THU||!laChu()||AI.tiem)return;clearTimeout(khoHen);khoHen=setTimeout(()=>khoGgGhi().catch(()=>{}),cho);}
 async function khoGgGhi(tay){if(khoDangGg){khoCanGg=true;return;}khoDangGg=true;khoCanGg=false;
   try{const x=await api({act:"kho-gg-xem"});if(!tay&&(!x.noi||x.tat||x.moi<=x.ts))return;
     /* mốc giờ lấy trước khi đọc dữ liệu: có ai lưu chen vào giữa thì lần sau vẫn ghi lại */

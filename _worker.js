@@ -348,9 +348,9 @@ async function pwOk(env, ns, pw) {
 }
 // cookie phiên: hạn.chữ-ký (HMAC bằng khóa ngẫu nhiên lưu trong kho, đổi mật khẩu là đổi khóa nên mọi phiên cũ hết hiệu lực)
 const PHIEN_NGAY = 30;
-async function phienKey(db, ns, moi) {
-  let k = moi ? null : await cfgGet(db, ns, 'phien');
-  if (!k) { k = b64u(crypto.getRandomValues(new Uint8Array(32))); await cfgSet(db, ns, 'phien', k).run(); }
+async function phienKey(db, ns, moi, o = 'phien') { // o = 'phien_t': khóa riêng của các cửa hàng khác, chủ web đổi mật khẩu không làm họ bị thoát
+  let k = moi ? null : await cfgGet(db, ns, o);
+  if (!k) { k = b64u(crypto.getRandomValues(new Uint8Array(32))); await cfgSet(db, ns, o, k).run(); }
   return crypto.subtle.importKey('raw', unb64u(k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
 }
 async function kyPhien(key, het) { return b64u(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode('qt|' + het)))); }
@@ -365,6 +365,12 @@ async function phienAi(request, db, ns) {
   const ck = request.headers.get('cookie') || '';
   const m = ck.match(/(?:^|;\s*)qt=(\d{13})\.([A-Za-z0-9_-]{43})(?:;|$)/), n = m ? null : ck.match(/(?:^|;\s*)qt=(\d{13})\.([a-z0-9]{6,12})\.(\d{1,9})\.([A-Za-z0-9_-]{43})(?:;|$)/);
   const h = m || n;
+  const tm = h ? null : ck.match(/(?:^|;\s*)qt=(\d{13})\.T([a-z0-9]{8})\.(\d{1,9})\.([A-Za-z0-9_-]{43})(?:;|$)/); // cửa hàng khác
+  if (tm) {
+    if (+tm[1] < Date.now() || !(await cfgGet(db, ns, 'phien_t')) || !sameStr(await kyPhien(await phienKey(db, ns, false, 'phien_t'), `${tm[1]}|T${tm[2]}|${tm[3]}`), tm[4])) return null;
+    const x = await tmLay(db, ns, tm[2]);
+    return x && x.tt === 'mo' && String(x.v) === tm[3] ? { chu: true, tiem: x } : null;
+  }
   if (!h || +h[1] < Date.now()) return null;
   if (!(await cfgGet(db, ns, 'phien'))) return null;
   const key = await phienKey(db, ns);
@@ -534,12 +540,21 @@ async function saiGhi(db, ns, ip) {
 const J = (o, status = 200, ck) => { const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); if (ck) h.append('set-cookie', ck); return new Response(JSON.stringify(o), { status, headers: h }); };
 const KEY_OK = /^(s\|[^|]{1,80}\|[a-z]{2,8}\|[^|]{1,120}|t\|[^|]{1,80}(\|[a-z0-9]{1,3})?|f\|[a-z0-9]{1,4}\|[01])$/;
 const ANH_OK = /^(ph|img|u|pk|dv)\/[A-Za-z0-9._-]{1,120}\.(webp|png|jpe?g)$/; // 29/12: thêm ảnh phụ kiện (pk) và ảnh linh kiện (dv) để đổi ngay trên web
+// ảnh phiếu, ảnh máy: cửa hàng khác chỉ đọc bảng của mình; chủ web thêm &xem=mã để xem ảnh của một cửa hàng. null = không có
+async function tmAnh(request, db, ns, ai) {
+  if (ai?.tiem) return tmNs(ns, ai.tiem.id);
+  const m = new URL(request.url).searchParams.get('xem');
+  if (!m) return ns;
+  const x = ai?.chu && !db.fake ? await tmLay(db, ns, m) : null;
+  return x ? tmNs(ns, x.id) : null;
+}
 async function api(request, env, ns) {
   if (!env.DB) return J({ ok: false, err: 'Chưa nối kho dữ liệu (biến DB).' }, 500);
   await qtInit(env.DB, ns);
   const db = env.DB;
   if (request.method === 'GET' && new URL(request.url).searchParams.has('bha')) {
     const ai0 = db.fake ? null : await phienAi(request, db, ns);
+    const xt = await tmAnh(request, db, ns, ai0); if (xt === null) return new Response('Không có ảnh', { status: 404 }); ns = xt;
     if (!ai0 || nvCam({ act: 'bh-ds' }, ai0)) return new Response('Cần đăng nhập', { status: 403 });
     await bhInit(db, ns);
     const r = await db.prepare(`SELECT mime, data, xoa FROM bh_anh${ns} WHERE k=?`).bind(new URL(request.url).searchParams.get('bha')).first();
@@ -549,6 +564,7 @@ async function api(request, env, ns) {
   if (request.method === 'GET' && new URL(request.url).searchParams.has('kha')) {
     const ai0 = await phienAi(request, db, ns), k = new URL(request.url).searchParams.get('kha');
     if (!ai0?.chu) return new Response('Cần đăng nhập', { status: 403 });
+    const xt = await tmAnh(request, db, ns, ai0); if (xt === null) return new Response('Không có ảnh', { status: 404 }); ns = xt;
     await khoInit(db, ns);
     let r = null;
     if (db.fake) { const x = await ckGet('kho:' + k); if (x) r = { mime: x.headers.get('content-type'), data: await x.arrayBuffer() }; } else r = await db.prepare(`SELECT mime, data FROM kho_anh${ns} WHERE k=? AND xoa IS NULL`).bind(k).first();
@@ -565,9 +581,16 @@ async function api(request, env, ns) {
   try { b = JSON.parse((await request.text()).slice(0, 3e6)); } catch { return J({ ok: false, err: 'Dữ liệu lỗi' }, 400); }
   if (!b || typeof b !== 'object') return J({ ok: false, err: 'Dữ liệu lỗi' }, 400);
   if (b.act === 'logout') return J({ ok: true }, 200, XOA_PHIEN);
+  if (b.act === 'tiem-dk') return tmDangKy(b, request, db, ns);
   let ck = null, ai = await phienAi(request, db, ns);
   if (!ai || (b.act === 'login' && b.pw)) {
     if (!b.pw) return J({ ok: false, err: 'Cần đăng nhập' }, 403);
+    // tên đăng nhập là số điện thoại (không phải nhân viên): cửa hàng khác
+    const sdt = b.u && !db.fake ? tmSdt(b.u) : '';
+    if (sdt && !(await nvDs(db, ns)).some((z) => z.u === nvTen(b.u))) {
+      const d = await tmDangNhap(b, request, db, ns, sdt);
+      return d.res || tmLam({ ...b, xem: 0 }, request, env, db, ns, d.ai, d.ck);
+    }
     const ip = ipCua(request);
     const phut = await saiDoc(db, ns, ip);
     if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429);
@@ -590,6 +613,12 @@ async function api(request, env, ns) {
     }
     try { await db.prepare(`DELETE FROM qt_sai${ns} WHERE ip=?`).bind(ip).run(); } catch {}
   }
+  if (ai.chu && !ai.tiem && b.xem) {
+    const x = db.fake ? null : await tmLay(db, ns, b.xem);
+    if (!x) return J({ ok: false, err: 'Không thấy cửa hàng này' }, 404, ck);
+    ai = { chu: true, tiem: x, xem: true };
+  }
+  if (ai.tiem) return tmLam(b, request, env, db, ns, ai, ck);
   const cam = nvCam(b, ai);
   if (cam) return J({ ok: false, err: cam }, 403, ck);
   // 31/12: đổi mật khẩu phải gõ đúng mật khẩu đang dùng (cookie bị lấy cắp cũng không đổi được mật khẩu); sai thì tính như đăng nhập sai
@@ -614,6 +643,7 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
   const now = Date.now(), log = (k, cu, moi) => db.prepare(`INSERT INTO gia_ls${ns}(ts,k,cu,moi) VALUES(?,?,?,?)`).bind(now, k, String(cu).slice(0, 300), String(moi).slice(0, 300));
   const done = async () => { delete C[ns]; const s = await state(env, ns, true); return J({ ok: true, gia: s.gia, web: s.web, anh: s.anh, mm: ai.chu || (ai.nv?.q || []).includes('ban') ? s.mm : mmCong(s.mm) }); }; // 31/12: nhân viên không có quyền bán máy không nhận tên, số khách mua, IMEI
   if (b.act === 'login') return J({ ok: true, ai: ai.nv ? { ten: ai.nv.ten, u: ai.nv.u, q: ai.nv.q } : { chu: true } });
+  if (typeof b.act === 'string' && b.act.startsWith('tiem-')) return tmChu(b, db, ns);
   if (b.act === 'nv-ds') return J({ ok: true, ds: (await nvDs(db, ns)).map(nvRa), quyen: NV_QUYEN });
   if (b.act === 'nv-ls') {
     await nvLsInit(db, ns);
@@ -656,6 +686,7 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
     const ten = S(String(b.ten || '').trim(), 40), u = nvTen(b.u), pw = typeof b.pw === 'string' ? b.pw.trim() : '', q = Array.isArray(b.q) ? NV_QUYEN.filter((k) => b.q.includes(k)) : [];
     if (!ten) return J({ ok: false, err: 'Nhập tên nhân viên' }, 400);
     if (!/^[a-z0-9._]{3,20}$/.test(u)) return J({ ok: false, err: 'Tên đăng nhập 3 đến 20 ký tự, chỉ chữ không dấu, số, dấu chấm' }, 400);
+    if (tmSdt(u) && !db.fake && (await tmTheoSdt(db, ns, tmSdt(u)))) return J({ ok: false, err: 'Số này đang là tài khoản của một cửa hàng khác' }, 400);
     if (ds.some((z) => z.u === u && z.id !== id)) return J({ ok: false, err: 'Tên đăng nhập này đã có người dùng' }, 400);
     let x = id ? ds.find((z) => z.id === id) : null;
     if (id && !x) return J({ ok: false, err: 'Không thấy nhân viên này' }, 404);
@@ -1843,6 +1874,253 @@ function fakeDB() {
   return { fake: true, prepare: st, async batch(l) { const out = []; for (const x of l) out.push({ results: await x._r() }); return out; } };
 }
 
+// ===== 2/1/2027 Cửa hàng khác mượn phần mềm quản lý =====
+// Anh Hiếu: "tôi là chủ luôn, tôi cấp quyền tk cho cửa hàng khác", "lưu về 1 máy chủ là tôi, phân loại theo từng tài khoản, lưu vào gg sheet và drive".
+// Mỗi cửa hàng có bộ bảng riêng trong cùng D1 (kho_tm<mã>, bh_tm<mã>…), dùng lại nguyên khoLam, bhLam với ns riêng; bảng của Trung Hieu Store không đổi gì.
+// Cửa hàng chỉ gọi được việc trong TM_DOC, TM_GHI: không đụng giá, ảnh, trang khách, thống kê, nhân viên, sao lưu của chủ web.
+// Chủ web xem số liệu một cửa hàng bằng b.xem = mã (chỉ đọc). Tự đăng ký thì ở trạng thái 'cho', chủ duyệt mới vào được.
+const TM_QUYEN = ['kho', 'dt', 'bh'];
+const TM_ID = /^[a-z0-9]{8}$/;
+const tmNs = (ns, id) => { if (!TM_ID.test(id)) throw new Error('ma tiem'); return `${ns}_tm${id}`; };
+const tmReady = {};
+async function tmInit(db, ns) {
+  if (tmReady[ns]) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS tiem${ns}(id TEXT PRIMARY KEY, sdt TEXT UNIQUE, ten TEXT, chu TEXT, pw TEXT, q TEXT, tt TEXT, v INTEGER, ip TEXT, tao INTEGER, dn INTEGER, sua INTEGER, day INTEGER, con INTEGER, gg TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS qt_sai${ns}_tk(ip TEXT PRIMARY KEY, n INTEGER, ts INTEGER)`), // đếm sai riêng: cửa hàng gõ sai không khoá đăng nhập của chủ web
+  ]);
+  tmReady[ns] = true;
+}
+const tmSdt = (u) => { const d = bhSo(u); return /^0\d{9}$/.test(d) ? d : ''; };
+async function tmLay(db, ns, id) { if (!TM_ID.test(String(id || ''))) return null; await tmInit(db, ns); return db.prepare(`SELECT * FROM tiem${ns} WHERE id=?`).bind(id).first(); }
+async function tmTheoSdt(db, ns, sdt) { await tmInit(db, ns); return db.prepare(`SELECT * FROM tiem${ns} WHERE sdt=?`).bind(sdt).first(); }
+const tmQ = (x) => { try { const a = JSON.parse(x.q || '[]'); return TM_QUYEN.filter((k) => a.includes(k)); } catch { return []; } };
+const tmGg = (x) => { try { return JSON.parse(x.gg || '{}') || {}; } catch { return {}; } };
+const tmRa = (x) => { const g = tmGg(x); return { id: x.id, sdt: x.sdt, ten: x.ten, chu: x.chu || '', q: tmQ(x), tt: x.tt, tao: x.tao || 0, dn: x.dn || 0, gg: { th: g.th || '', sh: g.sh || '', luc: g.luc || 0, err: g.err || '' } }; };
+async function tmPhien(db, ns, x) {
+  const het = Date.now() + PHIEN_NGAY * 864e5;
+  return `qt=${het}.T${x.id}.${x.v}.${await kyPhien(await phienKey(db, ns, false, 'phien_t'), `${het}|T${x.id}|${x.v}`)}; Path=/api/gia; Max-Age=${PHIEN_NGAY * 86400}; HttpOnly; Secure; SameSite=Strict`;
+}
+const tmMa = () => { const A = 'abcdefghijkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map((x) => A[x & 31]).join(''); };
+const tmO = (b) => {
+  const ten = clean(b.ten, 60), chu = clean(b.chu, 60), sdt = tmSdt(b.sdt), pw = typeof b.pw === 'string' ? b.pw.trim() : '';
+  return { ten, chu, sdt, pw, err: !ten ? 'Nhập tên cửa hàng' : !sdt ? 'Số điện thoại chưa đúng: 10 số, bắt đầu bằng 0' : pw && (pw.length < 8 || pw.length > 60) ? 'Mật khẩu từ 8 ký tự' : '' };
+};
+const tmThem = async (db, ns, o, tt, q, ip) => {
+  const x = { id: tmMa(), sdt: o.sdt, ten: o.ten, chu: o.chu, q: JSON.stringify(q), tt, v: 1, tao: Date.now() };
+  const r = await db.prepare(`INSERT OR IGNORE INTO tiem${ns}(id,sdt,ten,chu,pw,q,tt,v,ip,tao) VALUES(?,?,?,?,?,?,?,?,?,?)`).bind(x.id, x.sdt, x.ten, x.chu, await p2Tao(o.pw), x.q, tt, 1, ip || '', x.tao).run();
+  return r.meta?.changes ? x : null;
+};
+const TM_TRUNG = 'Số điện thoại này đã có tài khoản';
+// người lạ tự đăng ký: chỉ tạo một dòng chờ duyệt. 1 nơi tối đa 3 lần mỗi giờ, cả web tối đa 50 tài khoản đang chờ
+async function tmDangKy(b, request, db, ns) {
+  if (db.fake) return J({ ok: false, err: 'Bản xem thử không tạo được tài khoản.' }, 400);
+  const o = tmO(b);
+  if (!o.pw && !o.err) o.err = 'Mật khẩu từ 8 ký tự';
+  if (o.err) return J({ ok: false, err: o.err }, 400);
+  await tmInit(db, ns);
+  const ip = ipCua(request), r = await db.prepare(`SELECT SUM(ip=? AND tao>?) AS a, SUM(tt='cho') AS c FROM tiem${ns}`).bind(ip, Date.now() - 36e5).first();
+  if ((r?.a || 0) >= 3 || (r?.c || 0) >= 50) return J({ ok: false, err: 'Đang có nhiều lượt đăng ký, thử lại sau một giờ.' }, 429);
+  if ((await nvDs(db, ns)).some((z) => z.u === o.sdt) || !(await tmThem(db, ns, o, 'cho', TM_QUYEN, ip))) return J({ ok: false, err: TM_TRUNG }, 400);
+  return J({ ok: true, cho: true });
+}
+async function tmDangNhap(b, request, db, ns, sdt) {
+  const cho = () => new Promise((r) => setTimeout(r, 1200));
+  await tmInit(db, ns);
+  const ip = ipCua(request), phut = await saiDoc(db, ns + '_tk', ip);
+  if (phut) return { res: J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429) };
+  const x = await tmTheoSdt(db, ns, sdt);
+  if (!x || !(await nvPwOk(x, b.pw))) { await saiGhi(db, ns + '_tk', ip); await cho(); return { res: J({ ok: false, err: 'Sai tên đăng nhập hoặc mật khẩu' }, 403) }; }
+  if (x.tt !== 'mo') return { res: J({ ok: false, err: x.tt === 'cho' ? 'Tài khoản đang chờ duyệt. Duyệt xong là đăng nhập được.' : 'Tài khoản này đang bị khoá' }, 403) };
+  await db.batch([db.prepare(`UPDATE tiem${ns} SET dn=? WHERE id=?`).bind(Date.now(), x.id), db.prepare(`DELETE FROM qt_sai${ns}_tk WHERE ip=?`).bind(ip)]);
+  return { ai: { chu: true, tiem: x }, ck: await tmPhien(db, ns, x) };
+}
+// việc một cửa hàng gọi được, và cần mục nào; '' = mục nào cũng được. Không có trong hai bảng này thì từ chối
+const TM_DOC = { login: '', 'mm-doc': '', 'mm-bac': '', 'kho-ds': '', 'kho-lk-dong': '', 'may-tra': '', 'may-ls': '', 'bh-ds': 'bh', 'bh-xuat': '' };
+const TM_GHI = { 'kho-luu': 'kho', 'kho-xoa': 'kho', 'kho-anh': 'kho', 'kho-tra': 'kho', 'kho-lk-luu': 'kho', 'kho-lk-xoa': 'kho', 'kho-lk-ra-huy': 'kho', 'kho-tc': 'dt', 'kho-so': 'dt', 'kho-cd': 'dt', 'kho-dc': 'dt', 'kho-no-luu': '', 'kho-bh-tien': '', 'bh-luu': 'bh', 'bh-huy': 'bh', 'bh-anh': 'bh', 'bh-anh-lai': 'bh', 'bh-xoa': 'bh', pw: '' };
+function tmCam(b, ai) {
+  const a = String(b.act), can = Object.hasOwn(TM_DOC, a) ? TM_DOC[a] : Object.hasOwn(TM_GHI, a) ? TM_GHI[a] : null;
+  if (can === null || (a === 'mm-bac' && b.bac)) return 'Tài khoản cửa hàng không có mục này.';
+  if (ai.xem) return Object.hasOwn(TM_DOC, a) || (a === 'bh-anh-lai' && !b.k) ? '' : 'Đang xem số liệu của cửa hàng này, chỉ xem, không sửa được.';
+  return can && !tmQ(ai.tiem).includes(can) ? 'Tài khoản này chưa được mở mục này.' : '';
+}
+async function tmLam(b, request, env, db, ns, ai, ck) {
+  const x = ai.tiem, cam = tmCam(b, ai);
+  if (cam) return J({ ok: false, err: cam }, 403, ck);
+  if (b.act === 'login') return J({ ok: true, ai: { chu: true, tiem: { id: x.id, ten: x.ten, chu: x.chu || '', sdt: x.sdt, q: ai.xem ? TM_QUYEN : tmQ(x) }, ...(ai.xem ? { xem: true } : {}) } }, 200, ck);
+  if (b.act === 'pw') {
+    const ip = ipCua(request), phut = await saiDoc(db, ns + '_tk', ip), n = String(b.moi || '').trim();
+    if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429);
+    if (!(await nvPwOk(x, b.cu))) { await saiGhi(db, ns + '_tk', ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Mật khẩu đang dùng chưa đúng' }, 403); }
+    if (n.length < 8 || n.length > 60) return J({ ok: false, err: 'Mật khẩu mới phải từ 8 ký tự' }, 400);
+    await db.prepare(`UPDATE tiem${ns} SET pw=?, v=v+1 WHERE id=?`).bind(await p2Tao(n), x.id).run();
+    return J({ ok: true }, 200, await tmPhien(db, ns, { ...x, v: x.v + 1 }));
+  }
+  const t = tmNs(ns, x.id);
+  await qtInit(db, t);
+  const res = await apiLam(b, env, t, db, { chu: true });
+  if (res.ok && Object.hasOwn(TM_GHI, b.act)) { try { await db.prepare(`UPDATE tiem${ns} SET sua=? WHERE id=?`).bind(Date.now(), x.id).run(); } catch {} }
+  if (ck) res.headers.append('set-cookie', ck);
+  return res;
+}
+// chủ web: danh sách, tạo, duyệt, khoá, đổi mật khẩu, đẩy Drive ngay
+async function tmChu(b, db, ns) {
+  const E = (err, st = 400) => J({ ok: false, err }, st), T = `tiem${ns}`;
+  if (db.fake) return E('Bản xem thử chưa nối kho dữ liệu. Làm ở trang quản trị thật.');
+  await tmInit(db, ns);
+  const ds = async () => J({ ok: true, noi: !ns && !!(await slDoc(db)).grt, ds: ((await db.prepare(`SELECT * FROM ${T} ORDER BY tt='cho' DESC, tao DESC LIMIT 500`).all()).results || []).map(tmRa) });
+  if (b.act === 'tiem-ds') return ds();
+  if (b.act === 'tiem-cho') return J({ ok: true, n: (await db.prepare(`SELECT COUNT(*) AS n FROM ${T} WHERE tt='cho'`).first())?.n || 0 });
+  const x = b.id ? await tmLay(db, ns, b.id) : null;
+  if (b.id && !x) return E('Không thấy cửa hàng này', 404);
+  if (b.act === 'tiem-luu') {
+    const o = tmO(b), q = TM_QUYEN.filter((k) => Array.isArray(b.q) && b.q.includes(k));
+    if (!x && !o.pw && !o.err) o.err = 'Đặt mật khẩu từ 8 ký tự';
+    if (o.err) return E(o.err);
+    if (!q.length) return E('Chọn ít nhất một mục cho cửa hàng dùng');
+    if ((await nvDs(db, ns)).some((z) => z.u === o.sdt)) return E('Số này đang là tên đăng nhập của nhân viên');
+    if (!x) return (await tmThem(db, ns, o, 'mo', q)) ? ds() : E(TM_TRUNG);
+    const trung = await db.prepare(`SELECT id FROM ${T} WHERE sdt=? AND id<>?`).bind(o.sdt, x.id).first();
+    if (trung) return E(TM_TRUNG);
+    await db.prepare(`UPDATE ${T} SET ten=?, chu=?, sdt=?, q=?, pw=?, v=v+? WHERE id=?`).bind(o.ten, o.chu, o.sdt, JSON.stringify(q), o.pw ? await p2Tao(o.pw) : x.pw, o.pw ? 1 : 0, x.id).run();
+    return ds();
+  }
+  if (!x) return E('Thiếu cửa hàng');
+  if (b.act === 'tiem-tt') {
+    // mo = duyệt hoặc mở khoá, khoa = khoá (máy đang đăng nhập bị thoát ngay, số liệu giữ nguyên)
+    const mo = b.mo === true;
+    await db.prepare(`UPDATE ${T} SET tt=?, v=v+1 WHERE id=?`).bind(mo ? 'mo' : 'khoa', x.id).run();
+    return ds();
+  }
+  if (b.act === 'tiem-xoa') {
+    // chỉ bỏ được đăng ký chưa duyệt (chưa có số liệu nào)
+    const r = await db.prepare(`DELETE FROM ${T} WHERE id=? AND tt='cho'`).bind(x.id).run();
+    return r.meta?.changes ? ds() : E('Cửa hàng này đã có số liệu, chỉ khoá lại được');
+  }
+  if (b.act === 'tiem-day') {
+    if (ns) return E('Google Drive chỉ nối ở trang quản trị thật');
+    await db.prepare(`UPDATE ${T} SET day=? WHERE id=?`).bind(Date.now(), x.id).run();
+    const g = await tmDay(db, x);
+    return g.err ? E(g.err, 502) : ds();
+  }
+  return E('Thiếu dữ liệu');
+}
+// ----- Mỗi cửa hàng một thư mục trong Google Drive của chủ web: Sheet số liệu (để xem), tệp sao lưu JSON (đủ dữ liệu), thư mục Ảnh -----
+// Dùng chung quyền Google của mục Sao lưu Drive. Có thay đổi thì vài phút sau tự đẩy, mỗi lượt một cửa hàng và vài ảnh cho nhẹ máy chủ.
+const crcB = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+const crc32 = (u) => { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = crcB[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zipGoi(tep) { // gói zip không nén, đủ cho tệp .xlsx
+  const P = [], D = []; let o = 0;
+  for (const [ten, chu] of tep) {
+    const n = enc.encode(ten), d = enc.encode(chu), c = crc32(d), dau = (k) => { const h = new DataView(new ArrayBuffer(k ? 46 : 30)); let p = 0; const w = (v, s) => { s === 4 ? h.setUint32(p, v, true) : h.setUint16(p, v, true); p += s; };
+      w(k ? 0x02014b50 : 0x04034b50, 4); if (k) w(20, 2); w(20, 2); w(0x800, 2); w(0, 2); w(0, 2); w(0x5c22, 2); w(c, 4); w(d.length, 4); w(d.length, 4); w(n.length, 2); w(0, 2); if (k) { w(0, 2); w(0, 2); w(0, 2); w(0, 4); w(o, 4); } return new Uint8Array(h.buffer); };
+    D.push(dau(1), n); P.push(dau(0), n, d); o += 30 + n.length + d.length;
+  }
+  const dl = D.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, tep.length, true); e.setUint16(10, tep.length, true); e.setUint32(12, dl, true); e.setUint32(16, o, true);
+  const out = new Uint8Array(o + dl + 22); let p = 0; for (const x of [...P, ...D, new Uint8Array(e.buffer)]) { out.set(x, p); p += x.length; }
+  return out;
+}
+// bảng Excel: chữ luôn ghi kiểu chữ (không thành công thức), số ghi kiểu số
+function xlsxGoi(bang) {
+  const X = (s) => S(s, 2000).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/g, '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const o = (v, s) => (v == null || v === '' ? '<c/>' : typeof v === 'number' ? `<c s="2"><v>${v}</v></c>` : `<c t="inlineStr"${s ? ' s="1"' : ''}><is><t xml:space="preserve">${X(v)}</t></is></c>`);
+  const D = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', K = 'http://schemas.openxmlformats.org/package/2006/';
+  return zipGoi([
+    ['[Content_Types].xml', `${D}<Types xmlns="${K}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${bang.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `${D}<Relationships xmlns="${K}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `${D}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${bang.map((b, i) => `<sheet name="${X(b[0])}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${D}<Relationships xmlns="${K}relationships">${bang.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${bang.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `${D}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf fontId="1" applyFont="1" xfId="0"/><xf numFmtId="3" applyNumberFormat="1" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...bang.map(([, dau, dong], i) => [`xl/worksheets/sheet${i + 1}.xml`, `${D}<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15" baseColWidth="16"/><sheetData><row>${dau.map((v) => o(v, 1)).join('')}</row>${dong.map((r) => `<row>${r.map((v) => o(v)).join('')}</row>`).join('')}</sheetData></worksheet>`]),
+  ]);
+}
+async function tmGom(db, t) {
+  await qtInit(db, t); await khoInit(db, t); await bhInit(db, t);
+  const r = (await db.batch(['kho', 'bh', 'tc', 'lk', 'no'].map((k) => db.prepare(`SELECT * FROM ${k}${t} ORDER BY id LIMIT 20000`)))).map((x) => x.results || []);
+  return { kho: r[0], bh: r[1], tc: r[2], lk: r[3], no: r[4], cd: await cfgGet(db, t, 'kho_cd'), dc: await cfgGet(db, t, 'kho_dc') };
+}
+function tmBang(d) {
+  const tien = (p) => (p == null || p === '' ? null : Math.round(p * 1000)), co = (L) => L.filter((x) => !x.xoa), L1 = (v) => (Array.isArray(v) ? v : []), ngVN = (ts) => (ts ? slNgayVN(ts) : '');
+  const K = co(d.kho).map(khoRa).reverse(), lkT = (p) => L1(p.lk).reduce((s, y) => s + (+y.p || 0), 0);
+  let cd = []; try { cd = L1(JSON.parse(d.cd || '[]')); } catch {}
+  return [
+    ['Kho máy', ['Tên máy', 'Bản', 'Màu', 'IMEI', 'SN', 'Pin %', 'Ngoại hình', 'Trạng thái', 'Ngày nhập', 'Mua của ai', 'SĐT người bán', 'Giá nhập', 'Tiền linh kiện', 'Giá định bán', 'Ngày bán', 'Giá bán', 'Lời', 'Khách mua', 'SĐT khách', 'Khách còn nợ', 'Ghi chú'],
+      K.map((p) => { const b = p.tt === 'ban' ? p.bn || {} : {}; return [p.n, p.t, p.mau, p.im, p.sn, p.pin, p.ngoai, { con: 'Còn hàng', sua: 'Đang sửa', ban: 'Đã bán', ra: 'Đã rã' }[p.tt] || p.tt, p.ngn, p.nguon, p.nsdt, tien(p.gn), tien(lkT(p)), tien(p.gb), b.ngay, tien(b.p), b.p != null && p.gn != null ? tien(b.p - p.gn - lkT(p)) : null, b.ten, b.sdt, tien(b.no || null), p.ghi]; })],
+    ['Phiếu sửa, bảo hành', ['Số phiếu', 'Loại', 'Ngày', 'Khách', 'SĐT', 'Máy', 'IMEI', 'SN', 'Việc', 'Thời hạn', 'Hết hạn', 'Khách trả', 'Tiền linh kiện', 'Ghi chú'],
+      co(d.bh).reverse().map((r) => [String(r.id), { ban: 'Bán máy', pk: 'Phụ kiện, linh kiện' }[r.loai] || 'Sửa máy', r.ngay, r.ten, r.sdt, r.may, r.imei, r.sn, r.sua, r.han, r.huy ? 'Đã ngừng' : r.het, tien(r.tien), tien(r.von), r.ghi])],
+    ['Thu chi', ['Ngày', 'Thu hay chi', 'Khoản', 'Số tiền', 'Vốn', 'Ghi chú'],
+      [...cd.map((x) => [x.tu, x.chu === 'ngay' ? 'Chi cố định mỗi ngày' : 'Chi cố định mỗi tháng', x.t, tien(x.p), null, x.den ? 'Ngừng ' + x.den : '']), ...co(d.tc).reverse().map((x) => [x.ngay, { thu: 'Thu', chi: 'Chi', loi: 'Lời (sổ cũ)' }[x.k] || x.k, x.t, tien(x.p), tien(x.von), x.ghi])]],
+    ['Linh kiện', ['Món', 'Nhập', 'Còn', 'Vốn cả lô', 'Ngày nhập', 'Mua ở đâu', 'Bán được', 'Ghi chú'],
+      co(d.lk).map(lkRa).reverse().map((x) => [x.t, +x.sl || 0, lkCon(x).sl, tien(x.tv), x.ngay, x.nguon, tien(x.x.filter((y) => y.k === 'ban').reduce((s, y) => s + (+y.p || 0), 0)), x.ghi])],
+    ['Khách nợ', ['Ngày', 'Ai nợ', 'SĐT', 'Số nợ', 'Đã trả', 'Còn nợ', 'Ghi chú'],
+      co(d.no).map(noRa).reverse().map((x) => { const da = L1(x.tra).reduce((s, y) => s + y.p, 0); return [x.ngay, x.ten, x.sdt, tien(x.p), tien(da), tien(x.p - da), x.ghi]; })],
+  ].concat([['Cập nhật', ['Lúc', 'Ghi chú'], [[new Date(Date.now() + H).toISOString().slice(0, 16).replace('T', ' '), 'Trang quản trị tự ghi, chỉ để xem. Sửa trong Sheet sẽ bị ghi đè ở lần sau. Tiền tính bằng đồng.']]]]);
+}
+// tạo mới hoặc ghi đè một tệp; tệp cũ đã mất hay nằm thùng rác thì tạo lại
+async function gTep(tk, id, meta, kieu, bin) {
+  const bien = 'tm' + tmMa() + tmMa(), A = { authorization: 'Bearer ' + tk };
+  const gui = (i) => fetch(`https://www.googleapis.com/upload/drive/v3/files${i ? '/' + encodeURIComponent(i) : ''}?uploadType=multipart&fields=id,trashed`, { method: i ? 'PATCH' : 'POST', headers: { ...A, 'content-type': 'multipart/related; boundary=' + bien }, body: new Blob([`--${bien}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(i ? {} : meta)}\r\n--${bien}\r\ncontent-type: ${kieu}\r\n\r\n`, bin, `\r\n--${bien}--`]) });
+  let r = await gui(id), j = await r.json().catch(() => ({}));
+  if (id && (r.status === 404 || (r.ok && j.trashed))) { r = await gui(null); j = await r.json().catch(() => ({})); }
+  if (!r.ok || !j.id) throw new Error('Google Drive không nhận tệp (' + r.status + ')');
+  return j.id;
+}
+async function gThuMuc(tk, id, ten, cha) {
+  const A = { authorization: 'Bearer ' + tk, 'content-type': 'application/json' }, G = 'https://www.googleapis.com/drive/v3/files';
+  if (id) {
+    const r = await fetch(`${G}/${encodeURIComponent(id)}?fields=id,name,trashed`, { headers: A }), j = await r.json().catch(() => ({}));
+    if (r.ok && !j.trashed) { if (j.name !== ten) await fetch(`${G}/${encodeURIComponent(id)}?fields=id`, { method: 'PATCH', headers: A, body: JSON.stringify({ name: ten }) }); return { id, moi: false }; }
+    if (!r.ok && r.status !== 404) throw new Error('Google Drive không mở được thư mục (' + r.status + ')');
+  }
+  const r = await fetch(`${G}?fields=id`, { method: 'POST', headers: A, body: JSON.stringify({ name: ten, mimeType: 'application/vnd.google-apps.folder', ...(cha ? { parents: [cha] } : {}) }) }), j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.id) throw new Error('Google Drive không tạo được thư mục (' + r.status + ')');
+  return { id: j.id, moi: true };
+}
+const TM_ANH_LUOT = 8;
+async function tmDay(db, x) {
+  let g = tmGg(x), con = 0;
+  try {
+    const c = await slDoc(db);
+    if (!c.grt) throw new Error('Chưa nối Google Drive (mục Sao lưu Drive)');
+    const tk = await slToken(c), t = tmNs('', x.id), d = await tmGom(db, t);
+    const goc = await gThuMuc(tk, await cfgGet(db, '', 'tm_goc'), 'Quản lý cửa hàng - các tài khoản');
+    if (goc.moi) await cfgSet(db, '', 'tm_goc', goc.id).run();
+    const th = await gThuMuc(tk, goc.moi ? '' : g.th, `${x.ten} - ${x.sdt}`, goc.id);
+    if (th.moi) g = { th: th.id }; // thư mục mới thì tạo lại mọi tệp, ảnh bên trong
+    g.sh = await gTep(tk, g.sh, { name: 'Số liệu ' + x.ten, mimeType: 'application/vnd.google-apps.spreadsheet', parents: [th.id] }, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xlsxGoi(tmBang(d)));
+    g.js = await gTep(tk, g.js, { name: 'sao-luu.json', mimeType: 'application/json', parents: [th.id] }, 'application/json', enc.encode(JSON.stringify({ v: 1, tao: Date.now(), tiem: { id: x.id, ten: x.ten, sdt: x.sdt, chu: x.chu }, ...d })));
+    // ảnh: chỉ thêm ảnh mới theo thứ tự lưu, mỗi lượt vài ảnh, chưa hết thì lượt sau làm tiếp
+    let n = TM_ANH_LUOT;
+    for (const [bang, cot, moc, ten] of [['kho_anh', 'kho', 'ak', 'may'], ['bh_anh', 'bh', 'ab', 'phieu']]) {
+      const L = (await db.prepare(`SELECT rowid AS r, k, ${cot} AS cua, mime FROM ${bang}${t} WHERE rowid>? ORDER BY rowid LIMIT ?`).bind(g[moc] || 0, n + 1).all()).results || [];
+      if (L.length > n) con = 1;
+      if (L.length && n && !g.an) g.an = (await gThuMuc(tk, '', 'Ảnh', th.id)).id;
+      for (const a of L.slice(0, n)) {
+        const b = await db.prepare(`SELECT data FROM ${bang}${t} WHERE k=?`).bind(a.k).first();
+        if (b?.data) await gTep(tk, null, { name: `${ten}-${a.k}.${(a.mime || '').split('/')[1] || 'jpg'}`, parents: [g.an] }, a.mime || 'image/jpeg', b.data instanceof ArrayBuffer ? b.data : new Uint8Array(b.data));
+        g[moc] = a.r; n--;
+      }
+    }
+    g.luc = Date.now(); delete g.err;
+  } catch (e) {
+    g.err = S(e.message || e, 200); con = 1;
+    if (/thu hồi/.test(g.err)) { const c2 = await slDoc(db); if (c2.grt) { delete c2.grt; c2.mat = Date.now(); await slGhi(db, c2); } }
+  }
+  await db.prepare('UPDATE tiem SET gg=?, con=? WHERE id=?').bind(JSON.stringify(g), con, x.id).run();
+  return g;
+}
+// Pages không có hẹn giờ: ai vào web cũng được dùng làm nhịp. Mỗi phút xem một lần, cửa hàng nào có thay đổi và lần đẩy trước đã quá 5 phút thì đẩy
+let tmXem = 0;
+async function tmTuDong(db) {
+  const now = Date.now(); if (now - tmXem < 60e3) return; tmXem = now;
+  await tmInit(db, '');
+  const x = await db.prepare(`SELECT * FROM tiem WHERE (sua>=COALESCE(day,0) OR con=1) AND sua IS NOT NULL AND COALESCE(day,0)<? ORDER BY COALESCE(day,0) LIMIT 1`).bind(now - 5 * 60e3).first();
+  if (!x || !(await slDoc(db)).grt) return;
+  const r = await db.prepare('UPDATE tiem SET day=? WHERE id=? AND COALESCE(day,0)=?').bind(now, x.id, x.day || 0).run();
+  if (r.meta?.changes > 0) await tmDay(db, x);
+}
+
 // Lớp bảo vệ trình duyệt: chỉ cho chạy mã của chính web (chặn mã lạ chèn quảng cáo tải từ ngoài), không cho trang lạ nhúng web vào khung, v.v.
 // Trang quản trị (và trang chủ mở trong khung của trang quản trị, ?qt=1) cần thêm 'unsafe-eval' vì đọc bảng giá bằng eval.
 function cspOf(url) {
@@ -2052,7 +2330,7 @@ export default {
   async fetch(request, env, ctx) {
     const res = await handle(request, env, ctx);
     const url = new URL(request.url);
-    if (env.DB && url.hostname === MAIN && ctx && ctx.waitUntil) ctx.waitUntil(slTuDong(env).catch(() => {}));
+    if (env.DB && url.hostname === MAIN && ctx && ctx.waitUntil) { ctx.waitUntil(slTuDong(env).catch(() => {})); ctx.waitUntil(tmTuDong(env.DB).catch((e) => console.log('day cua hang loi', String(e)))); }
     const hd = new Headers(res.headers);
     // 2/1/2027 anh Hiếu "mỗi lần mở web lại lâu": tệp tĩnh mặc định max-age=0 nên mỗi lần mở, trình duyệt hỏi lại từng tệp (hơn 70 lượt).
     // Tệp có ?v= (sửa tệp là tăng số) giữ 1 năm; ảnh, phông không có ?v= dùng 1 giờ, sau đó vẫn hiện bản cũ ngay trong lúc hỏi lại máy chủ.
