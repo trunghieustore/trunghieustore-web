@@ -93,7 +93,7 @@ const bhHom=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const bhGioNay=()=>new Date(Date.now()+7*36e5).toISOString().slice(11,16);
 const bhLuc=ts=>ts?new Date(+ts+7*36e5).toISOString().replace(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d).*/,"$3/$2/$1 $4"):"";
 const bhAnhDs=p=>{try{return JSON.parse(p.anh||"[]")||[]}catch(e){return []}};
-const bhAnhSrc=k=>"/api/gia?bha="+encodeURIComponent(k);
+const bhAnhSrc=k=>"/api/gia?bha="+encodeURIComponent(k)+tmQs();
 async function bhNen(file){const u=URL.createObjectURL(file);const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("Không đọc được ảnh"));i.src=u;});
   const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
   c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
