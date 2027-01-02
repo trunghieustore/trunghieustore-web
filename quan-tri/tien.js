@@ -4,13 +4,13 @@
    Tiền tính bằng nghìn đồng như cả trang Kho. */
 const TIEN_CSS=`<style id="tienCss">
 .tien-hai{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.tien-hai button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px;border-radius:18px;border:1px solid var(--line);background:var(--glass,rgba(255,255,255,.62));color:var(--tx);font:inherit;min-width:0;-webkit-tap-highlight-color:transparent}
-.tien-hai small{color:var(--mu);font-size:12.5px;font-weight:600}.tien-hai b{font-size:17px;font-weight:800}.tien-hai span{font-size:12px;color:var(--mu);overflow-wrap:anywhere}.tien-hai .lech{color:var(--rdn)}.tien-hai .khop{color:#3a6f58}
-.tno{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:11px 0;border:0;border-bottom:1px solid rgba(20,55,38,.08);background:none;color:var(--tx);text-align:left;font:inherit;-webkit-tap-highlight-color:transparent}.tno:last-child{border-bottom:0}
+.tien-hai small{color:var(--mu);font-size:12.5px;font-weight:600}.tien-hai b{font-size:17px;font-weight:800}.tien-hai span{font-size:12px;color:var(--mu);overflow-wrap:anywhere}.tien-hai .lech{color:var(--rdn)}.tien-hai .khop{color:#b4561f}
+.tno{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:11px 0;border:0;border-bottom:1px solid rgba(70,45,25,.08);background:none;color:var(--tx);text-align:left;font:inherit;-webkit-tap-highlight-color:transparent}.tno:last-child{border-bottom:0}
 .tno b{display:block;font-size:14.5px}.tno small{display:block;color:var(--mu);font-size:12.5px;overflow-wrap:anywhere}.tno em{font-style:normal;font-weight:800;font-size:15px;color:var(--rdn)}
 .mm-f .tno em{background:none;padding:0;border-radius:0;font-size:15px;color:var(--rdn)}
 .mm-sh:has([data-tnm]) .mm-luu .sec,.mm-sh:has(.tdc) .mm-luu .sec{display:none}.mm-sh:has([data-tnm]) .mm-luu,.mm-sh:has(.tdc) .mm-luu{grid-template-columns:1fr}.mm-sh:has([data-tnm]) .mm-luu .btn,.mm-sh:has(.tdc) .mm-luu .btn{flex:1;width:100%}
-.tdc{font-size:15px;line-height:1.5;margin:4px 0 0}.tdc b{font-size:20px;display:block}.tdc .lech{color:var(--rdn)}.tdc .khop{color:#3a6f58}
-.tdc-ls{margin:6px 0 0;font-size:13px;color:var(--mu)}.tdc-ls div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(20,55,38,.06)}
+.tdc{font-size:15px;line-height:1.5;margin:4px 0 0}.tdc b{font-size:20px;display:block}.tdc .lech{color:var(--rdn)}.tdc .khop{color:#b4561f}
+.tdc-ls{margin:6px 0 0;font-size:13px;color:var(--mu)}.tdc-ls div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(70,45,25,.06)}
 </style>`;
 const tienCss=()=>{if(!document.getElementById("tienCss"))document.head.insertAdjacentHTML("beforeend",TIEN_CSS);};
 const noCon=x=>Math.max(0,(x.p||0)-(x.tra||[]).reduce((s,t)=>s+t.p,0));
