@@ -1497,3 +1497,18 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 .tp-buoc b{font-size:clamp(.8rem,3.6vw,.95rem);line-height:26px;white-space:nowrap}.tp-buoc small{margin-top:3px;font-size:.8rem;line-height:1.35;color:var(--muted);transition:color .3s}
 .tp-buoc .qua i{background:#2a5cf5;color:#fff}.tp-buoc .on{background:#2a5cf5;border-color:#2a5cf5;color:#fff}.tp-buoc .on small{color:#e6eeff}.tp-buoc .on i{background:#fff;color:#1f5cf0}
 @media (min-width:800px){.tp-buoc{grid-template-columns:repeat(4,1fr)}}
+/* ===== 2/1/2027 anh Hiếu: "làm cả 2 có chiều sâu". Không thêm màu, không thêm chuyển động.
+   Theo Apple HIG (Materials): nền loang là lớp xa nhất, khung nhóm là kính mỏng, ô để chọn nổi lên trên, thanh tìm kiếm và thanh dưới là kính nổi cao nhất.
+   Bóng nhiều lớp mỏng cùng tông xanh của nền, một nguồn sáng từ trên (Josh Comeau, Designing Beautiful Shadows): càng nổi bóng càng xa, càng nhạt.
+   Cạnh kính sáng ở trên, hơi tối ở đáy để tấm kính có độ dày. Chỉ là bóng tĩnh nên lướt vẫn mượt. ===== */
+:root{
+ --do-1:0 1px 1px hsl(219 60% 22%/.05),0 2px 4px hsl(219 60% 22%/.05),0 6px 12px -4px hsl(219 60% 22%/.08),0 14px 26px -12px hsl(219 60% 22%/.16);
+ --do-2:0 1px 1px hsl(219 60% 22%/.05),0 3px 6px hsl(219 60% 22%/.05),0 10px 18px -6px hsl(219 60% 22%/.1),0 24px 40px -18px hsl(219 60% 22%/.24);
+ --do-3:0 2px 4px hsl(219 60% 22%/.06),0 10px 22px -8px hsl(219 60% 22%/.14),0 30px 56px -22px hsl(219 60% 22%/.3);
+ --mep-kinh:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -1px 0 hsl(219 50% 30%/.06),inset 0 -10px 18px -14px hsl(219 50% 30%/.1);
+ --o-vien:var(--mep-kinh),var(--do-1),0 0 0 .5px hsl(219 40% 30%/.1);
+ --bong:var(--do-2);--bong-mem:var(--do-1);--bong-noi:var(--do-3)}
+:is(.brand,.svc,.sv-o,.tm2-may,.mn-o,.dv2-v,.tm-tab,.fact,.model,.ser,.type,.tm-cond button,.om-chon button,.tx button,.bg-bang,.mn-c,.bg-chon button):not([aria-pressed="true"],[aria-selected="true"],.chon,.on,.cho){box-shadow:var(--mep-kinh),var(--do-1),0 0 0 .5px hsl(219 40% 30%/.1)!important}
+.panel,.dv2-pick,.dv2-bg,.dv2-gia,.dv2-dau{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.5),var(--do-2)!important}
+.gs-box,body.gsf .gs-box,.gs.pin .gs-box,body.gsf .gs.pin .gs-box{box-shadow:inset 0 1px 0 #fff,var(--do-3)!important}
+.dv2-r,.dv2-xo,.dv2-gr,.nm-het{box-shadow:var(--mep-kinh),var(--do-1)!important}
