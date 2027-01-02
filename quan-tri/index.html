@@ -256,7 +256,7 @@ body.co-luu .bar{display:flex}
 .nha-ds .stt{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.7);font-size:12px;font-weight:800;flex:none}
 .nha-ds div.hang{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid rgba(17,24,39,.1)}.nha-ds div.hang:last-child{border:0}.nha-ds div.hang .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .nha-ds .ok{color:var(--gr);margin:4px 6px}.mu{color:var(--mu);margin:4px 6px}
-.nha-app p{color:var(--mu);margin:6px 0 10px;line-height:1.5}
+.nha-app p{color:var(--mu);margin:6px 0 10px;line-height:1.5}.nha-app ol{margin:8px 0 2px;padding:0 0 0 20px;line-height:1.65;color:#374151}.nha-app .svi{width:17px;height:17px;vertical-align:-3px;color:#2563eb}
 /* các mục cũ: bo tròn, kính */
 .chips button{border-radius:999px;background:rgba(255,255,255,.65);border-color:rgba(17,24,39,.1)}
 .btn{border-radius:999px!important}
@@ -418,7 +418,7 @@ html .sheet{box-shadow:inset 0 1px 0 #fff,0 -10px 30px -12px rgba(17,24,39,.22)}
 html .gres{box-shadow:inset 0 1px 0 #fff,var(--d3)}
 html .gtim input,html .gtim select{box-shadow:none}
 </style>
-<link rel="stylesheet" href="/quan-tri/pc.css?v=1" media="(min-width:1100px)">
+<link rel="stylesheet" href="/quan-tri/pc.css?v=2" media="(min-width:1100px)">
 </head>
 <body>
 <div id="app" style="display:contents"><div class="loading"><i></i>Đang mở…</div></div>
@@ -668,7 +668,7 @@ function secNha(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onchange
    <button data-q="bang"><i>${SV.len}</i>Tải bảng giá</button>
   </div></section>
   <section class="mg mg-y"><div class="mgd"><i>${SV.chuong}</i><h3>Cần để ý</h3><em id="sDyN"></em></div><div class="nha-ds nha-dy" id="sDy"><p class="mu">Đang xem…</p></div></section>
-  ${app_?"":`<div class="kinh nha-app"><b>Cài trang quản trị lên màn hình điện thoại</b><p>${/iphone|ipad/i.test(navigator.userAgent)?"Trên iPhone: mở trang này bằng Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên), chọn <b>Thêm vào MH chính</b>. Lần sau bấm icon là vào thẳng, khỏi gõ địa chỉ.":"Bấm nút bên dưới, hoặc mở menu trình duyệt và chọn <b>Cài đặt ứng dụng</b>. Lần sau bấm icon là vào thẳng."}</p>${window.__qtCai?`<button data-q="cai" class="btn">Cài lên điện thoại</button>`:""}</div>`}
+  ${app_?"":(()=>{const I=/iphone|ipad/i.test(navigator.userAgent),b=(...L)=>`<ol>${L.map(x=>`<li>${x}</li>`).join("")}</ol>`;return `<div class="kinh nha-app"><b>Cài thành app trên điện thoại</b>${I?b("Mở trang này bằng Safari",`Bấm nút Chia sẻ ${svN('<path d="M12 15V3.500M8 7l4-4 4 4"/><path d="M7 10.500H5.500V21h13V10.500H17"/>')}, không thấy thì bấm nút ba chấm trước`,"Chọn <b>Thêm vào MH chính</b>, bấm Thêm"):window.__qtCai?`<p>Mở lên là toàn màn hình, không cần gõ địa chỉ.</p>`:b("Mở trang này bằng Chrome","Bấm nút ba chấm ở góc trên","Chọn <b>Thêm vào màn hình chính</b>, bấm Cài đặt")}${window.__qtCai&&!I?`<button data-q="cai" class="btn">Cài lên điện thoại</button>`:""}</div>`;})()}
   </div>`;
   const qOk={kho:laChu(),dt:laChu(),dang:duoc("ban"),pk:duoc("ban"),gia:duoc("sua"),bh:duoc("bh"),bang:laChu()&&!AI.tiem,thu:duoc("thu"),cai:true};
   w.querySelectorAll("[data-q]").forEach(b=>{if(!qOk[b.dataset.q])b.remove();});if(!w.querySelector(".nha-nut button"))w.querySelector(".mg-n").remove();
@@ -1855,7 +1855,8 @@ function secLs(){$("#sub").innerHTML="";
   const xt=sessionStorage.getItem("xemTiem");if(xt&&AI.chu&&!AI.tiem)try{AI=(await api({act:"login",xem:xt})).ai;}catch(e){sessionStorage.removeItem("xemTiem");}
   if(location.hash.startsWith("#sl=")&&AI.chu&&!AI.tiem)ui.sec="sl";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
-<script src="/quan-tri/pc.js?v=1"></script>
+<script src="/quan-tri/hieu-ung.js?v=1"></script>
+<script src="/quan-tri/pc.js?v=2"></script>
 <script src="/quan-tri/keo.js?v=1"></script>
 </body>
 </html>
