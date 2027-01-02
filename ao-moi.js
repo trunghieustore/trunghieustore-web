@@ -1,7 +1,7 @@
 /* Áo mới trắng xanh (25/12/2026): đầu trang, lướt, khối bung linh kiện, bấm món nào chạy tới giá món đó.
    Nội dung, giá, cách chọn máy vẫn dùng mã cũ trong index.html (st, renderFrom, glide...). */
 (()=>{
-const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=31";
+const el=document.documentElement,cham=matchMedia("(hover:none) and (pointer:coarse)").matches,V="?v=32";
 const kep=(x,a,b)=>Math.min(b,Math.max(a,x)),hen=ms=>new Promise(r=>setTimeout(r,ms));
 let snapOff=0,san=0;const nhaSnap=(ms=1800)=>{san=0;snapOff=performance.now()+ms;el.classList.remove("snap")};
 /* chạy tới đâu bằng mã thì tạm thả nấc dừng */
@@ -369,6 +369,9 @@ const logoH=k=>{const L=LOGO[k];if(L)return `<i class="lg-h${L[2]?" ch":""}" sty
   if(k==="realme")return `<i class="lg-t" aria-hidden="true">realme</i>`;
   if(k==="tablet")return `<svg class="lg-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`;
   return `<svg class="lg-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>`};window.__logoH=logoH;
+/* 2/1/2027 anh Hiếu: lưới Hãng máy chỉ hiện logo từng hãng, không hiện tên. Logo cắt sát viền ở logo/hang/m/, chiều cao chỉnh để các logo nặng nhẹ như nhau */
+const LGM={iphone:12.5,ipad:12.5,samsung:10,vivo:14.5,xiaomi:22.5,oppo:14,realme:15.5,"h-honor":12,"h-huawei":21.5,"h-motorola":22.5,"h-meizu":18.5,"h-htc":16.5,"h-nokia":14,"h-google":22.5,"h-oneplus":22.5,"h-sony":11,"h-asus":13,"h-lg":16.5,"h-tecno":13,"h-itel":18.5,"h-nubia":16,"h-zte":17,"h-infinix":14,"h-tcl":18.5};
+const logoM=k=>LGM[k]?`<img class="lg-m" src="/logo/hang/m/${k}.svg?v=1" alt="" style="--h:${LGM[k]}px" decoding="async">`:logoH(k);
 const DM=()=>{const dv=(i,j)=>({t:DV[i][1][j][0],a:DV[i][1][j][4],d:`data-dv="${i},${j}"`}),
   tim=re=>{for(let i=0;i<DV.length;i++){const j=DV[i][1].findIndex(d=>re.test(d[0]));if(j>=0)return dv(i,j)}},
   hangs=[...document.querySelectorAll("#brands .brand")].map(b=>({t:b.querySelector(".bn")?.textContent||"",a:b.querySelector("img")?.getAttribute("src"),k:b.dataset.k})),
@@ -520,7 +523,7 @@ const oMay=(b,m)=>{const a=mauMay(b,m)[0];return `<button type="button" class="t
 const veDs=()=>{const hs=hangMua();if(!hs.includes(tm2.b))tm2.b=hs[0];const ds=dsMay(tm2.b);if(!ds.some(x=>x[0]===tm2.ser))tm2.ser=ds[0]?.[0];
   let ket="";if(tm2.q){let t="";try{t=qTerm(tm2.q)}catch(e){t=tm2.q.toLowerCase()}const kq=[];for(const b of hs)for(const[,l]of dsMay(b))for(const m of l){let ok;try{ok=qMatch(m.n,t)}catch(e){ok=m.n.toLowerCase().includes(t)}if(ok&&kq.length<40)kq.push(oMay(b,m))}
     ket=`<h3>Kết quả tìm</h3><div class="tm2-luoi">${kq.join("")||'<p class="tm2-ghi">Chưa thấy máy này. Anh chị nhắn Zalo để hỏi nhé.</p>'}</div>`}
-  return `<div class="tm2-buoc"><div class="tm2-nhan"><i>1</i>Hãng máy</div><div class="tm2-hang" role="group" aria-label="Chọn hãng">${hs.map(b=>`<button type="button" data-th="${b}" aria-pressed="${b===tm2.b}" aria-label="${BR[b].n}" style="--bc:${BR[b].glow||"#0a5cff"}"><span class="tm2-lg">${logoH(b)}</span><span>${BR[b].n}</span></button>`).join("")}</div></div>
+  return `<div class="tm2-buoc"><div class="tm2-nhan"><i>1</i>Hãng máy</div><div class="tm2-hang" role="group" aria-label="Chọn hãng">${hs.map(b=>`<button type="button" data-th="${b}" aria-pressed="${b===tm2.b}" aria-label="${BR[b].n}" style="--bc:${BR[b].glow||"#0a5cff"}"><span class="tm2-lg">${logoM(b)}</span><span>${BR[b].n}</span></button>`).join("")}</div></div>
    <div class="tm2-buoc"><div class="tm2-nhan"><i>2</i>Dòng máy</div><div class="tm2-dong" role="group" aria-label="Chọn dòng">${ds.map(([ser])=>`<button type="button" data-ts="${ser}" aria-pressed="${ser===tm2.ser}">${tm2.b==="iphone"?"iPhone "+ser:ser}</button>`).join("")}</div></div>
    ${ket||`<div class="tm2-buoc"><div class="tm2-nhan"><i>3</i>Chọn máy</div><div class="tm2-luoi">${(ds.find(x=>x[0]===tm2.ser)?.[1]||[]).map(m=>oMay(tm2.b,m)).join("")}</div></div>`}
    <p class="tm2-ghi">Giá và số máy còn trong kho đang được cập nhật. Bấm vào máy để xem màu, dung lượng và hỏi giá.</p>`};
@@ -574,7 +577,7 @@ const veDsK=()=>{const K=KHO(),hs=hangK(),pkM=tm2.loai==="pk";if(!hs.length)retu
   if(!hs.includes(tm2.b))tm2.b=hs[0];const ds=dsK(tm2.b);if(!ds.some(x=>x[0]===tm2.ser))tm2.ser=ds[0]?.[0];
   let ket="";if(tm2.q){const t=tm2.q.toLowerCase().replace(/\s+/g," "),kq=[];K.forEach((x,i)=>{if(x.l===tm2.loai&&x.c.length&&x.n.toLowerCase().replace(/\s+/g," ").includes(t)&&kq.length<40)kq.push(oMayK(i))});
     ket=`<h3>Kết quả tìm</h3><div class="tm2-luoi">${kq.join("")||'<p class="tm2-ghi">Chưa thấy máy này. Anh chị nhắn Zalo để hỏi nhé.</p>'}</div>`}
-  return `<div class="tm2-buoc"><div class="tm2-nhan"><i>1</i>${pkM?"Loại phụ kiện":"Hãng máy"}</div><div class="tm2-hang" role="group" aria-label="Chọn hãng">${hs.map(b=>`<button type="button" data-th="${b}" aria-pressed="${b===tm2.b}" aria-label="${hN(b)}" style="--bc:${BR[b]?.glow||"#ff7a1a"}"><span class="tm2-lg${pkM?" pk":""}">${pkM?`<img src="pk/${b}.svg" alt="">`:logoH(b)}</span><span>${hN(b)}</span></button>`).join("")}</div></div>
+  return `<div class="tm2-buoc"><div class="tm2-nhan"><i>1</i>${pkM?"Loại phụ kiện":"Hãng máy"}</div><div class="tm2-hang" role="group" aria-label="Chọn hãng">${hs.map(b=>`<button type="button" data-th="${b}" aria-pressed="${b===tm2.b}" aria-label="${hN(b)}" style="--bc:${BR[b]?.glow||"#ff7a1a"}"><span class="tm2-lg${pkM?" pk":""}">${pkM?`<img src="pk/${b}.svg" alt="">`:logoM(b)}</span><span>${hN(b)}</span></button>`).join("")}</div></div>
    ${ds.length>1?`<div class="tm2-buoc"><div class="tm2-nhan"><i>2</i>Dòng máy</div><div class="tm2-dong" role="group" aria-label="Chọn dòng">${ds.map(([ser])=>`<button type="button" data-ts="${ser}" aria-pressed="${ser===tm2.ser}">${tm2.b==="iphone"?"iPhone "+ser:ser}</button>`).join("")}</div></div>`:""}
    ${ket||`<div class="tm2-buoc"><div class="tm2-nhan"><i>${ds.length>1?3:2}</i>${pkM?"Chọn phụ kiện":tm2.loai==="moi"?"Chọn máy":"Chọn "+tenLoai(tm2.loai).toLowerCase()}</div><div class="tm2-luoi">${(ds.find(x=>x[0]===tm2.ser)?.[1]||[]).map(oMayK).join("")}</div></div>`}
    <p class="tm2-ghi">${pkM?"Giá có thể đổi theo ngày. Bấm vào phụ kiện để xem từng loại, rồi nhắn Zalo để chốt giá.":"Giá tận kho có thể đổi theo ngày. Bấm vào máy để xem màu, dung lượng, thông số, rồi nhắn Zalo để chốt giá."}</p>`};
