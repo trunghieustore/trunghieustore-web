@@ -5,7 +5,7 @@ body.pc{--or:#f04e30;--nen:#eeeef0;--nh:#f04e30;--chu:#17181b;--phu:#6a6d75;--vi
  padding:76px 20px 20px 88px;color:var(--chu)}
 html:has(body.pc),html body.pc{background:#eeeef0}
 body.pc #app{display:flex!important;flex-direction:column;flex:1;min-height:0;position:relative;border-radius:var(--bo)}
-body.pc .hd,body.pc .tabs,body.pc #app .gtim{display:none}
+body.pc #app>.top>.hd,body.pc #tabs,body.pc #app .gtim{display:none}
 body.pc .top:not(:has(.dmuc,#sub>*)){display:none}
 body.pc button:focus-visible,body.pc a:focus-visible{outline:2px solid var(--nh);outline-offset:2px}
 body.pc ::-webkit-scrollbar{width:10px;height:10px}body.pc ::-webkit-scrollbar-thumb{background:#cfd0d5;border-radius:9px;border:3px solid var(--nen)}body.pc ::-webkit-scrollbar-track{background:none}
@@ -120,3 +120,4 @@ body.pc .pg:has(>.mm-the){display:grid;grid-template-columns:repeat(auto-fill,mi
 /* bảng hỏi, bảng nhập: hiện giữa màn hình */
 html body.pc .hoi-nen{align-items:center}
 body.pc .pg.kho:not(.dt2):not(:has(>#khoDs,>.kho-dau2)){max-width:900px}
+html body.pc .pg .tk h2{font-size:15px}
