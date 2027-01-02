@@ -123,3 +123,14 @@ body.pc .pg:has(>.mm-the){display:grid;grid-template-columns:repeat(auto-fill,mi
 html body.pc .hoi-nen{align-items:center}
 body.pc .pg.kho:not(.dt2):not(:has(>#khoDs,>.kho-dau2)){max-width:900px}
 html body.pc .pg .tk h2{font-size:15px}
+
+/* 2/1/2027 tối: giá nhập, ngày tháng năm to, rõ; ảnh máy lớn có giá bán, giá nhập, ngày nhập, lời ở góc */
+.h2{display:grid;grid-template-columns:1fr 1.15fr;gap:8px;margin-bottom:8px}.h2>div{padding:9px 11px;border-radius:12px;background:#fdeae5;min-width:0}.h2 small{display:block;font-size:13px;color:#4a4d55}.h2 b{display:block;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.h>div{font-size:14px}.h b{font-size:14.5px}
+.th .c{align-items:center;font-size:14px;color:var(--chu)}.th .c>span{min-width:0;font-weight:600;font-variant-numeric:tabular-nums}.th .c small{display:block;font-weight:400;font-size:12.5px;color:var(--phu)}.th .c b{font-size:17px;font-weight:700;white-space:nowrap}.th .c b.thieu{font-size:13.5px;color:#b93a1e}
+/* hai bên ảnh máy: bên trái giá bán, giá nhập; bên phải ngày nhập, số ngày nằm kho */
+.san:not(.tach) .may{height:min(88cqh,calc((100cqw - 300px)/1.24))}.san:not(.tach) .may.mot{height:min(88cqh,calc((100cqw - 300px)/.8))}
+.san .gia{left:2px;right:auto;top:50%;bottom:auto;translate:0 -50%;width:144px;padding:10px;border:0;border-radius:18px;text-align:left;cursor:pointer;background:none;color:var(--chu);box-shadow:none;transition:background .2s,box-shadow .2s;z-index:2}.san .g2{left:auto;right:2px;text-align:right}
+.san .gia:hover{background:#fff;box-shadow:0 18px 30px -18px rgba(23,24,27,.35)}
+.san .gia small{font-size:14px;font-weight:500;color:#4a4d55;margin-top:18px}.san .gia small:first-child{margin-top:0}.san .gia b{display:block;font-size:22px;line-height:1.3;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap}.san .gia:not(.g2) b{font-size:27px}.san .gia:not(.g2) b:first-of-type{color:var(--nh)}.san .gia b.thieu{font-size:18px!important;color:#b93a1e!important}
+@container (max-width:600px){.san .gia{width:124px;padding:8px 4px}.san .gia b{font-size:19px}.san .gia:not(.g2) b{font-size:22px}}

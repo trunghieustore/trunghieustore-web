@@ -142,9 +142,9 @@ const dbTenBh=r=>[r.may,r.sua].filter(Boolean).join(" · ")||"Phiếu sửa";
 async function dbSheet(tieu,h){h=`<div class="db-bo">${h}</div><style>.mm-sh:has(.db-bo) .mm-luu .btn.sec{display:none}</style>`;
   const pr=mmSheet(tieu,h,"Đóng"),sh=[...document.querySelectorAll(".mm-sh")].pop();
   if(sh)sh.addEventListener("click",e=>{const x=e.target.closest("[data-bx],[data-bp],[data-bl],[data-bt],[data-bcd]");if(!x)return;const d=x.dataset;sh.querySelector("[data-x]").click();
-    if(d.bx){ui.sec="kho";khoUi.tab="may";khoUi.kt="may";khoUi.lkXem=0;khoUi.moXem=+d.bx;return render();}
-    if(d.bl){ui.sec="kho";khoUi.tab="may";khoUi.kt="lk";khoUi.lkXem=+d.bl;return render();}
-    if(d.bp){const r=(khoUi.bh||[]).find(y=>y.id===+d.bp);if(r&&typeof bhUi!=="undefined"){bhUi.sua=null;bhUi.cho=[];bhUi.xem=r;ui.sec="bh";return render();}}
+    if(d.bx)return khoXemMo(+d.bx);
+    if(d.bl)return khoLkXemMo(+d.bl);
+    if(d.bp){const r=(khoUi.bh||[]).find(y=>y.id===+d.bp);if(r)return bgPhieu(bgTu(),r);}
     if(d.bt){const y=(khoUi.tc||[]).find(z=>z.id===+d.bt);if(y)return khoTcMo(y);}
     if(d.bcd){const y=(khoUi.cd||[]).find(z=>z.id===d.bcd);if(y||d.bcd==="moi")return khoCdMo(y||null);}});
   await pr;}

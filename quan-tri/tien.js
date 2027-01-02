@@ -31,7 +31,7 @@ async function noMo(){tienCss();const L=noDs(),T=v=>khoUi.an?"•••":khoT(v)
    <div class="tnos">${L.map((r,i)=>`<button type="button" class="tno" data-tno="${i}"><span><b>${esc(r.ten)}</b><small>${esc([r.viec,r.ngay?"từ "+bhNgDep(r.ngay):""].filter(Boolean).join(" · "))}</small></span><em>${T(r.con)}</em></button>`).join("")}</div>`:`<p class="mm-rong">Không ai còn nợ.</p>`}
    <button type="button" class="btn sec sm" data-tnm="1" style="margin-top:8px">＋ Ghi một khoản nợ khác</button>`,"Đóng");
   if(!v||!v.go)return;if(v.go==="moi")return noMoi();const r=L[+v.go];if(!r)return;
-  if(r.may){if(ui.sec!=="kho"){khoUi.moXem=r.may.id;khoUi.kt="may";ui.sec="kho";return render();}return khoXemMo(r.may.id);}
+  if(r.may){return khoXemMo(r.may.id);}
   return noTra(r.x);}
 async function noTra(x){const c=noCon(x);
   const f=await mmSheet("Trả nợ",`<p class="note" style="margin:0">${esc([x.ten,x.ghi].filter(Boolean).join(" · "))} · còn nợ ${esc(khoT(c))}</p><div class="mm-2"><label><span>Trả bao nhiêu</span><input data-k="p" data-tien value="${esc(vndO(c))}" autocomplete="off"></label><label><span>Ngày trả</span><input data-k="ngay" type="date" value="${hnay()}" max="${hnay()}"></label></div>`,"Ghi đã trả");if(!f)return;
