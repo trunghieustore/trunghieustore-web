@@ -1,0 +1,33 @@
+{
+  "name": "ths-quan-tri",
+  "productName": "THS Quan tri",
+  "version": "1.0.0",
+  "description": "THS Quản trị",
+  "author": "Trung Hieu Store",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "thu": "electron .",
+    "dong-goi": "electron-builder --win dir --x64 && makensis cai-dat.nsi"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "vn.id.apple49.quantri",
+    "files": [
+      "main.js",
+      "mat-mang.html",
+      "build/icon.png"
+    ],
+    "electronLanguages": [
+      "vi",
+      "en-US"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": "dir"
+    }
+  }
+}
