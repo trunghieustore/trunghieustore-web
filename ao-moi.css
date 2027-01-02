@@ -1479,3 +1479,9 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 
 /* ô các hãng nhỏ (Honor, Motorola, nubia…): chữ tên hãng */
 .lg-t.lg-k{background:none;padding:0;color:#0b2545;font-size:15px}.tm2-lg .lg-t.lg-k{font-size:15px;padding:0}
+
+/* 2/1/2027 anh Hiếu: "Gọn gàng lại. Logo đặc trưng mỗi hãng, không phải tên". Ô nào có logo thì chỉ hiện logo, giữa ô, các ô cao bằng nhau */
+#trangMua .tm2-hang>button{min-height:54px;padding:6px 8px}
+#trangMua .tm2-hang .tm2-lg:has(.lg-m){width:100%;height:28px}
+#trangMua .tm2-hang img.lg-m{width:auto;height:var(--h,14px);max-width:100%;object-fit:contain;flex:none}
+#trangMua .tm2-hang button:has(.lg-m) .tm2-lg+span{display:none}
