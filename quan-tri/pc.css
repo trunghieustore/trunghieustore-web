@@ -152,3 +152,16 @@ html body.pc .pg .tk h2{font-size:15px}
 @media(max-height:720px){.c1{gap:9px}#pcTin{padding:10px 12px}#pcTin .kd{min-height:30px}#pcTin .kd>i,#pcTin .kd>button{width:30px;height:30px;min-width:30px}#pcTin .ma{display:none}#pcTin strong{font-size:17px}#pcTin .h2{margin-bottom:5px}#pcTin .h2>div{padding:5px 10px}#pcTin .h2 b{font-size:16px}#pcTin .h>div{font-size:13px}#pcTin .h b{font-size:13.5px}}
 @media(max-height:640px){#pcTin .vach{display:none}}
 @media(max-width:1290px){.pcn .o{padding-left:10px;padding-right:8px}.pcn .o>b{font-size:15.5px}.pcn .o>small{font-size:12.5px}}
+
+/* biểu đồ trang Hôm nay cùng kiểu với các trang khác: thanh có khối, đường chuyển màu, bóng dưới, chấm nhịp */
+.pcn .cots button{background:linear-gradient(#f0f1f4,#f7f7f9);box-shadow:inset 0 1px 3px rgba(23,24,27,.08)}
+.pcn .cots button i{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 52%,rgba(23,24,27,.07)),linear-gradient(90deg,#dbe6fb,#8fb2f3)}
+.pcn .cots .nhat i{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%,rgba(23,24,27,.1)),linear-gradient(90deg,#ff9a76,#f04e30)}
+.pcn .cots .noi.len{background:#fff!important}
+.bd .ray{stroke:#f04e30;stroke-opacity:.36;stroke-width:6}.bd .duong{stroke:url(#pcL);stroke-width:4}
+.ghim{background:linear-gradient(135deg,#3a3c44,#17181b);box-shadow:-3px 5px 8px -2px rgba(23,24,27,.35)}
+.cuoi{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;box-sizing:border-box;border-radius:50%;background:#f04e30;border:3px solid #fff;box-shadow:0 3px 8px rgba(240,78,48,.55);pointer-events:none}
+.cuoi::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:#f04e30;z-index:-1;animation:kgNhip 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+@media(prefers-reduced-motion:reduce){.cuoi::before{animation:none;opacity:0}}
+@media(min-width:1291px) and (max-width:1420px){#pcMang h3{display:none}#pcMang .kd{justify-content:space-between}}
+@media(max-width:1420px){#pcDuong .kd>i{display:none}}
