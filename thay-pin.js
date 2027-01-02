@@ -67,8 +67,9 @@ const S=k=>Math.round(s0+k*dd),nghi=()=>ro??S(0);
 const trong=y=>y>=S(0)-1&&y<=S(CUOI)+1;
 const tuDo=()=>tha||tuDuoi||!!window.DANG_TROI||an;
 const dat=y=>scrollTo(0,y);
-/* chặn đà trôi của iPhone đúng chỗ dừng */
-const khoa=y=>{if(cham){el.classList.add("tp-khoa");requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("tp-khoa")))}dat(y)};
+/* chặn đà trôi của iPhone đúng chỗ dừng: khoá cuộn trên html 2 khung hình (chỉ html, không đụng body để khung ghim không rơi), rồi canh lại vài khung nếu đà còn trôi. Khung đang ghim nên canh lại không ai thấy */
+const khoa=y=>{if(cham){el.classList.add("tp-khoa");requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("tp-khoa")))}dat(y);
+  let n=8;const canh=()=>{if(tay||tuDo()||--n<0)return;if(Math.abs(scrollY-y)>1&&trong(scrollY))scrollTo(0,y);requestAnimationFrame(canh)};requestAnimationFrame(canh)};
 const di=n=>{n=Math.max(0,Math.min(CUOI,n));datMuc(n);if(bat&&!an&&n===CUOI&&trong(scrollY)){ro=S(CUOI);dat(ro)}};
 const luotT=()=>{if(!bat||an)return;const y=scrollY,sn=S(CUOI);
   if(y<s0-40){tha=false;tuDuoi=false;ro=null;if(muc&&!tuDo())datMuc(0)}

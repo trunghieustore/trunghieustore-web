@@ -1507,7 +1507,8 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 #thayPin.tp-on .tp-hinh{flex:1 1 auto;height:auto;min-height:0;margin-top:.2rem;cursor:default}
 #thayPin.tp-on .tp-buoc{flex:none;margin-top:.5rem}
 .tp-goi{margin:.3rem 0 0;font-size:.85rem;color:var(--muted);transition:opacity .4s}#thayPin:not(.tp-on) .tp-goi,#thayPin.da-luot .tp-goi{opacity:0}
-html.tp-khoa,html.tp-khoa body{overflow:hidden}
+/* chỉ đặt trên html: đặt cả body thì body thành khung cuộn riêng, khung ghim rơi khỏi chỗ ghim một khung hình (chớp khi lướt nhanh, video 2/1) */
+html.tp-khoa{overflow:hidden}
 @media (max-height:700px){#thayPin.tp-on .tp-buoc small{display:none}#thayPin.tp-on .tp-buoc button{padding:8px 9px}}
 @media (min-width:800px){#thayPin{--tpT:70px;--tpH:calc(100svh - 90px)}}
 /* ===== 2/1/2027 anh Hiếu: "làm cả 2 có chiều sâu". Không thêm màu, không thêm chuyển động.
