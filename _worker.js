@@ -1,9 +1,7 @@
 // Mọi địa chỉ cũ (*.pages.dev, www) tự chuyển về tên miền chính apple49.id.vn
-// + Ghi lượt truy cập / lượt bấm của khách vào kho D1 (biến DB) và trang /thong-ke cho chủ tiệm.
+// + Ghi lượt truy cập / lượt bấm của khách vào kho D1 (biến DB), xem ở /quan-tri.
 // Lưu: loại thao tác, nhãn (máy/dịch vụ), nguồn vào, IP, tỉnh/thành, nhà mạng, loại máy, trình duyệt (có thông báo ở chân trang web).
 const MAIN = 'apple49.id.vn';
-// SHA-256 của mã xem thống kê (mã thật không nằm trong mã nguồn)
-const KEY_HASH = '300a8fc09adb2d1cac610bf590e12e9eac61ac66aa231673348145e1c92f2c17';
 const TYPES = new Set(['view', 'goi', 'zalo', 'map', 'fb', 'tiktok', 'gia', 'thu', 'tim', 'chep']);
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|zalo.*link|python|curl|wget/i;
 const H = 7 * 3600e3; // giờ Việt Nam
@@ -76,7 +74,6 @@ async function sha(s) {
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const html = (body, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
 // Đọc số liệu thống kê n ngày gần nhất
 // Máy quét tự động (Google, máy chủ thuê): Linux máy tính hoặc mạng của hãng đám mây. Mặc định không tính vào khách thật.
@@ -239,25 +236,6 @@ const STATS_CSS = `
 .tk .botl{display:flex;align-items:center;gap:10px;background:#eef8f2;border:1px solid #cfeadb;border-radius:12px;padding:8px 10px 8px 12px;margin:0 0 10px;font-size:13px;color:#2d6049}.tk .botl span{flex:1;min-width:0}.tk .botl button{font:inherit;font-weight:600;cursor:pointer;background:#fff;border:1px solid #bfe3cf;color:#2f7d5c;border-radius:99px;padding:6px 12px;white-space:nowrap}
 `;
 
-async function stats(url, env, request) {
-  const k = url.searchParams.get('k') || '';
-  if (!env.DB) return html(page('Thống kê', '<p class="note">Chưa nối kho dữ liệu (biến DB) trong Cloudflare Pages.</p>'));
-  await qtInit(env.DB, '');
-  const ip = ipCua(request);
-  if (await saiDoc(env.DB, '', ip)) return html(page('Thống kê', '<p class="note">Thử sai nhiều lần, tạm khóa. Thử lại sau.</p>'), 429);
-  if (!sameStr(await sha(k), KEY_HASH)) { await saiGhi(env.DB, '', ip); return html(page('Thống kê', '<p class="note">Link không đúng. Dùng đúng link thống kê tiệm đã được gửi.</p>'), 403); }
-  const n = [1, 7, 30, 90].includes(+url.searchParams.get('n')) ? +url.searchParams.get('n') : 7;
-  const body = statsBody(await statsData(env.DB, n), n, (v) => `?k=${esc(k)}&n=${v}`) + '<script>try{localStorage.setItem("thno","1")}catch(e){}</script>';
-  return html(page('Thống kê khách – TrungHieuStore', body));
-}
-
-function page(title, body) {
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0b0b0c;color:#f2f2f3;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:1000px;margin:auto}
-h1{font-size:20px;margin:4px 0 12px}h1 span{color:#ff7a1a}.note{color:#9a9aa3;font-size:13px}${STATS_CSS}
-</style></head><body><h1><span>TrungHieuStore</span> · Thống kê khách vào web</h1>${body}</body></html>`;
-}
-
 // ===== Quản trị web (/quan-tri): sửa giá + sửa cả trang =====
 // Dữ liệu anh sửa lưu ở D1, không đụng mã nguồn:
 //  - bảng gia: khóa -> giá nghìn đồng (NULL = Liên hệ, -1 = Tạm hết hàng). Khóa: s|máy|dịch vụ|loại · t|máy · f|nhóm|cột
@@ -333,7 +311,9 @@ async function p2(pw, salt, it) {
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: it }, k, 256));
 }
 async function p2Tao(pw) { const salt = crypto.getRandomValues(new Uint8Array(16)); return `p2$${P2_IT}$${b64u(salt)}$${b64u(await p2(pw, salt, P2_IT))}`; }
-async function cfgGet(db, ns, k) { try { return (await db.prepare(`SELECT v FROM cfg${ns} WHERE k='${k}'`).first())?.v ?? null; } catch { return null; } }
+// Kho đang lỗi thì phải báo lỗi, không được coi như "chưa đặt": coi như chưa đặt thì mật khẩu ban đầu, đăng nhập không cần mã 2 bước lại dùng được, và lần ghi sau đè mất dữ liệu cũ
+async function cfgGet(db, ns, k) { try { return (await db.prepare(`SELECT v FROM cfg${ns} WHERE k='${k}'`).first())?.v ?? null; } catch (e) { if (/no such table/i.test(String(e))) return null; throw e; } }
+const jDoc = (v, m) => { try { return JSON.parse(v || '') || m; } catch { return m; } };
 const cfgSet = (db, ns, k, v) => db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('${k}',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(v);
 async function pwOk(env, ns, pw) {
   if (typeof pw !== 'string' || !pw || pw.length > 100) return false;
@@ -443,7 +423,7 @@ async function nvGhiLs(db, ns, ai, b, truoc, j) {
 }
 // ===== Nhân viên: chủ tiệm tạo tài khoản riêng, chọn quyền cho từng người =====
 const NV_QUYEN = ['bh', 'ban', 'sua', 'thu', 'tk'];
-async function nvDs(db, ns) { try { const a = JSON.parse((await cfgGet(db, ns, 'nv')) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+async function nvDs(db, ns) { const a = jDoc(await cfgGet(db, ns, 'nv'), []); return Array.isArray(a) ? a : []; }
 const nvGhi = (db, ns, a) => cfgSet(db, ns, 'nv', JSON.stringify(a)).run();
 const nvTen = (u) => String(u || '').trim().toLowerCase();
 async function nvPwOk(x, pw) {
@@ -500,7 +480,7 @@ async function totpKhop(sec, ma, sau = 0) {
   for (const d of [0, -1, 1]) { const st = t + d; if (st > sau && sameStr(await totpMa(sec, st), ma)) return st; }
   return 0;
 }
-async function t2Doc(db, ns) { try { return JSON.parse((await cfgGet(db, ns, 't2')) || '{}') || {}; } catch { return {}; } }
+async function t2Doc(db, ns) { return jDoc(await cfgGet(db, ns, 't2'), {}); }
 const t2Ghi = (db, ns, o) => cfgSet(db, ns, 't2', JSON.stringify(o)).run();
 const duSach = (x) => String(x ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 // mã 6 số trong ứng dụng, hoặc một mã dự phòng (mỗi mã dự phòng dùng được một lần)
@@ -522,20 +502,35 @@ async function dnGhi(db, ns, request, ai, ok, ly) {
     ]);
   } catch {}
 }
-async function saiDoc(db, ns, ip) {
-  try {
-    const r = (await db.prepare(`SELECT ip, n, ts FROM qt_sai${ns} WHERE ip IN (?, '*')`).bind(ip).all()).results || [];
-    const now = Date.now();
-    for (const x of r) {
-      const [lim, w] = x.ip === '*' ? SAI.tong : SAI.may;
-      if (x.n >= lim && now - x.ts < w) return Math.ceil((w - (now - x.ts)) / 60e3);
-    }
-  } catch {}
-  return 0;
+// Giữ chỗ trước, kiểm tra mật khẩu sau: gửi nhiều lệnh cùng lúc cũng không thử được quá số lần cho phép.
+async function dem(db, bang, key, lim, w) {
+  const now = Date.now();
+  const r = await db.prepare(`INSERT INTO ${bang}(ip,n,ts) VALUES(?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN ?-ts>${w} THEN 1 ELSE n+1 END, ts=? WHERE n<${lim} OR ?-ts>${w} RETURNING n`).bind(key, now, now, now, now).first();
+  return r ? r.n : 0;
 }
-async function saiGhi(db, ns, ip) {
-  const now = Date.now(), up = (key, w) => db.prepare(`INSERT INTO qt_sai${ns}(ip,n,ts) VALUES(?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN ?-ts>${w} THEN 1 ELSE n+1 END, ts=?`).bind(key, now, now, now);
-  try { await db.batch([up(ip, SAI.may[1]), up('*', SAI.tong[1]), db.prepare(`DELETE FROM qt_sai${ns} WHERE ts<?`).bind(now - 864e5)]); } catch {}
+// trả {phut, n}: phut > 0 là đang khoá, n = lần thử thứ mấy của máy này. ai: lọc nhật ký để biết nơi từng đăng nhập đúng (không bị khoá chung của cả web)
+async function saiThu(db, ns, ip, quen) {
+  if (db.fake) return { phut: 0, n: 1 };
+  const B = `qt_sai${ns}`, now = Date.now(), doc = (k) => db.prepare(`SELECT n, ts FROM ${B} WHERE ip=?`).bind(k).first(), con = (x, w) => Math.max(1, Math.ceil((w - (now - x.ts)) / 60e3));
+  const t = await doc('*');
+  if (t && t.n >= SAI.tong[0] && now - t.ts < SAI.tong[1] && !(quen && (await quen(ip)))) return { phut: con(t, SAI.tong[1]) };
+  const n = await dem(db, B, ip, ...SAI.may);
+  return n ? { phut: 0, n } : { phut: con((await doc(ip)) || { ts: now }, SAI.may[1]) };
+}
+const saiGhi = async (db, ns) => { if (db.fake) return; await dem(db, `qt_sai${ns}`, '*', 1e9, SAI.tong[1]); await db.prepare(`DELETE FROM qt_sai${ns} WHERE ts<?`).bind(Date.now() - 2 * 864e5).run(); };
+const saiXoa = (db, ns, ip) => db.prepare(`DELETE FROM qt_sai${ns} WHERE ip=?`).bind(ip).run();
+const SAI_CHU = (phut) => `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.`;
+// nơi đã từng đăng nhập đúng trong 60 ngày: kẻ dò mật khẩu làm khoá cả web thì tiệm vẫn vào được
+const dnQuen = (db, ns, tiem) => async (ip) => { try { return !!(await db.prepare(`SELECT 1 AS c FROM dn_ls${ns} WHERE ip=? AND ok=1 AND ai ${tiem ? '' : 'NOT '}LIKE 'Cửa hàng %' LIMIT 1`).bind(ip).first()); } catch { return false; } };
+// chặn gửi dồn dập, đếm ngay trong bộ nhớ máy chủ nên không tốn lượt đọc ghi kho. true = quá nhiều
+const DON = new Map();
+function donDap(key, lim, ms) {
+  const now = Date.now();
+  if (DON.size > 5000) for (const [k, x] of DON) if (now > x.het) DON.delete(k);
+  if (DON.size > 20000) DON.clear();
+  const x = DON.get(key);
+  if (!x || now > x.het) { DON.set(key, { n: 1, het: now + ms }); return false; }
+  return ++x.n > lim;
 }
 const J = (o, status = 200, ck) => { const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); if (ck) h.append('set-cookie', ck); return new Response(JSON.stringify(o), { status, headers: h }); };
 const KEY_OK = /^(s\|[^|]{1,80}\|[a-z]{2,8}\|[^|]{1,120}|t\|[^|]{1,80}(\|[a-z0-9]{1,3})?|f\|[a-z0-9]{1,4}\|[01])$/;
@@ -548,7 +543,7 @@ async function tmAnh(request, db, ns, ai) {
   const x = ai?.chu && !db.fake ? await tmLay(db, ns, m) : null;
   return x ? tmNs(ns, x.id) : null;
 }
-async function api(request, env, ns) {
+async function api(request, env, ns, ctx) {
   if (!env.DB) return J({ ok: false, err: 'Chưa nối kho dữ liệu (biến DB).' }, 500);
   await qtInit(env.DB, ns);
   const db = env.DB;
@@ -571,17 +566,18 @@ async function api(request, env, ns) {
     if (!r) return new Response('Không có ảnh', { status: 404 });
     return new Response(r.data instanceof ArrayBuffer ? r.data : new Uint8Array(r.data), { headers: { 'content-type': r.mime, 'cache-control': 'private, max-age=31536000, immutable' } });
   }
-  if (request.method === 'GET') { const s = await state(env, ns, true); return J({ gia: s.gia, web: s.web, anh: s.anh, mm: mmCong(s.mm), thu: !!ns }); }
+  if (request.method === 'GET') { const s = await state(env, ns, /(?:^|;\s*)qt=/.test(request.headers.get('cookie') || '') && !!(await phienAi(request, db, ns))); return J({ gia: s.gia, web: s.web, anh: s.anh, mm: mmCong(s.mm), thu: !!ns }); }
   if (request.method !== 'POST') return J({ ok: false }, 405);
   // chỉ nhận lệnh gửi từ chính trang của web (chặn trang lạ gửi lệnh thay)
   const og = request.headers.get('origin');
   if (og && og !== new URL(request.url).origin) return J({ ok: false, err: 'Không được phép' }, 403);
   if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return J({ ok: false, err: 'Dữ liệu lỗi' }, 415);
+  if (+request.headers.get('content-length') > 4e6) return J({ ok: false, err: 'Dữ liệu quá lớn' }, 413);
   let b;
   try { b = JSON.parse((await request.text()).slice(0, 3e6)); } catch { return J({ ok: false, err: 'Dữ liệu lỗi' }, 400); }
   if (!b || typeof b !== 'object') return J({ ok: false, err: 'Dữ liệu lỗi' }, 400);
   if (b.act === 'logout') return J({ ok: true }, 200, XOA_PHIEN);
-  if (b.act === 'tiem-dk') return tmDangKy(b, request, db, ns);
+  if (b.act === 'tiem-dk') return tmDangKy(b, request, db, ns, ctx);
   let ck = null, ai = await phienAi(request, db, ns);
   if (!ai || (b.act === 'login' && b.pw)) {
     if (!b.pw) return J({ ok: false, err: 'Cần đăng nhập' }, 403);
@@ -591,27 +587,29 @@ async function api(request, env, ns) {
       const d = await tmDangNhap(b, request, db, ns, sdt);
       return d.res || tmLam({ ...b, xem: 0 }, request, env, db, ns, d.ai, d.ck);
     }
-    const ip = ipCua(request);
-    const phut = await saiDoc(db, ns, ip);
-    if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429);
+    const ip = ipCua(request), { phut, n: lan } = await saiThu(db, ns, ip, dnQuen(db, ns));
+    if (phut) return J({ ok: false, err: SAI_CHU(phut) }, 429);
+    const baoDo = (ai) => { if (lan === SAI.may[0]) baoNen(ctx, db, ns, 'do', 'Có người dò mật khẩu quản trị', `${ai}: sai ${lan} lần liền${noiCua(request)}. Web đã khoá máy đó 15 phút.`, 'bm'); };
     if (b.u) {
       const ds = await nvDs(db, ns), x = ds.find((z) => z.u === nvTen(b.u));
-      if (!x || x.khoa || !(await nvPwOk(x, b.pw))) { await saiGhi(db, ns, ip); await dnGhi(db, ns, request, 'Nhân viên ' + S(b.u, 30), 0, x?.khoa ? 'tài khoản đang khoá' : 'sai mật khẩu'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: x?.khoa ? 'Tài khoản này đang bị khoá' : 'Sai tên đăng nhập hoặc mật khẩu' }, 403); }
+      if (!x || x.khoa || !(await nvPwOk(x, b.pw))) { await saiGhi(db, ns); baoDo('Nhân viên ' + S(b.u, 30)); await dnGhi(db, ns, request, 'Nhân viên ' + S(b.u, 30), 0, x?.khoa ? 'tài khoản đang khoá' : 'sai mật khẩu'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: x?.khoa ? 'Tài khoản này đang bị khoá' : 'Sai tên đăng nhập hoặc mật khẩu' }, 403); }
       await dnGhi(db, ns, request, 'Nhân viên ' + x.ten, 1, 'đăng nhập');
       x.dn = Date.now(); try { await nvGhi(db, ns, ds); } catch {}
       ai = { nv: x }; ck = await taoPhienNv(db, ns, x);
     } else {
-      if (!(await pwOk(env, ns, b.pw))) { await saiGhi(db, ns, ip); await dnGhi(db, ns, request, 'Chủ tiệm', 0, 'sai mật khẩu'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
-      const t2 = await t2Doc(db, ns);
+      if (!(await pwOk(env, ns, b.pw))) { await saiGhi(db, ns); baoDo('Chủ tiệm'); await dnGhi(db, ns, request, 'Chủ tiệm', 0, 'sai mật khẩu'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Sai mật khẩu' }, 403); }
+      const t2 = await t2Doc(db, ns), la = await dnLa(db, ns, request);
       if (t2.on) {
-        if (!b.ma) return J({ ok: false, can2: true, err: 'Nhập mã 6 số trong ứng dụng xác thực trên điện thoại' }, 401);
+        // đúng mật khẩu, chưa gõ mã: trả lại chỗ vừa giữ, không xoá cả số lần sai (xoá thì dò mã được mãi)
+        if (!b.ma) { if (!db.fake) await db.prepare(`UPDATE qt_sai${ns} SET n=n-1 WHERE ip=? AND n>0`).bind(ip).run(); return J({ ok: false, can2: true, err: 'Nhập mã 6 số trong ứng dụng xác thực trên điện thoại' }, 401); }
         const cach = await t2Dung(db, ns, t2, b.ma);
-        if (!cach) { await saiGhi(db, ns, ip); await dnGhi(db, ns, request, 'Chủ tiệm', 0, 'đúng mật khẩu, sai mã 2 bước'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, can2: true, err: 'Mã chưa đúng hoặc đã hết hạn, chờ mã mới rồi gõ lại' }, 403); }
+        if (!cach) { await saiGhi(db, ns); baoDo('Đúng mật khẩu nhưng sai mã 2 bước'); await dnGhi(db, ns, request, 'Chủ tiệm', 0, 'đúng mật khẩu, sai mã 2 bước'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, can2: true, err: 'Mã chưa đúng hoặc đã hết hạn, chờ mã mới rồi gõ lại' }, 403); }
         await dnGhi(db, ns, request, 'Chủ tiệm', 1, cach === 'du' ? 'dùng mã dự phòng' : 'mật khẩu + mã 2 bước');
       } else await dnGhi(db, ns, request, 'Chủ tiệm', 1, 'mật khẩu');
+      if (la) baoNen(ctx, db, ns, 'la' + Date.now(), 'Máy mới vừa đăng nhập quản trị', `${la}. Không phải anh thì mở Bảo mật, đổi mật khẩu ngay.`, 'bm');
       ai = { chu: true }; ck = await taoPhien(db, ns);
     }
-    try { await db.prepare(`DELETE FROM qt_sai${ns} WHERE ip=?`).bind(ip).run(); } catch {}
+    try { await saiXoa(db, ns, ip); } catch {}
   }
   if (ai.chu && !ai.tiem && b.xem) {
     const x = db.fake ? null : await tmLay(db, ns, b.xem);
@@ -623,10 +621,12 @@ async function api(request, env, ns) {
   if (cam) return J({ ok: false, err: cam }, 403, ck);
   // 31/12: đổi mật khẩu phải gõ đúng mật khẩu đang dùng (cookie bị lấy cắp cũng không đổi được mật khẩu); sai thì tính như đăng nhập sai
   if (b.act === 'pw' || b.act === 't2-tao' || b.act === 't2-tat') {
-    const ip = ipCua(request), phut = await saiDoc(db, ns, ip);
-    if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429, ck);
-    if (!(await pwOk(env, ns, b.cu))) { await saiGhi(db, ns, ip); await new Promise((r) => setTimeout(r, 1200)); await dnGhi(db, ns, request, 'Chủ tiệm', 0, 'sai mật khẩu khi đổi cài đặt'); return J({ ok: false, err: 'Mật khẩu đang dùng chưa đúng' }, 403, ck); }
+    const ip = ipCua(request), { phut } = await saiThu(db, ns, ip, dnQuen(db, ns));
+    if (phut) return J({ ok: false, err: SAI_CHU(phut) }, 429, ck);
+    if (await pwOk(env, ns, b.cu)) await saiXoa(db, ns, ip);
+    else { await saiGhi(db, ns); await new Promise((r) => setTimeout(r, 1200)); await dnGhi(db, ns, request, 'Chủ tiệm', 0, 'sai mật khẩu khi đổi cài đặt'); return J({ ok: false, err: 'Mật khẩu đang dùng chưa đúng' }, 403, ck); }
   }
+  if (typeof b.act === 'string' && b.act.startsWith('bao-')) return baoLam(b, db, ns, request);
   const ghiNv = ai.nv && ['luu', 'mm', 'bh-luu', 'bh-anh'].includes(b.act);
   let truoc = null;
   if (ghiNv) { try { truoc = await nvTruoc(b, env, ns, db); } catch {} }
@@ -730,13 +730,13 @@ async function apiLam(b, env, ns, db, ai = { chu: true }) {
   }
   if (b.act === 'dx-het') {
     // đăng xuất mọi máy khác (kể cả nhân viên), máy đang bấm vẫn vào được
-    await log('bm', 'đăng xuất', 'đăng xuất mọi máy khác').run();
+    await log('bm', 'đăng xuất', 'đăng xuất mọi máy khác').run(); await baoBoHet(db, ns);
     return J({ ok: true }, 200, await taoPhien(db, ns, true));
   }
   if (b.act === 'pw') {
     const n = String(b.moi || '');
     if (n.length < 8 || n.length > 60) return J({ ok: false, err: 'Mật khẩu mới phải từ 8 ký tự' }, 400);
-    await cfgSet(db, ns, 'pw', await p2Tao(n)).run();
+    await cfgSet(db, ns, 'pw', await p2Tao(n)).run(); await baoBoHet(db, ns);
     return J({ ok: true }, 200, await taoPhien(db, ns, true)); // đổi khóa phiên: máy khác đang đăng nhập phải đăng nhập lại
   }
   if (b.act === 'thong-ke') {
@@ -1254,7 +1254,7 @@ async function khoLam(b, db, ns) {
       try { web = await khoBuWeb(db, ns, ds); if (web.moi || web.ban) ds = await doc(); } catch (e) { console.log('kho bu web loi', String(e)); }
       try { const g = await khoGopTk(db, ns, ds); if (g.may || g.lk || g.trung) { web = { ...web, tk: g }; ds = await doc(); } } catch (e) { console.log('kho gop tk loi', String(e)); }
     }
-    let gg = {}; try { gg = JSON.parse((await cfgGet(db, ns, 'kho_gg')) || '{}') || {}; } catch {}
+    let gg = jDoc(await cfgGet(db, ns, 'kho_gg'), {});
     const c = ns || db.fake ? {} : await slDoc(db);
     // phiếu bảo hành có IMEI hoặc sê-ri: trang Kho máy nối vào đúng máy
     let bh = [], tc = [], lk = [], no = [], dc = {}, cd = [];
@@ -1262,7 +1262,7 @@ async function khoLam(b, db, ns) {
       await bhInit(db, ns);
       const r = await db.batch([db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het,ten,sdt,tien,von,huy,goc FROM bh${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 20000`), db.prepare(`SELECT id,ngay,k,t,p,von,ghi,ma FROM tc${ns} WHERE xoa IS NULL ORDER BY ngay DESC, id DESC LIMIT 20000`), db.prepare(`SELECT * FROM lk${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 5000`), db.prepare(`SELECT * FROM no${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 5000`)]);
       bh = r[0].results || []; tc = r[1].results || []; lk = (r[2].results || []).map(lkRa); no = (r[3].results || []).map(noRa);
-      try { dc = JSON.parse((await cfgGet(db, ns, 'kho_dc')) || '{}') || {}; } catch {}
+      dc = jDoc(await cfgGet(db, ns, 'kho_dc'), {});
       try { cd = JSON.parse((await cfgGet(db, ns, 'kho_cd')) || '[]'); if (!Array.isArray(cd)) cd = []; } catch { cd = []; }
     }
     // máy do nhân viên tự đăng bán (nhật ký nhân viên: tin chưa có trước đó): {mã tin: tên nhân viên}. Trang không tính máy này vào tồn kho khi chủ tiệm chưa ghi giá nhập
@@ -1402,7 +1402,7 @@ async function khoLam(b, db, ns) {
   }
   if (b.act === 'kho-dc') {
     // đối chiếu tài khoản: goc = mốc số dư (ngày, số), ls = các lần đối chiếu {ngay, so, phai, luc}. Số tiền nghìn đồng
-    let dc = {}; try { dc = JSON.parse((await cfgGet(db, ns, 'kho_dc')) || '{}') || {}; } catch {}
+    let dc = jDoc(await cfgGet(db, ns, 'kho_dc'), {});
     const so = (v) => (Number.isInteger(v) && Math.abs(v) <= 1e9 ? v : NaN);
     if (b.goc) { const g = { ngay: bhNg(b.goc.ngay), so: so(b.goc.so) }; if (!g.ngay || Number.isNaN(g.so)) return E('Số dư chưa đúng.'); dc.goc = g; }
     if (b.lan) { const l = { ngay: bhNg(b.lan.ngay), so: so(b.lan.so), phai: so(b.lan.phai), luc: now }; if (!l.ngay || Number.isNaN(l.so) || Number.isNaN(l.phai)) return E('Số dư chưa đúng.'); dc.ls = [...(Array.isArray(dc.ls) ? dc.ls : []), l].slice(-200); }
@@ -1412,7 +1412,7 @@ async function khoLam(b, db, ns) {
   if (b.act === 'kho-gg-xem') {
     // moi = lần đổi gần nhất của kho, bán máy, bảo hành (kể cả nhân viên làm): mới hơn lần ghi Sheet trước thì trình duyệt ghi lại
     if (ns || db.fake) return J({ ok: true, noi: false, moi: 0 });
-    let gg = {}; try { gg = JSON.parse((await cfgGet(db, ns, 'kho_gg')) || '{}') || {}; } catch {}
+    let gg = jDoc(await cfgGet(db, ns, 'kho_gg'), {});
     const c = await slDoc(db);
     if (!c.grt) return J({ ok: true, noi: false, moi: 0 });
     await bhInit(db, ns);
@@ -1504,7 +1504,7 @@ async function khoLam(b, db, ns) {
   if (b.act === 'kho-gg') {
     // ghi cả kho sang một Google Sheet (tệp Excel do trình duyệt gói, Drive tự đổi thành Sheet). Dùng chung quyền Google của mục Sao lưu Drive. Một chiều: web ghi đè Sheet.
     if (ns || db.fake) return E('Google Sheet chỉ nối được ở trang quản trị thật apple49.id.vn/quan-tri');
-    let gg = {}; try { gg = JSON.parse((await cfgGet(db, ns, 'kho_gg')) || '{}') || {}; } catch {}
+    let gg = jDoc(await cfgGet(db, ns, 'kho_gg'), {});
     if ('tat' in b) { gg.tat = !!b.tat; await cfgSet(db, ns, 'kho_gg', JSON.stringify(gg)).run(); return J({ ok: true }); }
     const c = await slDoc(db);
     if (!c.grt) return E('Chưa nối Google Drive');
@@ -1577,7 +1577,7 @@ async function khoBuWeb(db, ns, ds) {
   let doiMm = false;
   for (const u of may) if (u.an && !u.ban && !u.giu && !u.cho && Math.round(+u.p) > 0 && !tra(u)) { u.ban = true; u.an = false; u.bn = { p: Math.round(+u.p), ngay: vn(u.sts || u.ts), ts: Date.now(), ai: 'Ẩn trên web' }; doiMm = true; kq.an++; }
   if (doiMm) {
-    try { let bu = []; try { bu = JSON.parse((await cfgGet(db, ns, 'kho_bu_web')) || '[]') || []; } catch {} bu.push({ ts: Date.now(), muamay: true, truoc: (await db.prepare(`SELECT v FROM cfg${ns} WHERE k='muamay'`).first())?.v?.slice(0, 200000) }); await cfgSet(db, ns, 'kho_bu_web', JSON.stringify(bu.slice(-5))).run(); } catch {}
+    try { let bu = jDoc(await cfgGet(db, ns, 'kho_bu_web'), []); bu.push({ ts: Date.now(), muamay: true, truoc: (await db.prepare(`SELECT v FROM cfg${ns} WHERE k='muamay'`).first())?.v?.slice(0, 200000) }); await cfgSet(db, ns, 'kho_bu_web', JSON.stringify(bu.slice(-5))).run(); } catch {}
     await db.prepare(`INSERT INTO cfg${ns}(k,v) VALUES('muamay',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(JSON.stringify({ ...mm, may: mm.may })).run();
   }
   const conIm = new Set(R.filter((r) => r.p.tt !== 'ban' && r.p.tt !== 'ra' && r.x.imei).map((r) => r.x.imei));
@@ -1609,7 +1609,7 @@ async function khoBuWeb(db, ns, ds) {
   }
   if (!lenh.length) return kq;
   // giữ bản cũ của những máy sắp đổi (để gỡ lại nếu nối sai): dòng mới thì đã có tao, dòng ghi bán thì lưu d cũ
-  try { let bu = []; try { bu = JSON.parse((await cfgGet(db, ns, 'kho_bu_web')) || '[]') || []; } catch {} bu.push({ ts: Date.now(), cu: doiCu }); await cfgSet(db, ns, 'kho_bu_web', JSON.stringify(bu.slice(-20))).run(); } catch {}
+  try { let bu = jDoc(await cfgGet(db, ns, 'kho_bu_web'), []); bu.push({ ts: Date.now(), cu: doiCu }); await cfgSet(db, ns, 'kho_bu_web', JSON.stringify(bu.slice(-20))).run(); } catch {}
   for (let i = 0; i < lenh.length; i += 50) await db.batch(lenh.slice(i, i + 50));
   return kq;
 }
@@ -1637,7 +1637,7 @@ async function khoGopTk(db, ns, ds) {
     if (c) { lenh.push(c); cu.push(cuX); kq.may++; if (x.imei) conIm.add(x.imei); if (p.sn) conSn.add(p.sn); }
   }
   if (!lenh.length) return kq;
-  try { let bu = []; try { bu = JSON.parse((await cfgGet(db, ns, 'kho_bu_tk')) || '[]') || []; } catch {} bu.push({ ts: now, cu }); await cfgSet(db, ns, 'kho_bu_tk', JSON.stringify(bu.slice(-10))).run(); } catch {}
+  try { let bu = jDoc(await cfgGet(db, ns, 'kho_bu_tk'), []); bu.push({ ts: now, cu }); await cfgSet(db, ns, 'kho_bu_tk', JSON.stringify(bu.slice(-10))).run(); } catch {}
   for (let i = 0; i < lenh.length; i += 50) await db.batch(lenh.slice(i, i + 50));
   return kq;
 }
@@ -1911,28 +1911,35 @@ const tmThem = async (db, ns, o, tt, q, ip) => {
   const r = await db.prepare(`INSERT OR IGNORE INTO tiem${ns}(id,sdt,ten,chu,pw,q,tt,v,ip,tao) VALUES(?,?,?,?,?,?,?,?,?,?)`).bind(x.id, x.sdt, x.ten, x.chu, await p2Tao(o.pw), x.q, tt, 1, ip || '', x.tao).run();
   return r.meta?.changes ? x : null;
 };
+const TM_ANH_NGAY = 300;
 const TM_TRUNG = 'Số điện thoại này đã có tài khoản';
-// người lạ tự đăng ký: chỉ tạo một dòng chờ duyệt. 1 nơi tối đa 3 lần mỗi giờ, cả web tối đa 50 tài khoản đang chờ
-async function tmDangKy(b, request, db, ns) {
+// người lạ tự đăng ký: chỉ tạo một dòng chờ duyệt. 1 nơi tối đa 3 lần mỗi giờ, cả web tối đa 60 lượt mỗi giờ, 200 tài khoản đang chờ
+async function tmDangKy(b, request, db, ns, ctx) {
   if (db.fake) return J({ ok: false, err: 'Bản xem thử không tạo được tài khoản.' }, 400);
   const o = tmO(b);
   if (!o.pw && !o.err) o.err = 'Mật khẩu từ 8 ký tự';
   if (o.err) return J({ ok: false, err: o.err }, 400);
   await tmInit(db, ns);
-  const ip = ipCua(request), r = await db.prepare(`SELECT SUM(ip=? AND tao>?) AS a, SUM(tt='cho') AS c FROM tiem${ns}`).bind(ip, Date.now() - 36e5).first();
-  if ((r?.a || 0) >= 3 || (r?.c || 0) >= 50) return J({ ok: false, err: 'Đang có nhiều lượt đăng ký, thử lại sau một giờ.' }, 429);
+  // đếm cả lượt trùng số, để không ai dò được số nào đã có tài khoản
+  const ip = ipCua(request), B = `qt_sai${ns}_tk`, nhieu = J({ ok: false, err: 'Đang có nhiều lượt đăng ký, thử lại sau một giờ.' }, 429);
+  if (!(await dem(db, B, 'dk:' + ip, 6, 36e5)) || !(await dem(db, B, 'dk:*' + Math.floor(Date.now() / 36e5), 60, 36e5))) return nhieu;
+  const r = await db.prepare(`SELECT SUM(ip=? AND tao>?) AS a, SUM(tt='cho') AS c FROM tiem${ns}`).bind(ip, Date.now() - 36e5).first();
+  if ((r?.a || 0) >= 3 || (r?.c || 0) >= 200) return nhieu;
   if ((await nvDs(db, ns)).some((z) => z.u === o.sdt) || !(await tmThem(db, ns, o, 'cho', TM_QUYEN, ip))) return J({ ok: false, err: TM_TRUNG }, 400);
+  baoNen(ctx, db, ns, '', 'Có cửa hàng xin tài khoản', `${o.ten}, ${o.sdt}${noiCua(request)}. Bấm để xem và duyệt.`, 'ch');
   return J({ ok: true, cho: true });
 }
 async function tmDangNhap(b, request, db, ns, sdt) {
   const cho = () => new Promise((r) => setTimeout(r, 1200));
   await tmInit(db, ns);
-  const ip = ipCua(request), phut = await saiDoc(db, ns + '_tk', ip);
-  if (phut) return { res: J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429) };
+  const ip = ipCua(request), { phut } = await saiThu(db, ns + '_tk', ip, dnQuen(db, ns, 1));
+  if (phut) return { res: J({ ok: false, err: SAI_CHU(phut) }, 429) };
   const x = await tmTheoSdt(db, ns, sdt);
-  if (!x || !(await nvPwOk(x, b.pw))) { await saiGhi(db, ns + '_tk', ip); await cho(); return { res: J({ ok: false, err: 'Sai tên đăng nhập hoặc mật khẩu' }, 403) }; }
+  if (!x) await p2Tao('x'); // số chưa có tài khoản cũng tính lâu như có, không đoán được qua thời gian
+  if (!x || !(await nvPwOk(x, b.pw))) { await saiGhi(db, ns + '_tk'); await dnGhi(db, ns, request, 'Cửa hàng ' + (x ? x.ten : sdt), 0, x ? 'sai mật khẩu' : 'số chưa có tài khoản'); await cho(); return { res: J({ ok: false, err: 'Sai tên đăng nhập hoặc mật khẩu' }, 403) }; }
   if (x.tt !== 'mo') return { res: J({ ok: false, err: x.tt === 'cho' ? 'Tài khoản đang chờ duyệt. Duyệt xong là đăng nhập được.' : 'Tài khoản này đang bị khoá' }, 403) };
   await db.batch([db.prepare(`UPDATE tiem${ns} SET dn=? WHERE id=?`).bind(Date.now(), x.id), db.prepare(`DELETE FROM qt_sai${ns}_tk WHERE ip=?`).bind(ip)]);
+  await dnGhi(db, ns, request, 'Cửa hàng ' + x.ten, 1, 'đăng nhập');
   return { ai: { chu: true, tiem: x }, ck: await tmPhien(db, ns, x) };
 }
 // việc một cửa hàng gọi được, và cần mục nào; '' = mục nào cũng được. Không có trong hai bảng này thì từ chối
@@ -1949,14 +1956,18 @@ async function tmLam(b, request, env, db, ns, ai, ck) {
   if (cam) return J({ ok: false, err: cam }, 403, ck);
   if (b.act === 'login') return J({ ok: true, ai: { chu: true, tiem: { id: x.id, ten: x.ten, chu: x.chu || '', sdt: x.sdt, q: ai.xem ? TM_QUYEN : tmQ(x) }, ...(ai.xem ? { xem: true } : {}) } }, 200, ck);
   if (b.act === 'pw') {
-    const ip = ipCua(request), phut = await saiDoc(db, ns + '_tk', ip), n = String(b.moi || '').trim();
-    if (phut) return J({ ok: false, err: `Sai mật khẩu nhiều lần, tạm khóa. Thử lại sau ${phut} phút.` }, 429);
-    if (!(await nvPwOk(x, b.cu))) { await saiGhi(db, ns + '_tk', ip); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Mật khẩu đang dùng chưa đúng' }, 403); }
+    const ip = ipCua(request), { phut } = await saiThu(db, ns + '_tk', ip, dnQuen(db, ns, 1)), n = String(b.moi || '').trim();
+    if (phut) return J({ ok: false, err: SAI_CHU(phut) }, 429);
+    if (await nvPwOk(x, b.cu)) await saiXoa(db, ns + '_tk', ip);
+    else { await saiGhi(db, ns + '_tk'); await new Promise((r) => setTimeout(r, 1200)); return J({ ok: false, err: 'Mật khẩu đang dùng chưa đúng' }, 403); }
     if (n.length < 8 || n.length > 60) return J({ ok: false, err: 'Mật khẩu mới phải từ 8 ký tự' }, 400);
     await db.prepare(`UPDATE tiem${ns} SET pw=?, v=v+1 WHERE id=?`).bind(await p2Tao(n), x.id).run();
     return J({ ok: true }, 200, await tmPhien(db, ns, { ...x, v: x.v + 1 }));
   }
   const t = tmNs(ns, x.id);
+  // kho dùng chung một máy chủ: một cửa hàng (hay kẻ chiếm được tài khoản đó) không được làm đầy kho của mọi người
+  if (Object.hasOwn(TM_GHI, b.act) && donDap('ghi:' + x.id, 120, 60e3)) return J({ ok: false, err: 'Lưu dồn dập quá, chờ một phút rồi làm tiếp.' }, 429, ck);
+  if (/^(kho|bh)-anh$/.test(b.act) && b.b64 && !(await dem(db, `qt_sai${ns}_tk`, `anh:${x.id}:${vnNay()}`, TM_ANH_NGAY, 2 * 864e5))) return J({ ok: false, err: `Hôm nay đã lưu đủ ${TM_ANH_NGAY} ảnh, mai lưu tiếp.` }, 429, ck);
   await qtInit(db, t);
   const res = await apiLam(b, env, t, db, { chu: true });
   if (res.ok && Object.hasOwn(TM_GHI, b.act)) { try { await db.prepare(`UPDATE tiem${ns} SET sua=? WHERE id=?`).bind(Date.now(), x.id).run(); } catch {} }
@@ -1970,7 +1981,7 @@ async function tmChu(b, db, ns) {
   await tmInit(db, ns);
   const ds = async () => J({ ok: true, noi: !ns && !!(await slDoc(db)).grt, ds: ((await db.prepare(`SELECT * FROM ${T} ORDER BY tt='cho' DESC, tao DESC LIMIT 500`).all()).results || []).map(tmRa) });
   if (b.act === 'tiem-ds') return ds();
-  if (b.act === 'tiem-cho') return J({ ok: true, n: (await db.prepare(`SELECT COUNT(*) AS n FROM ${T} WHERE tt='cho'`).first())?.n || 0 });
+  if (b.act === 'tiem-cho') { const L = (await db.prepare(`SELECT id, ten, chu, sdt, tao, COUNT(*) OVER () AS n FROM ${T} WHERE tt='cho' ORDER BY tao DESC LIMIT 5`).all()).results || []; return J({ ok: true, n: L[0]?.n || 0, ds: L.map(({ n, ...x }) => x) }); }
   const x = b.id ? await tmLay(db, ns, b.id) : null;
   if (b.id && !x) return E('Không thấy cửa hàng này', 404);
   if (b.act === 'tiem-luu') {
@@ -2004,6 +2015,83 @@ async function tmChu(b, db, ns) {
     return g.err ? E(g.err, 502) : ds();
   }
   return E('Thiếu dữ liệu');
+}
+// ===== 2/1/2027 Thông báo đẩy về điện thoại, máy tính của chủ web (anh Hiếu: "Phải thông báo khi có cửa hàng khác muốn tạo tk") =====
+// Chuẩn Web Push (RFC 8291, 8292), không tốn phí, không cần dịch vụ ngoài. Khoá ký tạo ngẫu nhiên, chỉ nằm trong kho (cfg 'bao_k'). Máy nhận nằm ở bảng bao, chỉ chủ web bật được.
+const BAO_NOI = /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)\//;
+const noiCua = (request) => { const c = request.cf || {}, n = S([c.city, c.country !== 'VN' ? c.country : ''].filter(Boolean).join(', '), 60); return n ? ', từ ' + n : ''; };
+const noiByte = (...a) => { const o = new Uint8Array(a.reduce((s, x) => s + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };
+let baoSan = false;
+async function baoInit(db) { if (!baoSan) { await db.prepare('CREATE TABLE IF NOT EXISTS bao(ep TEXT PRIMARY KEY, p TEXT, a TEXT, may TEXT, ts INTEGER)').run(); baoSan = true; } }
+const baoBoHet = async (db, ns) => { if (ns || db.fake) return; await baoInit(db); await db.prepare('DELETE FROM bao').run(); };
+async function baoKhoa(db) {
+  let v = await cfgGet(db, '', 'bao_k');
+  if (!v) {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    await db.prepare(`INSERT OR IGNORE INTO cfg(k,v) VALUES('bao_k',?)`).bind(JSON.stringify({ r: await crypto.subtle.exportKey('jwk', k.privateKey), c: b64u(new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey))) })).run();
+    v = await cfgGet(db, '', 'bao_k');
+  }
+  return JSON.parse(v);
+}
+async function baoKhoaTin(x, chu) {
+  const ua = unb64u(x.p), auth = unb64u(x.a), salt = crypto.getRandomValues(new Uint8Array(16)), EC = { name: 'ECDH', namedCurve: 'P-256' };
+  const cap = await crypto.subtle.generateKey(EC, true, ['deriveBits']), as = new Uint8Array(await crypto.subtle.exportKey('raw', cap.publicKey));
+  const chung = await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', ua, EC, false, []) }, cap.privateKey, 256);
+  const hk = async (ikm, sl, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: sl, info }, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8));
+  const ikm = await hk(chung, auth, noiByte(enc.encode('WebPush: info\0'), ua, as), 32);
+  const key = await crypto.subtle.importKey('raw', await hk(ikm, salt, enc.encode('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['encrypt']), iv = await hk(ikm, salt, enc.encode('Content-Encoding: nonce\0'), 12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, noiByte(enc.encode(chu), new Uint8Array([2]))));
+  return noiByte(salt, new Uint8Array([0, 0, 16, 0, as.length]), as, ct);
+}
+async function baoGui(db, x, tin) {
+  const k = await baoKhoa(db), ky = await crypto.subtle.importKey('jwk', k.r, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const t = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + b64u(enc.encode(JSON.stringify({ aud: new URL(x.ep).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: `https://${MAIN}` })));
+  const c = b64u(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, ky, enc.encode(t))));
+  const r = await fetch(x.ep, { method: 'POST', redirect: 'manual', headers: { authorization: `vapid t=${t}.${c}, k=${k.c}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '86400', urgency: 'high' }, body: await baoKhoaTin(x, JSON.stringify(tin)) });
+  if (r.status === 404 || r.status === 410) await db.prepare('DELETE FROM bao WHERE ep=?').bind(x.ep).run(); // máy đã gỡ app hoặc tắt thông báo
+  return r.status;
+}
+// gửi tới mọi máy đã bật, chạy nền. loai: cùng loại thì cách nhau ít nhất 1 giờ ('' = gửi luôn)
+function baoNen(ctx, db, ns, loai, tua, chu, mo) {
+  if (ns || db.fake || !ctx?.waitUntil) return;
+  ctx.waitUntil((async () => {
+    await baoInit(db);
+    const L = (await db.prepare('SELECT * FROM bao ORDER BY ts DESC LIMIT 10').all()).results || [];
+    if (!L.length || (loai && !(await dem(db, 'qt_sai', 'bao:' + loai, 1, 36e5)))) return;
+    for (const r of await Promise.allSettled(L.map((x) => baoGui(db, x, { t: tua, b: chu, mo })))) if (r.status === 'rejected' || r.value >= 400) console.log('bao loi', String(r.reason || r.value));
+  })().catch((e) => console.log('bao loi', String(e))));
+}
+async function baoLam(b, db, ns, request) {
+  const E = (err, st = 400) => J({ ok: false, err }, st);
+  if (ns || db.fake) return E('Thông báo chỉ bật được ở trang quản trị thật.');
+  await baoInit(db);
+  const ep = S(b.ep, 1000), cua = ep ? await db.prepare('SELECT * FROM bao WHERE ep=?').bind(ep).first() : null;
+  if (b.act === 'bao-xem') return J({ ok: true, k: (await baoKhoa(db)).c, co: !!cua, n: (await db.prepare('SELECT COUNT(*) AS n FROM bao').first())?.n || 0 });
+  if (b.act === 'bao-bat') {
+    if (!BAO_NOI.test(ep) || !/^[A-Za-z0-9_-]{86,88}$/.test(b.p || '') || !/^[A-Za-z0-9_-]{20,24}$/.test(b.a || '')) return E('Máy này chưa nhận được thông báo.');
+    const u = parseUA(request.headers.get('user-agent'));
+    await db.batch([
+      db.prepare('INSERT INTO bao(ep,p,a,may,ts) VALUES(?,?,?,?,?) ON CONFLICT(ep) DO UPDATE SET p=excluded.p, a=excluded.a, ts=excluded.ts').bind(ep, b.p, b.a, S([u.dev, u.br].filter(Boolean).join(' · '), 80), Date.now()),
+      db.prepare('DELETE FROM bao WHERE ep NOT IN (SELECT ep FROM bao ORDER BY ts DESC LIMIT 10)'),
+    ]);
+    return J({ ok: true });
+  }
+  if (b.act === 'bao-tat') { await db.prepare('DELETE FROM bao WHERE ep=?').bind(ep).run(); return J({ ok: true }); }
+  if (b.act === 'bao-thu') {
+    if (!cua) return E('Máy này chưa bật thông báo.');
+    const st = await baoGui(db, cua, { t: 'Thông báo đã bật', b: 'Có cửa hàng xin tài khoản hoặc có người dò mật khẩu là máy này báo ngay.', mo: '' });
+    return st < 300 ? J({ ok: true }) : E(`Chưa gửi được thông báo (${st}). Tắt rồi bật lại.`, 502);
+  }
+  return E('Thiếu dữ liệu');
+}
+// máy lạ: loại máy và nơi này chưa từng đăng nhập đúng. Lần đầu dùng (nhật ký trống) thì không báo
+async function dnLa(db, ns, request) {
+  if (ns || db.fake) return '';
+  try {
+    const cf = request.cf || {}, u = parseUA(request.headers.get('user-agent')), noi = S([cf.city, cf.country].filter(Boolean).join(', '), 60), may = S([u.dev, u.br].filter(Boolean).join(' · '), 80);
+    const r = await db.prepare(`SELECT COUNT(*) AS c, SUM(may=? AND noi=?) AS q FROM dn_ls WHERE ok=1 AND ai='Chủ tiệm'`).bind(may, noi).first();
+    return r?.c && !r.q ? [may || 'Máy không rõ', noi].filter(Boolean).join(', ') : '';
+  } catch { return ''; }
 }
 // ----- Mỗi cửa hàng một thư mục trong Google Drive của chủ web: Sheet số liệu (để xem), tệp sao lưu JSON (đủ dữ liệu), thư mục Ảnh -----
 // Dùng chung quyền Google của mục Sao lưu Drive. Có thay đổi thì vài phút sau tự đẩy, mỗi lượt một cửa hàng và vài ảnh cho nhẹ máy chủ.
@@ -2152,7 +2240,7 @@ const SL_TEN = 'TrungHieuStore-sao-luu-bao-hanh.thsl';
 const SL_GG_CB = `https://${MAIN}/api/sl-gg`;
 const slB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
 const slNgayVN = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
-async function slDoc(db) { try { return JSON.parse((await cfgGet(db, '', 'sl')) || '{}') || {}; } catch { return {}; } }
+async function slDoc(db) { return jDoc(await cfgGet(db, '', 'sl'), {}); }
 const slGhi = (db, o) => cfgSet(db, '', 'sl', JSON.stringify(o)).run();
 const slRa = (c) => ({ mk: !!c.pub, gg: !!c.grt, mat: c.mat || 0, gid: c.gid ? String(c.gid).slice(0, 18) + '…' : '', fid: !!c.fid, kq: c.kq || null });
 async function slGom(db) {
@@ -2237,7 +2325,7 @@ async function slChay(db) {
     if (!c.grt) throw new Error('Chưa nối Google Drive');
     const d = await slGom(db), f = await slKhoa(c, d), tk = await slToken(c);
     c.fid = await slDay(c, tk, f);
-    let gg = {}; try { gg = JSON.parse((await cfgGet(db, '', 'kho_gg')) || '{}') || {}; } catch {}
+    let gg = jDoc(await cfgGet(db, '', 'kho_gg'), {});
     const don = await slDon(tk, c.fid, gg.fid);
     kq = { ok: true, ts: t0, kb: Math.round(f.length / 1024), so_phieu: d.so_phieu, so_anh: d.so_anh, don };
   } catch (e) { kq = { ok: false, ts: t0, err: String(e.message || e).slice(0, 200) }; }
@@ -2369,11 +2457,13 @@ async function handle(request, env, ctx) {
     }
     const ns = nsOf(url);
     if (url.pathname === '/api/bh') {
-      try { return await bhTra(request, env.DB, ns); } catch (e) { return J({ ok: false, err: 'Lỗi máy chủ, thử lại sau.' }, 500); }
+      try { return await bhTra(request, ns ? null : env.DB, ns); } catch (e) { return J({ ok: false, err: 'Lỗi máy chủ, thử lại sau.' }, 500); }
     }
-    if (ns && !env.DB) env = Object.assign({}, env, { DB: fakeDB() });
+    if (ns) env = Object.assign({}, env, { DB: fakeDB() }); // địa chỉ *.pages.dev chỉ dùng kho giả, không chạm kho thật
     if (url.pathname === '/api/e') {
-      if (request.method === 'POST' && !ns) {
+      const og = request.headers.get('origin'), ipE = ipCua(request);
+      // chặn gửi giả hàng loạt: làm sai số khách và làm hết lượt ghi trong ngày của kho
+      if (request.method === 'POST' && !ns && (!og || og === url.origin) && !(+request.headers.get('content-length') > 4000) && !donDap('e:' + ipE, 60, 60e3) && !donDap('e:*', 1500, 60e3)) {
         const text = (await request.text()).slice(0, 2000);
         const cf = request.cf || {};
         const vn = { 'Ho Chi Minh': 'TP.HCM', 'Hanoi': 'Hà Nội', 'Ha Noi': 'Hà Nội' };
@@ -2383,16 +2473,13 @@ async function handle(request, env, ctx) {
       }
       return new Response(null, { status: 204 });
     }
-    if (url.pathname === '/thong-ke' || url.pathname === '/thong-ke/') {
-      // 31/12: số liệu khách (IP, nơi ở, nhà mạng) chỉ xem trong /quan-tri sau khi đăng nhập (mục Khách vào web); link có mã cũ thôi dùng
-      if (!ns) return Response.redirect(`https://${MAIN}/quan-tri/`, 302);
-      try { return await stats(url, env, request); } catch (e) { return html(page('Thống kê', `<p class="note">Lỗi đọc dữ liệu: ${esc(e.message)}</p>`), 500); }
-    }
+    // số liệu khách chỉ xem trong /quan-tri sau khi đăng nhập; link thống kê cũ thôi dùng ở mọi địa chỉ
+    if (url.pathname === '/thong-ke' || url.pathname === '/thong-ke/') return Response.redirect(`${url.origin}/quan-tri/`, 302);
     if (url.pathname === '/api/sl-gg' && !ns && env.DB) {
       try { return await slGgVe(request, env); } catch (e) { return Response.redirect(`https://${MAIN}/quan-tri/#sl=` + encodeURIComponent('Lỗi: ' + e.message), 302); }
     }
     if (url.pathname === '/api/gia') {
-      try { return await api(request, env, ns); } catch (e) { console.log('api loi', String(e && e.stack || e)); return J({ ok: false, err: 'Lỗi máy chủ, thử lại sau. Nếu lặp lại, báo Claude kiểm tra.' }, 500); }
+      try { return await api(request, env, ns, ctx); } catch (e) { console.log('api loi', String(e && e.stack || e)); return J({ ok: false, err: 'Lỗi máy chủ, thử lại sau. Nếu lặp lại, báo Claude kiểm tra.' }, 500); }
     }
     if (url.pathname.startsWith('/quan-tri')) {
       const r = await env.ASSETS.fetch(request);

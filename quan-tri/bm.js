@@ -17,11 +17,12 @@ async function secBm(){$("#sub").innerHTML="";const w=$("#main");w.onclick=null;
    ${B.t2?`<p class="note" style="margin:0 0 10px">Vào trang quản trị cần mật khẩu và mã 6 số trên điện thoại của anh. Còn ${B.du} mã dự phòng.</p><div class="btns"><button class="btn sec sm" id="bmTat">Tắt đăng nhập 2 bước</button></div>`
    :`<p class="note" style="margin:0 0 10px">Bật lên thì ai biết mật khẩu cũng không vào được, vì còn cần mã 6 số đổi mỗi 30 giây trên điện thoại của anh. Nhân viên vẫn đăng nhập như cũ.</p><div class="btns"><button class="btn sm" id="bmBat">Bật đăng nhập 2 bước</button></div>`}
    <div id="bmT2"></div></div>
+  <div class="box" id="baoO"></div>
   <div class="box"><h3>Mật khẩu</h3><p class="note" style="margin:0 0 10px">Đổi xong, các máy khác kể cả máy nhân viên phải đăng nhập lại.</p><div class="btns"><button class="btn sec sm" id="bmMk">Đổi mật khẩu</button></div></div>
   <div class="box"><h3>Máy đang đăng nhập</h3><p class="note" style="margin:0 0 10px">Lỡ đăng nhập trên máy lạ hoặc mất điện thoại thì bấm nút này. Máy anh đang cầm vẫn vào được.</p><div class="btns"><button class="btn sec sm" id="bmDx">Đăng xuất mọi máy khác</button></div></div>
   <div class="box"><h3>Lần đăng nhập gần đây <small>${B.sai?`${B.sai} lần sai trong 24 giờ`:"không có lần sai trong 24 giờ"}</small></h3>
    <div class="bm-ls">${ls.length?ls.map(x=>`<div class="bm-d"><span class="dot ${x.ok?"xanh":"do"}"></span><span><b>${esc(x.ai)}</b> · ${esc(x.ly)}<small>${bmGio(x.ts)}${x.may?" · "+esc(x.may):""}${x.noi?" · "+esc(x.noi):""}</small></span></div>`).join(""):`<p class="mu">Chưa có lần nào được ghi.</p>`}</div></div></div>`;
-  $("#bmMk").onclick=doiMk;
+  baoO($("#baoO"));$("#bmMk").onclick=doiMk;
   $("#bmDx").onclick=async()=>{if(!(await hoi("Đăng xuất mọi máy khác, kể cả máy nhân viên?",{nut:"Đăng xuất"})))return;try{await api({act:"dx-het"});toast("Đã đăng xuất mọi máy khác.");}catch(e){toast(e.message,1);}};
   if($("#bmTat"))$("#bmTat").onclick=async()=>{const r=await bmHoi("Tắt đăng nhập 2 bước",1);if(!r)return;try{await api({act:"t2-tat",cu:r.cu,ma:r.ma});toast("Đã tắt đăng nhập 2 bước.");secBm();}catch(e){toast(e.message,1);}};
   if($("#bmBat"))$("#bmBat").onclick=async()=>{const r=await bmHoi("Bật đăng nhập 2 bước",0);if(!r)return;let j;try{j=await api({act:"t2-tao",cu:r.cu});}catch(e){return toast(e.message,1);}

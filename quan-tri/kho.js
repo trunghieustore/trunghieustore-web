@@ -223,7 +223,7 @@ function khoVeDs(){const el=$("#khoDs");if(!el)return;
   const khop=p=>!q||(/^\d{3,}$/.test(so)&&[p.im,p.sn,p.bn?.sdt,p.nsdt].some(x=>String(x||"").includes(so)))||gKhop([p.n,p.t,p.mau,p.sn,p.nguon,p.bn?.ten,p.ghi].join(" "),q);
   /* 2/1/2027: Còn hàng chỉ đếm máy của tiệm (khớp ô Đang có và thẻ Máy); máy người khác đăng bán trên web, chưa có giá nhập, nằm ở dòng nhỏ cuối danh sách */
   const NVT=[...new Set(khoUi.ds.filter(p=>!p.xoa&&khoNv(p)).map(khoNv))].join(", ");
-  const CO=khoUi.ds.filter(khop),TAT=[["con","Còn hàng",p=>!p.xoa&&(p.tt==="con"||p.tt==="sua"||p.tt==="tk")&&!khoNv(p)],["ban","Đã bán",p=>!p.xoa&&p.tt==="ban"],["ra","Đã rã",p=>!p.xoa&&p.tt==="ra"],["xoa","Đã xoá",p=>!!p.xoa],["nv",(NVT||"Người khác")+" đăng bán",p=>!p.xoa&&(p.tt==="con"||p.tt==="sua")&&!!khoNv(p)]];
+  const CO=khoUi.ds.filter(khop),TAT=[["con","Còn hàng",p=>!p.xoa&&(p.tt==="con"||p.tt==="sua"||p.tt==="tk")&&!khoNv(p)],["ban","Đã bán",p=>!p.xoa&&p.tt==="ban"],["ra","Đã rã",p=>!p.xoa&&p.tt==="ra"],["xoa","Đã xoá",p=>!!p.xoa],["nv",esc(NVT||"Người khác")+" đăng bán",p=>!p.xoa&&(p.tt==="con"||p.tt==="sua")&&!!khoNv(p)]];
   /* mua đi bán lại: chỉ hai thẻ Còn hàng, Đã bán. Máy đã rã, đã xoá nằm ở dòng nhỏ cuối danh sách, bấm vào mới xem */
   if(khoUi.loc==="sua"||khoUi.loc==="tk")khoUi.loc="con";const NH=TAT.slice(0,2),phu=khoUi.loc==="ra"||khoUi.loc==="xoa"||khoUi.loc==="nv",i=Math.max(0,NH.findIndex(x=>x[0]===khoUi.loc)),cur=TAT.find(x=>x[0]===khoUi.loc)||TAT[0];
   let L=CO.filter(cur[2]);if(khoUi.lau&&cur[0]==="con"){const S=new Set(khoLau().map(p=>p.id));L=L.filter(p=>S.has(p.id));}if(khoUi.thieu)L=L.filter(p=>p.gn==null&&(p.tt==="ban"||!khoNv(p)));
