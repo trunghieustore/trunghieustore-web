@@ -1506,8 +1506,7 @@ html.dang-intro .dau-lh{opacity:0;pointer-events:none}
 #thayPin.tp-on .sec-head{flex:none}#thayPin.tp-on .sec-head h2{margin-bottom:0}
 #thayPin.tp-on .tp-hinh{flex:1 1 auto;height:auto;min-height:0;margin-top:.2rem;cursor:default}
 .tp-goi{margin:.3rem 0 0;font-size:.85rem;color:var(--muted);transition:opacity .4s}#thayPin:not(.tp-on) .tp-goi,#thayPin.da-luot .tp-goi{opacity:0}
-/* chỉ đặt trên html: đặt cả body thì body thành khung cuộn riêng, khung ghim rơi khỏi chỗ ghim một khung hình (chớp khi lướt nhanh, video 2/1) */
-html.tp-khoa{overflow:hidden}
+@media (pointer:coarse){#thayPin{--tpD:150svh}}/* máy cảm ứng: vùng ghim cao 6 màn hình để đà vuốt mạnh tắt hẳn trong đó (thay-pin.js) */
 /* lướt qua rồi thì thu vùng ghim lại, từ dưới lướt lên không bị giữ (thay-pin.js thêm .tp-gon khi vùng đã khuất phía trên) */
 #thayPin.tp-on.tp-gon .tp-luot{height:auto}#thayPin.tp-on.tp-gon .tp-dinh{position:relative;top:0}
 @media (min-width:800px){#thayPin{--tpT:70px;--tpH:calc(100svh - 90px)}}
