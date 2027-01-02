@@ -91,7 +91,7 @@ body.pc-nha .main{overflow:hidden;display:flex}body.pc-nha .main::before{display
 .pcn .o,.th,.sn button,.sd button{transition:transform .26s cubic-bezier(.16,.84,.24,1),box-shadow .26s,background .18s}.pcn .o:hover{transform:translate3d(0,-3px,0);box-shadow:0 2px 4px rgba(23,24,27,.04),0 16px 26px -18px rgba(23,24,27,.35)}.o .mt svg{transition:transform .26s cubic-bezier(.16,.84,.24,1)}.o:hover .mt svg{transform:translate(1.5px,-1.5px)}.pcn .o:active,.sn button:active,.sd button:active,#pcRay button:active svg{transform:scale(.96)}.th .a img{transition:transform .4s cubic-bezier(.16,.84,.24,1)}.th:hover .a img{transform:translate3d(-5px,0,0) scale(1.03)}#pcRay svg{transition:transform .2s}
 @media(prefers-reduced-motion:reduce){.pcn *,.pcn.moi *{animation:none!important;transition:none!important}}
 /* màn hình thấp: cột trái và giữa cuộn cùng nhau thay vì bóp nhỏ */
-@media(max-height:760px){.c1 h2{font-size:30px}.c1{overflow:auto}#pcTin{flex:none}.o>span{margin-bottom:5px}.o>em{display:none}.pcn .o{padding:10px}}
+@media(max-height:760px){.c1 h2{font-size:30px}.c1{overflow:auto}#pcTin{flex:none}.pcn .o>span{margin-bottom:5px}.pcn .o>em{display:none}.pcn .o{padding:10px}}
 @media(max-width:1290px){.pcn{grid-template-columns:262px minmax(0,1fr) 250px;gap:12px}.c1 h2{font-size:32px}.sd h3{font-size:14px}.sd button{padding:0 11px;font-size:13px}#pcMang h3{display:none}#pcMang .kd{justify-content:space-between}.kd h3{font-size:14px;letter-spacing:-.02em}.kd{gap:8px}.kd>button.chu{padding:0 9px}.cots{gap:5px}.cots small{left:2px;right:2px;font-size:11px;line-height:1.15;letter-spacing:-.02em;white-space:normal}.cots b{left:2px;right:2px;padding:4px 0;font-size:11px;letter-spacing:-.04em}}
 @media(min-height:980px){.h{gap:7px}.h>div{min-height:40px;font-size:14px}.vach{height:54px;margin:10px 0 14px}#pcTin strong{font-size:23px}.c1 h2{font-size:42px;margin-bottom:6px}.pcn .o{padding:14px}.o>b{font-size:24px}}
 
@@ -137,3 +137,18 @@ html body.pc .pg .tk h2{font-size:15px}
 /* tiền ghi đủ số (1.070.000đ) nên số dài: bốn mảng thành thanh ngang, chữ số nhỏ lại cho vừa ô */
 .cots small{top:0;bottom:0;left:11px;right:50%;display:flex;align-items:center}.cots b{left:auto;right:5px;top:50%;bottom:auto;transform:translateY(-50%);padding:3px 7px;background:rgba(255,255,255,.82)}
 .o>b{font-size:17px;line-height:1.45}.san .gia b{font-size:20px}body.pc .kho-tom b{font-size:14px;line-height:1.5}
+
+/* vừa kín cửa sổ (2/1/2027, anh Hiếu: "trong khung ô cửa sổ thì phải đầy theo thông tin, trừ mấy cái máy trong kho lướt thôi"):
+   ô tiền thu gọn, thông tin máy giãn đều theo chiều cao còn lại, không phải lướt */
+.c1{overflow:visible!important;gap:12px}
+#pcTin{flex:1 1 0!important;min-height:0;overflow:hidden!important}#pcTin>*{flex:none}
+#pcTin .vach{flex:1 1 16px;height:auto;min-height:14px;max-height:64px;margin:5px 0 8px}
+#pcTin .h{flex:7 1 0;min-height:0;grid-auto-rows:minmax(0,1fr);gap:clamp(2px,.5vh,7px)}#pcTin .h>div{min-height:0;line-height:1.2}
+#pcKeo[role=button]{cursor:pointer}#pcKeo[role=button]:focus-visible{outline:2px solid var(--nh);outline-offset:6px;border-radius:24px}
+@media(max-height:979px){
+ .pcn .o{padding:10px 12px}.pcn .o>span{display:none}.pcn .o>small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+}
+@media(max-height:860px){.c1 h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-size:26px!important;margin:0}.c1 h2>span svg{display:none!important}.c1 h2 small{flex:1;margin:0;text-align:right;font-size:12.5px;white-space:nowrap}.pcn .o>em{display:none}.pcn .o{padding:8px 12px}.o4{gap:8px}}
+@media(max-height:720px){.c1{gap:9px}#pcTin{padding:10px 12px}#pcTin .kd{min-height:30px}#pcTin .kd>i,#pcTin .kd>button{width:30px;height:30px;min-width:30px}#pcTin .ma{display:none}#pcTin strong{font-size:17px}#pcTin .h2{margin-bottom:5px}#pcTin .h2>div{padding:5px 10px}#pcTin .h2 b{font-size:16px}#pcTin .h>div{font-size:13px}#pcTin .h b{font-size:13.5px}}
+@media(max-height:640px){#pcTin .vach{display:none}}
+@media(max-width:1290px){.pcn .o{padding-left:10px;padding-right:8px}.pcn .o>b{font-size:15.5px}.pcn .o>small{font-size:12.5px}}
