@@ -1226,12 +1226,13 @@ async function khoLam(b, db, ns) {
     let gg = {}; try { gg = JSON.parse((await cfgGet(db, ns, 'kho_gg')) || '{}') || {}; } catch {}
     const c = ns || db.fake ? {} : await slDoc(db);
     // phiếu bảo hành có IMEI hoặc sê-ri: trang Kho máy nối vào đúng máy
-    let bh = [], tc = [], lk = [], no = [], dc = {};
+    let bh = [], tc = [], lk = [], no = [], dc = {}, cd = [];
     if (!db.fake) {
       await bhInit(db, ns);
       const r = await db.batch([db.prepare(`SELECT id,loai,imei,sn,may,sua,ngay,het,ten,sdt,tien,von,huy,goc FROM bh${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 20000`), db.prepare(`SELECT id,ngay,k,t,p,von,ghi,ma FROM tc${ns} WHERE xoa IS NULL ORDER BY ngay DESC, id DESC LIMIT 20000`), db.prepare(`SELECT * FROM lk${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 5000`), db.prepare(`SELECT * FROM no${ns} WHERE xoa IS NULL ORDER BY id DESC LIMIT 5000`)]);
       bh = r[0].results || []; tc = r[1].results || []; lk = (r[2].results || []).map(lkRa); no = (r[3].results || []).map(noRa);
       try { dc = JSON.parse((await cfgGet(db, ns, 'kho_dc')) || '{}') || {}; } catch {}
+      try { cd = JSON.parse((await cfgGet(db, ns, 'kho_cd')) || '[]'); if (!Array.isArray(cd)) cd = []; } catch { cd = []; }
     }
     // máy do nhân viên tự đăng bán (nhật ký nhân viên: tin chưa có trước đó): {mã tin: tên nhân viên}. Trang không tính máy này vào tồn kho khi chủ tiệm chưa ghi giá nhập
     const nv = {};
@@ -1239,7 +1240,7 @@ async function khoLam(b, db, ns) {
       await nvLsInit(db, ns);
       for (const r of (await db.prepare(`SELECT json_extract(e.value,'$[0]') AS id, n.ten AS ten FROM nv_ls${ns} n, json_each(n.sau,'$.may') e WHERE n.act='mm' AND n.thu IS NULL AND json_extract(e.value,'$[1]') IS NULL`).all()).results || []) if (r.id != null) nv[r.id] = r.ten || 'Nhân viên';
     } catch (e) { console.log('kho nv loi', String(e)); }
-    return J({ ok: true, bh, tc, lk, no, dc, web, nv, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
+    return J({ ok: true, bh, tc, lk, no, dc, cd, web, nv, ds: ds.map(khoRa), gg: { noi: !!c.grt, fid: gg.fid || '', ts: gg.ts || 0, luc: gg.luc || 0, tat: !!gg.tat, err: gg.err || '' } });
   }
   if (b.act === 'kho-bh-tien' || b.act === 'kho-tc') {
     if (db.fake) return E('Bản xem thử chưa nối kho dữ liệu. Ghi ở trang quản trị thật.');
@@ -1351,6 +1352,22 @@ async function khoLam(b, db, ns) {
     const row = cu ? await db.prepare(`UPDATE no${ns} SET k=?, ref=?, ten=?, sdt=?, p=?, tra=?, ngay=?, ghi=?, ts=? WHERE id=? RETURNING *`).bind(...v, Math.max(now, cu.ts + 1), cu.id).first()
       : await db.prepare(`INSERT INTO no${ns}(k,ref,ten,sdt,p,tra,ngay,ghi,tao,ts) VALUES(?,?,?,?,?,?,?,?,?,?) RETURNING *`).bind(...v, now, now).first();
     return J({ ok: true, x: noRa(row) });
+  }
+  // chi phí cố định (anh Hiếu 2/1/2027: tiền mạng, quảng cáo, tiền thuê, tiền ăn): cả danh sách lưu một chỗ, trang tự tính dần theo ngày vào lợi nhuận
+  if (b.act === 'kho-cd') {
+    if (db.fake) return E('Bản xem thử chưa nối kho dữ liệu. Ghi ở trang quản trị thật.');
+    if (!Array.isArray(b.ds) || b.ds.length > 40) return E('Danh sách chi phí cố định không đúng.');
+    const ds = [];
+    for (const x of b.ds) {
+      const t = String(x?.t ?? '').trim().slice(0, 40), p = Number(x?.p), tu = bhNg(x?.tu), den = x?.den ? bhNg(x.den) : '';
+      if (!t) return E('Ghi tên khoản chi.');
+      if (!(p > 0 && p < 1e7)) return E('Nhập số tiền cho ' + t + ', ghi kiểu 350k hoặc 1tr2.');
+      if (!tu) return E('Chọn ngày bắt đầu tính cho ' + t + '.');
+      if ((x?.den && !den) || (den && den < tu)) return E('Ngày ngừng của ' + t + ' phải sau ngày bắt đầu.');
+      ds.push({ id: String(x?.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || Math.random().toString(36).slice(2, 10), t, p: Math.round(p * 10) / 10, chu: x?.chu === 'ngay' ? 'ngay' : 'thang', tu, den: den || '' });
+    }
+    await cfgSet(db, ns, 'kho_cd', JSON.stringify(ds)).run();
+    return J({ ok: true, ds });
   }
   if (b.act === 'kho-dc') {
     // đối chiếu tài khoản: goc = mốc số dư (ngày, số), ls = các lần đối chiếu {ngay, so, phai, luc}. Số tiền nghìn đồng
