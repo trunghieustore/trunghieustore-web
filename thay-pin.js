@@ -1,19 +1,19 @@
 /* Cảnh thay pin iPhone 15 Pro Max (2/1/2027): nằm cuối trang chủ, dưới phần liên hệ, trên bảng giá theo dịch vụ và chân trang (anh Hiếu dời xuống tối 2/1/2027).
    Anh Hiếu: "dừng lại đúng khung hình rồi khách tự lướt 4 lần". Lướt tới là trang dừng đúng khung cảnh (khung ghim lại),
    mỗi lần khách lướt chạy đúng một bước rồi đứng yên ở hình nét: máy nguyên, mở màn, nhấc pin, pin mới, úp màn sáng lên. 4 lần lướt là xong, lướt tiếp thì trang đi tiếp.
-   Ở hình đầu lướt lên thì trang đi lên như thường. Đi từ dưới lên thì không giữ, hình lùi theo trang.
+   Ở hình đầu lướt lên thì trang đi lên như thường. Đi từ dưới lên thì không giữ.
    Không dùng scroll-snap (iPhone kéo trang về mốc, nhìn khựng). Khung ghim bằng sticky nên trang có dời trong vùng ghim cũng không ai thấy.
    thay-pin/canh-1..6.webp: ảnh nét lúc đứng yên. thay-pin/doan-2..6.bin: khung hình webp nối nhau, đầu tệp là bảng cỡ từng khung (4 byte mỗi khung), chụp từ mô hình 3D may3d.
    Chỉ tải khi khách gần tới. Mỗi lúc chỉ giữ vài khung đã giải mã để máy yếu không hết bộ nhớ. */
 (()=>{
 const hop=document.getElementById("thayPin");if(!hop)return;
-const el=document.documentElement,cv=hop.querySelector("canvas"),x=cv.getContext("2d"),khung=hop.querySelector(".tp-hinh"),nut=[...hop.querySelectorAll(".tp-buoc button")],vung=hop.querySelector(".tp-luot"),dinh=hop.querySelector(".tp-dinh");
+const el=document.documentElement,cv=hop.querySelector("canvas"),x=cv.getContext("2d"),khung=hop.querySelector(".tp-hinh"),vung=hop.querySelector(".tp-luot"),dinh=hop.querySelector(".tp-dinh");
 const KH={2:27,3:40,4:38,5:29,6:32},V="?v=1",NHIP=1000/25;
 /* 5 chỗ dừng, cảnh (ảnh nét) của mỗi chỗ; đi tới chỗ n chạy các đoạn phim DI[n] */
 const CANH=[1,2,3,4,6],DI={1:[2],2:[3],3:[4],4:[5,6]},CUOI=4;
 /* góc từng cảnh: bề ngang, bề cao của máy trong cảnh, phần khung được chiếm, cỡ điểm ảnh của ảnh chụp */
 const G={1:[170,140,.9,.8,5.6471],2:[158,178,.94,.8,5.3933],3:[200,170,.92,.86,4.8],4:[196,170,.9,.84,4.898],5:[126,176,.94,.84,5.4545],6:[80,160,.9,.9,6]};
-const tinh=matchMedia("(prefers-reduced-motion:reduce)").matches,cham=matchMedia("(pointer:coarse)").matches,khungHinh=()=>new Promise(requestAnimationFrame);
+const tinh=matchMedia("(prefers-reduced-motion:reduce)").matches,khungHinh=()=>new Promise(requestAnimationFrame);
 let W=0,H=0,cuoi=null,anh={},tep={};
 const co=i=>{const g=G[i];return Math.log(1200/g[4]*Math.min(W*g[2]/g[0],H*g[3]/g[1]))};
 /* vẽ một hình ở vị trí s (2,5 là giữa cảnh 2 và 3); mo: độ rõ, để hình sau hiện dần lên hình trước */
@@ -24,8 +24,7 @@ const layAnh=i=>anh[i]??=new Promise((ok,no)=>{const m=new Image;m.onload=()=>ok
 const layTep=i=>tep[i]??=fetch(`thay-pin/doan-${i}.bin${V}`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const d=new DataView(b),o=[],n=KH[i];let p=n*4;for(let k=0;k<n;k++){const c=d.getUint32(k*4,true);o.push(new Blob([new Uint8Array(b,p,c)],{type:"image/webp"}));p+=c}return o}).catch(e=>{delete tep[i];throw e});
 const giai=b=>window.createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const m=new Image,u=URL.createObjectURL(b);m.onload=()=>{URL.revokeObjectURL(u);ok(m)};m.onerror=no;m.src=u});
 /* ô bước: n là bước đang sáng (0: chưa bước nào). Ghi vào trang ở khung hình kế, để lúc lướt không bắt trình duyệt tính lại cả trang giữa chừng */
-let bHien=-1,bCho=0;const buoc=n=>{bCho=n;if(bHien===-2)return;bHien=-2;requestAnimationFrame(()=>{bHien=bCho;const n=bCho;hop.dataset.buoc=n;hop.classList.toggle("da-luot",n>0);
-  nut.forEach((b,i)=>{b.classList.toggle("on",i+1===n);b.classList.toggle("qua",i+1<n);if(i+1===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")})})};
+let bHien=-1,bCho=0;const buoc=n=>{bCho=n;if(bHien===-2)return;bHien=-2;requestAnimationFrame(()=>{bHien=bCho;const n=bCho;hop.dataset.buoc=n;hop.classList.toggle("da-luot",n>0)})};
 
 /* ===== Vẽ: đi dần tới chỗ dừng muc. dang: chỗ đang đứng, dangToi: chỗ phim đang chạy tới ===== */
 let muc=0,dang=0,dangToi=-1,tok=0,dangChay=false;
@@ -58,57 +57,53 @@ const datMuc=n=>{n=Math.max(0,Math.min(CUOI,n));if(n===muc)return;muc=n;
   if(dangChay&&dangToi>dang&&n<dangToi){tok++;dang=dangToi}toi()};
 
 /* ===== Lướt: ghim khung, mỗi lần vuốt xuống một bước =====
-   Trong lúc lướt 4 bước, trang đứng yên ở chỗ dừng đầu (S0), chỉ hình chạy. Tới bước cuối thì trang dời xuống cuối vùng ghim (SN, khung đứng yên nên không ai thấy), lướt tiếp là trang đi tiếp ngay.
-   Anh Hiếu 2/1: "lướt lên không cần": vuốt lên thì trang đi lên như thường, không lùi bước, không ghim. Lướt qua rồi thì vùng ghim thu lại (khi đã khuất hẳn phía trên, trang đứng yên), từ dưới lướt lên không bị giữ. Lên quá khỏi cảnh thì mở lại, lần sau lướt xuống lại bắt đầu từ hình đầu.
-   Vị trí đo sẵn mỗi khi trang đổi cỡ, lúc lướt không đọc lại để khỏi bắt trình duyệt tính lại cả trang */
-let bat=false,tha=false,gon=false,tay=false,nhaTay=0,cap=0,sy=0,sx=0,quyet=0,daDi=false,banhT=0,banhCong=0,s0=0,dd=1,an=true,ro=null,tGon=0;
-const doVT=()=>{const h=vung.offsetHeight;an=!h||hop.offsetParent===null;if(an)return;s0=Math.round(vung.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(dinh).top)||0));dd=gon?0:Math.max(1,(h-dinh.offsetHeight)/CUOI)};
-/* chỗ trang đứng khi khung đang ghim: đầu vùng, tới bước cuối thì cuối vùng */
-const S=k=>Math.round(s0+k*dd),nghi=()=>ro??S(0);
-const trong=y=>!gon&&y>=S(0)-1&&y<=S(CUOI)+1;
-const tuDo=()=>tha||gon||!!window.DANG_TROI||an;
-const dat=y=>scrollTo(0,y);
-/* chặn đà trôi của iPhone đúng chỗ dừng: khoá cuộn trên html 2 khung hình (chỉ html, không đụng body để khung ghim không rơi), rồi canh lại vài khung nếu đà còn trôi. Khung đang ghim nên canh lại không ai thấy */
-const khoa=y=>{if(cham){el.classList.add("tp-khoa");requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("tp-khoa")))}dat(y);
-  let n=8;const canh=()=>{if(tay||tuDo()||--n<0)return;if(Math.abs(scrollY-y)>1&&trong(scrollY))scrollTo(0,y);requestAnimationFrame(canh)};requestAnimationFrame(canh)};
-const di=n=>{n=Math.max(0,Math.min(CUOI,n));datMuc(n);if(bat&&!an&&n===CUOI&&trong(scrollY)){ro=S(CUOI);dat(ro)}};
-/* thả cho trang đi lên: về đầu vùng ghim (khung đứng yên nên không ai thấy) rồi để trình duyệt cuộn */
-const thaLen=()=>{tha=true;const c=S(0);if(Math.abs(scrollY-c)>1&&trong(scrollY))dat(c)};
-/* thu vùng ghim khi nó đã khuất hẳn phía trên và trang đang đứng yên; bù lại vị trí trang trong cùng lúc nên không thấy gì dời */
-const thuGon=()=>{if(gon||tay||an||window.DANG_TROI)return;const r=vung.getBoundingClientRect();/* cuối trang không cuộn thêm được nữa thì cũng thu, dù cảnh chưa khuất hẳn (màn máy tính cao hơn chân trang) */if(r.bottom>-20&&(scrollY<S(CUOI)||scrollY+innerHeight<el.scrollHeight-4))return;const h=vung.offsetHeight,y=scrollY;/* tắt neo cuộn của trình duyệt lúc này, không thì trình duyệt bù thêm một lần nữa */el.style.overflowAnchor="none";hop.classList.add("tp-gon");const bot=h-vung.offsetHeight;if(bot>0){window.TP_BU=1;scrollTo(0,y-bot)}requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.overflowAnchor=""));gon=true;tha=false;ro=null;doVT()};
-const moLai=()=>{hop.classList.remove("tp-gon");gon=false;tha=false;ro=null;datMuc(0);doVT()};
-const luotT=()=>{if(!bat||an)return;const y=scrollY,H=innerHeight;
-  /* khung đã khuất hẳn phía dưới màn hình: về hình đầu, mở lại vùng ghim */
-  if(y<s0-H+20){if(gon)moLai();else{tha=false;ro=null;if(muc)datMuc(0)}return}
-  if(gon)return;
-  if(y<s0-40)tha=false;
-  if(y>S(CUOI)+40){tha=true;ro=null;clearTimeout(tGon);tGon=setTimeout(thuGon,250)}
-  if(!trong(y))return;
-  if(tuDo())return;
-  /* trang tự trôi vào vùng ghim (đà vuốt, hoặc tay kéo từ phía trên): dừng đúng khung đang đứng */
-  const can=nghi();if(Math.abs(y-can)<2||tay)return;
-  if(performance.now()-nhaTay<3000)khoa(can);else dat(can)};
+   2/1/2027 tối anh Hiếu thử trên iPhone: "giật ở trên đầu, không tự bung ra". Bản trước kéo trang về chỗ dừng trong lúc trang còn đà trôi: iPhone trôi tiếp, mã kéo lại, thành giật;
+   vuốt tiếp mà trang lệch chỗ dừng vài điểm thì cú vuốt không được tính. Giờ KHÔNG đụng vào vị trí trang khi trang còn đang trôi:
+   - vùng ghim trên máy cảm ứng rất cao (ao-moi.css, --tpD), đà vuốt mạnh cỡ nào cũng tắt dần trong đó, khung ghim nên khách thấy đứng yên;
+   - trang nằm yên hẳn rồi mới lặng lẽ đưa về đầu vùng (S0), khung vẫn đứng yên nên không ai thấy;
+   - khung đang ghim thì mỗi cú vuốt xuống là một bước, tính cả khi trang còn đà;
+   - xong bước 4 thì thu vùng ghim lại ngay tại S0 (trang không dời), lướt tiếp hay lướt lên đều là cuộn thường.
+   Vuốt lên: trang đi lên như thường. Lên quá khỏi cảnh thì mở lại từ hình đầu. Vị trí đo sẵn mỗi khi trang đổi cỡ */
+let bat=false,gon=false,tay=false,cap=0,sy=0,sx=0,quyet=0,daDi=false,banhT=0,banhCong=0,s0=0,thua=0,an=true,tYen=0;
+const doVT=()=>{const h=vung.offsetHeight;an=!h||hop.offsetParent===null;if(an){thua=0;return}s0=Math.round(vung.getBoundingClientRect().top+scrollY-tren());thua=gon?0:Math.max(0,h-dinh.offsetHeight)};
+/* khoảng cách từ mép trên màn hình tới khung lúc ghim (lúc đã thu thì khung không còn sticky, đọc biến) */
+const tren=()=>parseFloat(getComputedStyle(hop).getPropertyValue("--tpT"))||0;
+const trong=y=>!gon&&!an&&y>=s0-3&&y<=s0+thua+1;
+/* thanh tiến độ trên cùng không tính phần cao thêm của vùng ghim (index.html, function frame) */
+window.TP_Y=(y,h)=>an||!thua?[y,h]:[y<=s0?y:Math.max(s0,y-thua),h-thua];
+const dat=y=>{if(Math.abs(scrollY-y)<1)return;window.TP_BU=1;scrollTo(0,y)};
+const thu=y=>{el.style.overflowAnchor="none";hop.classList.add("tp-gon");gon=true;dat(y);doVT();requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.overflowAnchor=""))};
+const moLai=()=>{hop.classList.remove("tp-gon");gon=false;datMuc(0);doVT()};
+/* trang đã nằm yên */
+const yen=()=>{clearTimeout(tYen);if(!bat||gon||an||tay||window.DANG_TROI)return;const y=scrollY;
+  if(trong(y)){if(muc===CUOI){dat(s0);thu(s0)}else dat(s0);return}
+  /* đã qua hẳn phía dưới: thu lại, bù vị trí trang để không thấy gì dời */
+  if(y>s0+thua)thu(y-thua)};
+const hen=()=>{clearTimeout(tYen);tYen=setTimeout(yen,160)};
+const luotT=()=>{if(!bat||an)return;const y=scrollY;
+  if(y<s0-innerHeight+20){clearTimeout(tYen);if(gon)moLai();else if(muc)datMuc(0);return}
+  if(!gon&&y>s0-3)hen()};
 addEventListener("scroll",luotT,{passive:true});
-addEventListener("touchstart",e=>{tay=true;cap=0;quyet=0;daDi=false;const t=e.touches[0];sy=t.clientY;sx=t.clientX;if(e.touches.length>1||!bat||tuDo())return;if(trong(scrollY))cap=1},{passive:true});
+addEventListener("touchstart",e=>{tay=true;cap=0;quyet=0;daDi=false;clearTimeout(tYen);const t=e.touches[0];sy=t.clientY;sx=t.clientX;if(e.touches.length>1||!bat||gon||an||window.DANG_TROI||el.classList.contains("co-o")||el.classList.contains("co-trang"))return;
+  const y=scrollY;if(trong(y)){dat(s0);if(muc===CUOI)thu(s0);else cap=1}
+  /* đứng thiếu một chút là tới khung: cú vuốt này vừa đưa trang tới, vừa tính là một bước */
+  else if(y>s0-90&&y<s0&&muc<CUOI)cap=2},{passive:true});
 addEventListener("touchmove",e=>{if(!cap||e.touches.length>1)return;const t=e.touches[0],dy=t.clientY-sy,dx=t.clientX-sx;
-  if(!quyet){if(!dy&&!dx)return;quyet=1;
-    /* vuốt ngang: để yên. Vuốt lên: thả cho trang đi lên. Ở hình cuối vuốt xuống: thả cho trang đi tiếp */
-    if(Math.abs(dx)>Math.abs(dy)){cap=0;return}
-    if(dy>0){cap=0;thaLen();return}
-    if(muc===CUOI){cap=0;tha=true;const c=S(CUOI);if(Math.abs(scrollY-c)>1)dat(c);return}}
-  if(e.cancelable)e.preventDefault();
-  if(!daDi&&dy<-14){daDi=true;di(muc+1)}},{passive:false});
-for(const n of["touchend","touchcancel"])addEventListener(n,e=>{if(e.touches.length)return;tay=false;nhaTay=performance.now();
-  if(bat&&!tuDo()&&trong(scrollY)&&Math.abs(scrollY-nghi())>1)khoa(nghi());if(tha&&!gon){clearTimeout(tGon);tGon=setTimeout(thuGon,400)}cap=0},{passive:true});
-/* chuột, bàn di: mỗi cú cuộn xuống một bước, cuộn lên thì đi lên như thường */
-addEventListener("wheel",e=>{if(!bat||tuDo()||e.ctrlKey)return;const y=scrollY,dy=e.deltaY,luc=performance.now();
+  if(!quyet){if(!dy&&!dx)return;quyet=1;if(Math.abs(dx)>Math.abs(dy)||dy>0){cap=0;return}}
+  if(cap===1&&e.cancelable)e.preventDefault();
+  if(!daDi&&dy<-14){daDi=true;datMuc(muc+1)}},{passive:false});
+for(const n of["touchend","touchcancel"])addEventListener(n,e=>{if(e.touches.length)return;tay=false;cap=0;if(bat&&!gon&&!an&&scrollY>s0-3)hen()},{passive:true});
+/* chuột, bàn di: mỗi cú cuộn xuống một bước, cuộn lên thì đi lên như thường. Đà của cú cuộn cuối không kéo trang đi luôn */
+addEventListener("wheel",e=>{if(!bat||an||window.DANG_TROI||e.ctrlKey)return;const y=scrollY,dy=e.deltaY,luc=performance.now(),lien=luc-banhT<220;
+  if(gon){if(dy>0&&lien&&banhCong<0){e.preventDefault();banhT=luc}return}
   if(!trong(y)){if(y<s0&&dy>0&&y+dy>=s0-1){e.preventDefault();dat(s0);banhT=luc;banhCong=-1e9}return}
-  if(dy<0){thaLen();return}
-  if(muc===CUOI&&luc-banhT>500){tha=true;const c=S(CUOI);if(Math.abs(y-c)>1)dat(c);return}
-  e.preventDefault();if(luc-banhT>220)banhCong=0;banhT=luc;banhCong+=dy;
-  if(banhCong>40){banhCong=-1e9;di(muc+1)}},{passive:false});
+  if(dy<0){dat(s0);return}
+  e.preventDefault();if(!lien)banhCong=0;banhT=luc;banhCong+=dy;
+  if(banhCong>40){banhCong=-1e9;datMuc(muc+1);if(muc===CUOI){dat(s0);thu(s0)}}},{passive:false});
+/* bàn phím: phím xuống, cách, PageDown cũng là một bước */
+addEventListener("keydown",e=>{if(!bat||!trong(scrollY)||e.repeat||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||!["ArrowDown","PageDown"," "].includes(e.key)||e.target.closest?.("input,textarea,select,button,a,[contenteditable]"))return;
+  e.preventDefault();datMuc(muc+1);if(muc===CUOI){dat(s0);thu(s0)}});
 
-nut.forEach((b,i)=>b.addEventListener("click",()=>{tha=false;tuDuoi=false;di(i+1)}));
 do_();new ResizeObserver(do_).observe(khung);
 /* đo lại vị trí khi trang đổi cỡ (chọn máy phía trên làm trang dài ra, xoay máy, thanh địa chỉ) */
 new ResizeObserver(doVT).observe(document.body);new ResizeObserver(doVT).observe(vung);addEventListener("resize",doVT);addEventListener("load",doVT);
