@@ -99,8 +99,8 @@ function pcVeSan(kieu){const el=$("#pcSan"),p=pcMay();if(!el)return;const cu=huO
   let ma=null;if(kieu==="doi"&&cu){ma=cu.cloneNode(true);ma.removeAttribute("id");ma.classList.add("ma");ma.style.left=cu.offsetLeft+"px";ma.style.top=cu.offsetTop+"px";ma.style.width=cu.offsetWidth+"px";}if(!p){el.innerHTML=`<div class="sd"><i>${pcI(PC_IC.may)}</i><h3>Chưa có máy</h3></div><div class="san"><p class="rong">${pcUi.ds==="ban"?"Chưa bán máy nào.":"Kho đang trống."}</p></div>`;return;}
   const d=pcDoi(p),that=khoTh(p),rieng=that&&!that.startsWith("/bung/"),L=pcL(),i=L.indexOf(p),anh=s=>`<img src="${esc(s)}" alt="" draggable="false" onerror="this.remove()">`,A=`/bung/anh/${d?.a}/`;
   const gia=p.tt==="ban"?pcT(p.bn.p):(khoWeb(p)?.p||p.gb)>0?khoT(khoWeb(p)?.p||p.gb):"";
-  el.innerHTML=`<div class="sd"><i>${pcI(PC_IC.may)}</i><h3>${esc(khoTen(p))}</h3>${d?`<button id="pcTach" aria-pressed="${pcUi.lk}">${pcI(PC_IC.tach)}${pcUi.lk?"Gom lại":"Tách linh kiện"}</button>`:""}<button data-mo="${p.id}">Xem đủ thông tin</button></div>
-   <div class="san${pcUi.lk&&d?" tach":""}"><div class="may${d?"":" mot"}" id="pcKeo">${d?(rieng&&!pcUi.lk?`<img class="ch" src="${esc(that)}" alt="" draggable="false">`:anh(A+`lung-${d.c}.webp`))+anh(A+`man-${d.c}.webp`):that?anh(that):`<p class="rong">Máy này chưa có ảnh</p>`}</div>
+  el.innerHTML=`<div class="sd"><i>${pcI(PC_IC.may)}</i><h3>${esc(khoTen(p))}</h3><button data-mo="${p.id}">Xem đủ thông tin</button></div>
+   <div class="san${pcUi.lk&&d?" tach":""}"><div class="may${d?"":" mot"}" id="pcKeo"${d?` role="button" tabindex="0" aria-label="${pcUi.lk?"Bấm để gom linh kiện lại":"Bấm để tách linh kiện"}"`:""}>${d?(rieng&&!pcUi.lk?`<img class="ch" src="${esc(that)}" alt="" draggable="false">`:anh(A+`lung-${d.c}.webp`))+anh(A+`man-${d.c}.webp`):that?anh(that):`<p class="rong">Máy này chưa có ảnh</p>`}</div>
     ${pcUi.lk&&d?PC_MON.map(([s,f,t],j)=>{const v=pcGia(p,s);return `<button class="mon m${j}" data-sua="${s}" title="Xem, sửa giá"><img src="${A+f}.webp" alt="" onerror="this.closest('.mon').remove()"><span>${t}<b>${v?"từ "+fmt(v):"Liên hệ"}</b></span></button>`;}).join(""):""}
     ${!pcUi.lk?`<button class="gia" data-mo="${p.id}" title="Xem đủ thông tin"><small>${p.tt==="ban"?"Bán được":"Giá bán"}</small><b class="${gia?"":"thieu"}">${gia||"Chưa ghi"}</b><small>Giá nhập</small><b class="${p.gn==null?"thieu":""}">${p.gn==null?"Chưa ghi":pcT(p.gn)}</b></button><button class="gia g2" data-mo="${p.id}" title="Xem đủ thông tin"><small>Ngày nhập</small><b class="${p.ngn?"":"thieu"}">${bhNgDep(p.ngn)||"Chưa ghi"}</b>${p.tt==="ban"?`<small>Ngày bán</small><b>${bhNgDep(p.bn.ngay)}</b>`:khoNgay(p)==null?"":`<small>Nằm kho</small><b>${khoNgay(p)?khoNgay(p)+" ngày":"Mới nhập"}</b>`}</button>`:""}</div>
    <div class="sn"><span class="cap"><button data-z="-1" aria-label="Thu nhỏ">${pcI(PC_IC.tru)}</button><button data-z="1" aria-label="Phóng to">${pcI(PC_IC.cong)}</button></span><button data-z="0">${pcI(PC_IC.lai)}Về như cũ</button><em>${i+1} / ${L.length} máy</em><span class="cap"><button data-buoc="-1" aria-label="Máy trước">${pcI(PC_IC.lui)}</button><button data-buoc="1" aria-label="Máy sau">${pcI(PC_IC.toi)}</button></span></div>`;
@@ -127,8 +127,8 @@ function pcTach(){const s=document.querySelector("#pcSan .san");if(pcUi.bay)retu
 function pcDat(){const k=$("#pcKeo");if(k)k.style.transform=`translate(${pcUi.x}px,${pcUi.y}px) scale(${pcUi.z})`;}
 function pcZoom(v){pcUi.z=v?Math.min(3,Math.max(.7,+(pcUi.z*(v>0?1.25:.8)).toFixed(3))):1;if(!v||pcUi.z<=1)pcUi.x=pcUi.y=0;pcDat();}
 function pcKeo(){pcDat();const k=$("#pcKeo"),s=k?.parentNode;if(!k)return;let g=null;
-  k.onpointerdown=e=>{if(pcUi.z<=1)return;g=[e.clientX-pcUi.x,e.clientY-pcUi.y];k.setPointerCapture(e.pointerId);k.classList.add("keo");};
-  k.onpointermove=e=>{if(!g)return;pcUi.x=e.clientX-g[0];pcUi.y=e.clientY-g[1];pcDat();};
+  k.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pcUi.daKeo=0;k.click();}};let x0=0,y0=0;k.onpointerdown=e=>{pcUi.daKeo=0;x0=e.clientX;y0=e.clientY;if(pcUi.z<=1)return;g=[e.clientX-pcUi.x,e.clientY-pcUi.y];k.setPointerCapture(e.pointerId);k.classList.add("keo");};
+  k.onpointermove=e=>{if(!g)return;if(Math.hypot(e.clientX-x0,e.clientY-y0)>5)pcUi.daKeo=1;pcUi.x=e.clientX-g[0];pcUi.y=e.clientY-g[1];pcDat();};
   k.onpointerup=k.onpointercancel=()=>{g=null;k.classList.remove("keo");};
   /* chuột đi tới đâu hai mặt máy nghiêng nhẹ theo, có chiều sâu */
   let cho=0;s.onpointermove=e=>{if(g||cho||e.pointerType==="touch")return;cho=requestAnimationFrame(()=>{cho=0;const r=s.getBoundingClientRect();k.style.setProperty("--px",((e.clientX-r.left)/r.width*2-1).toFixed(3));k.style.setProperty("--py",((e.clientY-r.top)/r.height*2-1).toFixed(3));});};
@@ -177,10 +177,9 @@ function pcVe(){const r=ttKho(),g=(id,v,c,p)=>{const e=document.getElementById(i
   const m=$("#main");m.onclick=null;document.querySelector("#pcBar").append(den);pcNha();if(pcUi.hu){huXem($("#sKh"));for(const i of ["pcLoi","pcMatT","pcVon"]){const e=$("#"+i);e._huL=performance.now();e.dataset.hux=1;}}pcBaoMo(pcUi.bao);pcUi.bao=false;
   const lk=()=>document.getElementById("mmCss")||document.head.insertAdjacentHTML("beforeend",MM_CSS);lk();
   Promise.all([P||nap(),mmNap()]).then(()=>{if(ui.sec==="nha"&&$("#pcSan"))pcVe();}).catch(e=>{if(ui.sec==="nha"&&$("#pcSan"))$("#pcSan").innerHTML=`<p class="rong">Chưa tải được kho: ${esc(e.message)}. Bấm F5 để thử lại.</p>`;});
-  m.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  m.onclick=e=>{/* bấm thẳng vào ảnh máy: linh kiện tách ra, bấm lần nữa gom lại */const k=e.target.closest("#pcKeo[role=button]");if(k)return pcUi.daKeo?void 0:pcTach();const b=e.target.closest("button");if(!b)return;const d=b.dataset;
     if(d.chon){pcChon(+d.chon);if(typeof bgBam==="function")bgBam(b);return;}if(d.buoc)return pcBuoc(+d.buoc);if(d.z)return pcZoom(+d.z);
-    if(b.id==="pcTach")return pcTach();
-    if(typeof bgBam==="function"&&bgBam(b))return; /* bảng nhỏ tại chỗ, bang.js */
+        if(typeof bgBam==="function"&&bgBam(b))return; /* bảng nhỏ tại chỗ, bang.js */
     if(d.mo){khoUi.moXem=+d.mo;khoUi.kt="may";khoUi.lkXem=0;khoUi.sua=null;ui.sec="kho";return render();}
     if(d.sua){const p=pcMay();ui.sec="gia";ui.b=p.b;ui.q=p.n;ui.s=d.sua;return render();}
     if(d.ky){pcUi.ky=d.ky;pcVeMang(1);return pcVeDuong(1);}
