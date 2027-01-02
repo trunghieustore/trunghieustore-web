@@ -1855,8 +1855,8 @@ function secLs(){$("#sub").innerHTML="";
   const xt=sessionStorage.getItem("xemTiem");if(xt&&AI.chu&&!AI.tiem)try{AI=(await api({act:"login",xem:xt})).ai;}catch(e){sessionStorage.removeItem("xemTiem");}
   if(location.hash.startsWith("#sl=")&&AI.chu&&!AI.tiem)ui.sec="sl";start();}catch(e){PW="";loginView(e.code===403?"":e.message);}})();
 </script>
-<script src="/quan-tri/hieu-ung.js?v=1"></script>
-<script src="/quan-tri/pc.js?v=2"></script>
+<script src="/quan-tri/hieu-ung.js?v=2"></script>
+<script src="/quan-tri/pc.js?v=3"></script>
 <script src="/quan-tri/keo.js?v=1"></script>
 </body>
 </html>
