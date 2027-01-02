@@ -236,7 +236,7 @@ const STATS_CSS = `
 .tk .bars{list-style:none;margin:0;padding:0}.tk .bars li{display:block;padding:5px 0;border:0}
 .tk .b1{display:flex;align-items:baseline;gap:8px;font-size:13.5px}.tk .b1 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}.tk .b1 b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx)}.tk .b1 em{font-style:normal;width:38px;text-align:right;color:var(--mu);font-size:12.5px;font-variant-numeric:tabular-nums}
 .tk .b2{height:7px;border-radius:99px;background:#edf1f8;margin-top:5px;overflow:hidden}.tk .b2 i{display:block;height:100%;width:100%;border-radius:99px;transform-origin:left center}
-.tk .botl{display:flex;align-items:center;gap:10px;background:#eef4ff;border:1px solid #d6e3fb;border-radius:12px;padding:8px 10px 8px 12px;margin:0 0 10px;font-size:13px;color:#1e3a8a}.tk .botl span{flex:1;min-width:0}.tk .botl button{font:inherit;font-weight:600;cursor:pointer;background:#fff;border:1px solid #c9d8f5;color:#1d4ed8;border-radius:99px;padding:6px 12px;white-space:nowrap}
+.tk .botl{display:flex;align-items:center;gap:10px;background:#eef8f2;border:1px solid #cfeadb;border-radius:12px;padding:8px 10px 8px 12px;margin:0 0 10px;font-size:13px;color:#0c4a32}.tk .botl span{flex:1;min-width:0}.tk .botl button{font:inherit;font-weight:600;cursor:pointer;background:#fff;border:1px solid #bfe3cf;color:#0b7a4b;border-radius:99px;padding:6px 12px;white-space:nowrap}
 `;
 
 async function stats(url, env, request) {

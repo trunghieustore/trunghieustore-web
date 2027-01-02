@@ -56,7 +56,7 @@ async function secSl(){$("#sub").innerHTML="";const w=$("#main");w.onclick=w.onc
   <p class="note" style="margin:0 0 8px">Tải tệp ${"TrungHieuStore-sao-luu-bao-hanh.thsl"} từ Drive về máy, chọn tệp, nhập mật mã sao lưu. Web chỉ thêm lại phiếu và ảnh đang thiếu, không ghi đè phiếu đang có.</p>
   <div style="display:grid;gap:8px;margin-bottom:6px"><input id="slTep" type="file" class="slo"><input id="slMk3" type="password" autocomplete="off" placeholder="Mật mã sao lưu" class="slo"></div>
   <div class="btns"><button class="btn sec sm" id="slMo">Mở tệp</button></div><div id="slKq" class="note" style="margin-top:8px"></div>
-  </div><style>.sl .slo{width:100%;background:rgba(255,255,255,.65);border:1px solid rgba(25,40,70,.1);border-radius:14px;padding:11px 12px;font-size:16px;color:var(--tx);outline:none;box-sizing:border-box}.sl code{word-break:break-all}</style>`;
+  </div><style>.sl .slo{width:100%;background:rgba(255,255,255,.65);border:1px solid rgba(20,55,38,.1);border-radius:14px;padding:11px 12px;font-size:16px;color:var(--tx);outline:none;box-sizing:border-box}.sl code{word-break:break-all}</style>`;
   const bam=(id,fn)=>{const b=$("#"+id);if(b)b.onclick=async()=>{b.disabled=true;try{await fn(b);}catch(e){toast(e.message,1);}b.disabled=false;};};
   bam("slDat",async()=>{const a=$("#slMk1").value,c=$("#slMk2").value;if(a.length<8)throw new Error("Mật mã cần ít nhất 8 ký tự");if(a!==c)throw new Error("Hai lần nhập chưa giống nhau");
     if(S.mk&&!await hoi("Đặt mật mã mới? Từ lần sao lưu sau, tệp trên Drive mở bằng mật mã mới."))return;
