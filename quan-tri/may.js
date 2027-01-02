@@ -1,6 +1,6 @@
 /* 2/1/2027 tối, anh Hiếu: "khi lướt thanh tác vụ giống rơ chuột qua nó to lên", "bấm vào ưu tiên hiện lên màn, hạn chế mở tab mới",
    "bấm vào 14prm 128 cần thấy nhiều thông tin của máy đó", "giá nhập, ngày tháng năm còn nhỏ". Nạp sau bang.js.
-   1. cột nút phóng to quanh con chuột (chỉ transform); 2. bảng đủ thông tin một máy, một phiếu, một món, một khoản, mở ngay trên trang đang đứng;
+   1. cột nút nhích nhẹ khi rê chuột; 2. bảng đủ thông tin một máy, một phiếu, một món, một khoản, mở ngay trên trang đang đứng;
    3. bấm ảnh thì phóng to tại chỗ. khoXem, khoLkXem, khoVe, khoDt được bọc lại: sửa xong thì vẽ lại bảng và trang phía sau. */
 document.head.insertAdjacentHTML("beforeend",`<style>
 body:has(#bgO) .mm-sh{z-index:1300}body:has(#bgO) .toast{z-index:2100}
@@ -19,25 +19,11 @@ body:has(#bgO) .mm-sh{z-index:1300}body:has(#bgO) .toast{z-index:2100}
 @media(max-width:430px){#bgO.ct .chan button{font-size:13.5px;padding:0 4px}}
 /* xem ảnh to tại chỗ */
 #xaNen{position:fixed;inset:0;z-index:1500;background:rgba(18,19,22,.86);display:grid;place-items:center}#xaNen img{max-width:94vw;max-height:88dvh;object-fit:contain;border-radius:12px}#xaNen button{position:absolute;width:46px;height:46px;border:0;border-radius:14px;background:#fff;color:#17181b;display:grid;place-items:center;cursor:pointer}#xaNen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#xaNen .x{top:16px;right:16px}#xaNen .l{left:16px;top:50%}#xaNen .p{right:16px;top:50%}
-/* cột nút phóng to quanh chuột */
-#pcRay button{transform-origin:0 50%}#pcRay .vet{transform-origin:0 var(--vo,0)}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){#pcRay button{transition:transform .3s cubic-bezier(.16,.84,.24,1),background .18s,color .18s,box-shadow .25s}#pcRay .vet{transition:translate .3s cubic-bezier(.16,.84,.24,1),scale .3s cubic-bezier(.16,.84,.24,1)}#pcRay.to button,#pcRay.to .vet{transition-duration:.1s}#pcRay.to button{z-index:0}#pcRay.to button[aria-current]{background:none;box-shadow:none!important;z-index:2}#pcRay.to button:hover{z-index:3;box-shadow:0 14px 26px -12px rgba(23,24,27,.45)}#pcRay.to button::after{scale:var(--sn,1);transform-origin:0 50%}
- body.pc .pc-ph :is(button,a),body.pc #pcTim>button{transition:transform .26s cubic-bezier(.16,.84,.24,1),background .18s}body.pc .pc-ph :is(button,a):not(.chu):hover{transform:scale(1.18)}body.pc .pc-ph .chu:hover,body.pc #pcTim>button:hover{transform:scale(1.06)}}
-@media(prefers-reduced-motion:no-preference){#tabs button svg{transition:transform .28s cubic-bezier(.16,.84,.24,1)}#tabs button:active svg{transform:scale(1.32)}}
+/* cột nút: rê chuột chỉ nhích nhẹ sang phải, to lên chút xíu (anh Hiếu: bản phóng to cả dãy "hơi lố", "chỉ nhích nhẹ, phóng to nhẹ thôi") */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#pcRay button{transition:transform .42s cubic-bezier(.22,.8,.26,1),background .3s,color .18s,box-shadow .42s}#pcRay button:not([aria-current]):hover{transform:translate3d(2px,0,0) scale(1.06);box-shadow:0 10px 20px -14px rgba(23,24,27,.4)}#pcRay button svg{transition:transform .42s cubic-bezier(.22,.8,.26,1)}#pcRay button:hover svg{transform:scale(1.06)}#pcRay button:active{transform:scale(.97)}#pcRay button::after{transition:opacity .28s,transform .36s cubic-bezier(.22,.8,.26,1),visibility .28s}
+ body.pc .pc-ph :is(button,a),body.pc #pcTim>button{transition:transform .42s cubic-bezier(.22,.8,.26,1),background .3s}body.pc .pc-ph :is(button,a):hover,body.pc #pcTim>button:hover{transform:scale(1.04)}}
+@media(prefers-reduced-motion:no-preference){#tabs button svg{transition:transform .28s cubic-bezier(.16,.84,.24,1)}#tabs button:active svg{transform:scale(1.12)}}
 </style>`);
-
-/* ---------- cột nút phóng to quanh chuột, các nút bên cạnh né ra ---------- */
-{const A=.52,R=118;let cho=0,y=null;const F=u=>{u=Math.max(-R,Math.min(R,u));return A*(u/2+R/(2*Math.PI)*Math.sin(Math.PI*u/R));};
- const dat=()=>{cho=0;const N=document.getElementById("pcRay");if(!N)return;const v=N.querySelector(".vet");
-  if(y==null||!huOn()){N.classList.remove("to");N.querySelectorAll("button").forEach(b=>{b.style.transform="";b.style.removeProperty("--sn");});if(v)v.style.scale=v.style.translate="";return;}
-  N.classList.add("to");const top=N.offsetTop,m=y-top;for(const g of N.querySelectorAll(":scope>div")){const B=[...g.children],V=B.map(b=>{const h=b.offsetHeight,c=b.offsetTop+h/2,d=c-m,s=Math.abs(d)<R?1+A*Math.cos(Math.PI*d/2/R)**2:1;return {b,h,c,s,t:F(d)*h/(h+8)};});
-   /* đừng để nút trên cùng đè thanh trên, nút dưới cùng ra khỏi màn hình */
-   const a=V[0],z=V[V.length-1],len=Math.max(0,66-top-(a.c+a.t-a.h*a.s/2)),xuong=Math.max(0,z.c+z.t+z.h*z.s/2-(innerHeight-top-6));
-   for(const x of V){x.t+=len-xuong;x.b.style.transform=x.s===1&&Math.abs(x.t)<.3?"":`translate3d(0,${x.t.toFixed(1)}px,0) scale(${x.s.toFixed(3)})`;x.b.style.setProperty("--sn",(1/x.s).toFixed(3));if(v&&x.b.hasAttribute("aria-current")){v.style.setProperty("--vo",x.c+"px");v.style.scale=x.s.toFixed(3);v.style.translate=`0 ${x.t.toFixed(1)}px`;}}}};
- document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const trong=!!e.target.closest?.("#pcRay");if(!trong&&y==null)return;y=trong?e.clientY:null;cho||(cho=requestAnimationFrame(dat));},{passive:true});
- document.documentElement.addEventListener("pointerleave",()=>{if(y!=null){y=null;cho||(cho=requestAnimationFrame(dat));}});
- /* đổi mục thì cột nút dựng lại: giữ nguyên cỡ đang phóng */
- const t0=gTimGan;gTimGan=function(){t0.apply(this,arguments);if(y!=null)dat();};}
 
 /* ---------- bấm ảnh: phóng to tại chỗ, không mở tab mới ---------- */
 document.addEventListener("click",e=>{const a=e.target.closest?.('a[target="_blank"]');if(!a||!a.querySelector("img")||a.classList.contains("pc-lg"))return;e.preventDefault();e.stopPropagation();const L=[...a.parentNode.querySelectorAll('a[target="_blank"]')].filter(x=>x.querySelector("img"));xaMo(L.map(x=>x.href),L.indexOf(a));},true);
