@@ -53,7 +53,7 @@
     let hay=null;
     /* cách chính: tự tìm hàng chữ, đọc trang đã xếp gọn. IMEI phải được hai lần đọc khác cỡ ra giống nhau (hoặc khớp dòng MEID) mới nhận là chắc */
     const phieu=new Map(),bau=(r,d)=>{for(const x of r.imei.slice(0,1))phieu.set(x,(phieu.get(x)||0)+d);};
-    const theoHang=async(anhVao,co1)=>{const T=timHang(anhVao);let q=0;for(const [cao,loc] of [[co1,0],[co1+14,1],[co1-10,1]]){
+    const theoHang=async(anhVao,co1,manh)=>{const T=timHang(anhVao,manh);let q=0;for(const [cao,loc] of [[co1,0],[co1+14,1],[co1-10,1]]){
         const H={hang:loc?T.hang.filter(h=>h.phan.reduce((s,p)=>s+p.n,0)>=14):T.hang,catDong:T.catDong},c=trang(H,cao);if(!c)return false;
         await W.setParameters({tessedit_pageseg_mode:"6"});const r=docChu((await W.recognize(c)).data.text||"");bau(r,r.meid?2:1);
         if(!hay)hay=r;else{if(!hay.sn.length)hay.sn=r.sn;for(const k of ["may","dl","ram","dlNhieu"])if(!hay[k]&&r[k])hay[k]=r[k];hay.chu+="\n"+r.chu;hay.coIm=hay.coIm||r.coIm;hay.coSn=hay.coSn||r.coSn;}
@@ -66,7 +66,8 @@
     /* ảnh nằm ngang: hàng chữ hiện ra rõ hơn hẳn khi xoay 90 độ */
     const dem=c=>timHang(c).hang.reduce((s,h)=>s+(h.n>=8&&Math.abs(h.k)<.3?h.n:0),0),nga=man?null:ve(img,1500,900),nga9=man?null:xoay(nga),tu=Date.now(),lau=()=>Date.now()-tu>14000;
     if(!man&&dem(nga9)>dem(nga)*1.6+20){for(const c of [xoay(xam),xoay(xoay(xoay(xam)))])if(await theoHang(c,40)||co(hay||{imei:[],sn:[],chu:""}))return hay;}
-    if(await theoHang(xam,40))return hay;
+    const xong=await theoHang(xam,40);if(xong&&(hay.sn.length||!/EID/.test(hay.chu)))return hay;   // có dòng EID là màn *#06#, Giới thiệu: thường có cả số sê-ri, đọc thêm cách mảnh để lấy
+    if(await theoHang(xam,40,true)||xong)return hay;
     if(Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)>2800&&hay&&(hay.coIm||hay.coSn)&&await theoHang(ve(img,3600,1400),40))return hay;
     bao&&bao("Đang đọc cách khác…");
     const doc=async(c,psm)=>{await W.setParameters({tessedit_pageseg_mode:psm});const r=docChu((await W.recognize(c)).data.text||"");
@@ -92,10 +93,15 @@
     g.putImageData(px,0,0);return c;}
   /* 31/12: chụp cả bàn làm việc, nền màn hình loang màu thì đọc nguyên ảnh là ra chữ rác. Nên tự tìm các hàng chữ trước (các nét cùng cỡ, đứng thẳng hàng),
      cắt từng hàng ra nền trắng chữ đen, xoay thẳng, rồi mới đưa cho bộ đọc. Chữ sáng và chữ tối tìm riêng, không đảo lẫn trong một hàng. */
-  function timHang(c0){const w=c0.width,h=c0.height,a=c0.getContext("2d").getImageData(0,0,w,h).data,L=new Float32Array(w*h),W1=w+1,S=new Float64Array(W1*(h+1)),r=Math.max(10,Math.round(Math.min(w,h)/45));
+  /* 2/1/2027: máy viền đen, số nằm sát mép màn hình (vd *#06# trên iPhone 15, 16) thì nền trung bình bị viền đen kéo xuống, số cuối và chữ IMEI, SN dính vào nền nên mất.
+     Cách "mảnh" chỉ giữ nét mỏng hơn 15 điểm: vùng rộng như nền, viền máy tự mất, không phụ thuộc chỗ chữ đứng */
+  function netManh(L,w,h,r){const loc1=(A,ngang,lon)=>{const B=new Float32Array(w*h),n=ngang?w:h,m=ngang?h:w,b=ngang?1:w,c=ngang?w:1,Q=new Int32Array(n);
+      for(let j=0;j<m;j++){const o=j*c;let d=0,e=0;for(let i=0;i<n+r;i++){if(i<n){const v=A[o+i*b];while(e>d&&(lon?A[o+Q[e-1]*b]<=v:A[o+Q[e-1]*b]>=v))e--;Q[e++]=i;}const k=i-r;if(k>=0){while(Q[d]<k-r)d++;B[o+k*b]=A[o+Q[d]*b];}}}return B;};
+    const hai=(A,lon)=>loc1(loc1(A,true,lon),false,lon),mo=hai(hai(L,false),true),dong=hai(hai(L,true),false),D=new Float32Array(w*h);for(let i=0;i<w*h;i++)D[i]=2*L[i]-mo[i]-dong[i];return D;}
+  function timHang(c0,manh){const w=c0.width,h=c0.height,a=c0.getContext("2d").getImageData(0,0,w,h).data,L=new Float32Array(w*h),W1=w+1,S=new Float64Array(W1*(h+1)),r=Math.max(10,Math.round(Math.min(w,h)/45));
     for(let i=0;i<w*h;i++)L[i]=.299*a[i*4]+.587*a[i*4+1]+.114*a[i*4+2];
     for(let y=0;y<h;y++){let q=0;for(let x=0;x<w;x++){q+=L[y*w+x];S[(y+1)*W1+x+1]=S[y*W1+x+1]+q;}}
-    const D=new Float32Array(w*h);for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1);D[y*w+x]=L[y*w+x]-(S[y1*W1+x1]-S[y0*W1+x1]-S[y1*W1+x0]+S[y0*W1+x0])/((x1-x0)*(y1-y0));}}
+    const D=manh?netManh(L,w,h,Math.max(6,Math.round(Math.min(w,h)/200))):new Float32Array(w*h);if(!manh)for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1);D[y*w+x]=L[y*w+x]-(S[y1*W1+x1]-S[y0*W1+x1]-S[y1*W1+x0]+S[y0*W1+x0])/((x1-x0)*(y1-y0));}}
     const hang=[],st=new Int32Array(w*h),cao=h/14;
     for(const s of [1,-1]){const da=new Uint8Array(w*h),N=[];
       for(let i0=0;i0<w*h;i0++){if(da[i0]||D[i0]*s<22)continue;let n=0,k=0,x0=w,x1=0,y0=h,y1=0,dm=0;st[n++]=i0;da[i0]=1;
@@ -109,10 +115,12 @@
           if(q.cx<=p.cx||q.x0<p.x1-p.H*.3||Math.min(p.H,q.H)<m*.62||Math.abs(q.y1-p.y1)>m*.3||q.d<p.d*.45||p.d<q.d*.45)continue;const v=q.x0-p.x1+Math.abs(q.y1-p.y1)*2;if(v<bv){bv=v;b=j;}}
         if(b>=0&&truoc[b]<0){sau[i]=b;truoc[b]=i;}}
       const G=[];for(let i=0;i<N.length;i++)if(truoc[i]<0){const g=[];for(let j=i;j>=0;j=sau[j])g.push(N[j]);if(g.length>1)G.push(g);}
-      const T=G.map(g=>{const H=g.map(x=>x.H).sort((p,q)=>p-q)[g.length>>1],n=g.length,mx=g.reduce((t,x)=>t+x.cx,0)/n,my=g.reduce((t,x)=>t+x.y1,0)/n;let u=0,v=0;for(const x of g){u+=(x.cx-mx)*(x.y1-my);v+=(x.cx-mx)**2;}
-        return {n,H,mx,my,k:v?u/v:0,x0:g[0].x0,x1:g[n-1].x1,s,d:g.reduce((t,x)=>t+x.d,0)/n};});
+      const T=G.map(g=>{const H=g.map(x=>x.H).sort((p,q)=>p-q)[g.length>>1],n=g.length;let mx,my,k,g1=g;
+        for(let l=0;l<3;l++){const m=g1.length;mx=g1.reduce((t,x)=>t+x.cx,0)/m;my=g1.reduce((t,x)=>t+x.y1,0)/m;let u=0,v=0;for(const x of g1){u+=(x.cx-mx)*(x.y1-my);v+=(x.cx-mx)**2;}k=v?u/v:0;
+          const g2=g.filter(x=>Math.abs(x.y1-my-k*(x.cx-mx))<Math.max(1.6,H*.09));if(g2.length<Math.max(5,n*.6)||g2.length===m)break;g1=g2;}   // chữ Q, dấu phẩy có đuôi thò xuống làm lệch đường kẻ hàng thì bỏ ra
+        return {n,H,mx,my,k,x0:g[0].x0,x1:g[n-1].x1,s,d:g.reduce((t,x)=>t+x.d,0)/n};});
       /* hàng chính có từ 8 nét; nhãn (IMEI, SN) nằm cùng đường kẻ thì ghép vào bên trái */
-      const dung=new Set(),C=T.filter(t=>t.n>=8&&Math.abs(t.k)<.6).sort((p,q)=>q.n-p.n);
+      const dung=new Set(),C=T.filter(t=>(t.n>=8||manh&&t.n>=5&&t.x1-t.x0>t.H*5.5)&&Math.abs(t.k)<.6).sort((p,q)=>q.n-p.n);
       for(const t of C){if(dung.has(t))continue;dung.add(t);const z=[t];for(const o of T)if(!dung.has(o)&&o.H>t.H*.6&&o.H<t.H*1.6&&Math.abs(o.my-(t.my+t.k*(o.mx-t.mx)))<t.H*(.45+Math.abs(o.mx-t.mx)*.0004)){z.push(o);dung.add(o);}
         hang.push({...t,phan:z.sort((p,q)=>p.x0-q.x0)});}
       for(const t of T)if(!dung.has(t)&&t.n>=4&&Math.abs(t.k)<.3)hang.push({...t,phan:[t]});}
@@ -158,8 +166,11 @@
       if(r.imei.length||r.sn.length){   // mã vạch mới có 1 trong 2: đọc thêm chữ để lấy số còn lại, tên máy, dung lượng; số từ mã vạch luôn được ưu tiên
         try{const c=await chu(img,bao);if(!r.imei.length){r.imei=c.imei;r.ngo=c.ngo;}if(!r.sn.length)r.sn=c.sn;for(const k of ["may","dl","ram","dlNhieu","chu"])r[k]=c[k];}catch(e){}
         return Object.assign(r,{cach:"mã vạch"});}
-      r=await chu(img,bao);return Object.assign(r,{cach:"chữ"});}
+      r=bauSn(await chu(img,bao));return Object.assign(r,{cach:"chữ"});}
     finally{URL.revokeObjectURL(img.src);}};
+  /* số sê-ri không có số kiểm tra như IMEI: các lần đọc lệch nhau một ký tự (4 với A, 8 với B) thì lấy bản ra nhiều lần nhất */
+  const bauSn=r=>{const s=r.sn[0];if(!s||!r.chu)return r;const P=new Map();for(const m of r.chu.toUpperCase().matchAll(/(?<![A-Z0-9])[A-Z0-9]{10,12}(?![A-Z0-9])/g)){const x=m[0].length===11?m[0]:m[0].replace(/O/g,"0").replace(/I/g,"1");if(x.length!==s.length||!/\d/.test(x))continue;let d=0;for(let i=0;i<x.length;i++)d+=x[i]!==s[i];if(d<=1)P.set(x,(P.get(x)||0)+1);}
+    const h=[...P].sort((a,b)=>b[1]-a[1])[0];if(h&&h[1]>(P.get(s)||0))r.sn[0]=h[0];return r;};
   /* nhiều ảnh của CÙNG một máy (vd một ảnh có tên máy và sê-ri, một ảnh có IMEI): đọc từng ảnh rồi gộp. r.lech = các ảnh ra IMEI khác nhau */
   window.bhQuetNhieu=async function(files,bao){files=[...files];const g={imei:[],sn:[],chu:"",cach:"",lung:[]};let loi=null;
     for(let i=0;i<files.length;i++){let r;try{r=await window.bhQuet(files[i],bao&&(t=>bao(files.length>1?`Ảnh ${i+1}/${files.length}: ${t}`:t)));}catch(e){loi=e;continue;}
